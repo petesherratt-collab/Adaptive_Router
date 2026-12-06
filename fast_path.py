@@ -947,6 +947,8 @@ class FastPathRouter:
         except Exception as exc:
             result = remote.RemoteResult(False, error=type(exc).__name__)
         attempt = {"model": model, "outcome": "REMOTE_ERROR", "error": result.error}
+        if getattr(result, "error_detail", None):
+            attempt["error_detail"] = result.error_detail
         source = None
         if result.success:
             # Some writers end their reply with a maths-style answer marker ("\\boxed{x}") after

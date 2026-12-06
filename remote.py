@@ -11,6 +11,11 @@ OPENROUTER_TIMEOUT = "OPENROUTER_TIMEOUT"
 OPENROUTER_CONNECTION_ERROR = "OPENROUTER_CONNECTION_ERROR"
 OPENROUTER_REQUEST_ERROR = "OPENROUTER_REQUEST_ERROR"
 OPENROUTER_RESPONSE_INVALID = "OPENROUTER_RESPONSE_INVALID"
+# A well-formed reply whose message content is empty. On OpenRouter, max_tokens caps hidden
+# reasoning and visible content together, so a reasoning model can spend the whole budget
+# thinking and return nothing. Named separately (with the token counts) so it cannot hide
+# among malformed responses, as it did for two weeks in change-signals (2026-12-06).
+OPENROUTER_EMPTY_CONTENT = "OPENROUTER_EMPTY_CONTENT"
 OPENROUTER_ERROR = "OPENROUTER_ERROR"
 
 
@@ -34,6 +39,7 @@ class RemoteResult:
     cost: float | None = None
     router_metadata: dict | None = None
     cache_status: str | None = None
+    error_detail: str | None = None
     attempt_count: int = 0
     retry_count: int = 0
 
@@ -41,6 +47,25 @@ class RemoteResult:
         data = asdict(self)
         data.pop("text")
         return data
+
+
+class _EmptyContent(ValueError):
+    def __init__(self, choice, usage):
+        super().__init__("empty content")
+        details = (usage or {}).get("completion_tokens_details") or {}
+        self.finish_reason = choice.get("finish_reason")
+        self.native_finish_reason = choice.get("native_finish_reason")
+        self.completion_tokens = (usage or {}).get("completion_tokens")
+        self.reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None
+
+    def detail(self, max_tokens):
+        spent = (f"{self.reasoning_tokens} of {self.completion_tokens} completion tokens were reasoning"
+                 if self.reasoning_tokens is not None else f"{self.completion_tokens} completion tokens used")
+        hint = ""
+        if self.finish_reason == "length" or (self.reasoning_tokens and max_tokens
+                                              and self.reasoning_tokens >= 0.9 * max_tokens):
+            hint = f"; the reply ran out of tokens (max_tokens {max_tokens}): raise it or use a non-reasoning model"
+        return f"empty reply: {spent}, finish_reason {self.finish_reason}{hint}"
 
 
 def _retryable_status(status_code):
@@ -147,7 +172,8 @@ def generate(prompt, config, api_key, session=requests, sleep_fn=time.sleep):
                 raise ValueError("invalid message")
             content = message.get("content")
             if not isinstance(content, str) or not content:
-                raise ValueError("empty content")
+                usage = body.get("usage")
+                raise _EmptyContent(choice, usage if isinstance(usage, dict) else {})
 
             usage = body.get("usage") or {}
             if not isinstance(usage, dict):
@@ -180,6 +206,22 @@ def generate(prompt, config, api_key, session=requests, sleep_fn=time.sleep):
                 cache_status=response_headers.get(
                     "X-OpenRouter-Cache-Status"
                 ),
+                attempt_count=attempt,
+                retry_count=attempt - 1,
+            )
+        except _EmptyContent as exc:
+            # not retried: the same budget gives the same empty reply
+            return RemoteResult(
+                False,
+                total_ms=(time.perf_counter() - started) * 1000,
+                model=config.get("model"),
+                status_code=getattr(response, "status_code", None),
+                error=OPENROUTER_EMPTY_CONTENT,
+                error_detail=exc.detail(config.get("max_tokens")),
+                finish_reason=exc.finish_reason,
+                native_finish_reason=exc.native_finish_reason,
+                completion_tokens=exc.completion_tokens,
+                reasoning_tokens=exc.reasoning_tokens,
                 attempt_count=attempt,
                 retry_count=attempt - 1,
             )

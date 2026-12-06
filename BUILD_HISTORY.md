@@ -4991,3 +4991,31 @@ Reading: the faults blocked step A from ever reaching the gate. With them fixed,
 evidence so far says that the cosmetic-or-not judgement is one the models can agree on
 but the writer cannot turn into rules. Recorded in change-signals as Amendment 4,
 before the 2027-01-05 read. Tests: 696 pass.
+
+## 2026-12-06 — Empty replies named; models probed in their roles
+
+Both safeguards come from the owner's pressure-test-loop project ("probe before seating";
+"an empty reply is a hard error naming the cause").
+
+**Empty replies.** `remote.py` returns a well-formed reply with empty content as
+`OPENROUTER_EMPTY_CONTENT`, no longer the generic `OPENROUTER_RESPONSE_INVALID`. It
+carries:
+
+- the finish reason;
+- the completion and reasoning token counts;
+- an `error_detail` saying what to change.
+
+It is not retried. Synthesis attempts keep the detail.
+
+**Probing.** `probe_models.py` makes one realistic call per role (race answers, code
+writer, edge-case probes) at that role's token limit. It reports content,
+reasoning tokens and time.
+
+| Role | Result at current limits |
+|---|---|
+| All roles | OK |
+| Code writer | 1,863 of 2,288 tokens were reasoning on a simple task |
+
+The same writer call at the old 1,024 limit failed with "empty reply: 1024 of 1024
+completion tokens were reasoning, finish_reason length; … raise it or use a
+non-reasoning model". That is exactly the fault that stopped change-signals' step A.
