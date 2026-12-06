@@ -9,7 +9,7 @@
     ],
     "synthesis_model": "openai/gpt-6-luna",
     "answer_max_tokens": 4096,
-    "synthesis_max_tokens": 1024,
+    "synthesis_max_tokens": 16000,
     "agreement_quorum": 2,
     "min_gate_examples": 8,
     "max_synthesis_attempts": 2,
@@ -42,6 +42,7 @@
     "uncertainty_gate": true,
     "batch_readings": false,
     "adaptive_width": false,
-    "probation_jobs": 10
+    "probation_jobs": 10,
+    "remote_error_patience": 3
   }
 }

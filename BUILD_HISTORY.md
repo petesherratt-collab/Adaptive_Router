@@ -4957,3 +4957,37 @@ Test: a planted function, right on inputs 1 to 3, wrong from 4.
 **change-signals**, which uses this path daily, had 21 agreed examples and **no
 promoted function** when this was written. The change is recorded there as Amendment 3
 and applies from when it reaches this repository's `main`.
+
+---
+
+## 2026-12-06 — Synthesis faults found on the real task, and fixed
+
+change-signals' step A ("is this change cosmetic?") had **no code** after two weeks of
+daily use (58 changes). Its record showed why:
+
+- 52 synthesis attempts were made.
+- 51 failed with `OPENROUTER_RESPONSE_INVALID`.
+- The one that returned code was cut off mid-line.
+
+There were two faults:
+
+1. **`synthesis_max_tokens` was 1,024.** The writer model (`openai/gpt-6-luna`) reasons
+   before it answers, and that used up the limit. It is now **16,000**, the same lesson
+   as the prose writer's limit on 2026-11-19.
+2. **Provider errors never count as attempts, by design, so a repeating fault was
+   retried on every request.** Now, after `remote_error_patience` (3) errors in a row,
+   synthesis waits until `min_gate_examples` new examples have arrived since the last
+   attempt. Attempts also record how many examples they saw.
+
+The writer also ended one reply with a maths-style answer marker (`\boxed{x}`) after
+the code. A trailing marker of that kind is now removed before the static check.
+
+**Live check on the real examples** (one call, about 2p, on a copy of the record): with
+the new limit the writer returned complete code, 85 lines. With the marker removed, it
+**reproduced 29 of the 49 agreed answers**. Answering "true" every time would get 25.
+The gate rejected it, correctly.
+
+Reading: the faults blocked step A from ever reaching the gate. With them fixed, the
+evidence so far says that the cosmetic-or-not judgement is one the models can agree on
+but the writer cannot turn into rules. Recorded in change-signals as Amendment 4,
+before the 2027-01-05 read. Tests: 696 pass.
