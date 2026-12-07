@@ -5019,3 +5019,20 @@ reasoning tokens and time.
 The same writer call at the old 1,024 limit failed with "empty reply: 1024 of 1024
 completion tokens were reasoning, finish_reason length; … raise it or use a
 non-reasoning model". That is exactly the fault that stopped change-signals' step A.
+
+---
+
+## 2026-12-07 — Bench V8 frozen (before its prose)
+
+`fast_path_planned_bench_v8.py` has four new calculation-heavy shapes, none used before:
+`bike_hire`, `energy_bill`, `event_tickets` and `parcel_courier`. They are built
+for a prospective long back-to-back stream, with 50 jobs per shape.
+
+The rules that have caught models before are all present: started blocks, caps, halves
+rounded up, VAT on a rounded subtotal, a meter rollover, a conditional discount, and an
+unavailable case. All 25 hand-worked cases pass.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v8.py` | `c1b91ac48f40a1339eae175087e9b2eea4be3cb1c6ee91318fb3f81ec9600062` |
+| `make_bench_v8_prose.py` | `f49fcb1d0c9d395328515ca084b62d5fdf90101f9af8cd8b3826af40ba018e04` |
