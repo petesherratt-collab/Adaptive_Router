@@ -57,3 +57,55 @@ near 0.65, as in the three descriptive runs.
   Probation adds up to 40 audit races, about $0.15. Adding 50% gives about $2.70.
 - **Credit at freeze:** $20.77, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-07): NOT SUPPORTED
+
+Run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, probed) |
+|---|---|---|
+| Right | 187/200 | 190/200 |
+| Median time | 1,792 ms | 957 ms |
+
+- **Time:** P took **0.53 of R's time (0.42 to 0.69)**. The time criterion was met.
+- **Correctness:** **+1.5 points (−2.5 to +6.0)**. The lower bound is below −2, so the
+  correctness criterion was not met, and the result is **NOT SUPPORTED** under the
+  frozen rule. The expectation (supported, near 0.65) was wrong on accuracy and
+  cautious on speed.
+
+**Why the accuracy bound failed: an adopted program was wrong.** The `bike_hire`
+program applied the day's cap ride by ride. Once the running total reached the cap,
+later rides cost nothing and were counted as "free rides". The task (and the
+reference) prices each ride and caps only the total, so a casual rider who passes the
+cap still has 0 free rides. Run against the gold labels, the program disagrees with the
+reference on 5 of the 50 jobs, all casual days over the cap. Four of those came after
+adoption and were served wrong (jobs 31, 32, 34 and 38, counting from 1). The race got all
+four right.
+
+- The program passed its adoption checks (2 trial examples, 5 of 6 agreed probes).
+- **Probation missed it.** Its 10 audited jobs (19 to 28) held no casual day over the
+  cap. The later shadow audits sampled none of the four wrong jobs. Audits: 13 checked,
+  4 inconclusive, 0 mismatches, 0 demotions.
+- This is the second adopted program seen to be wrong, after `number_to_words(0)` in
+  Timing V2. Like that one, the fault was on a case the checks did not cover.
+
+**Descriptive:**
+
+| Shape | First program job | P right after | R right, same jobs | Time, P/R |
+|---|---|---|---|---|
+| bike_hire | 19 | 28/32 | 30/32 | 0.56 |
+| energy_bill | 18 | 33/33 | 33/33 | 0.42 |
+| event_tickets | 13 | 38/38 | 32/38 | 0.38 |
+| parcel_courier | 15 | 36/36 | 36/36 | 0.73 |
+
+- Program-served answers: **135/139 right**; all 4 wrong ones are the `bike_hire` fault.
+- Jobs 21 to 50: P 116/120 at 866 ms, R 112/120 at 1,724 ms.
+- Flag: unflagged 183/187 right; flagged 7/13.
+- Calls: P 1,488, R 1,000. Provider errors: 5 empty replies, no rate-limit errors.
+- Cost: credit fell from $20.77 to $18.24, about $2.53. The balance is shared, so this
+  is an upper bound.
+
+Files: `fast_path_long_stream_v2.jsonl`
+(`099f60a03db385340a6ee0ba38dc4da54439869752e72f74fb9c75cdf1a0985e`) and
+`fast_path_long_stream_v2_analysis.json`
+(`6f7c4a957cea5a73bcc12f00632fabeb06f368e311fb5128dee8d9a89c59cf1a`).

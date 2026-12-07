@@ -5055,3 +5055,17 @@ unavailable case. All 25 hand-worked cases pass.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `bf4e4d4c30934d7f2996c56ab483bcee41f46f6fd7a0b378f328bbd456e01324` |
 | `FAST_PATH_LONG_STREAM_V2_PLAN.md` | `c491d93abbe69d53fe0d8a1fcc23e2d0accdd302801da150dbea350ec9dfcc2b` |
+
+## 2026-12-07 — Long stream V2 (prospective): NOT SUPPORTED
+
+P against R over 200 unseen jobs: time **0.53 (0.42 to 0.69)**, correctness **+1.5
+(−2.5 to +6.0)**. Speed met; the accuracy bound did not. The adopted `bike_hire`
+program applied the day's cap ride by ride and counted rides after the cap as free. It
+served 4 wrong answers after probation, which had seen no capped casual day. Program
+answers 135/139 right. Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_LONG_STREAM_V2_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_long_stream_v2.jsonl` | `099f60a03db385340a6ee0ba38dc4da54439869752e72f74fb9c75cdf1a0985e` |
+| `fast_path_long_stream_v2_analysis.json` | `6f7c4a957cea5a73bcc12f00632fabeb06f368e311fb5128dee8d9a89c59cf1a` |
