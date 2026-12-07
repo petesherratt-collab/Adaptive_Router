@@ -5036,3 +5036,22 @@ unavailable case. All 25 hand-worked cases pass.
 |---|---|
 | `fast_path_planned_bench_v8.py` | `c1b91ac48f40a1339eae175087e9b2eea4be3cb1c6ee91318fb3f81ec9600062` |
 | `make_bench_v8_prose.py` | `f49fcb1d0c9d395328515ca084b62d5fdf90101f9af8cd8b3826af40ba018e04` |
+
+## 2026-12-07 — V8 prose hand checked; long stream V2 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_LONG_STREAM_V2_PLAN.md`.
+- **Credit at the freeze:** $20.77.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v8.py` | `c1b91ac48f40a1339eae175087e9b2eea4be3cb1c6ee91318fb3f81ec9600062` |
+| `fast_path_planned_bench_v8_prose.json` | `b51eda93fa4ded084513ce0d2cf8c4812f79343bea1935f930bae24ea9542b28` |
+| `write_once.py` | `bfff1b9582fc3cc3cff8813ec497d18e6f9cde4e6c1373a911a64e177b0ad35a` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `bf4e4d4c30934d7f2996c56ab483bcee41f46f6fd7a0b378f328bbd456e01324` |
+| `FAST_PATH_LONG_STREAM_V2_PLAN.md` | `c491d93abbe69d53fe0d8a1fcc23e2d0accdd302801da150dbea350ec9dfcc2b` |
