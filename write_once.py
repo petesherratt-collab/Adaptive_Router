@@ -25,7 +25,9 @@ examples the moment they exist. This shortens the start-up under live traffic.
 
 Afterwards each request races only the readings, in parallel, and runs the
 code in the sandbox. A ``plan_audit_rate`` sample is checked against a fresh
-whole-task race; an agreed mismatch drops the program. No model judges the
+whole-task race (25% by default since 2026-12-07); an agreed mismatch drops the
+program, and the caught case joins the examples every later program must
+reproduce, so a rewrite with the same bug is not adopted. No model judges the
 code: adoption is by execution, as everywhere else in this project. With a
 ``store_dir``, templates and programs are kept on disk between processes.
 
@@ -186,6 +188,17 @@ def _new_record(request):
             "input_names": sorted(request.inputs), "examples": [], "program": None,
             "candidate": None, "attempts": [], "demotions": [], "disagreements": 0, "jobs": 0}
 
+
+
+def _with_counterexamples(examples, counterexamples):
+    """``examples`` followed by any audit-caught cases not already among them."""
+    out = list(examples)
+    seen = {sandbox.canonical(e["inputs"]) for e in out}
+    for case in counterexamples:
+        if sandbox.canonical(case["inputs"]) not in seen:
+            out.append(case)
+            seen.add(sandbox.canonical(case["inputs"]))
+    return out
 
 class WriteOnceRouter:
     def __init__(self, router, store_dir=None):
@@ -528,7 +541,9 @@ class WriteOnceRouter:
             if not ready:
                 return
             self._busy[request.template] = "writing"
-            examples = list(record["examples"][: self.settings["plan_examples"]])
+            # a rewrite after a failed audit must also reproduce every case an audit caught
+            examples = _with_counterexamples(record["examples"][: self.settings["plan_examples"]],
+                                             record.get("counterexamples", []))
             candidate, record["candidate"] = record["candidate"], None
         if self._writer is not None:
             self._pending.append(self._writer.submit(
@@ -586,7 +601,9 @@ class WriteOnceRouter:
                     or len(record["examples"]) < self.settings["plan_examples"]):
                 return
             self._busy[request.template] = "writing"
-            examples = list(record["examples"][: self.settings["plan_examples"]])
+            # a rewrite after a failed audit must also reproduce every case an audit caught
+            examples = _with_counterexamples(record["examples"][: self.settings["plan_examples"]],
+                                             record.get("counterexamples", []))
             candidate, record["candidate"] = record["candidate"], None
         try:
             self._record_attempt(request.template, self._judge_candidate(candidate, examples))
@@ -696,10 +713,14 @@ class WriteOnceRouter:
             return
         with self._lock:
             record = self._records[request.template]
+            # keep the case the program got wrong, so no rewrite that repeats it is adopted
+            known = {sandbox.canonical(c["inputs"]) for c in record.setdefault("counterexamples", [])}
+            if sandbox.canonical(request.inputs) not in known:
+                record["counterexamples"].append({"inputs": request.inputs, "expected": value})
             if record["program"] is not None and record["program"]["sha256"] == sha:
                 record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH"})
                 record["program"] = None
-                self._save(request.template)
+            self._save(request.template)
 
     def summary(self, template):
         with self._lock:

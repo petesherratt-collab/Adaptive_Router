@@ -5069,3 +5069,25 @@ answers 135/139 right. Frozen hashes checked unchanged after the run. Details ar
 |---|---|
 | `fast_path_long_stream_v2.jsonl` | `099f60a03db385340a6ee0ba38dc4da54439869752e72f74fb9c75cdf1a0985e` |
 | `fast_path_long_stream_v2_analysis.json` | `6f7c4a957cea5a73bcc12f00632fabeb06f368e311fb5128dee8d9a89c59cf1a` |
+
+## 2026-12-07 — Steady audits after probation, and caught cases kept
+
+The response to long stream V2's wrong `bike_hire` program. A steady sample of a
+program's answers keeps being re-checked after probation. This does not rely on
+predicting which rare case a program will get wrong, as targeted probes would.
+
+- **Rate raised from 10% to 25%** (`plan_audit_rate`, and `audit_sample_rate` on the
+  single-step path). Each wrong answer is checked with chance rate × (share of audits
+  the race settles, about 0.7 so far). So a program that is wrong on some case serves
+  on average about 1 / (0.25 × 0.7) ≈ 6 wrong answers before it is dropped, against
+  about 14 at 10%. This holds however rare the case is. Audits run in the background:
+  they add calls, not answer time.
+- **Caught cases are kept (write-once path).** Before, a dropped program's rewrite was
+  checked only against the first 2 examples, so the same bug could be adopted again.
+  Now each audit-caught case is kept as a counterexample that every later program must
+  reproduce. The single-step path already did this: its audits add agreed answers as
+  examples, and the function is re-gated on all of them.
+- Tests: `test_steady_audit_catches_a_bug_after_probation_and_bars_its_repeat`. Without
+  the change it fails: the buggy program is re-adopted on every rewrite. 712 tests pass.
+- Not yet tested on a run. `max_plan_attempts` is 2, so a shape whose rewrite also
+  fails stays on the race, which is slower but right.

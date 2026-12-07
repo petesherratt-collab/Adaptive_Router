@@ -130,6 +130,28 @@ class WriteOnceTests(unittest.TestCase):
         self.assertEqual(len(wrong), 4)  # n = 3..6, all from the program, never checked
         self.assertEqual(router.summary(next(iter(router._records)))["demotions"], [])
 
+    def test_steady_audit_catches_a_bug_after_probation_and_bars_its_repeat(self):
+        # The 2026-12-07 fault: wrong only on a case probation never saw. Every answer
+        # is sampled here (rate 1.0); the caught case must then be passed by any rewrite,
+        # so a second program with the same bug is rejected and a correct one adopted.
+        router = self.build(Fake([SUBTLE, SUBTLE, GOOD]), probation_jobs=0, plan_audit_rate=1.0,
+                            max_plan_attempts=3)
+        results = []
+        for n in range(1, 9):
+            results.append(router.handle(request(n, "great")))
+            router.drain()
+        summary = router.summary(next(iter(router._records)))
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        outcomes = [(a["outcome"], a["trial"]["examples"]) for a in summary["attempts"]]
+        self.assertEqual(outcomes, [("ADOPTED", 2), ("REJECTED", 3), ("ADOPTED", 3)])
+        self.assertEqual(router._records[next(iter(router._records))]["counterexamples"][0]["inputs"]["n"], 3)
+        self.assertEqual(results[-1]["route"], "program")
+        self.assertEqual(results[-1]["value"], 8 * 4 + 1)
+
+    def test_with_counterexamples_adds_each_caught_case_once(self):
+        a, b = {"inputs": {"n": 1}, "expected": 3}, {"inputs": {"n": 3}, "expected": 13}
+        self.assertEqual(write_once._with_counterexamples([a], [b, a, b]), [a, b])
+
     def test_probation_ends_after_its_jobs(self):
         router = self.build(Fake([GOOD]), probation_jobs=3)
         for n in range(1, 9):
