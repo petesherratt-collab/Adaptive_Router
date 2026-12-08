@@ -5516,3 +5516,12 @@ V16 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen
 | `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
 | `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
 | `FAST_PATH_RULE_PROBES_V7_PLAN.md` | `522dd5ee0a52433ceed399394d35cd6cc86c713117183c7b5f54fba297303de8` |
+
+## 2026-12-10 — Rule probes V7 (prospective, repeat of V6): SUPPORTED; checks NOT TESTED
+
+Time 0.66 (0.59 to 0.76), correctness +1.5 points (0.0 to +3.0). All four shapes adopted by job 24, and programs were right on all 140 answers. No drops. On `escape_room` a faulty second program disagreed on 423 of 576 cases; adjudication kept the right adopted program. See `FAST_PATH_RULE_PROBES_V7_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v7.jsonl` | `5f038db9fbf3d8198e39604a0cc20b6a02ee61827bcb2c834acf1e7196415df8` |
+| `fast_path_rule_probes_v7_analysis.json` | `506970879a1c25bb3da2ee73f52520fef3f47fdf0cac36c28bc39805f0ca25c3` |
