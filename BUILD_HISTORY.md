@@ -5812,3 +5812,12 @@ In V12 the input probes proposed 0 visits for `pest_control`, which its descript
 | `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V13_PLAN.md` | `e5b26289822062bba7a2c7f1b3cd45bc17b712cab5be3bc7f2c8d25e71187ea4` |
+
+## 2026-12-08 — Rule probes V13 (V12 repeated, input ranges stated): checks, recovery and drop lag WORKED on all four shapes
+
+With "at least 1" stated, `pest_control` adopted before job 13 and its plant served. All four planted programs were dropped by quorum probation audits 2.4 to 3.4 s after the wrong answer's job started, after 1, 2, 1 and 1 wrong answers, all drops justified. Second programs served 2 to 5 jobs later, all right on gold. All 82 audits were decided early, with no false drop. Across V12 and V13: 9 quorum mismatches, all backed by the reference. Across V9 to V13, 17 of 18 planted programs that served were caught within 2 wrong answers. P/R time 0.85 (0.78 to 0.89), correctness −2.5 (planted answers). Cost about $1.00. See `FAST_PATH_RULE_PROBES_V13_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v13.jsonl` | `d3ad031f5818e53258fda292043ca6c3f28586fc74ee1609575afcb42146cc10` |
+| `fast_path_rule_probes_v13_analysis.json` | `d5f05050baf7fd5e2ab679b2e11859140cc55aa1601bc7cf362a7ca7a118d25f` |
