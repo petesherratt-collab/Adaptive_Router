@@ -5091,3 +5091,16 @@ predicting which rare case a program will get wrong, as targeted probes would.
   the change it fails: the buggy program is re-adopted on every rewrite. 712 tests pass.
 - Not yet tested on a run. `max_plan_attempts` is 2, so a shape whose rewrite also
   fails stays on the race, which is slower but right.
+
+## 2026-12-08 — V9 bench frozen for the steady-audit test (before its prose)
+
+Four new calculation-heavy shapes: `taxi_fare`, `shift_pay`, `phone_bill`,
+`laundry_order`. Each has rules that bite on only a minority of jobs (a minimum fare,
+a shift over 12 hours, a fair-use limit, every fifth shirt free, an express minimum),
+the kind of case `bike_hire` got wrong in long stream V2. Hand-worked tests pass. The
+prose is written next by the same writer model as V8, outside the race roster.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v9.py` | `c9075294b7c665d6c96b8b0d7d96c6cd38c891c0a7b1329c9217f3ef97b96f80` |
+| `make_bench_v9_prose.py` | `338d67e92b1cc095667bbabc9eb5cc2c50b7c81a93c0668b8fca10fb928a4b1d` |
