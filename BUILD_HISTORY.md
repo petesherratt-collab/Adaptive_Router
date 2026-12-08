@@ -5708,3 +5708,21 @@ searched before the prose.
 |---|---|
 | `fast_path_planned_bench_v20.py` | `84344675bc373d4161367f7ccc8cddd7017b371f7fb97e93071d0f4fb8f115bb` |
 | `make_bench_v20_prose.py` | `4e0c57089ba423ec644a4f9da649f0d429b197ddc97a4a76f63961ea14c0fcf7` |
+
+## 2026-12-10 — Rule probes V11 frozen (second-program adoption, timing logs)
+
+V20 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v20.py` | `84344675bc373d4161367f7ccc8cddd7017b371f7fb97e93071d0f4fb8f115bb` |
+| `fast_path_planned_bench_v20_prose.json` | `85611ab6406f7601b6ff95a7a1a5620f3dfb441ef31d6cc2cbb43e3b51e813de` |
+| `write_once.py` | `258bf39716efdb780ceec657a1514ecfb6b3cf9b410fbeafc39ed87ddd0e926b` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `53aae83bff6ff5df67f71d151932091293e0734bf8fbb82723e7bb4e5af6ba68` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V11_PLAN.md` | `a99c940064059d418892cd483b3f9119ed39b28c8bd8022e181bfdf1079338cc` |
