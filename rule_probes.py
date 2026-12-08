@@ -24,6 +24,9 @@ answer from elsewhere:
 The first version had a model propose boundary pairs. Retrospectively they never hit
 either known fault, so they were replaced by generated inputs.
 
+If no valid second program is written in ``rule_second_attempts`` tries (3), the
+program fails the check: it is not adopted unchecked (step 1 found one such case).
+
 Cases the program got wrong are returned as ``rule_cases``; any later program for the
 same task is first run on them (no calls), so a rewrite cannot repeat the fault.
 """
@@ -233,10 +236,19 @@ def check(writer, description, inputs, program, known_cases=()):
     if labels is None:
         summary["error"] = "LIST_READINGS"
         return summary
-    attempt = writer._compose(description, inputs, model=settings["second_program_model"])
-    second = attempt.get("program")
+    second, outcomes = None, []
+    for _ in range(settings.get("rule_second_attempts", 3)):
+        attempt = writer._compose(description, inputs, model=settings["second_program_model"])
+        second = attempt.get("program")
+        if second is not None:
+            break
+        outcomes.append(attempt.get("outcome"))
+    summary["second_failures"] = outcomes
     if second is None:
-        summary["error"] = f"SECOND_PROGRAM_{attempt.get('outcome')}"
+        # nothing to compare with: the program is not adopted unchecked
+        summary["error"] = "NO_SECOND_PROGRAM"
+        summary["failed"] += 1
+        summary["failures"].append({"why": "NO_SECOND_PROGRAM", "outcomes": outcomes})
         return summary
     summary["second_sha256"] = second["sha256"]
     summary["second_code"] = second["code"]

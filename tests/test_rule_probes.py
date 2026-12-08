@@ -125,6 +125,21 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(first["outcome"], "ADOPTED")
         self.assertEqual(first["rule_probes"]["program_won"], 2)
 
+    def test_no_valid_second_program_means_not_adopted(self):
+        class NoSecond(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second":
+                    self.calls.append("second")
+                    return RemoteResult(True, text="not json", model="second")
+                return super().__call__(prompt, config, api_key)
+        fake = NoSecond([RIGHT, RIGHT])
+        summary, _ = self.run_jobs(fake, rule_probes=20, rule_second_attempts=2)
+        first = summary["attempts"][0]
+        self.assertEqual(first["outcome"], "REJECTED")
+        self.assertEqual(first["rule_probes"]["error"], "NO_SECOND_PROGRAM")
+        self.assertEqual(first["rule_probes"]["second_failures"], ["INVALID_PROGRAM", "INVALID_PROGRAM"])
+        self.assertFalse(summary["adopted"])
+
     def test_generated_inputs_stay_in_range_and_keep_types(self):
         inputs = {"rides": [{"id": "A", "minutes": 30}, {"id": "B", "minutes": 7}], "hours": 7.5, "note": "x"}
         got = rule_probes.generated_inputs("Up to 240 minutes; 1.85 a block.", inputs, {"note": ["a"]}, 50, 1)
