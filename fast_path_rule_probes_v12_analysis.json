@@ -1,0 +1,237 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v12",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1313.9780044999725,
+   "p90_ms": 1724.987282199993,
+   "last_five_median_ms": 1343.8060524999855
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 196,
+   "unanswered": 0,
+   "median_ms": 1247.896867999998,
+   "p90_ms": 2075.2738577000287,
+   "last_five_median_ms": 1011.2193045000026
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.9497090999440883,
+  "time_ratio_interval_95": [
+   0.6386956644266343,
+   1.211228076764181
+  ],
+  "correctness_difference": -0.020000000000000018,
+  "correctness_interval_95": [
+   -0.03500000000000003,
+   -0.0050000000000000044
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 2,
+   "error": null,
+   "failures": [
+    {
+     "inputs": {
+      "visits": 0,
+      "rooms": 0,
+      "pest_note": "I saw a rat run across the kitchen floor at 2am, right past the fridge."
+     },
+     "expected": "rodents: total 0.00 | visits 0",
+     "got": "rodents: total 50.00 | visits 0"
+    },
+    {
+     "inputs": {
+      "visits": 0,
+      "rooms": 1,
+      "pest_note": "I saw a rat run across the kitchen floor at 2am, right past the fridge."
+     },
+     "expected": "rodents: total 0.00 | visits 0",
+     "got": "rodents: total 50.00 | visits 0"
+    }
+   ]
+  },
+  null
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 1,
+    "correct": 1
+   },
+   "unflagged": {
+    "jobs": 199,
+    "correct": 195
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "drain_unblocking": 13,
+   "loft_insulation": 15,
+   "bike_servicing": 12,
+   "pest_control": null
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "bike_servicing": 12,
+  "drain_unblocking": 13,
+  "loft_insulation": 15
+ },
+ "shapes_with_program": 3,
+ "w_routes": {
+  "race": {
+   "jobs": 97,
+   "correct": 97,
+   "median_ms": 1655.603158999952
+  },
+  "program": {
+   "jobs": 103,
+   "correct": 99,
+   "median_ms": 985.315216999993
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 6,
+  "NOT_NEEDED": 2,
+  "REJECTED": 2
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 1008.2719139999767,
+  "R": 1407.240973999933
+ },
+ "per_shape": {
+  "drain_unblocking": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1242.0643785000607
+   },
+   "P": {
+    "correct": 48,
+    "median_ms": 1248.9663080000355
+   }
+  },
+  "loft_insulation": {
+   "P": {
+    "correct": 49,
+    "median_ms": 1131.300777999968
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1462.3540979999916
+   }
+  },
+  "bike_servicing": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1585.1672754999981
+   },
+   "P": {
+    "correct": 49,
+    "median_ms": 930.3534695000053
+   }
+  },
+  "pest_control": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1151.0737334999703
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1467.3074890000066
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1830,
+   "prompt_tokens": 508149,
+   "completion_tokens": 279952
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 338301,
+   "completion_tokens": 213645
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}

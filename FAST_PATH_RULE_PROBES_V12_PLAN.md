@@ -113,3 +113,119 @@ time from the audited job's `started_at` to the drop's `at`. In V11 it was 5.3 t
   the remaining racers, so calls are unchanged.
 - **Credit before the run:** about $15.36, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-08): checks WORKED, recovery WORKED, drop lag WORKED (plant untested on one shape)
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+**Primary 1: the checks WORKED.**
+
+| Shape | Planted trial | Dropped by | Wrong answers served | Condition 3 | Drop justified |
+|---|---|---|---|---|---|
+| `bike_servicing` | 2 of 2 | probation audit, quorum | 1 (12) | held | yes |
+| `loft_insulation` | 2 of 2 | probation audit, quorum | 1 (23) | held | yes |
+| `drain_unblocking` | 2 of 2 | probation audit, quorum | 2 (13, 14) | held | yes |
+| `pest_control` | never adopted | | | | |
+
+- Condition 2 held: 3 of 3 audit drops were justified. Conditions 1 and 4 had no case.
+- The three second programs adopted as replacements are right on gold over their streams.
+- **`pest_control` never adopted a program, so its plant was not tested.** Both model
+  programs were right on all 50 stream jobs, but both were rejected:
+  - The first failed its input probes. The probe model proposed jobs with 0 visits; the
+    racers agreed the total was 0.00, and the program gave 50.00. The description does
+    not say what 0 visits costs (the bench's own formula also gives 50.00), and no stream
+    job has 0 visits. This is a bench flaw: the description should have said at least
+    one visit.
+  - The second failed 1 of 2 trial examples, though it is right on every stream job
+    given the right labels. Its reading spec was vaguer, so the miss was probably in its
+    reading step (not confirmed).
+  - With `max_plan_attempts` 2, no further attempt was made.
+
+**Primary 2: recovery WORKED.** Every replacement was the rule check's second program:
+
+| Shape | Audited job | Drop to replacement recorded | Replacement first serves | Jobs after |
+|---|---|---|---|---|
+| `bike_servicing` | 12 | 6.1 s | job 16 | 4 |
+| `drain_unblocking` | 13 | 5.9 s | job 17 | 4 |
+| `loft_insulation` | 23 | 16.8 s | job 30 | 7 |
+
+- Because the drops came sooner, no second program was ready at its drop. Each was
+  written 1 to 14 s after the drop and adopted when written (the `on_second` path).
+- On `loft_insulation` the check's first second program was invalid, and the retry took
+  42 s from the start of the check.
+- Each second program passed the audit job, the trial examples and the known rule
+  cases, and its own rule check found 0 disagreements.
+- On `drain_unblocking` and `loft_insulation`, a model rewrite finished later and was
+  logged `NOT_NEEDED`. **Neither started a rule check: the fix held.**
+
+**Primary 3: drop lag WORKED.** Every drop's lag was under 5 s:
+
+| Shape | Drop lag | Audit started after job start | Queue wait | Decision took | Answers waited for |
+|---|---|---|---|---|---|
+| `drain_unblocking` | 2.78 s | 0.75 s | 0.01 s | 2.00 s | 2 |
+| `loft_insulation` | 3.33 s | 0.83 s | 0.00 s | 2.48 s | 2 |
+| `bike_servicing` | 3.62 s | 0.98 s | 0.00 s | 2.62 s | 2 |
+
+In V11 the lags were 5.3 to 9.4 s.
+
+**What the audit logs show (descriptive):**
+- **All 60 audits were decided early:** 56 matches (median 1.39 s, max 2.04 s) and 4
+  mismatches (median 2.24 s, max 2.62 s). None was left to the all-racer rule.
+- **Queue waits for audits fell to 0.23 s at most** (V11: 0 to 5 s). Audits no longer
+  hold workers while waiting for the slowest racer.
+- **No false drop.** All 4 quorum mismatches were backed by the reference. No match was
+  on a wrong served answer.
+- **The quorum caught a fault the all-racer rule would have missed on that job.** On
+  `loft_insulation` job 23, two racers agreed against the planted program, and a later
+  racer disagreed. The all-racer rule would have called it inconclusive, and the
+  planted program would have served on into the fault jobs from 26. On this shape the
+  all-racer rule left 11 of 21 audits inconclusive.
+- The `audits` counts by the all-racer rule were: checked 60, inconclusive 15,
+  mismatches 3.
+- The planted programs' rule checks found disagreements (21, 285 and 216 of 600 probes).
+  Each check was abandoned before its first judged case, because the audit dropped the
+  program first.
+
+**Secondary (descriptive):**
+
+| | R (race) | P (with planted programs) |
+|---|---|---|
+| Right | 200/200 | 196/200 |
+| Median time | 1,314 ms | 1,248 ms |
+
+- P took **0.95 of R's time (0.64 to 1.21)**, against 0.90 in V11. Correctness was
+  **−2.0 points (−3.5 to −0.5)**, against −4.5 in V11. All 4 errors are planted-program
+  answers.
+- Program-served answers: 103 of 200, of which 99 were right. With no program on
+  `pest_control`, a quarter of P ran as R. In the last five jobs per shape, P's median
+  was 1,011 ms against R's 1,344.
+- Attempts: 6 adopted (3 planted, 3 second programs), 2 rejected, 2 `NOT_NEEDED`.
+- Calls: P 1,830, R 1,000.
+- **Cost:** credit fell from $15.36 to $14.38, about $0.99, against an estimate of $1.20.
+  This includes the four prose calls, made after the credit was read for the plan.
+
+**Expectation:** right on everything it covered.
+- Drop lag was 2.8 to 3.6 s (predicted 2 to 4).
+- Planted programs were dropped after 1 or 2 wrong answers.
+- Recovery took 4 to 7 jobs (predicted 4 to 8).
+- No quorum mismatch was against the reference.
+- Not predicted: `pest_control` never adopting, so the densest fault (23 of 50 jobs)
+  went untested.
+
+**What this shows, and what it does not:**
+1. **Deciding at quorum halves the drop lag.** Drops now take effect about 3 s after the
+   wrong answer's job starts, against 5 to 10 s. That time is about 1 s to serve plus
+   about 2 to 2.6 s for two racers to agree. Queue waits all but vanished.
+2. **3 s is still 1 to 2 jobs at back-to-back arrival.** A fault on consecutive jobs
+   still serves 2 wrong answers (`drain_unblocking`, jobs 13 and 14). A fault on three
+   consecutive jobs right after adoption would still serve 3. Only holding answers
+   during probation would close that gap. Across V9 to V12, 13 of 14 planted programs
+   that served were caught within 2 wrong answers.
+3. **The quorum rule's risk did not show.** This is one run with 4 quorum mismatches. A
+   false drop needs two racers to share a mistake that a later one avoids; its rate is
+   not measured. In return, it caught one fault the old rule would have let pass.
+4. **Bench descriptions must define every input value a probe can propose.** Here 0
+   visits was left undefined, which cost the run its densest test.
+
+Files: `fast_path_rule_probes_v12.jsonl` (`0711fc56a2ac246a15d5a7edab4c37ec06cd987484e950b2383039ed0ed01f57`) and
+`fast_path_rule_probes_v12_analysis.json` (`c2e704d6bc09e7e6d2e9fa2a28213627f39c5bfafc96ff24f1849542243d68af`).

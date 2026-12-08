@@ -5783,3 +5783,12 @@ V21 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are u
 | `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V12_PLAN.md` | `8372ce4c1ff145ddc34af2fe2803dc691f6379290cfca157106e9552fbc37a0e` |
+
+## 2026-12-08 — Rule probes V12 (audits decided at quorum): checks, recovery and drop lag WORKED
+
+Deciding audits at quorum cut the drop lag to 2.8 to 3.6 s (V11: 5.3 to 9.4 s); audit queue waits fell to 0.23 s at most (V11: 0 to 5 s). Three planted programs served and were dropped after 1, 1 and 2 wrong answers, all drops justified; replacements (second programs) served 4 to 7 jobs later, all right on gold. All 60 audits were decided early (56 matches, 4 mismatches), with no false drop; one quorum mismatch caught a fault the all-racer rule would have called inconclusive. The `NOT_NEEDED` fix held. `pest_control` never adopted (probes proposed 0 visits, which its description leaves undefined), so its plant is untested. P/R time 0.95, correctness −2.0 (planted answers). Cost about $0.99. See `FAST_PATH_RULE_PROBES_V12_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v12.jsonl` | `0711fc56a2ac246a15d5a7edab4c37ec06cd987484e950b2383039ed0ed01f57` |
+| `fast_path_rule_probes_v12_analysis.json` | `c2e704d6bc09e7e6d2e9fa2a28213627f39c5bfafc96ff24f1849542243d68af` |
