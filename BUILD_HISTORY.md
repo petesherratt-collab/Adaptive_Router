@@ -5843,3 +5843,12 @@ V14 repeats V13 on the V22 bench with `probation_hold` on. Plan and code frozen 
 | `config_fast_path.json` | `ee8f1816a3f569e3b2ce49ce003d3ac47207fe32a998c5ffb7d0c703fd2e9772` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V14_PLAN.md` | `229d6d7be713585d3c65a8f2f242a6d6186d6e3b76c9e46bb44f3575a326a16f` |
+
+## 2026-12-08 — Rule probes V14 (probation hold): checks, held answers and recovery WORKED; P loses its speed edge on probation
+
+Three planted programs met their first fault on probation; each wrong answer was held and replaced by the audit's (right) answer, so they served 0 wrong answers (V13: 1 to 2 each on the same streams). The fourth met no fault on probation, served 1 wrong answer after it, and was dropped by its rule check on 12 cases, all justified (condition 1 tested for the first time since V10). Replacements served 1 to 4 jobs after the drops. Cost of the hold: held jobs 1,429 ms against R's 1,334 on the same jobs (V13 unheld: 994 ms); 43% of program jobs were held; P/R time 1.00 (V13 0.85), correctness −0.5 (V13 −2.5). Cost about $1.14. See `FAST_PATH_RULE_PROBES_V14_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v14.jsonl` | `366e4d637e0eeb5d30165b2539b2d0fbc0c45a70388464281a41a57980575d24` |
+| `fast_path_rule_probes_v14_analysis.json` | `5ddedca9a19447f0fe193063653f0050b79ca061454fb9efdd519bad302983f1` |
