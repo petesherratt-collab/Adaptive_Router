@@ -5434,3 +5434,15 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v5.jsonl` | `1509f7c9c3a6215f1165a6ce68286f500978e5315edbe393d5427784d3eeb8cf` |
 | `fast_path_rule_probes_v5_analysis.json` | `6484e5f07f234e5583509ec7d27195663640b6377d1a1af047aacf37e700b818` |
+
+## 2026-12-10 — V15 bench frozen for rule probes V6 (before its prose)
+
+Four new calculation-heavy shapes: `kayak_tour`, `laptop_repair`, `bouncy_castle`,
+`photo_session`. Every output placeholder is defined in each description, after V14's
+undefined "<r>". Rules bite on 7 to 25 of 50 jobs with placeholder prose. Hand-worked
+tests pass, and the reference answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v15.py` | `62f6b4a5fd6b2420efe6cc1517071a7bd44338f97877e80e59dd62ffb18e8fe0` |
+| `make_bench_v15_prose.py` | `52c11653d7feb7c89ae02b44b14011f8aa34b0b33f4ee48bf8c5ce1b25a457ea` |
