@@ -156,6 +156,20 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
         self.assertEqual(summary["rule_checks"][1]["failed"], 0)
 
+    def test_after_adoption_no_second_program_leaves_the_program_serving(self):
+        class NoSecond(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second":
+                    self.calls.append("second")
+                    return RemoteResult(True, text="not json", model="second")
+                return super().__call__(prompt, config, api_key)
+        summary, _ = self.run_jobs(NoSecond([RIGHT]), rule_probes=20, rule_second_attempts=2,
+                                   rule_probes_after=True)
+        self.assertTrue(summary["adopted"])
+        self.assertEqual(summary["demotions"], [])
+        check = summary["rule_checks"][0]
+        self.assertEqual((check["error"], check["failed"], check["not_run"]), ("NO_SECOND_PROGRAM", 0, True))
+
     def test_generated_inputs_keep_the_order_of_related_numbers(self):
         inputs = {"start_reading": 100, "end_reading": 140, "days": 3, "note": "x"}
         got = rule_probes.generated_inputs("Up to 30 units; 1.95 each.", inputs, {"note": ["a"]}, 60, 2)

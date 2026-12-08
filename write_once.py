@@ -590,8 +590,13 @@ class WriteOnceRouter:
     def _rule_check(self, request, program, inputs):
         """``rule_probes_after``: the full rule-probe check of an adopted program. On a
         decided disagreement the program is dropped, as on an audit mismatch, and the
-        case is kept so no rewrite repeats it."""
+        case is kept so no rewrite repeats it. If no second program could be written,
+        the check could not run: the program keeps serving, and the check is logged as
+        not run (rule probes V5 dropped a right program that way)."""
         summary = rule_probes.check(self, request.description, inputs, program)
+        unchecked = summary.get("error") == "NO_SECOND_PROGRAM"
+        if unchecked:
+            summary = {**summary, "failed": 0, "not_run": True}
         with self._lock:
             record = self._records[request.template]
             record.setdefault("rule_checks", []).append(
