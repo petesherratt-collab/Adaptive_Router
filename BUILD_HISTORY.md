@@ -5157,3 +5157,15 @@ faults were known. Details are in `FAST_PATH_RULE_PROBES_V1_DESIGN.md`.
 |---|---|
 | `retro_rule_probes_v1.json` | `b49ba855692727cc1471c04e64b3e9c0ac2435eb000ee9bc11c689bfd15d3f3d` |
 | `retro_rule_probes_v1b.json` | `ce780daa1195cf9e6488da1c51b23cf9ae47e6c670687992ab9d528acc86d6fc` |
+
+## 2026-12-09 — V10 bench frozen for the rule-probe test (before its prose)
+
+Four new calculation-heavy shapes: `pet_boarding`, `print_shop`, `ferry_fare`,
+`water_bill`. Each has rules that bite on only some jobs (2 to 24 of 50 with
+placeholder prose). Hand-worked tests pass. The prose is written next by the same
+writer model as V8 and V9.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v10.py` | `fff9dcfaed4bcde557299cb3076dd57157606d06c14717771f0fef37570905c6` |
+| `make_bench_v10_prose.py` | `b7a4ddf57914f0dc1db58a574b2e42a0caa003b36753cc887859c10b95aaa3b6` |
