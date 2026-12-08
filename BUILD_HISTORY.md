@@ -5590,3 +5590,21 @@ Self-verify checks that each planted program is wrong on exactly the jobs its `F
 |---|---|
 | `fast_path_planned_bench_v18.py` | `1a51e0c0b287e78333d0c7c7f34c6eccb5dc625a8447fba025ffec3845eefeac` |
 | `make_bench_v18_prose.py` | `9a4dee46a08fb1c662cdedf319fb13e6dda08ed397f91ca62d06c97838883339` |
+
+## 2026-12-10 — Rule probes V9 frozen (planted wrong programs)
+
+V18 prose written and hand-checked (144 texts, 0 excluded). `score_rule_probe_drops_v3.py` added: it scores audit drops against the reference and counts the wrong answers each planted program served. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v18.py` | `1a51e0c0b287e78333d0c7c7f34c6eccb5dc625a8447fba025ffec3845eefeac` |
+| `fast_path_planned_bench_v18_prose.json` | `b0de74507dcb611aa22ccd5701d61576995268b06ec9ba3640c171310b69f298` |
+| `write_once.py` | `87ffb27e06d541b9cdfdcbe20e29ea8982911b40e3701ad2f3a34521700a2cee` |
+| `rule_probes.py` | `7ff33cc2c6262e699509b6ae74288533a95026e8cf0222c163a068c0fe837205` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `babad14ed468d8ffbc13ba2de1bf28665867a9d206e0d6df1dd337dc7b1d4389` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V9_PLAN.md` | `bd9edde8f4e1877834ff033d240d19bdd356cfd18854f43caf29bf95d4c116bd` |
