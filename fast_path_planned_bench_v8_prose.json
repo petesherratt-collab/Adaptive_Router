@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "bike_hire": "Write short messages for a test set. The messages are short messages riders send to a bike-hire scheme about their account.\n\nWrite 12 different messages for each of these labels:\n- casual: they pay as they go, with no membership\n- member: they are a paying annual or monthly member\n- student: they are a student on the student plan\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"casual\", \"member\", \"student\", each mapping to an array of 12 strings.",
+  "energy_bill": "Write short messages for a test set. The messages are short messages from an energy customer saying which electricity tariff they are on.\n\nWrite 12 different messages for each of these labels:\n- standard: the ordinary standard variable tariff\n- economy: a cheaper off-peak or economy tariff\n- green: a renewable or green electricity tariff\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"economy\", \"green\", each mapping to an array of 12 strings.",
+  "event_tickets": "Write short messages for a test set. The messages are short messages from someone booking tickets for an attraction, saying who the booking is for.\n\nWrite 12 different messages for each of these labels:\n- family: a family outing\n- group: a club, society or group of friends or colleagues\n- school: a school trip with pupils and teachers\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"family\", \"group\", \"school\", each mapping to an array of 12 strings.",
+  "parcel_courier": "Write short messages for a test set. The messages are short messages from a customer booking a courier, saying how quickly the parcel must arrive.\n\nWrite 12 different messages for each of these labels:\n- standard: no hurry, the normal delivery is fine\n- next_day: it must arrive tomorrow\n- same_day: it must arrive today\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"next_day\", \"same_day\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "bike_hire": {
+   "casual": [
+    "Hi, I don't have any membership, I just pay per ride. Why was I charged for 45 minutes when I only rode 10?",
+    "I'm a casual user, no subscription. How do I add a promo code to my pay-as-you-go account?",
+    "Just using the bikes occasionally without a plan. Can you refund the unlock fee from yesterday?",
+    "No annual pass for me, just pay as you go. My card was charged twice for one trip.",
+    "I only ride when I need to, no membership. What's the per-minute rate after the first 30 minutes?",
+    "Casual rider here. The app says I owe £5 but I haven't used a bike this week.",
+    "I never signed up for a membership, just pay per trip. Can I get a receipt for my last ride?",
+    "Pay-as-you-go user question: do I get charged while the bike is paused?",
+    "I don't have a monthly or annual plan. Why is there a £2 charge on my account?",
+    "Just a casual hire, no subscription. The bike won't lock in properly and I'm still being charged.",
+    "I use the service sporadically without a membership. How do I delete my payment method?",
+    "No membership here, just single rides. Can you explain the surge pricing on my last trip?"
+   ],
+   "member": [
+    "I'm on the standard annual membership, not the student plan. Why did my renewal charge increase?",
+    "My full-price monthly subscription renewed yesterday. Can I switch to annual billing?",
+    "As a regular member paying the yearly fee, I expected unlimited 30-minute rides. Why was I charged extra?",
+    "I've had the standard membership for three years. My account says it's expired but I paid last month.",
+    "I pay for the full-price monthly member plan, not pay-as-you-go. Why is there a per-ride fee on my statement?",
+    "Annual member here (full price, not student). Can I transfer my membership to my partner?",
+    "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30.",
+    "I'm on the standard monthly member plan. The docking station won't release a bike, any ideas?",
+    "I renewed my standard annual pass but the app still shows my account as inactive.",
+    "As a regular member I get unlimited rides, but I've been locked out. What's wrong with my account?",
+    "My standard monthly membership fee was taken twice this month. Can you refund the duplicate?",
+    "I'm on the regular member subscription, not a student. How do I add my corporate bike benefit?"
+   ],
+   "student": [
+    "Hi, I'm a student at King's College and on the student plan. Why was I charged the full rate?",
+    "My student membership expired but I'm still enrolled at university. Can you renew it with my student ID?",
+    "I signed up with my .edu email for the student discount. The app says my plan isn't active.",
+    "As a student rider on the discounted plan, I thought rides were cheaper. Why the extra charge?",
+    "I'm a university student and paid for the student annual pass. My account shows no membership.",
+    "Student plan user here. I uploaded my student card but verification failed. What else do you need?",
+    "I'm on the student subscription, not the regular member plan. Can I pause it over summer break?",
+    "My student discount should give me 50% off, but I was charged the full rate.",
+    "I'm a student at Manchester Uni with the student membership. Why can't I unlock e-bikes?",
+    "I renewed my student plan last semester but it says expired. I'm still a full-time student.",
+    "Student account question: do I need to re-verify my status every year?",
+    "I'm on the student bike-hire scheme through my university. The promo code isn't working."
+   ]
+  },
+  "energy_bill": {
+   "standard": [
+    "I'm just on the standard variable tariff. Nothing special, honestly.",
+    "We're on the ordinary standard rate with you.",
+    "Just the default variable tariff here.",
+    "I'm on your standard tariff, the normal one we started with.",
+    "Nothing fancy. Just the bog-standard variable rate.",
+    "We haven't moved, still on the standard variable.",
+    "The plain standard tariff is what we're on.",
+    "I'm on the regular standard rate. No discounts or deals.",
+    "Standard variable is our tariff.",
+    "We're on the usual standard plan, the default one.",
+    "Just the standard variable tariff, that's all.",
+    "I'm on the ordinary standard variable rate."
+   ],
+   "economy": [
+    "We're on Economy 7, so we run the dishwasher overnight.",
+    "I'm on the Economy 10 tariff. We get cheap off-peak hours.",
+    "Off-peak economy tariff here. We use most power after midnight.",
+    "We have the Economy 7 deal for cheaper night rates.",
+    "I'm on the night-rate economy plan.",
+    "Economy tariff with off-peak pricing is what we're on.",
+    "We're on the cheap off-peak economy tariff.",
+    "I'm on Economy 10, so we get cheaper rates during the day too.",
+    "The off-peak economy tariff is ours. Mostly nighttime use.",
+    "We have the two-rate meter on an economy off-peak plan.",
+    "I'm on the economy night tariff. Electricity is cheaper after 10pm.",
+    "Cheap off-peak hours on the Economy 7 tariff."
+   ],
+   "green": [
+    "We're on your 100% renewable green tariff.",
+    "I'm on the green tariff. It's powered entirely by wind and solar.",
+    "100% green electricity from renewable sources is what we have.",
+    "We chose the renewable energy tariff.",
+    "I'm on the eco tariff with 100% clean power.",
+    "Green energy tariff here, all from renewables.",
+    "We're on the sustainable plan. All our electricity is renewable.",
+    "I'm on the 100% green deal.",
+    "The wind and solar green tariff is what we signed up for.",
+    "Eco-friendly renewable tariff here.",
+    "We're on the clean energy tariff, 100% renewable.",
+    "I'm on the green renewable tariff."
+   ]
+  },
+  "event_tickets": {
+   "family": [
+    "Hi, I'd like to book for my family. It's me, my husband and our two kids aged 6 and 9.",
+    "Booking for four of us: myself, my wife, and our son and daughter. We're coming on Saturday.",
+    "Can I get tickets for my parents, my sister and myself? That's three adults and one child.",
+    "We're a family of five – two adults and three children – looking for a Sunday afternoon slot.",
+    "Please reserve for me, my husband and our twins. They're 4 years old.",
+    "Hi, just booking for my household: my mum, dad, brother and me.",
+    "We'd like to bring the whole family – grandparents, parents and the grandkids.",
+    "Booking for my wife, our two teenagers and myself. Four tickets please.",
+    "It's just us three – me, my husband and our baby. Do you have a family ticket?",
+    "Can we book for my family of four? Two adults, one child and one senior (my mother-in-law).",
+    "Looking to book for my immediate family: myself, my spouse and our three children.",
+    "Hi, we're a family group – me, my wife and our daughter. Three of us total."
+   ],
+   "group": [
+    "Hello, I'm booking for our book club – 8 of us meeting on Friday evening.",
+    "Hi, can we get tickets for the chess society? There are 12 players coming.",
+    "Booking for a group of 10 colleagues from the marketing team. We're doing a work outing.",
+    "We're a group of six friends planning a day out together on Saturday.",
+    "Please reserve for the local photography society – about 15 members.",
+    "Hi, the hiking club needs tickets for 20 people next Tuesday.",
+    "I'd like to book for my work team – 8 of us from the sales department.",
+    "Can we arrange a group booking for the knitting circle? We're 9 regulars.",
+    "Booking for a stag do – 12 mates celebrating my friend's wedding.",
+    "Hello, the Rotary club is visiting – 25 members.",
+    "Hi, we're a group of 5 friends from university. Booking for Sunday.",
+    "Can I book for the office Christmas party? 30 colleagues from HR and finance."
+   ],
+   "school": [
+    "Hi, I'm booking for a school trip – Year 6 class, 28 pupils and 3 teachers.",
+    "Can we reserve tickets for 30 students from Oakwood Secondary and 4 staff members?",
+    "Booking for my form group: 25 Year 9 pupils plus 2 teachers accompanying us.",
+    "Hello, we're from St Mary's Primary – 20 Reception pupils with 2 teachers.",
+    "Hi, please book for a school visit: 40 Year 8 students and 5 teachers from Riverside Academy.",
+    "We're organising a trip for 22 pupils from the local high school, plus 3 teachers.",
+    "Booking for Class 4B – 26 pupils and their 2 class teachers.",
+    "Can I arrange tickets for 35 students from the sixth form and 4 accompanying staff?",
+    "Hi, school trip for 18 Year 5 pupils and 2 teachers from Greenfield School.",
+    "Please reserve for 50 pupils from the local primary school and 6 teachers.",
+    "Booking for a school excursion: 24 students from Year 10, 3 teachers.",
+    "Hello, we're teachers from Hillcrest School bringing 30 Year 7 pupils."
+   ]
+  },
+  "parcel_courier": {
+   "standard": [
+    "Standard delivery is fine, I'm not in any rush.",
+    "Whenever it arrives is okay, no hurry at all.",
+    "Just the normal shipping speed works for me. Take your time.",
+    "Regular post is fine, thanks.",
+    "It can get here whenever, I don't need it quickly.",
+    "No need to rush, the usual timeframe is perfect.",
+    "I'm happy with standard delivery, no rush.",
+    "Just go with the standard option, no rush needed.",
+    "Delivery within the normal window is fine by me.",
+    "Whenever you can deliver it is okay.",
+    "Standard service please, I'm in no hurry.",
+    "There's no urgency on this one, normal delivery is fine."
+   ],
+   "next_day": [
+    "It has to be here tomorrow. Can you guarantee that?",
+    "Please make sure it arrives tomorrow.",
+    "I need this delivered tomorrow, that's the deadline.",
+    "Next-day delivery is essential for this parcel.",
+    "Tomorrow is the only day that works for me.",
+    "Can you get it to me by end of day tomorrow?",
+    "Please arrange for it to arrive tomorrow.",
+    "It must reach me tomorrow, no later than that.",
+    "I'm expecting it tomorrow, please confirm next-day.",
+    "Please deliver it tomorrow, that's when I need it.",
+    "Make sure it gets here tomorrow, not any other day.",
+    "Please book next-day delivery, it must arrive tomorrow."
+   ],
+   "same_day": [
+    "I need this delivered today. It's urgent.",
+    "Please get it here today, no exceptions.",
+    "Same-day delivery is required for this one.",
+    "It has to arrive today, can you do that?",
+    "I need it in my hands before the day is out.",
+    "Today is the deadline, please deliver today.",
+    "Urgent: must be delivered today.",
+    "Can you make sure it arrives today?",
+    "I need this today, same day delivery please.",
+    "Please deliver this before midnight tonight.",
+    "It must get here today, that's critical.",
+    "Same day is the only option, please confirm."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-07",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them. Texts that name another plan to rule it out (e.g. 'full price, not student') still signal one label."
+ }
+}

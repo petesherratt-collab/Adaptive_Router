@@ -1,0 +1,197 @@
+{
+ "status": "COMPLETED",
+ "label": "long_stream_v2",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 187,
+   "unanswered": 0,
+   "median_ms": 1791.8223840000564,
+   "p90_ms": 2725.3333938000083,
+   "last_five_median_ms": 1620.167224500051
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 190,
+   "unanswered": 0,
+   "median_ms": 956.7686915000309,
+   "p90_ms": 2653.3952904000103,
+   "last_five_median_ms": 859.194269999989
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.5339640245838121,
+  "time_ratio_interval_95": [
+   0.42497036805027144,
+   0.6929743581299138
+  ],
+  "correctness_difference": 0.014999999999999902,
+  "correctness_interval_95": [
+   -0.025000000000000022,
+   0.05999999999999994
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 3,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 13,
+    "correct": 7
+   },
+   "unflagged": {
+    "jobs": 187,
+    "correct": 183
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "bike_hire": 18,
+   "energy_bill": 17,
+   "event_tickets": 12,
+   "parcel_courier": 14
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "event_tickets": 12,
+  "parcel_courier": 14,
+  "energy_bill": 17,
+  "bike_hire": 18
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 61,
+   "correct": 55,
+   "median_ms": 2255.79517999995
+  },
+  "program": {
+   "jobs": 139,
+   "correct": 135,
+   "median_ms": 868.4513999999126
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 4
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 868.4513999999126,
+  "R": 1780.1017400000774
+ },
+ "per_shape": {
+  "bike_hire": {
+   "P": {
+    "correct": 43,
+    "median_ms": 1075.2479684999798
+   },
+   "R": {
+    "correct": 45,
+    "median_ms": 1735.9599069999376
+   }
+  },
+  "energy_bill": {
+   "R": {
+    "correct": 49,
+    "median_ms": 1997.5817385000028
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 902.1009814999843
+   }
+  },
+  "event_tickets": {
+   "P": {
+    "correct": 47,
+    "median_ms": 880.9488559999181
+   },
+   "R": {
+    "correct": 43,
+    "median_ms": 2247.8423554999836
+   }
+  },
+  "parcel_courier": {
+   "P": {
+    "correct": 50,
+    "median_ms": 942.5289290000478
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1248.4572049999656
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1488,
+   "prompt_tokens": 441295,
+   "completion_tokens": 468494
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 428886,
+   "completion_tokens": 590830
+  }
+ },
+ "time_criterion_met": true,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}

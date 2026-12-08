@@ -9,12 +9,12 @@
     ],
     "synthesis_model": "openai/gpt-6-luna",
     "answer_max_tokens": 4096,
-    "synthesis_max_tokens": 1024,
+    "synthesis_max_tokens": 16000,
     "agreement_quorum": 2,
     "min_gate_examples": 8,
     "max_synthesis_attempts": 2,
     "sandbox_timeout_seconds": 2.0,
-    "audit_sample_rate": 0.1,
+    "audit_sample_rate": 0.25,
     "audit_salt": "adaptive-router-fast-path-v1",
     "probe_enabled": true,
     "probe_model": "google/gemini-3.8-flash",
@@ -27,7 +27,7 @@
     "planner_max_tokens": 8192,
     "plan_examples": 2,
     "max_plan_attempts": 2,
-    "plan_audit_rate": 0.1,
+    "plan_audit_rate": 0.25,
     "plan_retries": 1,
     "refine_after_jobs": 4,
     "max_refinements": 1,
@@ -42,6 +42,7 @@
     "uncertainty_gate": true,
     "batch_readings": false,
     "adaptive_width": false,
-    "probation_jobs": 10
+    "probation_jobs": 10,
+    "remote_error_patience": 3
   }
 }

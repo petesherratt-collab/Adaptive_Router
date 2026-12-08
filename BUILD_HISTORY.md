@@ -4957,3 +4957,137 @@ Test: a planted function, right on inputs 1 to 3, wrong from 4.
 **change-signals**, which uses this path daily, had 21 agreed examples and **no
 promoted function** when this was written. The change is recorded there as Amendment 3
 and applies from when it reaches this repository's `main`.
+
+---
+
+## 2026-12-06 — Synthesis faults found on the real task, and fixed
+
+change-signals' step A ("is this change cosmetic?") had **no code** after two weeks of
+daily use (58 changes). Its record showed why:
+
+- 52 synthesis attempts were made.
+- 51 failed with `OPENROUTER_RESPONSE_INVALID`.
+- The one that returned code was cut off mid-line.
+
+There were two faults:
+
+1. **`synthesis_max_tokens` was 1,024.** The writer model (`openai/gpt-6-luna`) reasons
+   before it answers, and that used up the limit. It is now **16,000**, the same lesson
+   as the prose writer's limit on 2026-11-19.
+2. **Provider errors never count as attempts, by design, so a repeating fault was
+   retried on every request.** Now, after `remote_error_patience` (3) errors in a row,
+   synthesis waits until `min_gate_examples` new examples have arrived since the last
+   attempt. Attempts also record how many examples they saw.
+
+The writer also ended one reply with a maths-style answer marker (`\boxed{x}`) after
+the code. A trailing marker of that kind is now removed before the static check.
+
+**Live check on the real examples** (one call, about 2p, on a copy of the record): with
+the new limit the writer returned complete code, 85 lines. With the marker removed, it
+**reproduced 29 of the 49 agreed answers**. Answering "true" every time would get 25.
+The gate rejected it, correctly.
+
+Reading: the faults blocked step A from ever reaching the gate. With them fixed, the
+evidence so far says that the cosmetic-or-not judgement is one the models can agree on
+but the writer cannot turn into rules. Recorded in change-signals as Amendment 4,
+before the 2027-01-05 read. Tests: 696 pass.
+
+## 2026-12-06 — Empty replies named; models probed in their roles
+
+Both safeguards come from the owner's pressure-test-loop project ("probe before seating";
+"an empty reply is a hard error naming the cause").
+
+**Empty replies.** `remote.py` returns a well-formed reply with empty content as
+`OPENROUTER_EMPTY_CONTENT`, no longer the generic `OPENROUTER_RESPONSE_INVALID`. It
+carries:
+
+- the finish reason;
+- the completion and reasoning token counts;
+- an `error_detail` saying what to change.
+
+It is not retried. Synthesis attempts keep the detail.
+
+**Probing.** `probe_models.py` makes one realistic call per role (race answers, code
+writer, edge-case probes) at that role's token limit. It reports content,
+reasoning tokens and time.
+
+| Role | Result at current limits |
+|---|---|
+| All roles | OK |
+| Code writer | 1,863 of 2,288 tokens were reasoning on a simple task |
+
+The same writer call at the old 1,024 limit failed with "empty reply: 1024 of 1024
+completion tokens were reasoning, finish_reason length; … raise it or use a
+non-reasoning model". That is exactly the fault that stopped change-signals' step A.
+
+---
+
+## 2026-12-07 — Bench V8 frozen (before its prose)
+
+`fast_path_planned_bench_v8.py` has four new calculation-heavy shapes, none used before:
+`bike_hire`, `energy_bill`, `event_tickets` and `parcel_courier`. They are built
+for a prospective long back-to-back stream, with 50 jobs per shape.
+
+The rules that have caught models before are all present: started blocks, caps, halves
+rounded up, VAT on a rounded subtotal, a meter rollover, a conditional discount, and an
+unavailable case. All 25 hand-worked cases pass.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v8.py` | `c1b91ac48f40a1339eae175087e9b2eea4be3cb1c6ee91318fb3f81ec9600062` |
+| `make_bench_v8_prose.py` | `f49fcb1d0c9d395328515ca084b62d5fdf90101f9af8cd8b3826af40ba018e04` |
+
+## 2026-12-07 — V8 prose hand checked; long stream V2 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_LONG_STREAM_V2_PLAN.md`.
+- **Credit at the freeze:** $20.77.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v8.py` | `c1b91ac48f40a1339eae175087e9b2eea4be3cb1c6ee91318fb3f81ec9600062` |
+| `fast_path_planned_bench_v8_prose.json` | `b51eda93fa4ded084513ce0d2cf8c4812f79343bea1935f930bae24ea9542b28` |
+| `write_once.py` | `bfff1b9582fc3cc3cff8813ec497d18e6f9cde4e6c1373a911a64e177b0ad35a` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `bf4e4d4c30934d7f2996c56ab483bcee41f46f6fd7a0b378f328bbd456e01324` |
+| `FAST_PATH_LONG_STREAM_V2_PLAN.md` | `c491d93abbe69d53fe0d8a1fcc23e2d0accdd302801da150dbea350ec9dfcc2b` |
+
+## 2026-12-07 — Long stream V2 (prospective): NOT SUPPORTED
+
+P against R over 200 unseen jobs: time **0.53 (0.42 to 0.69)**, correctness **+1.5
+(−2.5 to +6.0)**. Speed met; the accuracy bound did not. The adopted `bike_hire`
+program applied the day's cap ride by ride and counted rides after the cap as free. It
+served 4 wrong answers after probation, which had seen no capped casual day. Program
+answers 135/139 right. Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_LONG_STREAM_V2_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_long_stream_v2.jsonl` | `099f60a03db385340a6ee0ba38dc4da54439869752e72f74fb9c75cdf1a0985e` |
+| `fast_path_long_stream_v2_analysis.json` | `6f7c4a957cea5a73bcc12f00632fabeb06f368e311fb5128dee8d9a89c59cf1a` |
+
+## 2026-12-07 — Steady audits after probation, and caught cases kept
+
+The response to long stream V2's wrong `bike_hire` program. A steady sample of a
+program's answers keeps being re-checked after probation. This does not rely on
+predicting which rare case a program will get wrong, as targeted probes would.
+
+- **Rate raised from 10% to 25%** (`plan_audit_rate`, and `audit_sample_rate` on the
+  single-step path). Each wrong answer is checked with chance rate × (share of audits
+  the race settles, about 0.7 so far). So a program that is wrong on some case serves
+  on average about 1 / (0.25 × 0.7) ≈ 6 wrong answers before it is dropped, against
+  about 14 at 10%. This holds however rare the case is. Audits run in the background:
+  they add calls, not answer time.
+- **Caught cases are kept (write-once path).** Before, a dropped program's rewrite was
+  checked only against the first 2 examples, so the same bug could be adopted again.
+  Now each audit-caught case is kept as a counterexample that every later program must
+  reproduce. The single-step path already did this: its audits add agreed answers as
+  examples, and the function is re-gated on all of them.
+- Tests: `test_steady_audit_catches_a_bug_after_probation_and_bars_its_repeat`. Without
+  the change it fails: the buggy program is re-adopted on every rewrite. 712 tests pass.
+- Not yet tested on a run. `max_plan_attempts` is 2, so a shape whose rewrite also
+  fails stays on the race, which is slower but right.

@@ -126,3 +126,37 @@ class SingleStepProbationTests(FastPathTestCase):
         wrong = [n for n, r in enumerate(results, start=1) if r["value"] != n * 2]
         self.assertGreaterEqual(len(wrong), 4)
         self.assertEqual(record["demotions"], [])
+
+
+class SynthesisBackoffTests(FastPathTestCase):
+    def synthesis_calls(self, patience, requests=15):
+        from tests.test_fast_path import double
+        remote = FakeRemote({"a": double, "b": double}, sources=[])  # every synthesis call fails
+        router = self.build(remote, remote_error_patience=patience)
+        for n in range(1, requests + 1):
+            router.handle(request([n]))
+            router.drain()
+        router.close()
+        return sum(prompt.startswith("Write a Python function") for _, prompt in remote.calls)
+
+    def test_repeated_provider_errors_back_off(self):
+        # min_gate_examples is 3: synthesis may start from the 3rd request
+        unlimited = self.synthesis_calls(patience=10**6)
+        limited = self.synthesis_calls(patience=3)
+        self.assertEqual(unlimited, 13)        # one failed call per request from the 3rd on
+        self.assertLess(limited, unlimited)
+        self.assertEqual(limited, 3 + 3)  # requests 3, 4, 5 in a row; then 8, 11, 14 (3 new examples each)
+
+
+class BoxedMarkerTests(FastPathTestCase):
+    def test_trailing_boxed_marker_is_removed_before_the_check(self):
+        from tests.test_fast_path import double
+        remote = FakeRemote({"a": double, "b": double}, sources=["def solve(n):\n    return n * 2\\boxed{x}"])
+        router = self.build(remote)
+        for n in range(1, 6):
+            router.handle(request([n]))
+            router.drain()
+        record = router.store.get(fast_path.FastPathRequest.from_mapping(request([1])).shape)
+        router.close()
+        self.assertIsNotNone(record["function"])
+        self.assertNotIn("boxed", record["function"]["source"])

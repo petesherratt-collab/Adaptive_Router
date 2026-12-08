@@ -796,8 +796,23 @@ class FastPathRouter:
                     and last.get("rejected_source")
                 ):
                     repair = last["rejected_source"]
+            # Provider errors do not use up attempts, but a fault that repeats on every call
+            # (as when replies were cut off by too small a token limit) must not be retried on
+            # every request: after ``remote_error_patience`` errors in a row, wait until a full
+            # gate's worth of new examples has arrived since the last attempt.
+            streak = 0
+            for past in reversed(record["synthesis_attempts"]):
+                if past["outcome"] != "REMOTE_ERROR":
+                    break
+                streak += 1
+            backing_off = (
+                streak >= self.settings.get("remote_error_patience", 3)
+                and len(record["examples"]) - record["synthesis_attempts"][-1].get("examples", 0)
+                < self.settings["min_gate_examples"]
+            )
             if (
                 not self.settings.get("synthesis_enabled", True)
+                or backing_off
                 or record["function"] is not None
                 or shape in self._synthesising
                 or not (enough or early_probe)
@@ -932,9 +947,13 @@ class FastPathRouter:
         except Exception as exc:
             result = remote.RemoteResult(False, error=type(exc).__name__)
         attempt = {"model": model, "outcome": "REMOTE_ERROR", "error": result.error}
+        if getattr(result, "error_detail", None):
+            attempt["error_detail"] = result.error_detail
         source = None
         if result.success:
-            source = _unfence(result.text) + "\n"
+            # Some writers end their reply with a maths-style answer marker ("\\boxed{x}") after
+            # the code; it is not code, so it is removed before the static check.
+            source = re.sub(r"\\boxed\{[^}]*\}\s*$", "", _unfence(result.text)) + "\n"
         with self.store.lock():
             record = self.store.get(shape)
             if source is not None:
@@ -964,6 +983,7 @@ class FastPathRouter:
                         "gate": detail,
                     }
             attempt["ms"] = (time.perf_counter() - started) * 1000
+            attempt["examples"] = len(record["examples"])
             record["synthesis_attempts"].append(attempt)
             self.store.save(shape)
         return attempt

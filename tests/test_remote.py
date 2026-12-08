@@ -266,3 +266,24 @@ class RemoteGenerationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmptyContentTests(unittest.TestCase):
+    def test_empty_reply_is_named_with_its_token_counts(self):
+        body = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}],
+                "usage": {"completion_tokens": 1024, "completion_tokens_details": {"reasoning_tokens": 1024}}}
+        session = Session([Response(body=body), Response()])
+        result = generate("prompt", dict(CONFIG, max_tokens=1024), "secret", session,
+                          sleep_fn=lambda delay: self.fail("unexpected sleep"))
+        self.assertFalse(result.success)
+        self.assertEqual(result.error, "OPENROUTER_EMPTY_CONTENT")
+        self.assertEqual((result.reasoning_tokens, result.completion_tokens, result.finish_reason), (1024, 1024, "length"))
+        self.assertIn("1024 of 1024 completion tokens were reasoning", result.error_detail)
+        self.assertIn("raise it or use a non-reasoning model", result.error_detail)
+        self.assertEqual(session.calls, 1)  # not retried
+
+    def test_empty_reply_without_usage_is_still_named(self):
+        body = {"choices": [{"message": {"content": None}, "finish_reason": "stop"}]}
+        result = generate("prompt", CONFIG, "secret", Session([Response(body=body)]), sleep_fn=lambda d: None)
+        self.assertEqual(result.error, "OPENROUTER_EMPTY_CONTENT")
+        self.assertNotIn("raise it", result.error_detail)
