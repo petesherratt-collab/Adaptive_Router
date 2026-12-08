@@ -150,7 +150,8 @@ class RuleProbeTests(unittest.TestCase):
         check = summary["rule_checks"][0]
         self.assertEqual((check["sha256"], check["second_won"], check["failed"]),
                          (first["sha256"], 2, 2))
-        self.assertEqual(summary["demotions"][0], {"sha256": first["sha256"], "reason": "RULE_PROBE"})
+        self.assertEqual({k: v for k, v in summary["demotions"][0].items() if k != "at"},
+                         {"sha256": first["sha256"], "reason": "RULE_PROBE"})
         self.assertEqual(second["outcome"], "ADOPTED")
         self.assertEqual(second["rule_probes"]["known"], 2)  # the rewrite met the kept cases first
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
@@ -166,7 +167,8 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(first["adopted_program"]["code"], SHARED_MISTAKE["code"])
         self.assertEqual(first["adopted_program"]["readings"], READING)  # the model's readings kept
         self.assertEqual(first["planted"]["trial_passed"], 2)  # sale-day examples cannot show it
-        self.assertEqual(summary["demotions"][0], {"sha256": first["sha256"], "reason": "RULE_PROBE"})
+        self.assertEqual({k: v for k, v in summary["demotions"][0].items() if k != "at"},
+                         {"sha256": first["sha256"], "reason": "RULE_PROBE"})
         self.assertNotIn("planted", second)  # the rewrite is the model's own
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
 
@@ -209,6 +211,72 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(summary["abandoned"], "during_adjudication")
         self.assertEqual(summary["adjudicated"], 1)
         self.assertEqual(len(summary["rule_cases"]), 1)  # the case already decided is kept
+
+    def test_on_a_rule_probe_drop_the_second_program_is_adopted_at_once(self):
+        fake = Fake([SHARED_MISTAKE])  # no rewrite is available from the writer
+        summary, _ = self.run_jobs(fake, rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                                   adopt_second_on_drop=True)
+        first, second = summary["attempts"][:2]
+        self.assertEqual(first["outcome"], "ADOPTED")
+        self.assertEqual(summary["demotions"][0]["reason"], "RULE_PROBE")
+        self.assertEqual((second["outcome"], second["source"], second["replaces"]),
+                         ("ADOPTED", "second_program", first["sha256"]))
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])  # the second program serves
+        self.assertEqual(second["rule_probes"]["known"], 2)  # it met the decided cases first
+        self.assertIn("recorded", second["times"])
+
+    def test_on_an_audit_drop_the_second_program_is_adopted_if_it_gives_the_audit_answer(self):
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        # the judges back the program, so only an audit can drop it
+        fake = RightRace([SHARED_MISTAKE], adjudicators_right=False)
+        router = self.build(fake, rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                            adopt_second_on_drop=True, probation_jobs=10)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        router.handle(request(4, note="an ordinary day"))  # the shared mistake shows here
+        router.drain()
+        summary = router.summary(next(iter(router._records)))
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        second = [a for a in summary["attempts"] if a.get("source") == "second_program"][0]
+        self.assertEqual(second["outcome"], "ADOPTED")
+        self.assertEqual(second["trial"]["examples"], 3)  # the examples plus the audited job
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
+    def test_without_the_setting_no_second_program_is_adopted(self):
+        summary, _ = self.run_jobs(Fake([SHARED_MISTAKE]), rule_probes=20, rule_adjudications=2,
+                                   rule_probes_after=True)
+        self.assertFalse(any(a.get("source") == "second_program" for a in summary["attempts"]))
+
+    def test_a_second_program_that_fails_the_known_cases_is_not_adopted(self):
+        class WrongSecond(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second":
+                    wrong = {"readings": READING, "code": "def solve(inputs, readings):\n    return 0\n"}
+                    return RemoteResult(True, text=json.dumps(wrong), model="second")
+                return super().__call__(prompt, config, api_key)
+        summary, _ = self.run_jobs(WrongSecond([SHARED_MISTAKE]), rule_probes=20, rule_adjudications=2,
+                                   rule_probes_after=True, adopt_second_on_drop=True)
+        seconds = [a for a in summary["attempts"] if a.get("source") == "second_program"]
+        self.assertTrue(all(a["outcome"] == "REJECTED" for a in seconds))
+        self.assertNotEqual((summary["program"] or {}).get("code"), "def solve(inputs, readings):\n    return 0\n")
+
+    def test_an_attempt_adopted_after_another_program_serves_is_not_needed(self):
+        router = self.build(Fake([RIGHT]))
+        router._records["t"] = {"program": {"sha256": "x"}, "attempts": [], "rule_cases": []}
+        router._save = lambda template: None
+        router._record_attempt("t", {"outcome": "ADOPTED", "program": {"sha256": "y"}})
+        self.assertEqual(router._records["t"]["attempts"][0]["outcome"], "NOT_NEEDED")
+        self.assertEqual(router._records["t"]["program"]["sha256"], "x")
 
     def test_after_adoption_no_second_program_leaves_the_program_serving(self):
         class NoSecond(Fake):

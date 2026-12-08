@@ -224,6 +224,7 @@ def run_shape(shape, instances, golds, remote_config, settings, remote_fn, api_k
         order = list(arms)
         order_rng.shuffle(order)
         for position, arm in enumerate(order):
+            started_at = round(time.time(), 3)
             started = time.perf_counter()
             error, model, route, steps = None, None, None, None
             reading_correct = None
@@ -278,7 +279,7 @@ def run_shape(shape, instances, golds, remote_config, settings, remote_fn, api_k
                 "correct": answered and same(value, expected),
                 "value": value if answered else None, "steps": steps,
                 "reading_correct": reading_correct, "uncertain": uncertain,
-                "program_correct": program_correct,
+                "program_correct": program_correct, "started_at": started_at,
             })
     template = planner.template_key(shape["description"], instances[0][0])
     planning.close()

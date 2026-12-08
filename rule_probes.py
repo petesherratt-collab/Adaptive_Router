@@ -286,11 +286,13 @@ def _pick(disagreements, limit):
     return chosen
 
 
-def check(writer, description, inputs, program, known_cases=(), known_only=False, serving=None):
+def check(writer, description, inputs, program, known_cases=(), known_only=False, serving=None,
+          on_second=None):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
     cases that reject it) and ``rule_cases`` (cases decided against it). ``serving``,
     if given, is asked before the second program is written and before each judged
-    case; once it is false the check stops (``abandoned``)."""
+    case; once it is false the check stops (``abandoned``). ``on_second``, if given, is
+    called with the second program as soon as it is written."""
     settings = writer.settings
     timeout = settings["sandbox_timeout_seconds"]
     summary = {"known": 0, "generated": 0, "compared": 0, "disagreements": 0, "adjudicated": 0,
@@ -327,6 +329,8 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
         return summary
     summary["second_sha256"] = second["sha256"]
     summary["second_code"] = second["code"]
+    if on_second is not None:
+        on_second(second)
     seed = int(hashlib.sha256(program["sha256"].encode()).hexdigest()[:8], 16)
     generated = generated_inputs(description, inputs, labels, settings["rule_probes"], seed)
     cases = [(g, l) for g in generated for l in _label_sets(labels)]
