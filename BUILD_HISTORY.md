@@ -5726,3 +5726,12 @@ V20 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are u
 | `config_fast_path.json` | `53aae83bff6ff5df67f71d151932091293e0734bf8fbb82723e7bb4e5af6ba68` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V11_PLAN.md` | `a99c940064059d418892cd483b3f9119ed39b28c8bd8022e181bfdf1079338cc` |
+
+## 2026-12-10 — Rule probes V11 (second-program adoption, timing logs): recovery WORKED; checks FAILED on one shape
+
+Replacements were the rule check's second programs, adopted 3 to 9 s after each drop and serving 4 to 8 jobs after the wrong answer (V10: 14 to 24); all right on gold. `oven_cleaning`'s planted program served 4 wrong answers: the audit takes 5 to 10 s to drop a program, and it was adopted late into a dense run of fault jobs. Timing: writing 3 to 6 s, trial and probes 20 to 38 s. A `NOT_NEEDED` rewrite still starts a rule check (stops at once; to fix). P/R time 0.90, correctness −4.5 (planted answers). See `FAST_PATH_RULE_PROBES_V11_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v11.jsonl` | `593743afa15895a9748192eb3e6160fb527bce3ecb19849c6168b063803faf0a` |
+| `fast_path_rule_probes_v11_analysis.json` | `432055dbfaa83142f5ab2d35321713ded7dcc7640c45e4c1cc5c85b85a83b351` |

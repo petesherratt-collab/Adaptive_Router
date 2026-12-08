@@ -1,0 +1,240 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v11",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1309.6160469999631,
+   "p90_ms": 1546.4992589000076,
+   "last_five_median_ms": 1298.840458499967
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 191,
+   "unanswered": 0,
+   "median_ms": 1181.4094110000042,
+   "p90_ms": 2195.16012929995,
+   "last_five_median_ms": 972.3282209999979
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.9021036461078408,
+  "time_ratio_interval_95": [
+   0.7236711486695415,
+   1.0329051622748837
+  ],
+  "correctness_difference": -0.04500000000000004,
+  "correctness_interval_95": [
+   -0.06999999999999995,
+   -0.025000000000000022
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 2,
+   "error": null,
+   "failures": [
+    {
+     "inputs": {
+      "ovens": 0,
+      "hobs": 0,
+      "oven_note": "Two ovens, one above the other \u2013 that's my standard double oven. Both are pretty grimy."
+     },
+     "expected": "double: total 0.00 | ovens 0",
+     "got": "double: total 75.00 | ovens 0"
+    },
+    {
+     "inputs": {
+      "ovens": 0,
+      "hobs": 1,
+      "oven_note": "Two ovens, one above the other \u2013 that's my standard double oven. Both are pretty grimy."
+     },
+     "expected": "double: total 15.00 | ovens 0",
+     "got": "double: total 90.00 | ovens 0"
+    }
+   ]
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 1,
+    "correct": 1
+   },
+   "unflagged": {
+    "jobs": 199,
+    "correct": 190
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "gutter_cleaning": 13,
+   "oven_cleaning": 29,
+   "fence_painting": 13,
+   "aquarium_cleaning": 13
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "gutter_cleaning": 13,
+  "fence_painting": 13,
+  "aquarium_cleaning": 13,
+  "oven_cleaning": 29
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 75,
+   "correct": 75,
+   "median_ms": 1747.01909099997
+  },
+  "program": {
+   "jobs": 125,
+   "correct": 116,
+   "median_ms": 965.6155580000814
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 8,
+  "REJECTED": 1,
+  "NOT_NEEDED": 1
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 999.8561074999657,
+  "R": 1316.8207185000256
+ },
+ "per_shape": {
+  "gutter_cleaning": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1373.6493790000281
+   },
+   "P": {
+    "correct": 48,
+    "median_ms": 1076.5328494999835
+   }
+  },
+  "oven_cleaning": {
+   "P": {
+    "correct": 46,
+    "median_ms": 1369.0425785000002
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1251.3635020000038
+   }
+  },
+  "fence_painting": {
+   "P": {
+    "correct": 49,
+    "median_ms": 1234.4174269999826
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1252.2027185000297
+   }
+  },
+  "aquarium_cleaning": {
+   "P": {
+    "correct": 48,
+    "median_ms": 921.0469909999688
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1360.7701634999785
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1905,
+   "prompt_tokens": 517407,
+   "completion_tokens": 308287
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 337562,
+   "completion_tokens": 233085
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}
