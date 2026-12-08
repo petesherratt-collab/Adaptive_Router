@@ -5279,3 +5279,25 @@ before this freeze from 1 and 2 of 50). Hand-worked tests pass.
 |---|---|
 | `fast_path_planned_bench_v12.py` | `a860228b587b41010daa8ef5170cf1c4bd72369d1445d21126f5b7de36281be6` |
 | `make_bench_v12_prose.py` | `deb568763c0ab43b12080c9ea6c89e4defa448e9deac753d20e8a83a8920e44c` |
+
+## 2026-12-10 — V12 prose hand checked; rule probes V3 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V3_PLAN.md`. V2's command and primary rule with
+  `audit_reading_check=true`, on new shapes. Generated strings now come from the values
+  the task lists.
+- **Credit at the freeze:** $11.49.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v12.py` | `a860228b587b41010daa8ef5170cf1c4bd72369d1445d21126f5b7de36281be6` |
+| `fast_path_planned_bench_v12_prose.json` | `595ac2fad94be0d0d8c56aa36c182128d0120af7a7c8c8633b8fcf4c1ef75d91` |
+| `write_once.py` | `2636471c8d59b69af38baa7c784aa4853ec477770064c8c370ed5533a4c8c27e` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `FAST_PATH_RULE_PROBES_V3_PLAN.md` | `6d82230cc010ea24bc3bd2928f9746e4a4a54bf7c6a9267aee4784b17ee9fb6e` |
