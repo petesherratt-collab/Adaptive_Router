@@ -553,6 +553,7 @@ class WriteOnceRouter:
         self._attempt(request, candidate, examples)
 
     def _attempt(self, request, candidate, examples):
+        check = False
         try:
             if candidate is not None:
                 attempt = self._judge_candidate(candidate, examples)
@@ -562,13 +563,17 @@ class WriteOnceRouter:
                 attempt = self._write(request.description, examples, rule_cases)
                 attempt = self._plant(request, attempt, examples)
             self._record_attempt(request.template, attempt)
-            if (attempt["outcome"] == "ADOPTED" and self.settings.get("rule_probes", 0)
-                    and self.settings.get("rule_probes_after", False)):
-                # already off the answer path: the program serves while this runs
-                self._rule_check(request, attempt["program"], examples[0]["inputs"])
+            check = (attempt["outcome"] == "ADOPTED" and self.settings.get("rule_probes", 0)
+                     and self.settings.get("rule_probes_after", False))
         finally:
             with self._lock:
                 self._busy.pop(request.template, None)
+        if check:
+            # already off the answer path: the program serves while this runs. It runs
+            # after the busy flag is cleared, so if an audit drops the program meanwhile,
+            # a rewrite can start at once (rule probes V9: the rewrite waited for the
+            # dropped program's check and served almost nothing).
+            self._rule_check(request, attempt["program"], examples[0]["inputs"])
 
     def _plant(self, request, attempt, examples):
         """Test only (``plant_faults``, keyed by task description): the first program
@@ -612,8 +617,15 @@ class WriteOnceRouter:
         decided disagreement the program is dropped, as on an audit mismatch, and the
         case is kept so no rewrite repeats it. If no second program could be written,
         the check could not run: the program keeps serving, and the check is logged as
-        not run (rule probes V5 dropped a right program that way)."""
-        summary = rule_probes.check(self, request.description, inputs, program)
+        not run (rule probes V5 dropped a right program that way). If the program stops
+        serving (an audit dropped it) the check stops at its next step, logged as
+        ``abandoned``; cases already decided are still kept."""
+        def serving():
+            with self._lock:
+                current = self._records[request.template]["program"]
+            return current is not None and current["sha256"] == program["sha256"]
+
+        summary = rule_probes.check(self, request.description, inputs, program, serving=serving)
         unchecked = summary.get("error") == "NO_SECOND_PROGRAM"
         if unchecked:
             summary = {**summary, "failed": 0, "not_run": True}

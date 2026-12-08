@@ -286,9 +286,11 @@ def _pick(disagreements, limit):
     return chosen
 
 
-def check(writer, description, inputs, program, known_cases=(), known_only=False):
+def check(writer, description, inputs, program, known_cases=(), known_only=False, serving=None):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
-    cases that reject it) and ``rule_cases`` (cases decided against it)."""
+    cases that reject it) and ``rule_cases`` (cases decided against it). ``serving``,
+    if given, is asked before the second program is written and before each judged
+    case; once it is false the check stops (``abandoned``)."""
     settings = writer.settings
     timeout = settings["sandbox_timeout_seconds"]
     summary = {"known": 0, "generated": 0, "compared": 0, "disagreements": 0, "adjudicated": 0,
@@ -305,6 +307,9 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
     labels = prose_labels(program)
     if labels is None:
         summary["error"] = "LIST_READINGS"
+        return summary
+    if serving is not None and not serving():
+        summary["abandoned"] = "before_second_program"
         return summary
     second, outcomes = None, []
     for _ in range(settings.get("rule_second_attempts", 3)):
@@ -337,6 +342,10 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
     summary["disagreements"] = len(disagreements)
     summary["disagreement_kinds"] = len({_kind(c) for c in disagreements})
     for case in _pick(disagreements, settings.get("rule_adjudications", 3)):
+        if serving is not None and not serving():
+            # the program was dropped meanwhile (after adoption): judging more is wasted
+            summary["abandoned"] = "during_adjudication"
+            break
         verdict, votes = adjudicate(writer.router, description, case)
         summary["adjudicated"] += 1
         summary[{"program": "program_won", "second": "second_won", "undecided": "undecided"}[verdict]] += 1

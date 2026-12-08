@@ -175,6 +175,41 @@ class RuleProbeTests(unittest.TestCase):
         self.assertNotIn("planted", summary["attempts"][0])
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
 
+    def test_the_after_adoption_check_does_not_hold_the_busy_flag(self):
+        seen = []
+
+        class Watching(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second":
+                    seen.append(dict(self.router._busy))  # while the check runs
+                return super().__call__(prompt, config, api_key)
+        fake = Watching([RIGHT])
+        router = self.build(fake, rule_probes=20, rule_adjudications=2, rule_probes_after=True)
+        fake.router = router
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        self.assertEqual(seen, [{}])  # a rewrite could start if an audit dropped the program
+
+    def test_a_check_stops_once_its_program_is_not_serving(self):
+        fake = Fake([])
+        router = self.build(fake, rule_probes=20, rule_adjudications=2)
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 2, "note": "x"}, SHARED_MISTAKE,
+                                    serving=lambda: False)
+        self.assertEqual(summary["abandoned"], "before_second_program")
+        self.assertFalse(any(c.startswith("Write a program") for c in fake.calls))  # no second program
+        self.assertEqual((summary["adjudicated"], summary["failed"]), (0, 0))
+
+    def test_a_check_stops_judging_when_its_program_is_dropped_midway(self):
+        answers = iter([True, True])  # serving before the second program and the first case only
+        fake = Fake([])
+        router = self.build(fake, rule_probes=20, rule_adjudications=4)
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 2, "note": "x"}, {**SHARED_MISTAKE, "sha256": "s"},
+                                    serving=lambda: next(answers, False))
+        self.assertEqual(summary["abandoned"], "during_adjudication")
+        self.assertEqual(summary["adjudicated"], 1)
+        self.assertEqual(len(summary["rule_cases"]), 1)  # the case already decided is kept
+
     def test_after_adoption_no_second_program_leaves_the_program_serving(self):
         class NoSecond(Fake):
             def __call__(self, prompt, config, api_key):
