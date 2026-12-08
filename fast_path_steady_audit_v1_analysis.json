@@ -1,0 +1,197 @@
+{
+ "status": "COMPLETED",
+ "label": "steady_audit_v1",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 194,
+   "unanswered": 0,
+   "median_ms": 1770.1626119999219,
+   "p90_ms": 2409.5579027999856,
+   "last_five_median_ms": 2044.9323034999907
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 196,
+   "unanswered": 0,
+   "median_ms": 945.6050844999595,
+   "p90_ms": 2474.2678030000093,
+   "last_five_median_ms": 991.5984710000885
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.534191083965794,
+  "time_ratio_interval_95": [
+   0.47696123700956927,
+   0.5890186520506655
+  ],
+  "correctness_difference": 0.010000000000000009,
+  "correctness_interval_95": [
+   -0.030000000000000027,
+   0.06000000000000005
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 2,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 4,
+    "correct": 3
+   },
+   "unflagged": {
+    "jobs": 196,
+    "correct": 193
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "taxi_fare": 13,
+   "shift_pay": 12,
+   "phone_bill": 10,
+   "laundry_order": 14
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "phone_bill": 10,
+  "shift_pay": 12,
+  "taxi_fare": 13,
+  "laundry_order": 14
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 49,
+   "correct": 48,
+   "median_ms": 2327.5159510000094
+  },
+  "program": {
+   "jobs": 151,
+   "correct": 148,
+   "median_ms": 889.2747900000586
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 4
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1775.533037999935,
+  "P": 889.2747900000586
+ },
+ "per_shape": {
+  "taxi_fare": {
+   "P": {
+    "correct": 46,
+    "median_ms": 1093.8785625000378
+   },
+   "R": {
+    "correct": 48,
+    "median_ms": 1691.0916374999942
+   }
+  },
+  "shift_pay": {
+   "P": {
+    "correct": 50,
+    "median_ms": 870.1696864999917
+   },
+   "R": {
+    "correct": 46,
+    "median_ms": 1901.4920210000241
+   }
+  },
+  "phone_bill": {
+   "P": {
+    "correct": 50,
+    "median_ms": 932.6348105000193
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1902.5391200000854
+   }
+  },
+  "laundry_order": {
+   "P": {
+    "correct": 50,
+    "median_ms": 912.5471720000178
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1693.9576080000052
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1633,
+   "prompt_tokens": 490532,
+   "completion_tokens": 334909
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 420816,
+   "completion_tokens": 409249
+  }
+ },
+ "time_criterion_met": true,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}

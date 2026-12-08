@@ -86,3 +86,68 @@ wrong on a rare case, and if it is, it is caught within a few wrong answers.
   25 audit races over V8's rate, about $0.30. Adding a third gives about $3.50.
 - **Credit before the run:** $18.14, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-08): NOT SUPPORTED; steady audits FAILED
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, probed) |
+|---|---|---|
+| Right | 194/200 | 196/200 |
+| Median time | 1,770 ms | 946 ms |
+
+- **Time:** P took **0.53 of R's time (0.48 to 0.59)**. The time criterion was met.
+- **Correctness:** **+1.0 point (−3.0 to +6.0)**. The lower bound is below −2, so the
+  result is **NOT SUPPORTED** under the frozen rule. P was right more often than R, but
+  with four shapes the interval is wide, and one shape's losses decide it.
+
+**Why: an adopted program was wrong, and the audits could not see it.** The
+`taxi_fare` program rounded every tariff to the nearest 0.10. The task rounds only
+night and holiday fares, so a day fare that does not end in 0 came out 5p too high.
+Run against gold, the program is wrong on exactly those jobs. Three came after
+adoption, and it served all three wrong: jobs 14, 23 and 45, counting from 1. It was
+never dropped.
+
+- **Two of the three were audited.** Jobs 14 and 23 were the program's 1st and 10th
+  answers, both in probation, and neither audit flagged a mismatch. The log does not
+  say which audit was inconclusive and which agreed. With 0 mismatches over the run,
+  though, no audit race agreed on the right fare.
+- **The racers make the same mistake.** On the 4 day jobs where the rounding matters,
+  arm R itself served the rounded (wrong) fare on 2: jobs 3 and 14. An audit is a race
+  that must reach agreement. When two racers share the program's mistake, the audit
+  confirms it.
+- So steady audits as built cannot catch a fault that the race models share, however
+  often they sample. `bike_hire` in V8 was different: there, the race was right and
+  the audits simply never sampled the case.
+
+**Steady audits: FAILED** under the frozen rule. A program served wrong answers and
+was never dropped. It served 3, fewer than the 6 expected for an uncaught fault, but
+the cause is not the rate. The audit reference was wrong.
+
+**Descriptive:**
+
+| Shape | First program job | Programs adopted / dropped | Wrong served | Audits: checked, inconclusive, mismatched |
+|---|---|---|---|---|
+| taxi_fare | 14 | 1 / 0 | 3 | 22, 6, 0 |
+| shift_pay | 13 | 1 / 0 | 0 | 15, 13, 0 |
+| phone_bill | 11 | 1 / 0 | 0 | 19, 2, 0 |
+| laundry_order | 15 | 1 / 0 | 0 | 17, 0, 0 |
+
+- Program-served answers: **148/151 right**, and all 3 wrong ones are the `taxi_fare`
+  fault. Race-served answers on P were 48/49 right.
+- **R's own errors:** `shift_pay` 46/50, against P's 50/50, and `taxi_fare` 48/50.
+- **`shift_pay` audits were mostly inconclusive (13 of 15).** The racers rarely agree
+  on that shape, so it was barely checked. Its program was right on all 38 answers.
+- **Time:** P's median, 946 ms, is the same as V8's (957 ms) at 25% audits rather than
+  10%. Audits added calls, not answer time.
+- **Flag:** unflagged 193/196 right; flagged 3/4.
+- **Calls:** P 1,633, R 1,000. Provider errors: 2 empty replies, no rate-limit errors.
+- **Cost:** credit fell from $18.14 to $17.40, about $0.74 including the prose, well
+  under the $3.50 estimate. V8's $2.53 was an upper bound on a shared balance.
+
+The expectation was wrong on accuracy and right on speed. It predicted that a wrong
+program would be caught within a few wrong answers. One was wrong, and none of its
+wrong answers was caught.
+
+Files: `fast_path_steady_audit_v1.jsonl` (`fe54c9f0a5add2096e58726e7eb960ade3123d648f250d6704cb2f55442df749`) and
+`fast_path_steady_audit_v1_analysis.json` (`0a9c08c84b604f10c512f3b49f196757cb47ffdfc1d8d972a3278952e1b66048`).

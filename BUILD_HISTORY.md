@@ -5124,3 +5124,22 @@ prose is written next by the same writer model as V8, outside the race roster.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `c46ad4f3d90f013af20d6cd36bbf230b4209c4d322d55059b753cbd5aa26c3b2` |
 | `FAST_PATH_STEADY_AUDIT_V1_PLAN.md` | `5245be6a2a7369402ef031f228d2c2014e540811629549a3b7d2b39ce198ea78` |
+
+## 2026-12-08 — Steady audit V1 (prospective): NOT SUPPORTED; steady audits FAILED
+
+P against R over 200 unseen jobs: time **0.53 (0.48 to 0.59)**, correctness **+1.0
+(−3.0 to +6.0)**. Speed met; the accuracy bound did not.
+
+The adopted `taxi_fare` program rounded day fares to the nearest 0.10 as well as night
+and holiday fares, and served 3 wrong answers. It was never dropped. Two of those
+answers were audited in probation with no mismatch: the race models make the same
+mistake (arm R served it on 2 of the 4 affected jobs), so an audit that trusts race
+agreement confirms it. Steady sampling cannot catch a fault the racers share.
+
+Program answers 148/151 right. Frozen hashes checked unchanged after the run. Details
+are in `FAST_PATH_STEADY_AUDIT_V1_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_steady_audit_v1.jsonl` | `fe54c9f0a5add2096e58726e7eb960ade3123d648f250d6704cb2f55442df749` |
+| `fast_path_steady_audit_v1_analysis.json` | `0a9c08c84b604f10c512f3b49f196757cb47ffdfc1d8d972a3278952e1b66048` |
