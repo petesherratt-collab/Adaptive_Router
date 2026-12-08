@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "drain_unblocking": "Write short messages for a test set. The messages are short messages from a customer booking a drain-unblocking callout, saying what is blocked.\n\nWrite 12 different messages for each of these labels:\n- sink: a blocked kitchen sink, bathroom basin or washbasin, or its waste pipe\n- toilet: a blocked toilet or WC\n- main: the main drain or sewer outside the house: a manhole, inspection chamber or outside drain run\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"sink\", \"toilet\", \"main\", each mapping to an array of 12 strings.",
+  "loft_insulation": "Write short messages for a test set. The messages are short messages from a customer asking for loft insulation, saying which material they want.\n\nWrite 12 different messages for each of these labels:\n- glass: glass mineral wool or fibreglass insulation rolls\n- sheep: sheep's wool insulation\n- foam: spray foam insulation, sprayed on\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"glass\", \"sheep\", \"foam\", each mapping to an array of 12 strings.",
+  "bike_servicing": "Write short messages for a test set. The messages are short messages from a customer booking a bike service, describing their bike.\n\nWrite 12 different messages for each of these labels:\n- road: a road or racing bike: drop handlebars, thin tyres, ridden on tarmac\n- mountain: a mountain bike: suspension, knobbly tyres, ridden off-road on trails\n- electric: an electric bike or e-bike, with a battery and motor\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"road\", \"mountain\", \"electric\", each mapping to an array of 12 strings.",
+  "pest_control": "Write short messages for a test set. The messages are short messages from a customer asking for pest control, describing the pest problem.\n\nWrite 12 different messages for each of these labels:\n- wasps: wasps or a wasp nest\n- rodents: rats or mice\n- bedbugs: bedbugs: bites in bed, small bugs in the mattress or bed frame\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"wasps\", \"rodents\", \"bedbugs\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "drain_unblocking": {
+   "sink": [
+    "Kitchen sink won't drain at all, water just sits in the bowl.",
+    "The bathroom basin is completely blocked and overflowing when I run the tap.",
+    "Washbasin in the ensuite is draining really slowly and gurgling.",
+    "The waste pipe under the kitchen sink seems blocked, water backs up into the sink.",
+    "My bathroom sink is blocked; nothing goes down the plughole.",
+    "The sink in the utility room is full of standing water and won't empty.",
+    "Basin upstairs is blocked, the water is rising every time I use the tap.",
+    "Kitchen sink waste pipe is blocked somewhere under the cabinet, I think.",
+    "The hand basin in the downstairs cloakroom won't drain, it's just sitting there.",
+    "Our bathroom washbasin is completely clogged and smells a bit too.",
+    "Sink in the kitchen is draining very slowly and making gurgling noises.",
+    "The waste pipe from the bathroom basin is blocked, water comes back up the plughole."
+   ],
+   "toilet": [
+    "Toilet won't flush properly, the bowl fills up and drains very slowly.",
+    "The WC is completely blocked and nearly overflowing.",
+    "Downstairs toilet is blocked, water swirls but doesn't go down.",
+    "Our upstairs WC won't empty, it just keeps filling.",
+    "The toilet in the main bathroom is overflowing onto the floor.",
+    "Blocked toilet in the ensuite; pressing flush does nothing.",
+    "The cloakroom WC is blocked and the bowl is full of water.",
+    "Guest toilet downstairs is blocked, can't get it to flush.",
+    "Our only toilet is blocked and we can't use it at all.",
+    "The WC pan is blocked, it overflowed a bit this morning.",
+    "Toilet upstairs is draining really slowly and gurgling when flushed.",
+    "The bathroom toilet is completely blocked, water won't go down the pan."
+   ],
+   "main": [
+    "The manhole in the driveway is overflowing with sewage.",
+    "Outside drain at the back of the house is blocked and water is pooling around the inspection chamber.",
+    "I think the main sewer run under the garden is blocked, the manhole is backing up.",
+    "The inspection chamber in the front garden is full and smells really bad.",
+    "Main drain outside the house seems blocked; water won't go down the outside gully.",
+    "Sewer outside is backing up into the manhole at the side of the house.",
+    "The outside drain run from the house to the road is blocked, water is coming up through the manhole cover.",
+    "Manhole cover in the back yard is overflowing when it rains.",
+    "There's a blockage in the main drain outside, the inspection chamber near the boundary is surcharging.",
+    "The external sewer pipe seems blocked; the manhole by the garage is full.",
+    "Outside inspection chamber is blocked and sewage is coming up around the lid.",
+    "Main sewer outside the property is blocked, the manhole at the front is overflowing."
+   ]
+  },
+  "loft_insulation": {
+   "glass": [
+    "Hi, I'm after a quote for loft insulation with fibreglass rolls. How much for a three-bed semi?",
+    "Do you fit glass mineral wool in lofts? I want the pink rolls if possible.",
+    "Hello, can you insulate my loft using glass wool rolls? Two layers would be ideal.",
+    "I'd like fibreglass loft rolls installed, please. What's your price per roll fitted?",
+    "Quick question: do you use glass fibre insulation for lofts, or only other materials?",
+    "Please quote me for 270mm fibreglass roll insulation in the loft.",
+    "Hi there, looking to top up my loft with more glass mineral wool rolls.",
+    "Can you lay fibreglass insulation rolls between the joists? I need it done next week.",
+    "I want the loft boarded and insulated with glass wool rolls underneath.",
+    "Do you supply and fit fibreglass loft insulation? Send me a price.",
+    "Morning — is your loft insulation the fibreglass roll type? That's what I'm after.",
+    "Hi, my loft needs new glass fibre rolls. Can you quote for supply and install?"
+   ],
+   "sheep": [
+    "Hi, do you install sheep's wool insulation in lofts? I'd prefer a natural option.",
+    "Can you quote for loft insulation using 100% sheep wool? Thanks.",
+    "I'm looking for sheep wool loft insulation, not synthetic. Is that something you do?",
+    "Hello, we'd like our loft insulated with sheep's wool batts if possible.",
+    "Do you fit natural sheep's wool insulation between the rafters?",
+    "Hi, how much for sheep wool insulation in a mid-terrace loft?",
+    "Please can you price up loft insulation made from sheep's wool?",
+    "I want to avoid fibreglass and foam — can you use sheep's wool instead?",
+    "Is sheep's wool roll insulation suitable for my loft? I'd like a quote.",
+    "Good morning, do you stock sheep wool loft insulation batts?",
+    "We're renovating and want sheep's wool insulation in the loft. Can you help?",
+    "Hi, can you insulate the loft with natural sheep wool? Please send details."
+   ],
+   "foam": [
+    "Hi, can you spray foam insulation into my loft? I want the whole roof sprayed.",
+    "Do you do sprayed polyurethane foam in lofts? Please quote.",
+    "I'd like spray foam applied to the underside of the roof, if that's possible.",
+    "Hello, looking for closed-cell spray foam insulation for the loft.",
+    "Can you spray expanding foam between the rafters? How much per m2?",
+    "Hi, is spray foam insulation something you install in lofts?",
+    "Please quote for spraying foam insulation across the loft floor and rafters.",
+    "I want the loft sealed with sprayed foam, not rolls. Is that an option?",
+    "Do you use spray foam to insulate lofts? I need it done soon.",
+    "Can you apply open-cell spray foam to the roof underside in my loft?",
+    "Hi, we're considering spray foam for the loft — can you give a price?",
+    "Looking for someone to spray polyurethane foam insulation in the attic."
+   ]
+  },
+  "bike_servicing": {
+   "road": [
+    "Hi, I need a service on my road bike. The drop handlebars feel loose and the skinny tyres are worn down from all the tarmac miles.",
+    "My racing bike has thin tyres and drop bars – can you true the wheels? I ride it on the road every day.",
+    "Booking in my carbon road frame. It's got drop handlebars and 25mm tyres, needs a gear adjustment before the sportive.",
+    "Please service my tarmac-only bike. It's a lightweight road machine with skinny tyres and drop bars that need new tape.",
+    "I've got a road bike with drop handlebars and narrow tyres. The chain is skipping on the pavement.",
+    "My bike is a pure road racer – thin tyres, drop bars, no suspension. Needs a brake tune-up.",
+    "Can you look at my road bike? It's the one with the curved handlebars and skinny wheels, used only on asphalt.",
+    "Service needed for my racing bicycle. Drop bars, 23mm tyres, ridden on smooth roads. The rear derailleur is sticking.",
+    "Hi, my road bike (drop bars, thin tyres) needs new cables. I only ride it on the tarmac.",
+    "I have a lightweight road bike with skinny tyres and drop handlebars. The headset is loose after a ride on the road.",
+    "Please book my road bicycle in. It's got drop handlebars and narrow road tyres, needs a full overhaul.",
+    "My bike is built for the road: drop bars, thin tyres, no suspension. Can you check the hubs?"
+   ],
+   "mountain": [
+    "Hi, my mountain bike has a suspension fork and knobbly tyres – it's caked in mud from the trails. Can you service it?",
+    "Booking my MTB in. Full suspension, thick knobby tyres, been riding off-road in the woods all weekend.",
+    "My mountain bike needs attention. The front suspension is leaking and the tyres are worn from the rocky trails.",
+    "Please service my off-road bike. It's got knobbly tyres and suspension, used on mountain trails, not the road.",
+    "I have a hardtail mountain bike with knobby tyres and a suspension fork. The chain needs cleaning after the muddy ride.",
+    "My bike is for trails – full suspension, fat knobbly tyres. Can you check the shocks?",
+    "Service needed for my mountain bike. Knobbly tyres, suspension fork, ridden off-road on singletrack.",
+    "Hi, my MTB (suspension, knobby tyres) is making a creaking noise on the descents. Needs a look.",
+    "I ride a mountain bike with thick treaded tyres and front suspension. It's been on the dirt trails.",
+    "Please book in my off-road mountain bike. Suspension fork, knobbly tyres, needs new brake pads after the trail ride.",
+    "My bike has suspension and knobby tyres for mountain biking. The rear shock is sagging.",
+    "Can you service my trail bike? It's a mountain bike with knobbly tyres and a suspension fork, used off-road."
+   ],
+   "electric": [
+    "Hi, my e-bike's battery won't hold a charge anymore. Can you check the motor too?",
+    "Booking my electric bike in – the pedal assist has stopped working and the battery light flashes red.",
+    "My pedelec needs a service. The battery is draining too fast and the motor makes a grinding noise.",
+    "Please look at my e-bike. I need the battery tested and the motor checked, it's not giving any power.",
+    "I have an electric bike with a removable battery. The charger isn't working and the motor cuts out on hills.",
+    "Service needed for my e-bike – the battery won't charge fully and the display is blank.",
+    "Hi, my electric bicycle's motor is overheating. Can you also check the battery connections?",
+    "My e-bike (with battery and motor) needs a tune-up. The assist levels aren't responding.",
+    "Can you service my electric bike? The battery is swollen and the motor is noisy.",
+    "Booking in my pedelec. The battery range has dropped and the motor feels weak.",
+    "My e-bike needs attention – the battery won't charge and the motor makes a clicking sound.",
+    "Please check my electric bike's motor and battery. It's not providing any pedal assist anymore."
+   ]
+  },
+  "pest_control": {
+   "wasps": [
+    "There's a huge wasp nest under the eaves of my roof and they keep dive-bombing anyone who walks near the porch.",
+    "I found a wasp nest in my garden shed — dozens of them buzzing around the door every morning.",
+    "Wasps have built a nest inside my attic vent and I'm terrified to go up there.",
+    "Every time I mow the lawn I get chased by wasps coming from a nest in the ground.",
+    "A wasp nest appeared above my front door overnight and now I can't get inside without risking a sting.",
+    "There are wasps flying in and out of a hole in my brick wall — I think there's a nest inside the cavity.",
+    "My kids can't play in the backyard anymore because of the wasp nest hanging from the low tree branch.",
+    "I keep hearing loud buzzing inside the wall and I'm pretty sure there's a wasp nest in there.",
+    "A swarm of wasps gathered around my barbecue yesterday and stung my husband twice.",
+    "There's a paper wasp nest the size of a football tucked under my deck.",
+    "Wasps built a nest inside my car's side mirror and now I'm afraid to drive anywhere.",
+    "Every evening dozens of wasps circle my patio light — I think they've nested in the roof soffit."
+   ],
+   "rodents": [
+    "I heard scratching in the walls at night and found droppings in the kitchen cabinets — I think we have mice.",
+    "There's a rat in my garage; I saw it run under the car at midnight and it was enormous.",
+    "Something is chewing holes in my attic insulation and leaving black droppings everywhere up there.",
+    "I found a dead mouse in the basement and I'm worried there are more nesting down there.",
+    "My dog keeps digging frantically at the base of the house — I think there's a rat burrow under the foundation.",
+    "I saw a rat run across the kitchen floor at 2am, right past the fridge.",
+    "There are tiny teeth marks on all the food packages in my pantry.",
+    "Scratching noises in the ceiling every single night since last week — pretty sure it's mice in the attic.",
+    "I've been setting traps but keep catching mice, and the droppings keep reappearing in the cupboards.",
+    "Something has been gnawing on the electrical wires behind my fridge.",
+    "My cat brought a live mouse into the living room this morning.",
+    "There's a horrible smell coming from under the floorboards and I think a rat died down there."
+   ],
+   "bedbugs": [
+    "I wake up every morning with itchy red bites in a line on my arms — I think I have bedbugs.",
+    "I found tiny brown bugs crawling on my mattress right along the seams.",
+    "My partner has bite marks all over their back but I don't have any, and we sleep in the same bed.",
+    "There are small blood spots on my sheets and I'm getting bitten every night.",
+    "I saw a small flat brown bug on my bed frame this morning when I changed the sheets.",
+    "Woke up with three bites in a row on my neck — the classic breakfast, lunch, dinner pattern.",
+    "I found tiny shed skins and dark specks along the edge of my mattress.",
+    "My toddler has a rash on her legs from bites that only show up after she's been sleeping.",
+    "I inspected the mattress seams with a flashlight and found small black bugs hiding in the crevices.",
+    "Itchy welts on my ankles every morning that fade by evening — but only when I sleep in my bed.",
+    "Found a bug in the folds of my box spring, about the size of an apple seed.",
+    "I think my hotel room gave me bedbugs — I have bites all over my body and found bugs in the headboard."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-08",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. One sheep's-wool text names fibreglass and foam only to rule them out ('I want to avoid fibreglass and foam'); kept, as a careful reader takes it as sheep. Some rodent and bedbug texts describe signs (droppings, gnawed wires, bites after sleeping) without naming the pest; of the three labels only one fits. Some give depths or counts ('270mm', 'two layers') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

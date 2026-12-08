@@ -5735,3 +5735,51 @@ Replacements were the rule check's second programs, adopted 3 to 9 s after each 
 |---|---|
 | `fast_path_rule_probes_v11.jsonl` | `593743afa15895a9748192eb3e6160fb527bce3ecb19849c6168b063803faf0a` |
 | `fast_path_rule_probes_v11_analysis.json` | `432055dbfaa83142f5ab2d35321713ded7dcc7640c45e4c1cc5c85b85a83b351` |
+
+## 2026-12-08 — Audits decided at quorum; V21 bench frozen for rule probes V12 (before its prose)
+
+**`audit_decide_at_quorum` (default off).** An audit is decided as the racers answer.
+It is a mismatch once `agreement_quorum` valid answers agree on a value other than the
+served one, with no valid answer so far disagreeing. It is a match once any valid answer
+equals the served value. Otherwise the all-racer rule decides. Each audit is logged
+(`audit_log`) with its decision, answers and seconds. Once every racer has answered, the
+entry records what the all-racer rule would have decided, and the `audits` counts keep
+that rule. In V11 the audit race took 5 to 10 s to agree.
+
+**`NOT_NEEDED` fix.** `_record_attempt` returns the outcome it recorded, so a rewrite
+recorded `NOT_NEEDED` no longer starts a rule check. Tests: 745 pass.
+
+**V21 bench.** Built as V20. The stream seed (20263792) is the first from 20261208 on
+where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on. It was
+searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `pest_control` | room charge made once, not on every visit | 23: from job 7 |
+| `bike_servicing` | parts markup rounded down, not to the nearest penny | 18: from job 9 |
+| `loft_insulation` | over 50 m², 10% off the whole area, not only the part over 50 | 11: from job 7 |
+| `drain_unblocking` | survey minimum charged even with no survey | 6: from job 8 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `make_bench_v21_prose.py` | `bcd3a95043406fb21d5a1cc770fa15104bdeef4feb07173abd954388eaeefba8` |
+
+## 2026-12-08 — Rule probes V12 frozen (audits decided at quorum)
+
+V21 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `397d2ab1a54877378d46010147bb10dd87dccca7a56885aa25839c330b26c6c1` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V12_PLAN.md` | `8372ce4c1ff145ddc34af2fe2803dc691f6379290cfca157106e9552fbc37a0e` |
