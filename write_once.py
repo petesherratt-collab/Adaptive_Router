@@ -55,6 +55,7 @@ from shadow import should_shadow
 PROGRAM_ROUTE = "program"
 FALLBACK_ROUTE = "fallback"   # program answer was flagged; served from a decided race (flag_fallback)
 REVIEW_ROUTE = "needs_review"  # program answer was flagged; returned as provisional (flag_fallback: "review")
+HELD_ROUTE = "held_audit"  # probation_hold: the audit found the held program answer wrong; its answer was served
 READING_KEYS = {"id", "input", "spec", "labels"}
 READING_OPTIONAL = {"each", "field"}
 
@@ -283,6 +284,7 @@ class WriteOnceRouter:
             request = planner.TaskRequest.from_mapping(request)
         started = time.perf_counter()
         record, created = self._record(request)
+        early = None
         with self._lock:
             program = record["program"]
         if created and program is None and self.settings.get("write_early"):
@@ -295,6 +297,13 @@ class WriteOnceRouter:
                 return served
             program = None  # neither side produced an answer: fall through to a plain race
         if program is not None:
+            if self.settings.get("probation_hold", False):
+                with self._lock:
+                    hold = program.get("served", 0) < self.settings.get("probation_jobs", 0)
+                if hold:
+                    # the answer will wait for the audit, so its race starts with the program
+                    early = self.router.start_prompt_race(
+                        planner.build_task_prompt(request.description, request.inputs))
             ok, value, readings, uncertain = self.run_program_flagged(program, request.inputs)
             if ok:
                 with self._lock:
@@ -306,8 +315,11 @@ class WriteOnceRouter:
                 request_id = str(uuid.uuid4())
                 if on_probation or should_shadow(request_id, self.settings.get("plan_audit_rate", 0.0),
                                                  self.settings.get("audit_salt", "")):
-                    futures = self.router.start_prompt_race(
+                    futures = early if early is not None else self.router.start_prompt_race(
                         planner.build_task_prompt(request.description, request.inputs))
+                    if on_probation and self.settings.get("probation_hold", False):
+                        return self._held(request, started, futures, value, program["sha256"], readings,
+                                          uncertain)
                     self._submit(self._audit, request, futures, value, program["sha256"])
                 rule = self.settings.get("flag_fallback")
                 if uncertain and rule == "review":
@@ -323,7 +335,8 @@ class WriteOnceRouter:
                         result["program_value"] = value
                         return result
                 return self._finish(started, value, PROGRAM_ROUTE, None, readings, uncertain)
-        futures = self.router.start_prompt_race(planner.build_task_prompt(request.description, request.inputs))
+        futures = early if early is not None else self.router.start_prompt_race(
+            planner.build_task_prompt(request.description, request.inputs))
         model, value, uncertain = self._race_answer(futures)
         self._submit(self._observe, request, futures)
         if model is None:
@@ -888,23 +901,57 @@ class WriteOnceRouter:
         return summary
 
     def _audit(self, request, futures, served, sha):
-        if self.settings.get("audit_decide_at_quorum", False):
-            agreed, value = self._audit_at_quorum(request, futures, served, sha)
+        agreed, value = self._audit_verdict(request, futures, served, sha)
+        if self._audit_act(request, served, sha, agreed, value) == "dropped":
+            self._adopt_second(request, sha)
+
+    def _held(self, request, started, futures, served, sha, readings, uncertain):
+        """``probation_hold``: a program answer on probation waits for its audit. If the
+        audit finds it wrong, the audit's answer is served instead, the program is
+        dropped, and the second program is tried in the background (rule probes V13: with
+        a drop 2.4 to 3.6 s after the job, two consecutive fault jobs still served 2
+        wrong answers). Otherwise the program's answer is served. Takes precedence over
+        ``flag_fallback`` on probation."""
+        waited = time.perf_counter()
+        agreed, value = self._audit_verdict(request, futures, served, sha, held=True)
+        outcome = self._audit_act(request, served, sha, agreed, value)
+        held_ms = (time.perf_counter() - waited) * 1000
+        if outcome == "dropped":
+            self._submit(self._adopt_second, request, sha)
+        if outcome in ("dropped", "found"):
+            result = self._finish(started, value, HELD_ROUTE, None, readings)
+            result["program_value"] = served
         else:
-            agreed, value, _ = planner.PlanningRouter._agreement(
-                futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
-            self._count_audit(request.template, agreed, value, served)
+            result = self._finish(started, served, PROGRAM_ROUTE, None, readings, uncertain)
+        result["held_ms"] = held_ms
+        return result
+
+    def _audit_verdict(self, request, futures, served, sha, held=False):
+        """``(agreed, value)``: whether the racers agreed, and on what."""
+        if self.settings.get("audit_decide_at_quorum", False):
+            return self._audit_at_quorum(request, futures, served, sha, held)
+        agreed, value, _ = planner.PlanningRouter._agreement(
+            futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
+        self._count_audit(request.template, agreed, value, served)
+        return agreed, value
+
+    def _audit_act(self, request, served, sha, agreed, value):
+        """Act on an audit's verdict, short of the second program. Returns "none" (no
+        mismatch), "excused" (the reading check explains it), "dropped" (the program with
+        ``sha`` was dropped) or "found" (a mismatch, but that program no longer serves)."""
         if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
-            return
+            return "none"
         if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
             # the program gives the audit's answer under another reading: the reading
             # step disagreed with the audit, not the program, so the program stays
             with self._lock:
                 record = self._records[request.template]
-                record["audits"]["reading_mismatches"] = record["audits"].get("reading_mismatches", 0) + 1
+                # with audit_decide_at_quorum the counts may not exist yet (set once all racers answer)
+                audits = record.setdefault("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
+                audits["reading_mismatches"] = audits.get("reading_mismatches", 0) + 1
                 record.setdefault("reading_mismatch_cases", []).append(
                     {"sha256": sha, "inputs": request.inputs, "audit": value, "served": served})
-            return
+            return "excused"
         with self._lock:
             record = self._records[request.template]
             # keep the case the program got wrong, so no rewrite that repeats it is adopted
@@ -918,8 +965,7 @@ class WriteOnceRouter:
                                             "at": _now()})
                 record["program"] = None
             self._save(request.template)
-        if dropped:
-            self._adopt_second(request, sha)
+        return "dropped" if dropped else "found"
 
     def _count_audit(self, template, agreed, value, served):
         with self._lock:
@@ -929,7 +975,7 @@ class WriteOnceRouter:
             audits["inconclusive"] += not agreed
             audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
 
-    def _audit_at_quorum(self, request, futures, served, sha):
+    def _audit_at_quorum(self, request, futures, served, sha, held=False):
         """``audit_decide_at_quorum``: decide an audit as racers answer, not after the
         slowest (rule probes V11: waiting for all five racers took 5-10 s, in which a
         wrong program served 2-4 more answers). Mismatch: ``agreement_quorum`` valid
@@ -965,7 +1011,7 @@ class WriteOnceRouter:
         kind, agreed, value = decision
         entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,
                  "audit": value, "answers": answers, "seconds": round(time.monotonic() - started, 3),
-                 "at": _now()}
+                 "held": held, "at": _now()}
         with self._lock:
             self._records[request.template].setdefault("audit_log", []).append(entry)
 

@@ -440,3 +440,79 @@ class AuditQuorumTests(unittest.TestCase):
         router._attempt(req, None, [{"inputs": {"n": 1}, "expected": 3}])
         self.assertEqual(router._records["t"]["attempts"][0]["outcome"], "NOT_NEEDED")
         self.assertEqual(checked, [])
+
+
+class ProbationHoldTests(unittest.TestCase):
+    """``probation_hold``: a program answer on probation waits for its audit (rule probes V14)."""
+
+    build = AuditQuorumTests.build
+    future = staticmethod(AuditQuorumTests.future)
+
+    def held(self, router, futures, served=10):
+        import time
+        import types
+        req = types.SimpleNamespace(template="t", inputs={"n": 1}, description="d")
+        return router._held(req, time.perf_counter(), futures, served, "p", None, False)
+
+    def test_a_held_answer_the_audit_finds_wrong_is_replaced_by_the_audit_answer(self):
+        router = self.build(audit_decide_at_quorum=True, probation_hold=True)
+        result = self.held(router, [self.future(12), self.future(12), self.future()])
+        self.assertEqual((result["value"], result["route"]), (12, write_once.HELD_ROUTE))
+        self.assertEqual(result["program_value"], 10)
+        self.assertIn("held_ms", result)
+        record = router._records["t"]
+        self.assertIsNone(record["program"])
+        self.assertEqual(record["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertTrue(record["audit_log"][0]["held"])
+
+    def test_a_held_answer_the_audit_backs_is_served(self):
+        router = self.build(audit_decide_at_quorum=True, probation_hold=True)
+        result = self.held(router, [self.future(10), self.future(), self.future()])
+        self.assertEqual((result["value"], result["route"]), (10, write_once.PROGRAM_ROUTE))
+        self.assertEqual(router._records["t"]["program"]["sha256"], "p")
+
+    def test_an_excused_mismatch_serves_the_program_answer(self):
+        router = self.build(audit_decide_at_quorum=True, probation_hold=True, audit_reading_check=True)
+        router._reading_explains = lambda *args: True
+        result = self.held(router, [self.future(12), self.future(12), self.future()])
+        self.assertEqual((result["value"], result["route"]), (10, write_once.PROGRAM_ROUTE))
+        record = router._records["t"]
+        self.assertEqual(record["program"]["sha256"], "p")
+        self.assertEqual(record["audits"]["reading_mismatches"], 1)  # counted before all racers answered
+
+    def test_in_a_run_the_wrong_answer_is_never_served_and_the_second_program_takes_over(self):
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = RuleProbeTests.build(self, RightRace([SHARED_MISTAKE], adjudicators_right=False),
+                                      rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                                      adopt_second_on_drop=True, probation_jobs=10,
+                                      audit_decide_at_quorum=True, probation_hold=True)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        result = router.handle(request(4, note="an ordinary day"))  # the shared mistake shows here
+        router.drain()
+        self.assertEqual((result["value"], result["route"]), (12, write_once.HELD_ROUTE))  # 4 x 3, not halved
+        summary = router.summary(next(iter(router._records)))
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])  # the second program serves
+
+    def test_after_probation_answers_are_not_held(self):
+        router = RuleProbeTests.build(self, Fake([RIGHT]), probation_jobs=2, probation_hold=True,
+                                      audit_decide_at_quorum=True)
+        results = []
+        for n in range(1, 9):
+            results.append(router.handle(request(n)))
+            router.drain()
+        served = [r for r in results if r["route"] == write_once.PROGRAM_ROUTE]
+        self.assertGreaterEqual(len(served), 3)
+        self.assertTrue(all("held_ms" in r for r in served[:2]))
+        self.assertTrue(all("held_ms" not in r for r in served[2:]))
