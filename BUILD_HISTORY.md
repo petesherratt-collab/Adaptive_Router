@@ -5309,8 +5309,8 @@ to +8.0)**. Accuracy met; speed did not.
 
 - Every rule check got 600 generated cases; the list-value fix worked.
 - The `parking_permit` program, right on its 50-job stream, was dropped by its rule
-  check. Its adjudicated cases all had 0 vehicles, where it charged a negative amount;
-  the reference gives 0.00. That is a real bug, but the frozen criterion counts it as a
+  check. Its adjudicated cases all had 0 vehicles, where it charged as if for one
+  vehicle (its rewrite charged negative amounts); the reference gives 0.00. That is a real bug, but the frozen criterion counts it as a
   false drop.
 - The shape then stayed on the race, which set the time bound.
 - No adopted program was wrong on its stream (118/118 program answers right), and no

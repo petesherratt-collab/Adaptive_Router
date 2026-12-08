@@ -107,9 +107,12 @@ The run completed with no stop. All frozen hashes were checked unchanged after t
   adjudicated went to the second program, 3 votes to 0 each, and the program was dropped
   with `RULE_PROBE` after serving 17 jobs (11 to 27).
 - **But the drop caught a real bug.** Every adjudicated case had `vehicles` = 0. The
-  program charged −3.00, −12.00 and −189.00 there; the bench reference and the second
-  program both give 0.00. The stream never has 0 vehicles, so gold over the stream
-  cannot see it. The rewrite repeated the bug, and the kept cases rightly rejected it.
+  program charged 6.00, 24.00 and 378.00 there, as if for one vehicle; the bench
+  reference and the second program both give 0.00. The stream never has 0 vehicles, so
+  gold over the stream cannot see it. The rewrite charged negative amounts (−3.00,
+  −12.00, −189.00) on the same cases, and the kept cases rightly rejected it.
+  (Corrected 2026-12-10: the first version of this result gave the rewrite's amounts as
+  the first program's.)
   The shape then stayed on the race (`max_plan_attempts` 2).
 - **Wrong adopted program dropped before 3 wrong answers: NOT TESTED.** All four adopted
   programs are right on gold over their streams. Program answers: 118 of 118 right.
