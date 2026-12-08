@@ -1,6 +1,6 @@
 # Rule probes V1: design
 
-**Status:** DESIGN, not built. Nothing here is frozen.
+**Status:** BUILT (`rule_probes.py`, off by default). Step 1 done (below); step 2 not yet run.
 
 ## The problem
 
@@ -120,3 +120,44 @@ is added to answer time, because all of this happens before adoption.
   `taxi_fare` errors, so the default is `gemini-3.8-flash`. Step 1 can compare both.
 - **Whether steady audits stay at 25%.** They still cover the V8 failure, and they add
   calls but not answer time.
+
+## Step 1 result (2026-12-08, retrospective, descriptive)
+
+**First build: failed.** Model-proposed boundary pairs never hit either fault. For
+`taxi_fare`, every proposed day fare came to a round 10p, where the rounding makes no
+difference, and some replies parsed to no pairs at all. Neither wrong program was
+rejected in 3 tries each (`retro_rule_probes_v1.json`).
+
+**What the second program does, checked against gold over each 50-job stream:**
+
+- `gemini-3.8-flash` was right on all 50 jobs for all eight shapes. It disagreed with
+  the first program exactly on the first program's wrong jobs (5 of 5 for
+  `bike_hire`, 4 of 4 for `taxi_fare`) and nowhere else.
+- `claude-haiku-5.5` shares the `taxi_fare` rounding mistake, so it is not a usable
+  second writer for that fault.
+
+**Changed:** the pairs were replaced by inputs generated mechanically near the example
+and the task's numbers (no model call), run under every label. A vote with no majority
+no longer rejects. These changes were made after seeing the two faults.
+
+**Second build (`retro_rule_probes_v1b.json`), 3 runs per program, each with a fresh
+second program:**
+
+| Program | Wrong on gold | Rejected | Disagreements found | Votes on adjudicated cases |
+|---|---|---|---|---|
+| `bike_hire` | 5/50 | **3 of 3** | 337 of 597 | 13 of 14 for the right answer, 0 for the program |
+| `taxi_fare` | 4/50 | **3 of 3** | 49 of 600 | 13 of 14 for the right answer |
+| six right programs | 0/50 | **0 of 18** | 0, except one `laundry_order` case | that case went to the program |
+
+- The racers who share the `taxi_fare` mistake when doing the whole task pick the right
+  answer when shown both, with the rule's wording in the task: at least 4 of 5 each time.
+- One `energy_bill` run got an invalid second program. The check then has nothing to
+  compare with and passes the program. That is a gap: a failed second write should be
+  retried, or treated as no check.
+- Cost of both builds' step 1, plus the second-program check: about $2.
+
+**This is not evidence that it catches unknown faults.** The input generator was tuned
+on these two. Step 2, a frozen prospective run on new shapes, is the test.
+
+Files: `retro_rule_probes_v1.json` (`b49ba855692727cc1471c04e64b3e9c0ac2435eb000ee9bc11c689bfd15d3f3d`) and `retro_rule_probes_v1b.json`
+(`ce780daa1195cf9e6488da1c51b23cf9ae47e6c670687992ab9d528acc86d6fc`).

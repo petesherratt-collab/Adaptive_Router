@@ -5143,3 +5143,17 @@ are in `FAST_PATH_STEADY_AUDIT_V1_PLAN.md`.
 |---|---|
 | `fast_path_steady_audit_v1.jsonl` | `fe54c9f0a5add2096e58726e7eb960ade3123d648f250d6704cb2f55442df749` |
 | `fast_path_steady_audit_v1_analysis.json` | `0a9c08c84b604f10c512f3b49f196757cb47ffdfc1d8d972a3278952e1b66048` |
+
+## 2026-12-08 — Rule probes built; step 1 (retrospective)
+
+`rule_probes.py` (off by default): a second program by another model family, inputs
+generated near the example under every label, and racer adjudication of disagreements
+only. The first build's model-proposed pairs missed both known faults. The second build
+rejected `bike_hire` (V8) and `taxi_fare` (V9) in 3 of 3 runs each, and passed the six
+right programs in 18 of 18. This is descriptive only: the generator was tuned after the
+faults were known. Details are in `FAST_PATH_RULE_PROBES_V1_DESIGN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `retro_rule_probes_v1.json` | `b49ba855692727cc1471c04e64b3e9c0ac2435eb000ee9bc11c689bfd15d3f3d` |
+| `retro_rule_probes_v1b.json` | `ce780daa1195cf9e6488da1c51b23cf9ae47e6c670687992ab9d528acc86d6fc` |
