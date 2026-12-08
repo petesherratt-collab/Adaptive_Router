@@ -5246,3 +5246,23 @@ written next by the same writer model as V8 to V10.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `05548fdddaad94217c0f75494dd9121ad44c17da9c66932d65a2d34b7f3e4c53` |
 | `FAST_PATH_RULE_PROBES_V2_PLAN.md` | `f38a57e86a86a2d26b1942c74e14e68a1526f2fa60c52787e29a70a02b359cea` |
+
+## 2026-12-10 — Rule probes V2 (prospective): NOT SUPPORTED, both bounds just missed
+
+P against R over 200 unseen jobs: time **0.65 (0.55 to 1.04)**, correctness **0.0 (−4.0
+to +3.0)**. Neither criterion was met.
+
+- With the check after adoption, the first program came at jobs 16 to 20 (V1: 24 to
+  never), and 116 jobs were served by programs (V1: 55).
+- No false drop. No adopted program was wrong, so catching a fault was not tested.
+- The `car_wash` rule check was blind: it generated only lists of cars.
+- P's program errors were reading errors (valet read as deluxe). An audit dropped a
+  right program for them.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V2_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v2.jsonl` | `9fdae3580a5df503002e900756c1500a3f04ee695e50f4b7271bf037785c4f48` |
+| `fast_path_rule_probes_v2_analysis.json` | `537652f3994a0a4d0f9fc0c68031da70095688cbf592f17188a1fd12885dcc4c` |

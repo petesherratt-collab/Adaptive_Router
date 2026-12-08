@@ -1,0 +1,207 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v2",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 197,
+   "unanswered": 0,
+   "median_ms": 1667.8136629998335,
+   "p90_ms": 2169.487319500513,
+   "last_five_median_ms": 1593.371184500029
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 197,
+   "unanswered": 0,
+   "median_ms": 1091.0617475001345,
+   "p90_ms": 2938.1285935995948,
+   "last_five_median_ms": 926.6143840004588
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.6541868385570622,
+  "time_ratio_interval_95": [
+   0.5519178644696906,
+   1.0361956602720053
+  ],
+  "correctness_difference": 0.0,
+  "correctness_interval_95": [
+   -0.040000000000000036,
+   0.030000000000000027
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 2,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 3,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 7,
+    "correct": 4
+   },
+   "unflagged": {
+    "jobs": 193,
+    "correct": 193
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "car_wash": 16,
+   "tutor_fees": 17,
+   "coach_hire": 20,
+   "cake_order": 16
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "car_wash": 16,
+  "cake_order": 16,
+  "tutor_fees": 17,
+  "coach_hire": 20
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 84,
+   "correct": 83,
+   "median_ms": 2453.5512440002094
+  },
+  "program": {
+   "jobs": 116,
+   "correct": 114,
+   "median_ms": 887.1318294995945
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 5,
+  "REJECTED": 1
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 919.5629690002534,
+  "R": 1674.2435449996265
+ },
+ "per_shape": {
+  "car_wash": {
+   "P": {
+    "correct": 47,
+    "median_ms": 1967.0917879998342
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1750.716887499948
+   }
+  },
+  "tutor_fees": {
+   "P": {
+    "correct": 50,
+    "median_ms": 949.3475580002269
+   },
+   "R": {
+    "correct": 48,
+    "median_ms": 1696.3217839997924
+   }
+  },
+  "coach_hire": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1072.5232634999884
+   },
+   "R": {
+    "correct": 49,
+    "median_ms": 1588.5782884997752
+   }
+  },
+  "cake_order": {
+   "P": {
+    "correct": 50,
+    "median_ms": 901.7904295001244
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1657.1684420000565
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1661,
+   "prompt_tokens": 512373,
+   "completion_tokens": 412002
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 360659,
+   "completion_tokens": 361995
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}
