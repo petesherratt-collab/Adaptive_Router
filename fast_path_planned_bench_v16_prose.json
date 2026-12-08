@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "escape_room": "Write short messages for a test set. The messages are short messages from someone booking an escape room, saying what the occasion is.\n\nWrite 12 different messages for each of these labels:\n- standard: an ordinary outing with friends or family, no special occasion\n- birthday: a birthday celebration\n- corporate: a company team-building event or work outing paid for by the employer\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"birthday\", \"corporate\", each mapping to an array of 12 strings.",
+  "hedge_trimming": "Write short messages for a test set. The messages are short messages from a customer booking a gardener to trim a hedge, describing the hedge.\n\nWrite 12 different messages for each of these labels:\n- privet: a privet hedge: small glossy oval evergreen leaves\n- beech: a beech hedge: wavy-edged leaves that turn copper-brown and stay on through winter\n- conifer: a conifer hedge such as leylandii, thuja or cypress, with needles or scale-like foliage\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"privet\", \"beech\", \"conifer\", each mapping to an array of 12 strings.",
+  "music_lessons": "Write short messages for a test set. The messages are short messages from a pupil or parent booking music lessons, saying what they want to learn.\n\nWrite 12 different messages for each of these labels:\n- piano: the piano or keyboard\n- guitar: the guitar, acoustic, electric or bass\n- drums: the drums or a drum kit\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"piano\", \"guitar\", \"drums\", each mapping to an array of 12 strings.",
+  "furniture_delivery": "Write short messages for a test set. The messages are short messages from a customer arranging a furniture delivery, saying how far they want the furniture taken.\n\nWrite 12 different messages for each of these labels:\n- kerbside: just leave it at the kerb or front door outside; they will carry it in themselves\n- room: carry it into the house and to the room they choose, but no assembly\n- assembly: carry it in and put it together or assemble it for them\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"kerbside\", \"room\", \"assembly\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "escape_room": {
+   "standard": [
+    "Just looking to book a room for me and a few friends this Saturday afternoon. Nothing special, just want to do something fun together.",
+    "Hey, we're a group of 4 looking for something to do on Friday night. Any availability around 7pm?",
+    "My sister and I want to try an escape room for our usual weekend hangout. We're 2 people total.",
+    "Booking for a casual get-together with some college friends. Nothing fancy, just a fun activity for Thursday evening.",
+    "We're just a bunch of friends looking for a fun challenge on Sunday. No special occasion, just bored and want to try this.",
+    "Hi! Me and my cousins are in town and want to do an escape room together. Just a regular family outing on Saturday.",
+    "Looking to book for 5 people next Tuesday evening. Just friends hanging out, nothing special planned.",
+    "We saw your place online and thought it'd be fun to try with the group. Casual night out with 6 friends.",
+    "My roommates and I want to do something different this weekend. Just a normal Friday night activity for us.",
+    "Group of friends, looking for a room on Sunday afternoon. Just something to do, no occasion or celebration.",
+    "Hey, my girlfriend and I plus two other couples want to try this. Regular double date activity for Saturday.",
+    "Just a spontaneous plan with friends this weekend. Nothing to celebrate, just want to have fun and solve some puzzles."
+   ],
+   "birthday": [
+    "It's my best friend's 30th birthday and we want to do an escape room instead of going to a bar.",
+    "Booking for my son's 16th birthday party next weekend. We'll have 6 people total including him.",
+    "Hi! I'm turning 25 on Saturday and want to celebrate my birthday with friends in an escape room.",
+    "My wife's birthday is next Friday and I'm surprising her with a booking for our group of 5.",
+    "We're celebrating my dad's 60th birthday with an escape room challenge. 8 family members coming.",
+    "It's my birthday this weekend and I thought an escape room would be more fun than dinner and cake.",
+    "Booking for a birthday celebration on Sunday afternoon. It's my niece's 12th birthday party.",
+    "My brother's birthday is coming up next month and we want to do something active. Escape room sounds perfect for his group.",
+    "Celebrating my 40th birthday with 5 friends on Saturday night. Any private rooms available?",
+    "It's my girlfriend's birthday and I want to book a room for her and her friends this Thursday.",
+    "My twins are turning 10 on Tuesday and we're booking an escape room for their birthday party with 8 kids and parents.",
+    "Just wanted to book for my husband's birthday next month. We're a group of 4 looking for Saturday afternoon."
+   ],
+   "corporate": [
+    "Hi, I'm booking a team-building event for my department. We'll have 12 people from the marketing team on Friday.",
+    "Our company is organizing a work outing next Friday. Can you accommodate 20 people for a corporate event?",
+    "Booking an escape room for our quarterly team-building session. 8 colleagues from the office coming Saturday.",
+    "I'm the HR manager and we're planning a corporate retreat activity. Need a room for 10 employees next Thursday.",
+    "My boss asked me to book an escape room for the whole sales team this Thursday evening. 15 people total.",
+    "We're a startup and want to do a team-building exercise on Saturday afternoon. 6 of us from the office.",
+    "Corporate booking for our annual company outing. We have 25 staff members attending on Sunday.",
+    "Hi, booking for my team at work. It's a paid company event for 8 people on Friday night.",
+    "Our department is doing a team-building activity next month. Can you host 12 coworkers on a weekday?",
+    "I work at a tech firm and we're organizing a team-building event for our staff. Escape room for 10 employees this weekend.",
+    "Booking a room for our work team-building session. 7 people from the accounting department, paid by the company.",
+    "My employer is sponsoring a corporate event for our branch. We need a private room for 14 colleagues on Saturday."
+   ]
+  },
+  "hedge_trimming": {
+   "privet": [
+    "Hi, I need my privet hedge trimmed back. It's got those small glossy oval leaves and it's getting a bit wild.",
+    "Could you come round and cut my hedge? It's privet with the small shiny oval leaves, dark green, about 6 feet tall now.",
+    "Booking a trim for my garden hedge – it's the one with the tiny glossy oval leaves that stays green all year.",
+    "My privet hedge needs shaping. You know the one, small waxy-looking leaves, very dense.",
+    "Hi there, looking to book a gardener for hedge trimming. It's a privet hedge, small glossy leaves, evergreen.",
+    "Please can you trim my hedge? It's privet – those little oval shiny leaves, it's grown out over the path.",
+    "I've got a privet hedge that needs cutting back. The leaves are small, glossy and oval, dark green.",
+    "Need a hedge trim. It's the privet one with the glossy little leaves, about 2 metres high.",
+    "Can you quote for trimming my privet hedge? Small evergreen leaves, very glossy, needs taking down a foot.",
+    "My garden hedge is privet with the characteristic small shiny oval foliage – could use a good cut.",
+    "Booking a gardener to trim the hedge. It's privet, dense with small glossy leaves, getting too wide.",
+    "Hi, my hedge needs trimming and it's definitely privet – you can see the small glossy oval leaves everywhere."
+   ],
+   "beech": [
+    "Hi, I need my beech hedge trimmed. The leaves have that wavy edge and they've gone copper-brown but are still on the branches.",
+    "Could you come and cut back my beech hedge? You can see the wavy-edged leaves clinging on even now in winter.",
+    "Booking a gardener for hedge work – it's a beech hedge with the copper-coloured leaves that don't fall off in winter.",
+    "My hedge is beech, the one with wavy leaf margins that turn copper and stay on all winter. Needs a trim.",
+    "Please trim my beech hedge. The leaves are wavy-edged and have gone that lovely copper-brown, still attached.",
+    "Hi, looking for a hedge trim. It's beech – wavy leaves, copper-brown now, and they hang on through the cold months.",
+    "I've got a beech hedge that needs cutting. You'll see the wavy-edged copper leaves still on the branches.",
+    "Can you quote for trimming a beech hedge? The foliage is wavy-edged and copper-coloured, persistent over winter.",
+    "My garden hedge is beech with the characteristic wavy leaves that turn copper-brown and stay on in winter.",
+    "Need a gardener to trim my hedge – it's the beech one, leaves are wavy and copper now, still hanging on.",
+    "Booking a trim for my beech hedge. Wavy-edged leaves, copper-brown colour, they don't drop until spring.",
+    "Hi there, my hedge needs cutting back and it's beech – you can tell by the wavy leaves that are copper and still on in winter."
+   ],
+   "conifer": [
+    "Hi, I need my leylandii hedge trimmed. It's the tall conifer with the dark green needles, getting out of hand.",
+    "Could you come and cut my conifer hedge? It's thuja with the scale-like foliage, about 3 metres now.",
+    "Booking a gardener to trim my cypress hedge. You know, the one with the needle-like leaves, very dense.",
+    "My hedge is a conifer – leylandii I think – with those green needles. Needs taking back a lot.",
+    "Please can you trim my hedge? It's the tall conifer with scale-like leaves, thuja, growing over the fence.",
+    "Hi, looking to book a hedge trim. It's a cypress hedge, needle foliage, dark green and spiky.",
+    "I've got a leylandii hedge that needs cutting. Conifer with the fine needles, it's huge now.",
+    "Can you quote for trimming my conifer hedge? Thuja with the scale-like leaves, needs shaping.",
+    "My garden hedge is a conifer – cypress – with needle-like foliage. Could use a good trim.",
+    "Need a gardener for my hedge. It's leylandii, the conifer with the dense green needles, very tall.",
+    "Booking a trim for my thuja hedge. Scale-like foliage on a conifer, getting too wide for the path.",
+    "Hi there, my hedge needs cutting and it's a conifer – you can see the needles, it's leylandii or similar."
+   ]
+  },
+  "music_lessons": {
+   "piano": [
+    "Hi, my daughter wants to start piano lessons. She's 8 and has never played before but loves classical music.",
+    "Do you offer keyboard lessons for adults? I'd like to learn some pop songs to play at family gatherings.",
+    "Looking to book weekly piano tuition for my son. He's grade 2 and needs help with his scales.",
+    "I'm interested in learning piano from scratch. Are there any beginner slots on Saturday mornings?",
+    "My twins want to learn piano together. Do you have any experience teaching siblings at the same time?",
+    "Can my 10-year-old start keyboard lessons with you? She already knows a few chords on her toy piano.",
+    "I'd like to book piano lessons for myself - I played as a child and want to get back into it.",
+    "Hello, do you teach piano to complete beginners? My husband and I want to learn together.",
+    "We're looking for a piano teacher for our 6-year-old. She loves playing on our upright at home.",
+    "Are there any spaces for adult piano lessons in the evenings? I work during the day.",
+    "My son needs piano lessons to prepare for his grade 5 exam in June. Can you help?",
+    "Hi, I want to learn keyboard so I can play in a band. Do you cover improvisation and chords?"
+   ],
+   "guitar": [
+    "Hi, my son wants to learn acoustic guitar. He's 12 and loves folk music.",
+    "Do you teach electric guitar? I want to learn rock riffs and solos.",
+    "Looking for bass guitar lessons for my daughter. She wants to join a band as the bassist.",
+    "I'd like to start learning guitar - completely beginner. Acoustic is fine.",
+    "My husband wants electric guitar lessons so he can play in his covers band.",
+    "Can my 9-year-old learn guitar with you? He has a small acoustic at home already.",
+    "I'm looking for bass guitar lessons so I can play in a local funk band.",
+    "Do you offer lessons on acoustic guitar for adults? I'd like to learn fingerstyle.",
+    "My teenage daughter wants to learn electric guitar. She listens to a lot of indie rock.",
+    "Hello, are there any spaces for guitar tuition? My son wants to learn Wonderwall and similar songs.",
+    "I want to learn bass guitar to play funk and soul. Do you have any teachers specialising in that?",
+    "We're looking for a guitar teacher for our 7-year-old. He has a child-sized acoustic guitar."
+   ],
+   "drums": [
+    "Hi, my son wants to learn drums. He's 10 and has been banging on pots and pans for months.",
+    "Do you offer drum kit lessons for teenagers? My daughter wants to play in a rock band.",
+    "Looking to book drum lessons for my husband. He wants to learn jazz drumming.",
+    "I'd like to start learning the drums as an adult beginner. Are there any evening slots?",
+    "My 8-year-old wants drum kit tuition. Do you have a practice room he can use?",
+    "Can my daughter learn drums with you? She's 14 and wants to play punk.",
+    "I'm interested in drum lessons - specifically for playing in a church worship band.",
+    "Hello, do you teach drums to kids? My son is 6 and very energetic.",
+    "We need a drum teacher for our son who wants to learn the drum kit properly.",
+    "I want to learn drums to keep fit and have fun. Any beginner classes on weekends?",
+    "My twins want to learn drums together. Do you have two kits available?",
+    "Looking for drum kit lessons for my 16-year-old. He wants to audition for a local band."
+   ]
+  },
+  "furniture_delivery": {
+   "kerbside": [
+    "Just leave the sofa at the kerb please, I'll get it inside myself.",
+    "You can drop it off at the front door, no need to come in.",
+    "Kerbside is fine — I've got help to bring it in.",
+    "Please leave it by the gate at the end of the drive.",
+    "Front porch works, I'll take it from there.",
+    "Just outside the front door is perfect, thanks.",
+    "Drop it at the curb and I'll wheel it in myself.",
+    "No need to bring it inside — the pavement outside is fine.",
+    "Leave it on the driveway please, I'll carry it through.",
+    "Kerbside delivery is all I need, I can manage from there.",
+    "Just outside the house is fine, don't worry about steps.",
+    "You can leave it at the bottom of the garden path, I'll get it in."
+   ],
+   "room": [
+    "Please carry the wardrobe up to the bedroom, but you don't need to put it together.",
+    "Bring the table into the dining room please — just leave the legs off, I'll assemble it myself.",
+    "Take it through to the living room, but no need to build it.",
+    "Up to the second-floor landing is fine, just don't worry about assembly.",
+    "Carry the bookshelf into the study please, I'll handle the screws.",
+    "Into the kitchen please, but leave it unassembled.",
+    "Please bring it to the spare room upstairs — no assembly needed though.",
+    "Take the desk to my office on the ground floor, but don't put it together.",
+    "Living room is the spot, just leave it as is, I'll build it later.",
+    "Carry it into the back bedroom please, assembly isn't required.",
+    "Up the stairs to the master bedroom, but you can leave it in pieces.",
+    "Please bring the chest of drawers to the nursery, no need to assemble."
+   ],
+   "assembly": [
+    "Please bring the bed frame into the bedroom and put it together for me.",
+    "Carry the wardrobe upstairs and assemble it in the room, thanks.",
+    "Take the table into the kitchen and build it there please.",
+    "Bring it through to the living room and set it up fully assembled.",
+    "Please deliver the bookshelf to the study and put it together.",
+    "Up to the attic room and assemble it there, if you would.",
+    "Carry the desk into my office and fit it together for me.",
+    "Into the nursery please, and make sure it's fully assembled.",
+    "Take the chest of drawers to the master bedroom and build it.",
+    "Please bring the sofa bed into the spare room and assemble it.",
+    "Deliver to the loft conversion and put all the pieces together.",
+    "Carry it into the dining room and set it up completely."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some texts give a group size, height or item ('12 people', 'about 2 metres high', 'the wardrobe') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

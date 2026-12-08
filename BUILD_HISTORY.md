@@ -5498,3 +5498,21 @@ answers 200 generated inputs per shape.
 |---|---|
 | `fast_path_planned_bench_v16.py` | `e32ac676d261a514ae9408abfc18838f20abb0111607804c0b6d32273f67ce79` |
 | `make_bench_v16_prose.py` | `79b6675f35ffd5d202d56af6c9c08ce8addacdd1195ee3ba232b410076ec177f` |
+
+## 2026-12-10 — Rule probes V7 frozen (repeat of V6 on the V16 bench)
+
+V16 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v16.py` | `e32ac676d261a514ae9408abfc18838f20abb0111607804c0b6d32273f67ce79` |
+| `fast_path_planned_bench_v16_prose.json` | `bf93582a7158e6b9de076da6a25b61f022ba310ce9cff44b944929a86de4044d` |
+| `write_once.py` | `b7630ddb20ffc9a01a98d547b78c39336170fee02199c13736ecec4416a51cbf` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V7_PLAN.md` | `522dd5ee0a52433ceed399394d35cd6cc86c713117183c7b5f54fba297303de8` |
