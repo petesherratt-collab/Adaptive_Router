@@ -5608,3 +5608,12 @@ V18 prose written and hand-checked (144 texts, 0 excluded). `score_rule_probe_dr
 | `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V9_PLAN.md` | `bd9edde8f4e1877834ff033d240d19bdd356cfd18854f43caf29bf95d4c116bd` |
+
+## 2026-12-10 — Rule probes V9 (planted wrong programs): checks WORKED on 3 of 3 served; skip_hire untested
+
+Each planted program that served was dropped by a probation audit on its first audited wrong answer (1, 1 and 2 wrong answers served); all three drops justified by the reference. The rule check judged 33 cases on the planted programs, all right, but finished after the audits. `skip_hire`'s own programs failed their trials twice, so nothing was planted there. P served only 14 program jobs: after a drop, the rewrite waits for the dropped program's rule check (it holds the busy flag). P/R time 1.34, correctness −2.0 (the planted answers); neither a criterion here. See `FAST_PATH_RULE_PROBES_V9_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v9.jsonl` | `5d39937b97946554e0b80b493408091e66fecacb4dc86b220316d06a0e190444` |
+| `fast_path_rule_probes_v9_analysis.json` | `8d3991ca89aa98d3360dc717a6bd947bb452248af08e2aa10d02abcc6c2553e4` |
