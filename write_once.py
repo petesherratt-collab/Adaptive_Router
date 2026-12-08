@@ -48,6 +48,7 @@ import uuid
 
 import fast_path
 import planner
+import rule_probes
 import sandbox
 from shadow import should_shadow
 
@@ -556,7 +557,9 @@ class WriteOnceRouter:
             if candidate is not None:
                 attempt = self._judge_candidate(candidate, examples)
             else:
-                attempt = self._write(request.description, examples)
+                with self._lock:
+                    rule_cases = list(self._records[request.template].get("rule_cases", []))
+                attempt = self._write(request.description, examples, rule_cases)
             self._record_attempt(request.template, attempt)
         finally:
             with self._lock:
@@ -566,6 +569,13 @@ class WriteOnceRouter:
         with self._lock:
             record = self._records[template]
             record["attempts"].append({k: v for k, v in attempt.items() if k != "program"})
+            # cases rule probes decided against a program bar any rewrite that repeats them
+            known = record.setdefault("rule_cases", [])
+            seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
+            for case in (attempt.get("rule_probes") or {}).get("rule_cases", []):
+                if sandbox.canonical([case["inputs"], case["labels"]]) not in seen:
+                    known.append(case)
+                    seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
             if attempt["outcome"] == "ADOPTED":
                 record["program"] = attempt["program"]
             self._save(template)
@@ -617,10 +627,10 @@ class WriteOnceRouter:
         return {**candidate, "outcome": outcome, "trial": {"examples": len(examples), "passed": passed},
                 **({"rejected_program": candidate["program"]} if outcome == "REJECTED" else {})}
 
-    def _compose(self, description, inputs):
-        """One model call for a program. Returns an attempt dict with a
-        ``program`` or a failure outcome."""
-        config = {**self.router.remote_config, "model": self.settings["planner_model"],
+    def _compose(self, description, inputs, model=None):
+        """One model call for a program (by ``planner_model`` unless ``model`` is
+        given). Returns an attempt dict with a ``program`` or a failure outcome."""
+        config = {**self.router.remote_config, "model": model or self.settings["planner_model"],
                   "max_tokens": self.settings["planner_max_tokens"]}
         started = time.perf_counter()
         try:
@@ -647,7 +657,7 @@ class WriteOnceRouter:
             passed += ok and sandbox.canonical(value) == sandbox.canonical(example["expected"])
         return passed
 
-    def _write(self, description, examples):
+    def _write(self, description, examples, rule_cases=()):
         attempt = self._compose(description, examples[0]["inputs"])
         program = attempt.get("program")
         if program is None:
@@ -657,6 +667,12 @@ class WriteOnceRouter:
         if outcome == "ADOPTED" and self.settings.get("program_probes", 0):
             attempt["probes"] = self._probe(description, examples[0]["inputs"], program)
             if attempt["probes"]["failed"]:
+                outcome = "REJECTED"
+        if outcome == "ADOPTED" and self.settings.get("rule_probes", 0):
+            # a second program and contrastive adjudication: see rule_probes.py
+            attempt["rule_probes"] = rule_probes.check(self, description, examples[0]["inputs"], program,
+                                                       rule_cases)
+            if attempt["rule_probes"]["failed"]:
                 outcome = "REJECTED"
         attempt.update({"outcome": outcome, "trial": {"examples": len(examples), "passed": passed}})
         if outcome == "REJECTED":
