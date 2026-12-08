@@ -5266,3 +5266,16 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v2.jsonl` | `9fdae3580a5df503002e900756c1500a3f04ee695e50f4b7271bf037785c4f48` |
 | `fast_path_rule_probes_v2_analysis.json` | `537652f3994a0a4d0f9fc0c68031da70095688cbf592f17188a1fd12885dcc4c` |
+
+## 2026-12-10 — V12 bench frozen for rule probes V3 (before its prose)
+
+Four new calculation-heavy shapes: `bike_service`, `bin_collection`,
+`parking_permit`, `language_course`. Three take a list of named items, the input kind
+rule probes V2 could not vary. Each shape has rules that bite on only some jobs (4 to 31
+of 50 with placeholder prose; the extra-large-bin and group-discount rates were raised
+before this freeze from 1 and 2 of 50). Hand-worked tests pass.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v12.py` | `a860228b587b41010daa8ef5170cf1c4bd72369d1445d21126f5b7de36281be6` |
+| `make_bench_v12_prose.py` | `deb568763c0ab43b12080c9ea6c89e4defa448e9deac753d20e8a83a8920e44c` |
