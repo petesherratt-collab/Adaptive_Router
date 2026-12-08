@@ -29,8 +29,6 @@ SETTINGS = {
     "plan_examples": 2, "max_plan_attempts": 2, "plan_audit_rate": 0.0,
     "probe_model": "p", "probe_max_tokens": 64, "second_program_model": "second",
 }
-PAIRS = [{"rule": 3, "cases": [{"n": 3, "note": "sale"}, {"n": 3, "note": "normal"}]},
-         {"rule": 2, "cases": [{"n": 1, "note": "normal"}, {"n": "x", "note": "normal"}, {"n": 2, "note": "hot"}]}]
 
 
 def right_total(n, label):
@@ -51,9 +49,6 @@ class Fake:
             if not self.programs:
                 return RemoteResult(False, error="OPENROUTER_TIMEOUT", model=config["model"])
             return RemoteResult(True, text=json.dumps(self.programs.pop(0)), model=config["model"])
-        if prompt.startswith("You are writing test inputs"):
-            self.pair_prompt = prompt
-            return RemoteResult(True, text=json.dumps(PAIRS), model=config["model"])
         if prompt.startswith("Two programs gave"):
             n = json.loads(re.search(r"^- n \(JSON\): (.*)$", prompt, re.M).group(1))
             label = json.loads(re.search(r"take the label decided from it to be (\".*\")", prompt).group(1))
@@ -99,46 +94,49 @@ class RuleProbeTests(unittest.TestCase):
 
     def test_rule_probes_reject_the_shared_mistake_and_adopt_the_right_rewrite(self):
         fake = Fake([SHARED_MISTAKE, RIGHT])
-        summary, router = self.run_jobs(fake, rule_probes=8)
+        summary, router = self.run_jobs(fake, rule_probes=20, rule_adjudications=2)
         first, second = summary["attempts"]
         self.assertEqual(first["outcome"], "REJECTED")
         self.assertEqual(first["trial"], {"examples": 2, "passed": 2})  # the examples could not see it
         probes = first["rule_probes"]
-        self.assertEqual((probes["proposed"], probes["contested"], probes["second_won"]), (3, 2, 2))
-        self.assertEqual(probes["rule_cases"], [
-            {"inputs": {"n": 3, "note": "big sale today"}, "labels": {"note": "normal"}, "expected": 9},
-            {"inputs": {"n": 1, "note": "big sale today"}, "labels": {"note": "normal"}, "expected": 3}])
+        self.assertEqual(probes["generated"], 8)  # every distinct n in range (0 to 3) x 2 labels, no call
+        self.assertGreater(probes["disagreements"], 0)
+        self.assertEqual((probes["adjudicated"], probes["second_won"], probes["failed"]), (2, 2, 2))
+        self.assertTrue(all(c["labels"] == {"note": "normal"} for c in probes["rule_cases"]))
+        self.assertTrue(all(c["expected"] == c["inputs"]["n"] * 3 for c in probes["rule_cases"]))
         self.assertEqual(second["outcome"], "ADOPTED")
         self.assertEqual(second["rule_probes"]["known"], 2)
+        self.assertEqual(second["rule_probes"]["disagreements"], 0)
         record = router._records[next(iter(router._records))]
         self.assertEqual(len(record["rule_cases"]), 2)
-        # every rule is shown, numbered, with labels in place of the message
-        self.assertIn("3. On a 'sale' day the total is halved", fake.pair_prompt)
-        self.assertIn('give one of the labels "sale", "normal"', fake.pair_prompt)
 
     def test_a_known_case_rejects_a_repeat_without_any_call(self):
         fake = Fake([SHARED_MISTAKE, SHARED_MISTAKE])
-        summary, _ = self.run_jobs(fake, rule_probes=8)
+        summary, _ = self.run_jobs(fake, rule_probes=20)
         second = summary["attempts"][1]
         self.assertEqual(second["outcome"], "REJECTED")
         self.assertEqual(second["rule_probes"]["failures"][0]["why"], "KNOWN_CASE")
         self.assertIsNone(second["rule_probes"].get("second_sha256"))
 
     def test_adjudicators_who_back_the_program_let_it_through(self):
-        summary, _ = self.run_jobs(Fake([SHARED_MISTAKE], adjudicators_right=False), rule_probes=8)
+        summary, _ = self.run_jobs(Fake([SHARED_MISTAKE], adjudicators_right=False), rule_probes=20,
+                                   rule_adjudications=2)
         first = summary["attempts"][0]
         self.assertEqual(first["outcome"], "ADOPTED")
         self.assertEqual(first["rule_probes"]["program_won"], 2)
 
-    def test_rules_are_the_descriptions_sentences(self):
-        self.assertEqual(rule_probes.rules_of("Costs 0.30 each. Halve it; then stop. Done."),
-                         ["Costs 0.30 each.", "Halve it; then stop.", "Done."])
-
-    def test_parse_pairs_keeps_only_valid_labelled_cases(self):
-        got = rule_probes.parse_pairs(json.dumps(PAIRS), {"n": 1, "note": "msg"}, {"note": ["sale", "normal"]}, 8)
-        self.assertEqual([(c["inputs"]["n"], c["labels"]["note"]) for c in got],
-                         [(3, "sale"), (3, "normal"), (1, "normal")])
-        self.assertTrue(all(c["inputs"]["note"] == "msg" for c in got))
+    def test_generated_inputs_stay_in_range_and_keep_types(self):
+        inputs = {"rides": [{"id": "A", "minutes": 30}, {"id": "B", "minutes": 7}], "hours": 7.5, "note": "x"}
+        got = rule_probes.generated_inputs("Up to 240 minutes; 1.85 a block.", inputs, {"note": ["a"]}, 50, 1)
+        self.assertEqual(len(got), 50)
+        for case in got:
+            self.assertEqual(case["note"], "x")
+            self.assertTrue(0 <= case["hours"] <= 240 and case["hours"] * 2 == int(case["hours"] * 2))
+            for ride in case["rides"]:
+                self.assertIsInstance(ride["minutes"], int)
+                self.assertIn(ride["id"], ("A", "B"))
+        self.assertEqual(got, rule_probes.generated_inputs("Up to 240 minutes; 1.85 a block.", inputs,
+                                                           {"note": ["a"]}, 50, 1))
 
 
 if __name__ == "__main__":

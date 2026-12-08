@@ -5,19 +5,24 @@ answer from the whole-task race agreeing. When the racers share a misreading, th
 checks confirm it (steady audit V1, ``taxi_fare``). Rule probes take the expected
 answer from elsewhere:
 
-1. **Rules** are the task description's own sentences, so they are quoted verbatim and
-   cover the whole task by construction.
-2. **A second program** is written from the description by a model of another family
+1. **A second program** is written from the description by a model of another family
    (``second_program_model``), without seeing the first.
-3. **Boundary pairs.** The probe model proposes, for each rule, a pair of input sets,
-   one where the rule applies and one just outside it, with a label chosen for each
-   prose input. Both programs run on every set with those labels given directly, so no
-   reading call is made and every label can be tested.
-4. **Contrastive adjudication** only where the programs disagree: every racer sees the
-   task, the inputs, the label and both answers, and picks the one the task requires.
-   A strict majority of the roster decides. The program fails if the majority picks
-   the other answer, and also if no majority forms (``undecided``), because a case the
-   racers cannot settle is not evidence the program is right.
+2. **Generated inputs.** ``rule_probes`` input sets are made mechanically from the
+   example: numbers are replaced by values near the numbers the task names and the
+   example holds, lists are shortened, lengthened and reshuffled, other strings are
+   swapped among those seen. Every set is run under every label of each prose input, so
+   no reading call is made and every label is tested. Both programs run on all of them;
+   this costs no model call.
+3. **Contrastive adjudication** only where the programs disagree (both answering, with
+   different results): every racer sees the task, the inputs, the label and both
+   answers, and picks the one the task requires. A strict majority of the roster
+   decides, on at most ``rule_adjudications`` disagreements, the most distinct first.
+   The program fails if the majority picks the second program's answer. A case with no
+   majority, or "neither", does not count either way: a generated input may be one the
+   task does not really cover.
+
+The first version had a model propose boundary pairs. Retrospectively they never hit
+either known fault, so they were replaced by generated inputs.
 
 Cases the program got wrong are returned as ``rule_cases``; any later program for the
 same task is first run on them (no calls), so a rewrite cannot repeat the fault.
@@ -27,17 +32,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 
-import fast_path
 import sandbox
 
-SENTENCE = re.compile(r"(?<=[.;])\s+(?=[A-Z])")
-
-
-def rules_of(description):
-    """The description's sentences, numbered from 1."""
-    return [s.strip() for s in SENTENCE.split(description.strip()) if s.strip()]
+NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 
 
 def prose_labels(program):
@@ -51,96 +51,125 @@ def prose_labels(program):
     return out
 
 
-def build_pair_prompt(description, inputs, labels, limit):
-    rules = rules_of(description)
+def _anchors(description):
+    """Numbers the task names, as they might appear in inputs (pence, units, ...)."""
+    out = set()
+    for text in NUMBER.findall(description):
+        value = float(text)
+        out |= {value, round(value * 100)} if "." in text else {value}
+    return sorted(out)
+
+
+def _collect(value, numbers, strings):
+    if isinstance(value, bool):
+        return
+    if isinstance(value, (int, float)):
+        numbers.add(value)
+    elif isinstance(value, str):
+        strings.add(value)
+    elif isinstance(value, list):
+        for item in value:
+            _collect(item, numbers, strings)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _collect(item, numbers, strings)
+
+
+def _number(rng, old, pool):
+    """A value near one the task names or the example holds, never above the largest
+    of them (inputs beyond the task's range only make both programs guess). Whole
+    numbers stay whole; other numbers keep to a grid of 0.5, the finest the example
+    inputs here use."""
+    step = 1 if isinstance(old, int) else 0.5
+    if rng.random() < 0.8:
+        value = rng.choice(pool + [old]) + rng.choice([-step, 0, 0, step])
+    else:
+        value = rng.uniform(0, max(pool))
+    value = min(max(0, value), max(pool))
+    return int(round(value)) if isinstance(old, int) else round(value * 2) / 2
+
+
+def _mutate(rng, value, pool, strings):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return _number(rng, value, pool) if rng.random() < 0.6 else value
+    if isinstance(value, str):
+        return rng.choice(strings) if strings and rng.random() < 0.3 else value
+    if isinstance(value, dict):
+        return {k: _mutate(rng, v, pool, strings) for k, v in value.items()}
+    if isinstance(value, list):
+        if not value:
+            return value
+        size = rng.choice([0, 1, len(value), len(value) + 1, len(value) + 3, rng.randint(0, 2 * len(value) + 2)])
+        return [_mutate(rng, rng.choice(value), pool, strings) for _ in range(size)]
+    return value
+
+
+def generated_inputs(description, inputs, labels, count, seed):
+    """``count`` distinct input sets near the example, prose inputs left as given."""
+    numbers, strings = set(), set()
     plain = {n: v for n, v in inputs.items() if n not in labels}
-    lines = [
-        "You are writing test inputs for a program that carries out the task below.",
-        "",
-        f"Task: {description}",
-        "",
-        "The task's rules, numbered:",
-    ]
-    lines += [f"{i}. {rule}" for i, rule in enumerate(rules, 1)]
-    lines += ["", "One example of the inputs:"]
-    lines += [f"- {name} (JSON): {json.dumps(value)}" for name, value in plain.items()]
-    for name, values in labels.items():
-        lines.append(f"- {name}: a message; instead of a message, give one of the labels "
-                     + ", ".join(json.dumps(v) for v in values))
-    lines += [
-        "",
-        "For each rule that changes the result, give a PAIR of input sets that differ in as few values as "
-        "possible: one where the rule applies, and one just outside it (on the other side of a threshold it "
-        "names, or under another label it treats differently). Aim each pair at the part of the rule a "
-        f"careless program would get wrong. Give at most {limit} input sets in all, and keep each one small.",
-        "",
-        "Reply with JSON only, no code fence: an array of objects, each with the key \"rule\" (its number) "
-        "and the key \"cases\" (an array of two objects, each with exactly the keys "
-        + ", ".join(json.dumps(n) for n in inputs) + ").",
-    ]
-    return "\n".join(lines)
-
-
-def parse_pairs(text, inputs, labels, limit):
-    """Valid, distinct probe cases ``[{"rule", "inputs", "labels"}]``."""
-    try:
-        value = fast_path.strict_json(fast_path._unfence(text))
-    except (ValueError, TypeError, RecursionError):
-        return []
-    if not isinstance(value, list):
-        return []
-    kinds = {n: type(v) for n, v in inputs.items() if n not in labels}
+    _collect(plain, numbers, strings)
+    pool = sorted(set(_anchors(description)) | numbers) or [0, 1]
+    rng = random.Random(seed)
     out, seen = [], set()
-    for pair in value:
-        if not isinstance(pair, dict) or not isinstance(pair.get("cases"), list):
-            continue
-        for case in pair["cases"]:
-            if not isinstance(case, dict) or set(case) != set(inputs):
-                continue
-            if any(not _same_kind(case[n], k) for n, k in kinds.items()):
-                continue
-            if any(case[n] not in values for n, values in labels.items()):
-                continue
-            probe = {"rule": pair.get("rule"),
-                     "inputs": {n: (inputs[n] if n in labels else case[n]) for n in inputs},
-                     "labels": {n: case[n] for n in labels}}
-            key = sandbox.canonical([probe["inputs"], probe["labels"]])
-            if key not in seen:
-                seen.add(key)
-                out.append(probe)
-    return out[:limit]
+    for _ in range(count * 20):
+        case = {n: (v if n in labels else _mutate(rng, v, pool, sorted(strings))) for n, v in inputs.items()}
+        key = sandbox.canonical(case)
+        if key not in seen:
+            seen.add(key)
+            out.append(case)
+            if len(out) == count:
+                break
+    return out
 
 
-def _same_kind(value, kind):
-    if kind is float:
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
-    return type(value) is kind
+def _label_sets(labels):
+    sets = [{}]
+    for name, values in labels.items():
+        sets = [{**s, name: v} for s in sets for v in values]
+    return sets
 
 
-def run_labelled(program, inputs, labels, timeout):
-    """Run the program's code with each reading given its input's label. Returns
-    ``(ok, value)``; not ok if the program does not know a label."""
+def _readings(program, labels):
     readings = {}
     for reading in program["readings"]:
         label = labels.get(reading["input"])
         if reading.get("each") or label not in reading["labels"]:
-            return False, None
+            return None
         readings[reading["id"]] = label
-    run = sandbox.run_function(program["code"], [[inputs, readings]], timeout)
-    if not (run.ok and run.results[0]["ok"]):
-        return False, None
-    return True, run.results[0]["value"]
+    return readings
 
 
-def build_adjudication_prompt(description, inputs, labels, rule, first, second):
+def run_many(program, cases, timeout):
+    """Run the program on ``[(inputs, labels)]``; ``[(ok, value)]`` in order."""
+    calls, slots = [], []
+    for inputs, labels in cases:
+        readings = _readings(program, labels)
+        slots.append(readings is not None)
+        if readings is not None:
+            calls.append([inputs, readings])
+    run = sandbox.run_function(program["code"], calls, timeout * max(1, len(calls) // 50)) if calls else None
+    results = iter(run.results if run is not None and run.ok else [{"ok": False}] * len(calls))
+    out = []
+    for slot in slots:
+        result = next(results) if slot else {"ok": False}
+        out.append((bool(result.get("ok")), result.get("value")))
+    return out
+
+
+def run_labelled(program, inputs, labels, timeout):
+    return run_many(program, [(inputs, labels)], timeout)[0]
+
+
+def build_adjudication_prompt(description, inputs, labels, first, second):
     shown = {n: v for n, v in inputs.items() if n not in labels}
     lines = ["Two programs gave different results for the task below. Decide which result the task requires.",
              "", f"Task: {description}", "", "Inputs:"]
     lines += [f"- {name} (JSON): {json.dumps(value)}" for name, value in shown.items()]
     for name, label in labels.items():
         lines.append(f"- {name}: the message is not shown; take the label decided from it to be {json.dumps(label)}")
-    if rule:
-        lines += ["", f"The rule these inputs test: \"{rule}\""]
     lines += [
         "", f"Result A: {json.dumps(first)}", f"Result B: {json.dumps(second)}", "",
         "Work the task through from its rules, then reply with exactly one line: ANSWER: \"A\" if A is "
@@ -149,42 +178,52 @@ def build_adjudication_prompt(description, inputs, labels, rule, first, second):
     return "\n".join(lines)
 
 
-def _order(case, a, b):
+def _swapped(case):
     """A fixed but case-dependent order, so neither program is always shown first."""
     digest = hashlib.sha256(sandbox.canonical([case["inputs"], case["labels"]]).encode()).digest()
-    return (a, b, False) if digest[0] % 2 == 0 else (b, a, True)
+    return digest[0] % 2 == 1
 
 
-def adjudicate(router, description, case, program_value, second_value):
-    """``"program"``, ``"second"`` or ``"undecided"``, by a strict majority of the roster."""
-    rules = rules_of(description)
-    rule = rules[case["rule"] - 1] if isinstance(case["rule"], int) and 1 <= case["rule"] <= len(rules) else None
-    first, second, swapped = _order(case, program_value, second_value)
+def adjudicate(router, description, case):
+    """``("program" | "second" | "undecided", votes)`` by a strict majority of the roster."""
+    swapped = _swapped(case)
+    first, second = (case["second"], case["program"]) if swapped else (case["program"], case["second"])
     futures = router.start_prompt_race(
-        build_adjudication_prompt(description, case["inputs"], case["labels"], rule, first, second))
+        build_adjudication_prompt(description, case["inputs"], case["labels"], first, second))
     votes = {}
     for future in futures:
         answer = future.result()
         if answer["valid"] and answer["value"] in ("A", "B", "neither"):
             votes[answer["value"]] = votes.get(answer["value"], 0) + 1
-    need = len(futures) // 2 + 1
-    winner = next((v for v, n in votes.items() if n >= need), None)
+    winner = next((v for v, n in votes.items() if n >= len(futures) // 2 + 1), None)
     if winner in ("A", "B"):
-        picked_first = winner == "A"
-        return ("program" if picked_first != swapped else "second"), votes
+        return ("program" if (winner == "A") != swapped else "second"), votes
     return "undecided", votes
+
+
+def _pick(disagreements, limit):
+    """Up to ``limit`` disagreements, the most distinct (program, second) answer pairs first."""
+    chosen, seen = [], set()
+    for case in disagreements:
+        key = sandbox.canonical([case["program"], case["second"]])
+        if key not in seen:
+            seen.add(key)
+            chosen.append(case)
+    rest = [c for c in disagreements if c not in chosen]
+    return (chosen + rest)[:limit]
 
 
 def check(writer, description, inputs, program, known_cases=()):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
-    cases that reject it) and ``rule_cases`` (cases with their decided answer)."""
+    cases that reject it) and ``rule_cases`` (cases decided against it)."""
     settings = writer.settings
     timeout = settings["sandbox_timeout_seconds"]
-    summary = {"known": 0, "proposed": 0, "contested": 0, "program_won": 0, "second_won": 0,
-               "undecided": 0, "unrunnable": 0, "failed": 0, "error": None, "failures": [], "rule_cases": []}
-    for case in known_cases:
+    summary = {"known": 0, "generated": 0, "compared": 0, "disagreements": 0, "adjudicated": 0,
+               "program_won": 0, "second_won": 0, "undecided": 0, "failed": 0, "error": None,
+               "failures": [], "rule_cases": []}
+    for case, (ok, got) in zip(known_cases, run_many(program, [(c["inputs"], c["labels"]) for c in known_cases],
+                                                     timeout)):
         summary["known"] += 1
-        ok, got = run_labelled(program, case["inputs"], case["labels"], timeout)
         if not (ok and sandbox.canonical(got) == sandbox.canonical(case["expected"])):
             summary["failed"] += 1
             summary["failures"].append({**case, "got": got, "why": "KNOWN_CASE"})
@@ -194,44 +233,33 @@ def check(writer, description, inputs, program, known_cases=()):
     if labels is None:
         summary["error"] = "LIST_READINGS"
         return summary
-    second_attempt = writer._compose(description, inputs, model=settings["second_program_model"])
-    second = second_attempt.get("program")
+    attempt = writer._compose(description, inputs, model=settings["second_program_model"])
+    second = attempt.get("program")
     if second is None:
-        summary["error"] = f"SECOND_PROGRAM_{second_attempt.get('outcome')}"
+        summary["error"] = f"SECOND_PROGRAM_{attempt.get('outcome')}"
         return summary
     summary["second_sha256"] = second["sha256"]
-    config = {**writer.router.remote_config, "model": settings["probe_model"],
-              "max_tokens": settings["probe_max_tokens"]}
-    try:
-        result = writer.router.remote_fn(build_pair_prompt(description, inputs, labels, settings["rule_probes"]),
-                                         config, writer.router.api_key)
-    except Exception as exc:
-        summary["error"] = type(exc).__name__
-        return summary
-    if not result.success:
-        summary["error"] = result.error
-        return summary
-    cases = parse_pairs(result.text, inputs, labels, settings["rule_probes"])
-    summary["proposed"] = len(cases)
-    for case in cases:
-        ok_p, got_p = run_labelled(program, case["inputs"], case["labels"], timeout)
-        ok_s, got_s = run_labelled(second, case["inputs"], case["labels"], timeout)
-        if not ok_s:
-            summary["unrunnable"] += 1
+    summary["second_code"] = second["code"]
+    seed = int(hashlib.sha256(program["sha256"].encode()).hexdigest()[:8], 16)
+    generated = generated_inputs(description, inputs, labels, settings["rule_probes"], seed)
+    cases = [(g, l) for g in generated for l in _label_sets(labels)]
+    summary["generated"] = len(cases)
+    mine, theirs = run_many(program, cases, timeout), run_many(second, cases, timeout)
+    disagreements = []
+    for (case_inputs, case_labels), (ok_p, got_p), (ok_s, got_s) in zip(cases, mine, theirs):
+        if not (ok_p and ok_s):
             continue
-        if ok_p and sandbox.canonical(got_p) == sandbox.canonical(got_s):
-            continue
-        summary["contested"] += 1
-        if not ok_p:
-            # the program fails where the second program answers: decided against it
-            verdict, votes = "second", {}
-        else:
-            verdict, votes = adjudicate(writer.router, description, case, got_p, got_s)
+        summary["compared"] += 1
+        if sandbox.canonical(got_p) != sandbox.canonical(got_s):
+            disagreements.append({"inputs": case_inputs, "labels": case_labels, "program": got_p, "second": got_s})
+    summary["disagreements"] = len(disagreements)
+    for case in _pick(disagreements, settings.get("rule_adjudications", 3)):
+        verdict, votes = adjudicate(writer.router, description, case)
+        summary["adjudicated"] += 1
         summary[{"program": "program_won", "second": "second_won", "undecided": "undecided"}[verdict]] += 1
-        if verdict == "program":
-            continue
-        summary["failed"] += 1
-        summary["failures"].append({**case, "program": got_p, "second": got_s, "verdict": verdict, "votes": votes})
         if verdict == "second":
-            summary["rule_cases"].append({"inputs": case["inputs"], "labels": case["labels"], "expected": got_s})
+            summary["failed"] += 1
+            summary["failures"].append({**case, "votes": votes})
+            summary["rule_cases"].append({"inputs": case["inputs"], "labels": case["labels"],
+                                          "expected": case["second"]})
     return summary

@@ -5,7 +5,9 @@ The eight programs are the ones adopted in long stream V2 (V8 bench) and steady 
 V1 (V9 bench), read from their run files. Each is first scored against gold over its
 whole 50-job stream, with the planted labels given directly, so "wrong" means wrong on
 the bench, not judged by anyone. Then ``rule_probes.check`` runs on each, ``--repeats``
-times, with the committed settings plus ``rule_probes`` and ``second_program_model``.
+times, with the committed settings plus ``rule_probes``, ``rule_adjudications`` and
+``second_program_model``. Version 1b: generated inputs replaced model-proposed pairs,
+which never hit either fault (``retro_rule_probes_v1.json``).
 
 Not prospective: the two faults were known when the check was built.
 """
@@ -54,14 +56,15 @@ def gold_errors(bench, shape, program, timeout):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--probes", type=int, default=12)
+    parser.add_argument("--probes", type=int, default=200)
+    parser.add_argument("--adjudications", type=int, default=3)
     parser.add_argument("--second-model", default="google/gemini-3.8-flash")
-    parser.add_argument("--output", default="retro_rule_probes_v1.json")
+    parser.add_argument("--output", default="retro_rule_probes_v1b.json")
     args = parser.parse_args()
     remote_config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["remote"]
     settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
     settings = {**settings, "synthesis_enabled": False, "rule_probes": args.probes,
-                "second_program_model": args.second_model}
+                "second_program_model": args.second_model, "rule_adjudications": args.adjudications}
     api_key = os.environ["OPENROUTER_API_KEY"]
     out = {"settings": {"rule_probes": args.probes, "second_program_model": args.second_model,
                         "repeats": args.repeats}, "programs": []}
@@ -80,8 +83,8 @@ def main():
                 entry["runs"].append(summary)
                 print(f"{shape['name']:<15} wrong on {len(wrong):>2}/50 | run {repeat + 1}: "
                       f"{'REJECTED' if summary['failed'] else 'passed'} "
-                      f"(proposed {summary['proposed']}, contested {summary['contested']}, "
-                      f"program {summary['program_won']}, second {summary['second_won']}, "
+                      f"(disagreements {summary['disagreements']}/{summary['compared']}, "
+                      f"adjudicated: program {summary['program_won']}, second {summary['second_won']}, "
                       f"undecided {summary['undecided']}, error {summary['error']})", flush=True)
             out["programs"].append(entry)
             (ROOT / args.output).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
