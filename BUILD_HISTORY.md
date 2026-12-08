@@ -5169,3 +5169,25 @@ writer model as V8 and V9.
 |---|---|
 | `fast_path_planned_bench_v10.py` | `fff9dcfaed4bcde557299cb3076dd57157606d06c14717771f0fef37570905c6` |
 | `make_bench_v10_prose.py` | `b7a4ddf57914f0dc1db58a574b2e42a0caa003b36753cc887859c10b95aaa3b6` |
+
+## 2026-12-09 — V10 prose hand checked; rule probes V1 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V1_PLAN.md`. Same command and primary rule as V8 and
+  V9, on the new shapes, with `rule_probes=200`. The secondary reading is that no
+  adopted program serves a wrong answer.
+- **Credit at the freeze:** $15.40.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v10.py` | `fff9dcfaed4bcde557299cb3076dd57157606d06c14717771f0fef37570905c6` |
+| `fast_path_planned_bench_v10_prose.json` | `0c9dcf45ecc41aef922da5abd6d1c414b1891e916837f0a96bc0a2bd91ea162e` |
+| `write_once.py` | `89feebbef79ea2b38250f5ce79c4f4922721ea4506da355fe7954ff0aff13903` |
+| `rule_probes.py` | `2b748d60b5d6e2413e33c7a4a7ee07b32e806f6b0a13ff3840ca3f3b8b22d629` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `a8e09d7b7bbbc5434cd1994e0b126715a3612fe0841ebcc265f4349ef241dfb9` |
+| `FAST_PATH_RULE_PROBES_V1_PLAN.md` | `8c9268caf00bebe3e993324250ef0a2d18b2c1adfb3e213f9606b4a123968185` |
