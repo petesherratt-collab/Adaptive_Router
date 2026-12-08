@@ -5104,3 +5104,23 @@ prose is written next by the same writer model as V8, outside the race roster.
 |---|---|
 | `fast_path_planned_bench_v9.py` | `c9075294b7c665d6c96b8b0d7d96c6cd38c891c0a7b1329c9217f3ef97b96f80` |
 | `make_bench_v9_prose.py` | `338d67e92b1cc095667bbabc9eb5cc2c50b7c81a93c0668b8fca10fb928a4b1d` |
+
+## 2026-12-08 — V9 prose hand checked; steady audit V1 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels; 2 `taxi_fare` texts excluded as
+  fitting another label. The bench hash is unchanged since its freeze.
+- **Plan:** `FAST_PATH_STEADY_AUDIT_V1_PLAN.md`. Same command and primary rule as long
+  stream V2, on the new shapes, with steady 25% audits and kept counterexamples.
+- **Credit at the freeze:** $18.14.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v9.py` | `c9075294b7c665d6c96b8b0d7d96c6cd38c891c0a7b1329c9217f3ef97b96f80` |
+| `fast_path_planned_bench_v9_prose.json` | `54b06345fb8255ad927d60939707f8a0f8c6412a9f121a9e61f05628003923ec` |
+| `write_once.py` | `60fa33337547c8bde949cec4dd20f027d729206bf483183035c5c25f21e4204c` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `c46ad4f3d90f013af20d6cd36bbf230b4209c4d322d55059b753cbd5aa26c3b2` |
+| `FAST_PATH_STEADY_AUDIT_V1_PLAN.md` | `5245be6a2a7369402ef031f228d2c2014e540811629549a3b7d2b39ce198ea78` |

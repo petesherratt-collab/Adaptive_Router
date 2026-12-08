@@ -1,0 +1,208 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "taxi_fare": "Write short messages for a test set. The messages are short messages from a taxi passenger about when their trip was.\n\nWrite 12 different messages for each of these labels:\n- day: an ordinary daytime trip on a normal day\n- night: a late-night or early-morning trip\n- holiday: a trip on a public or bank holiday such as Christmas Day or New Year's Day\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"day\", \"night\", \"holiday\", each mapping to an array of 12 strings.",
+  "shift_pay": "Write short messages for a test set. The messages are short messages from a worker to the payroll team saying what kind of contract they are on.\n\nWrite 12 different messages for each of these labels:\n- standard: an ordinary full-time or part-time employee\n- apprentice: an apprentice or trainee\n- night: someone on the night-shift contract\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"apprentice\", \"night\", each mapping to an array of 12 strings.",
+  "phone_bill": "Write short messages for a test set. The messages are short messages from a mobile phone customer saying which kind of plan they have.\n\nWrite 12 different messages for each of these labels:\n- pay_as_you_go: pay as you go or top-up, with no contract\n- bundle: a monthly bundle with set allowances\n- unlimited: an unlimited plan\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"pay_as_you_go\", \"bundle\", \"unlimited\", each mapping to an array of 12 strings.",
+  "laundry_order": "Write short messages for a test set. The messages are short messages from a laundry customer saying how they want their order handled.\n\nWrite 12 different messages for each of these labels:\n- standard: the normal service, no rush\n- express: a rush or express service, needed back quickly\n- eco: the eco or environmentally friendly service\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"express\", \"eco\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "taxi_fare": {
+   "day": [
+    "Just need a lift to my office for the 9am meeting.",
+    "Can you pick me up from the supermarket? I finished shopping around 4pm.",
+    "Taking the kids to school this morning, we're running a bit late.",
+    "Heading to my dentist appointment at 2:30 this afternoon.",
+    "Got a lunch meeting downtown at noon, need to be there by 12:15.",
+    "Just finished work at 4pm, can you pick me up from the office?",
+    "My shift at the cafe ends at 3, can you be there then?",
+    "Going to the bank during my lunch break, around 1pm.",
+    "Need to get to the airport for my 10am flight tomorrow morning.",
+    "Just left the gym, it's about 11:30 now.",
+    "Dropping by my sister's for a regular Tuesday afternoon visit.",
+    "Heading to the hardware store this afternoon."
+   ],
+   "night": [
+    "Just got out of the club, it's 3am and I need to get home.",
+    "The last train left at midnight, can you pick me up now?",
+    "It's 1:30 in the morning and I'm still stuck at the office.",
+    "Bar closed at 2, I'm outside on the corner now.",
+    "Need a ride from the airport, my flight landed at 2am.",
+    "Woke up at 4am for an early flight, can you be here in 20 minutes?",
+    "It's nearly 5am and I'm finally done with my night shift.",
+    "The party's over, it's 3:30am and I just want to sleep.",
+    "Catching the red-eye flight at 1am, can you take me now?",
+    "Out with friends until the early hours, need a ride home around 4am.",
+    "Just finished my late shift at the restaurant, it's 12:30am.",
+    "The concert ended at 11:30pm and I'm still downtown, can you come get me?"
+   ],
+   "holiday": [
+    "Heading over to my parents' for Christmas Day lunch.",
+    "Need a ride to the New Year's Day parade this morning.",
+    "Going to see family on Boxing Day, leaving around 11am.",
+    "Taking the kids to the Easter egg hunt on Easter Sunday morning.",
+    "Off to my aunt's for Thanksgiving dinner this afternoon.",
+    "Pick me up from the station this afternoon, I'm back from my Christmas break.",
+    "Heading to the beach at 10am on the bank holiday Monday.",
+    "Need to get to the airport for my flight on January 1st at noon.",
+    "Going to my sister's for New Year's Day brunch at 11.",
+    "Visiting relatives on Labour Day morning.",
+    "Going to the fireworks on Independence Day afternoon.",
+    "Off to church on Easter Sunday morning."
+   ]
+  },
+  "shift_pay": {
+   "standard": [
+    "Hi payroll, just confirming I'm on the standard full-time contract, 37.5 hours a week.",
+    "I'm a permanent part-time employee working 20 hours per week on the standard terms.",
+    "Quick note: my contract is the ordinary daytime one, Monday to Friday 9–5.",
+    "I'm on a regular full-time permanent contract with fixed daytime hours.",
+    "Just letting you know I'm employed on a standard part-time basis, three days a week.",
+    "Confirming my status: standard full-time employee, 40 hours a week, daytime only.",
+    "I work a normal 9-to-5, full-time permanent role – just checking that's what's on file.",
+    "Payroll, I'm on the standard contract for permanent staff, 35 hours per week.",
+    "Just a heads-up that I'm a part-time employee on the standard terms, 16 hours weekly.",
+    "I'm on a regular full-time contract with set daytime hours, Monday to Friday.",
+    "Hi team, I'm employed under the standard full-time agreement, 9am to 5pm.",
+    "Quick confirmation: I'm on the ordinary part-time contract, 25 hours a week during daytime hours."
+   ],
+   "apprentice": [
+    "Hi, I'm on the apprenticeship contract, currently in my second year.",
+    "Payroll team, just confirming I'm employed as an apprentice under the training scheme.",
+    "I'm a trainee on the apprenticeship programme, with one day a week at college.",
+    "Quick note: my contract is the apprenticeship, learning the trade four days a week.",
+    "I'm on the apprentice contract, so my hours are 30 a week plus college release.",
+    "Just to let you know I'm an apprentice, working under a mentor on the job.",
+    "Hi team, I'm on the trainee contract – three-year apprenticeship starting this month.",
+    "Confirming I'm on the apprenticeship scheme, doing my NVQ alongside work.",
+    "I'm employed under the apprentice agreement, currently training in the workshop.",
+    "Payroll, I'm on the apprenticeship contract, not the standard full-time one.",
+    "Just a heads-up that I'm a trainee, so my contract is the apprenticeship one.",
+    "Hi, I'm on the apprenticeship – day release to college on Fridays, work the rest of the week."
+   ],
+   "night": [
+    "Hi payroll, I'm on the night-shift contract, working 10pm to 6am.",
+    "Just confirming I'm on nights – my shift runs from midnight to 8am.",
+    "I'm on the overnight contract, graveyard shift, four nights a week.",
+    "Payroll team, I work the night shift, so my contract is the nocturnal one.",
+    "Quick note: I'm on the night contract, 11pm to 7am, Monday to Thursday.",
+    "I'm employed on the night-shift rota, sleeping during the day and working at night.",
+    "Hi, just to confirm I'm on the night contract, working the overnight hours.",
+    "I work nights – my shift is 9pm to 5am, so I'm on the night-shift contract.",
+    "Confirming my status: night-shift employee, working overnight from 10pm to 6am.",
+    "Just a heads-up that I'm on the night contract, graveyard shift, five nights a week.",
+    "Payroll, I'm on the overnight shift, 12am to 8am, so my contract is the night one.",
+    "Hi team, I'm on the night-shift agreement, working 8pm to 4am."
+   ]
+  },
+  "phone_bill": {
+   "pay_as_you_go": [
+    "Just topping up my SIM when the credit runs out, no contract here.",
+    "I pay as I go, so I only spend what I need each week.",
+    "My phone is PAYG – I add £10 whenever I'm running low.",
+    "No monthly bill for me, I just top up as and when.",
+    "I use a top-up SIM and pay for calls and texts as I use them.",
+    "Ran out of credit again, so I'm putting another £5 on tonight.",
+    "I don't have a plan, I just buy credit when I need to text.",
+    "Pay as you go suits me because there's no fixed monthly cost.",
+    "My balance gets used up fast, so I top up every few days.",
+    "It's a PAYG phone – I pay per minute and per text, no allowance.",
+    "I top up online when my data runs out, nothing automatic.",
+    "No contract, no bundle, just credit I add when I want to use the phone."
+   ],
+   "bundle": [
+    "I'm on the £10 monthly bundle with 5GB of data and 500 texts.",
+    "My plan renews every month and gives me 1,000 minutes plus 8GB.",
+    "I pay a fixed amount each month for a set amount of data and calls.",
+    "Got the 20GB bundle – it resets on the 1st of every month.",
+    "My monthly allowance is 500 texts, 200 minutes and 12GB of data.",
+    "I'm on a 24-month contract with a 30GB monthly bundle.",
+    "Each month I get 6GB and 1,000 calls, then it starts again.",
+    "My bundle includes 10GB data and 2,000 texts for £15 a month.",
+    "I chose the mid bundle: 15GB, 1,500 texts and 600 minutes monthly.",
+    "When my monthly data allowance runs out I have to wait for renewal.",
+    "It's a monthly plan with fixed allowances, not unlimited and not PAYG.",
+    "My phone plan gives me a set quota every month and I pay the same bill."
+   ],
+   "unlimited": [
+    "I'm on an unlimited data plan so I never worry about going over.",
+    "Unlimited everything – calls, texts and data with no cap.",
+    "I stream and download all day because my plan has no data limit.",
+    "My phone plan is unlimited, so there's no top-up and no allowance to run out of.",
+    "I pay one monthly price for unlimited calls, texts and data.",
+    "No need to check my usage – I've got unlimited data on this SIM.",
+    "I went unlimited so I can use maps and video without counting megabytes.",
+    "My plan has no throttling or cap, just unlimited data every month.",
+    "Unlimited plan here – I never get cut off or charged extra for data.",
+    "I don't have a bundle, I have unlimited data and calls for a flat fee.",
+    "Since switching to unlimited I've stopped worrying about my monthly limit.",
+    "It's an all-you-can-use plan: unlimited texts, minutes and data."
+   ]
+  },
+  "laundry_order": {
+   "standard": [
+    "Just the regular service is fine, no rush at all.",
+    "Standard wash and fold works for me, whenever you get to it.",
+    "I'm in no hurry, so the normal turnaround is perfect.",
+    "Please just do your usual standard cleaning on this load.",
+    "No special requests, just the regular service please.",
+    "Whenever you can get to it is totally fine with me.",
+    "The usual service works perfectly for this batch.",
+    "Take your time with this one, regular service is great.",
+    "I don't need it back quickly, standard is fine.",
+    "Just the normal wash and dry, nothing fancy needed.",
+    "Regular turnaround is fine, I'm not in a rush.",
+    "Standard service please, no need to prioritize this."
+   ],
+   "express": [
+    "I need this back by tonight if possible, express please!",
+    "Rush service needed, I have a meeting in a few hours.",
+    "Can you do same-day express? I need these clothes urgently.",
+    "Please prioritize this order, I need it back ASAP.",
+    "Express service please, I'm leaving for a trip tomorrow morning.",
+    "I need this done today, rush it through if you can.",
+    "Urgent: please do express so I have it back by 6pm.",
+    "Same-day service needed, I only have one outfit left!",
+    "Please rush this one, I need it back within 24 hours.",
+    "Express delivery please, I need these shirts for tonight.",
+    "Can you expedite this? I need it back by tomorrow at the latest.",
+    "Rush order please, I'm in a bind and need it quickly."
+   ],
+   "eco": [
+    "Please use the eco-friendly detergent and cold water wash.",
+    "I'd like the green service with air drying only, no dryer.",
+    "Eco wash please, no harsh chemicals on my clothes.",
+    "Use your environmentally friendly options, biodegradable soap only.",
+    "Please do the sustainable wash, cold water and line dry.",
+    "I want the eco service: no fabric softener, natural detergents.",
+    "Green cleaning please, I prefer no synthetic fragrances.",
+    "Eco-friendly wash with air dry, skip the dryer please.",
+    "Please use cold water and eco detergent for this load.",
+    "I'd like the low-impact service, no chemicals and air dried.",
+    "Sustainable options only please, biodegradable products.",
+    "Eco mode please, cold wash and hang dry to save energy."
+   ]
+  }
+ },
+ "excluded": [
+  {
+   "shape": "taxi_fare",
+   "label": "day",
+   "text": "Just left the gym, it's about 11:30 now.",
+   "reason": "'11:30 now' does not say morning or night; 11:30pm would be the night tariff"
+  },
+  {
+   "shape": "taxi_fare",
+   "label": "holiday",
+   "text": "Pick me up from the station this afternoon, I'm back from my Christmas break.",
+   "reason": "returning from a Christmas break is not a trip on a holiday; it fits 'day'"
+  }
+ ],
+ "hand_check": {
+  "date": "2026-12-08",
+  "checked": 144,
+  "excluded": 2,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them. Two taxi_fare texts excluded as fitting another label."
+ }
+}
