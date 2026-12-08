@@ -5874,3 +5874,12 @@ V15 repeats V14 on the V22 bench with `hold_second_programs=false`. Plan and cod
 | `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V15_PLAN.md` | `02d4a166147bab366264ae35b2eed3ed494d1c30499191cd7cee55dd551d9037` |
+
+## 2026-12-08 — Rule probes V15 (written programs held, second programs not): all four primaries WORKED; P 200/200 at 0.82 of R's time
+
+Every planted program met its first fault on probation; each wrong answer was held and replaced by the audit's right answer, so no planted program served a wrong answer, and all drops were justified. Second programs, audited on every probation answer but not held, ran at 951 ms against R's 1,388 on the same jobs (V14 held: 1,432 against 1,340) and none was wrong (19 of 19 right across V11 to V15). Only 11 jobs were held (V14: 59). P was 200/200 at 0.82 of R's time (0.70 to 1.04), against V13's 0.85 with 5 planted wrong answers and V14's 1.00 with 1. Recovery took 2 to 12 jobs; the 12 was `loft_insulation`, whose second program was invalid at the first try (as in V12). Cost about $1.14. See `FAST_PATH_RULE_PROBES_V15_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v15.jsonl` | `b9ee1851dfccc9d13105dd936e455571d8be7041ac8e11f481bd3012b9db213a` |
+| `fast_path_rule_probes_v15_analysis.json` | `51b1faedafb5056c7428eb4f42bace02bb218af5ff47e70fdeff268b71a99d11` |

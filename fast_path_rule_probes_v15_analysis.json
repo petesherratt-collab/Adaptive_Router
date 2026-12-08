@@ -1,0 +1,232 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v15",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1321.6602184999715,
+   "p90_ms": 1767.2392525000305,
+   "last_five_median_ms": 1293.1752440000537
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1085.2680669999586,
+   "p90_ms": 2177.3563076000637,
+   "last_five_median_ms": 966.4019400000257
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.8211399963537467,
+  "time_ratio_interval_95": [
+   0.6996760362180916,
+   1.0358098280312433
+  ],
+  "correctness_difference": 0.0,
+  "correctness_interval_95": [
+   0.0,
+   0.0
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 0,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 1,
+    "correct": 1
+   },
+   "unflagged": {
+    "jobs": 199,
+    "correct": 199
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "drain_unblocking": 17,
+   "loft_insulation": 17,
+   "bike_servicing": 14,
+   "pest_control": 15
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "bike_servicing": 14,
+  "pest_control": 15,
+  "drain_unblocking": 17,
+  "loft_insulation": 17
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 73,
+   "correct": 73,
+   "median_ms": 1737.6261450000356
+  },
+  "held_audit": {
+   "jobs": 4,
+   "correct": 4,
+   "median_ms": 1848.769470499974
+  },
+  "program": {
+   "jobs": 123,
+   "correct": 123,
+   "median_ms": 959.5556729999544
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 8,
+  "NOT_NEEDED": 3
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1324.2364730000418,
+  "P": 971.1053979999633
+ },
+ "per_shape": {
+  "drain_unblocking": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1275.4592640000055
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1082.2545370000398
+   }
+  },
+  "loft_insulation": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1457.222940500003
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1379.1672099999914
+   }
+  },
+  "bike_servicing": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1574.893619500017
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 994.6991744999423
+   }
+  },
+  "pest_control": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1200.445094000031
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 978.950462499995
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1933,
+   "prompt_tokens": 523563,
+   "completion_tokens": 278425
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 340610,
+   "completion_tokens": 214021
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": true,
+ "decision": "NOT_SUPPORTED"
+}
