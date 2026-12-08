@@ -5617,3 +5617,32 @@ Each planted program that served was dropped by a probation audit on its first a
 |---|---|
 | `fast_path_rule_probes_v9.jsonl` | `5d39937b97946554e0b80b493408091e66fecacb4dc86b220316d06a0e190444` |
 | `fast_path_rule_probes_v9_analysis.json` | `8d3991ca89aa98d3360dc717a6bd947bb452248af08e2aa10d02abcc6c2553e4` |
+
+## 2026-12-10 — Rule check fix; V19 bench frozen for rule probes V10 (before its prose)
+
+**Fix (from V9).** The after-adoption rule check now runs after the shape's busy flag is
+cleared, so a rewrite can start as soon as an audit drops the program. The check also
+stops, logged as `abandoned`, once its program is no longer serving. It checks before
+writing the second program and before each judged case. Cases already decided are kept.
+Tests: 734 pass.
+
+**V19 bench.** Four new shapes, each with a planted program carrying one known fault.
+Two changes from V18 make the plants realistic:
+- Every planted fault spares the first 6 jobs of its stream, so the planted program
+  passes its trial on agreed examples, as a slipped fault would.
+- The note text comes from its own generator, and jobs are distinct by numbers and
+  label. So the stream's numbers, and the fault positions, do not depend on the prose.
+- The stream seed (20261709) is the first from 20261218 on that meets both conditions,
+  with at least 3 fault jobs from job 12 on. It was searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `pressure_washing` | minimum charge applied to washing and sealing together | 8: from job 13 |
+| `tree_surgery` | height surcharge also applied to stumps | 9: from job 8 |
+| `boiler_service` | serviced exactly two years ago taken as overdue | 7: from job 15 |
+| `roof_repair` | over 50 units, 10% off every unit, not only those beyond 50 | 18: from job 8 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v19.py` | `4a628ab6bfcd0dfeaab435e73936d1b8c48af214b9f5e1964cbc1033bb7d3607` |
+| `make_bench_v19_prose.py` | `c754223798cb91d486cadf9ef52d6e0745cec5ce579d9c794d50c824d9305fc2` |
