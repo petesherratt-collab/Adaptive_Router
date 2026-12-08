@@ -93,7 +93,8 @@ The run completed with no stop. All frozen hashes were checked unchanged after t
 | Median time | 1,631 ms | 1,997 ms |
 
 - **Time:** P took **1.22 of R's time (0.78 to 1.51)**. The time criterion was not met,
-  so the result is **NOT SUPPORTED**. This is the first run since V8 where speed failed.
+  so the result is **NOT SUPPORTED**. Speed was met in V8 and V9; this is the first of
+  these prospective runs where it failed.
 - **Correctness:** **+0.5 points (0.0 to +1.5)**. The criterion was met.
 - **Rule probes: WORKED** under the frozen rule. No adopted program served a wrong
   answer: all 55 program answers were right. But no adopted candidate here was wrong,
