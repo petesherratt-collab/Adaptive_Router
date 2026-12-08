@@ -253,16 +253,37 @@ def adjudicate(router, description, case):
     return "undecided", votes
 
 
+def _kind(case):
+    """What sort of disagreement ``case`` is: its label set, and which whitespace-separated
+    fields of the two answers differ (or that they differ in length)."""
+    mine, theirs = str(case["program"]).split(), str(case["second"]).split()
+    fields = (tuple(i for i, (a, b) in enumerate(zip(mine, theirs)) if a != b)
+              if len(mine) == len(theirs) else "LENGTH")
+    return sandbox.canonical([case["labels"], fields])
+
+
 def _pick(disagreements, limit):
-    """Up to ``limit`` disagreements, the most distinct (program, second) answer pairs first."""
-    chosen, seen = [], set()
+    """Up to ``limit`` disagreements, spread across their kinds: one of each kind in turn,
+    in order of first appearance, so a rare kind is not hidden behind a common one. Within
+    a kind, distinct (program, second) answer pairs come first."""
+    groups = {}
     for case in disagreements:
-        key = sandbox.canonical([case["program"], case["second"]])
-        if key not in seen:
-            seen.add(key)
-            chosen.append(case)
-    rest = [c for c in disagreements if c not in chosen]
-    return (chosen + rest)[:limit]
+        groups.setdefault(_kind(case), []).append(case)
+    queues = []
+    for cases in groups.values():
+        first, seen = [], set()
+        for case in cases:
+            key = sandbox.canonical([case["program"], case["second"]])
+            if key not in seen:
+                seen.add(key)
+                first.append(case)
+        queues.append(first + [c for c in cases if c not in first])
+    chosen = []
+    while len(chosen) < limit and any(queues):
+        for queue in queues:
+            if queue and len(chosen) < limit:
+                chosen.append(queue.pop(0))
+    return chosen
 
 
 def check(writer, description, inputs, program, known_cases=(), known_only=False):
@@ -314,6 +335,7 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
         if sandbox.canonical(got_p) != sandbox.canonical(got_s):
             disagreements.append({"inputs": case_inputs, "labels": case_labels, "program": got_p, "second": got_s})
     summary["disagreements"] = len(disagreements)
+    summary["disagreement_kinds"] = len({_kind(c) for c in disagreements})
     for case in _pick(disagreements, settings.get("rule_adjudications", 3)):
         verdict, votes = adjudicate(writer.router, description, case)
         summary["adjudicated"] += 1

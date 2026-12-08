@@ -600,7 +600,7 @@ class WriteOnceRouter:
         with self._lock:
             record = self._records[request.template]
             record.setdefault("rule_checks", []).append(
-                {"sha256": program["sha256"], **{k: v for k, v in summary.items() if k != "second_code"}})
+                {"sha256": program["sha256"], **summary})
             known = record.setdefault("rule_cases", [])
             seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
             for case in summary["rule_cases"]:

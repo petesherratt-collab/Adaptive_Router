@@ -155,6 +155,7 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(second["rule_probes"]["known"], 2)  # the rewrite met the kept cases first
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
         self.assertEqual(summary["rule_checks"][1]["failed"], 0)
+        self.assertEqual(check["second_code"], RIGHT["code"])  # kept, so a disagreement can be read back
 
     def test_after_adoption_no_second_program_leaves_the_program_serving(self):
         class NoSecond(Fake):
@@ -207,3 +208,27 @@ class ListedValueTests(unittest.TestCase):
         description = "Choose a size (small, medium or large) for the box."
         cases = rule_probes.generated_inputs(description, {"colour": "red", "note": "x"}, ["note"], 50, 1)
         self.assertEqual({c["colour"] for c in cases}, {"red"})
+
+
+class PickTests(unittest.TestCase):
+    def case(self, labels, program, second):
+        return {"inputs": {}, "labels": labels, "program": program, "second": second}
+
+    def test_a_rare_kind_is_judged_ahead_of_more_of_a_common_one(self):
+        common = [self.case({"t": "a"}, f"a: total {n} | n 1", f"a: total {n + 1} | n 1") for n in range(400)]
+        rare = [self.case({"t": "b"}, "b: total 5 | n 2", "b: total 5 | n 3")]
+        chosen = rule_probes._pick(common + rare, 3)
+        self.assertIn(rare[0], chosen)
+        self.assertEqual(len(chosen), 3)
+
+    def test_kinds_differ_by_label_set_and_by_which_fields_differ(self):
+        a = self.case({"t": "a"}, "x 1 y 2", "x 9 y 2")
+        b = self.case({"t": "a"}, "x 1 y 2", "x 1 y 9")
+        c = self.case({"t": "b"}, "x 1 y 2", "x 9 y 2")
+        d = self.case({"t": "a"}, "x 1", "x 1 y 2")
+        self.assertEqual(len({rule_probes._kind(k) for k in (a, b, c, d)}), 4)
+        self.assertEqual(rule_probes._kind(a), rule_probes._kind(self.case({"t": "a"}, "x 5 y 6", "x 7 y 6")))
+
+    def test_fewer_disagreements_than_the_limit_are_all_judged(self):
+        cases = [self.case({"t": "a"}, str(n), str(n + 1)) for n in range(4)]
+        self.assertEqual(rule_probes._pick(cases, 12), cases)
