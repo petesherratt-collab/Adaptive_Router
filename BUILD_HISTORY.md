@@ -5301,3 +5301,25 @@ before this freeze from 1 and 2 of 50). Hand-worked tests pass.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
 | `FAST_PATH_RULE_PROBES_V3_PLAN.md` | `6d82230cc010ea24bc3bd2928f9746e4a4a54bf7c6a9267aee4784b17ee9fb6e` |
+
+## 2026-12-10 — Rule probes V3 (prospective): NOT SUPPORTED on time; checks FAILED under the frozen rule
+
+P against R over 200 unseen jobs: time **0.71 (0.65 to 1.10)**, correctness **+4.0 (0.0
+to +8.0)**. Accuracy met; speed did not.
+
+- Every rule check got 600 generated cases; the list-value fix worked.
+- The `parking_permit` program, right on its 50-job stream, was dropped by its rule
+  check. Its adjudicated cases all had 0 vehicles, where it charged a negative amount;
+  the reference gives 0.00. That is a real bug, but the frozen criterion counts it as a
+  false drop.
+- The shape then stayed on the race, which set the time bound.
+- No adopted program was wrong on its stream (118/118 program answers right), and no
+  audit mismatch occurred.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V3_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v3.jsonl` | `9932fe4089e0db8d7559fc967677a4e6dfe92652ce0293fa430b05484e2ef1aa` |
+| `fast_path_rule_probes_v3_analysis.json` | `a338354750da1f248aea45276aa09574fa916cbb8dceea9ee0ad2c3ce9ceb63e` |

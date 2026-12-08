@@ -86,3 +86,84 @@ empty, and there is no false drop.
 - **Estimate: about $2.** V2 cost about $1.67. The audit reading check makes no calls.
 - **Credit before the run:** about $11.49, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): NOT SUPPORTED (time bound missed); checks FAILED under the frozen rule, on a drop that caught a real edge-case bug
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, both changes on) |
+|---|---|---|
+| Right | 191/200 | 199/200 |
+| Median time | 1,768 ms | 1,252 ms |
+
+- **Time:** P took **0.71 of R's time (0.65 to 1.10)**. The upper bound is above 1.0,
+  so the time criterion was not met.
+- **Correctness:** **+4.0 points (0.0 to +8.0)**. This criterion was met.
+- **Decision: NOT SUPPORTED.**
+
+**Checks (secondary): FAILED under the frozen rule.**
+- **One drop of a program right on its stream.** The `parking_permit` program was right
+  on all 50 stream jobs. Its rule check found 18 disagreements in 600 cases. All 3
+  adjudicated went to the second program, 3 votes to 0 each, and the program was dropped
+  with `RULE_PROBE` after serving 17 jobs (11 to 27).
+- **But the drop caught a real bug.** Every adjudicated case had `vehicles` = 0. The
+  program charged −3.00, −12.00 and −189.00 there; the bench reference and the second
+  program both give 0.00. The stream never has 0 vehicles, so gold over the stream
+  cannot see it. The rewrite repeated the bug, and the kept cases rightly rejected it.
+  The shape then stayed on the race (`max_plan_attempts` 2).
+- **Wrong adopted program dropped before 3 wrong answers: NOT TESTED.** All four adopted
+  programs are right on gold over their streams. Program answers: 118 of 118 right.
+- **Excused audits: none.** There were no audit mismatches, so the reading check never
+  ran.
+
+**Generated cases:** 600 for every rule check, including the three list shapes, against
+21 for `car_wash` in V2. `language_course`'s example list was not empty.
+
+**Speed:**
+
+| Shape | First program job (V9: 11 to 15; V2: 16 to 20) | Program answers |
+|---|---|---|
+| bike_service | 12 | 38 |
+| bin_collection | 14 | 36 |
+| parking_permit | 11 (dropped after job 27) | 17 |
+| language_course | 23 | 27 |
+
+- From each shape's first program job on, P's median was 1,037 ms against R's 1,808 ms.
+- `parking_permit` P's median was 2,432 ms, against R's 1,982, because it went back to
+  the slower race after the drop. That shape sets the time interval's upper bound.
+
+**Errors:**
+- **P's one error** was race-served: `language_course` job 12, right apart from a
+  "£" sign.
+- **R's 9 errors:**
+  - four answers with a "£" sign;
+  - `parking_permit`: two visitor fees applying the 1.5 rate wrongly (405.00, not
+    360.00), one 51.00 not 45.00, and one blue-badge fee charging the day rate;
+  - `language_course`: one certificate charged although the exam was bought.
+
+**Descriptive:**
+- Attempts: 4 adopted, 1 rejected (the `parking_permit` rewrite).
+- Audits: checked 54, inconclusive 12, mismatches 0.
+- Flag: unflagged 194/194 right; flagged 5/6.
+- **Cost:** credit fell from $11.49 to $9.90, about $1.59, against an estimate of $2.
+
+**Expectation:** right on accuracy and on generated cases (600 everywhere). Wrong on no
+false drop, and on SUPPORTED.
+
+**What this shows:**
+1. The list-value fix worked: every rule check got its full 600 cases.
+2. The frozen criterion, "right on gold over the stream", calls this a false drop. But
+   the program is wrong on an input the task defines (no vehicles) and the stream never
+   holds. The check did what it is for; the criterion was too narrow. A future plan
+   should score drops against the reference on the adjudicated cases as well.
+3. Whether dropping such a program is worth it depends on whether that input can
+   occur. Here it cost the shape its program and pushed the time bound above 1.0. One
+   option is to generate counts of at least 1 when the example's count is at least 1,
+   as V1's order fix did for related numbers. That would trade this catch for speed.
+4. Accuracy is now well ahead of the race (+4.0 points). Speed is limited by drops and
+   late adoption on single shapes, which the 4-cluster bootstrap magnifies.
+
+Not tested here: a wrong adopted program, and the reading check (no mismatch occurred).
+
+Files: `fast_path_rule_probes_v3.jsonl` (`9932fe4089e0db8d7559fc967677a4e6dfe92652ce0293fa430b05484e2ef1aa`) and
+`fast_path_rule_probes_v3_analysis.json` (`a338354750da1f248aea45276aa09574fa916cbb8dceea9ee0ad2c3ce9ceb63e`).
