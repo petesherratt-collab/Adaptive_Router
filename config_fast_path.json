@@ -51,6 +51,7 @@
     "adopt_second_on_drop": false,
     "audit_decide_at_quorum": false,
     "probation_hold": false,
+    "hold_second_programs": true,
     "rule_second_attempts": 3,
     "second_program_model": "google/gemini-3.8-flash",
     "audit_reading_check": false

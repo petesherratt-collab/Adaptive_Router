@@ -505,6 +505,51 @@ class ProbationHoldTests(unittest.TestCase):
         self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
         self.assertEqual(summary["program"]["code"], RIGHT["code"])  # the second program serves
 
+    def test_a_second_program_is_held_unless_hold_second_programs_is_off(self):
+        second = {"sha256": "s", "source": "second_program", "served": 0}
+        first = {"sha256": "f", "served": 0}
+        held = self.build(probation_hold=True, probation_jobs=10)
+        self.assertTrue(held._holds(second) and held._holds(first))
+        unheld = self.build(probation_hold=True, probation_jobs=10, hold_second_programs=False)
+        self.assertFalse(unheld._holds(second))
+        self.assertTrue(unheld._holds(first))  # a written program is still held
+        self.assertFalse(unheld._holds({**first, "served": 10}))  # off probation
+
+    def test_in_a_run_the_second_program_serves_unheld_but_is_still_audited(self):
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = RuleProbeTests.build(self, RightRace([SHARED_MISTAKE], adjudicators_right=False),
+                                      rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                                      adopt_second_on_drop=True, probation_jobs=10,
+                                      audit_decide_at_quorum=True, probation_hold=True,
+                                      hold_second_programs=False)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        held = router.handle(request(4, note="an ordinary day"))
+        router.drain()
+        self.assertEqual(held["route"], write_once.HELD_ROUTE)  # the written program was held
+        later = []
+        for n in range(6, 9):
+            later.append(router.handle(request(n)))
+            router.drain()
+        summary = router.summary(next(iter(router._records)))
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+        self.assertEqual(summary["program"]["source"], "second_program")
+        served = [r for r in later if r["route"] == write_once.PROGRAM_ROUTE]
+        self.assertTrue(served)
+        self.assertTrue(all("held_ms" not in r for r in served))  # not held
+        audited = [e for e in summary["audit_log"] if not e["held"]]
+        self.assertGreaterEqual(len(audited), len(served))  # but still audited on probation
+
     def test_after_probation_answers_are_not_held(self):
         router = RuleProbeTests.build(self, Fake([RIGHT]), probation_jobs=2, probation_hold=True,
                                       audit_decide_at_quorum=True)

@@ -296,14 +296,14 @@ class WriteOnceRouter:
             if served is not None:
                 return served
             program = None  # neither side produced an answer: fall through to a plain race
+        hold = False
         if program is not None:
-            if self.settings.get("probation_hold", False):
-                with self._lock:
-                    hold = program.get("served", 0) < self.settings.get("probation_jobs", 0)
-                if hold:
-                    # the answer will wait for the audit, so its race starts with the program
-                    early = self.router.start_prompt_race(
-                        planner.build_task_prompt(request.description, request.inputs))
+            with self._lock:
+                hold = self._holds(program)
+            if hold:
+                # the answer will wait for the audit, so its race starts with the program
+                early = self.router.start_prompt_race(
+                    planner.build_task_prompt(request.description, request.inputs))
             ok, value, readings, uncertain = self.run_program_flagged(program, request.inputs)
             if ok:
                 with self._lock:
@@ -317,7 +317,7 @@ class WriteOnceRouter:
                                                  self.settings.get("audit_salt", "")):
                     futures = early if early is not None else self.router.start_prompt_race(
                         planner.build_task_prompt(request.description, request.inputs))
-                    if on_probation and self.settings.get("probation_hold", False):
+                    if on_probation and hold:
                         return self._held(request, started, futures, value, program["sha256"], readings,
                                           uncertain)
                     self._submit(self._audit, request, futures, value, program["sha256"])
@@ -676,7 +676,8 @@ class WriteOnceRouter:
         attempt = {"outcome": outcome, "source": "second_program", "replaces": dropped_sha,
                    "sha256": second["sha256"], "readings": len(second["readings"]),
                    "code_lines": second["code"].count("\n"), "probes": None, "rule_probes": known,
-                   "trial": {"examples": len(checks), "passed": passed}, "program": second,
+                   "trial": {"examples": len(checks), "passed": passed},
+                   "program": {**second, "source": "second_program"},
                    "times": {"started": started, "checked": _now()}}
         if outcome == "REJECTED":
             attempt["rejected_program"] = second
@@ -904,6 +905,18 @@ class WriteOnceRouter:
         agreed, value = self._audit_verdict(request, futures, served, sha)
         if self._audit_act(request, served, sha, agreed, value) == "dropped":
             self._adopt_second(request, sha)
+
+    def _holds(self, program):
+        """``probation_hold``: whether this program's next answer waits for its audit. With
+        ``hold_second_programs`` off, a second program adopted on a drop is audited on
+        probation in the background but not held (rule probes V14: second programs were
+        36 of 59 held jobs, and all 15 adopted in V11 to V14 were right on gold). Caller
+        holds the lock."""
+        if not self.settings.get("probation_hold", False):
+            return False
+        if program.get("source") == "second_program" and not self.settings.get("hold_second_programs", True):
+            return False
+        return program.get("served", 0) < self.settings.get("probation_jobs", 0)
 
     def _held(self, request, started, futures, served, sha, readings, uncertain):
         """``probation_hold``: a program answer on probation waits for its audit. If the
