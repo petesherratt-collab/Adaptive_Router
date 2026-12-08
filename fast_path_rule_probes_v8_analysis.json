@@ -1,0 +1,197 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v8",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1292.2385005000478,
+   "p90_ms": 1539.0743814999496,
+   "last_five_median_ms": 1233.8921000000482
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 918.2983554999851,
+   "p90_ms": 1743.8947404000032,
+   "last_five_median_ms": 874.2315650000023
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.7106260610132248,
+  "time_ratio_interval_95": [
+   0.6435314602748674,
+   0.7640771149249037
+  ],
+  "correctness_difference": 0.0,
+  "correctness_interval_95": [
+   0.0,
+   0.0
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 1,
+    "correct": 1
+   },
+   "unflagged": {
+    "jobs": 199,
+    "correct": 199
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "chimney_sweep": 15,
+   "marquee_hire": 11,
+   "pet_sitting": 12,
+   "tile_fitting": 14
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "marquee_hire": 11,
+  "pet_sitting": 12,
+  "tile_fitting": 14,
+  "chimney_sweep": 15
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 52,
+   "correct": 52,
+   "median_ms": 1641.4297045000126
+  },
+  "program": {
+   "jobs": 148,
+   "correct": 148,
+   "median_ms": 849.9121015000242
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 4
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1294.8345930000187,
+  "P": 849.9121015000242
+ },
+ "per_shape": {
+  "chimney_sweep": {
+   "P": {
+    "correct": 50,
+    "median_ms": 931.4206899999817
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1206.1645819999853
+   }
+  },
+  "marquee_hire": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1388.127317999988
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 878.7679239999875
+   }
+  },
+  "pet_sitting": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1198.4577650000006
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 871.5568135000353
+   }
+  },
+  "tile_fitting": {
+   "P": {
+    "correct": 50,
+    "median_ms": 977.883916000053
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1381.545152000001
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1587,
+   "prompt_tokens": 417211,
+   "completion_tokens": 190799
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 337925,
+   "completion_tokens": 206313
+  }
+ },
+ "time_criterion_met": true,
+ "correctness_criterion_met": true,
+ "decision": "SUPPORTED"
+}

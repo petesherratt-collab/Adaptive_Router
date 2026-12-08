@@ -85,3 +85,59 @@ program.
   where checks disagree.
 - **Credit before the run:** about $20.43, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): SUPPORTED; checks NOT TESTED; the new judging not exercised
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, rule probes after adoption) |
+|---|---|---|
+| Right | 200/200 | 200/200 |
+| Median time | 1,292 ms | 918 ms |
+
+- **Time:** P took **0.71 of R's time (0.64 to 0.76)**. The criterion was met.
+- **Correctness:** **0.0 points (0.0 to 0.0)**. Both arms were right on every job. The
+  criterion was met.
+- **Decision: SUPPORTED.** This is the third frozen run in a row to pass both criteria.
+
+| Shape | First program job | Race disagreements before adoption | Program answers | P median / R median |
+|---|---|---|---|---|
+| marquee_hire | 11 | 0 | 39 | 879 / 1,388 |
+| pet_sitting | 12 | 1 | 38 | 872 / 1,198 |
+| tile_fitting | 14 | 2 | 36 | 978 / 1,382 |
+| chimney_sweep | 15 | 0 | 35 | 931 / 1,206 |
+
+- From each shape's first program job on, P's median was 850 ms against R's 1,295.
+- The slowest shape by P/R median is `chimney_sweep` (0.77). Every shape was faster
+  under P, and every probe agreed (6 of 6 on each shape).
+
+**Checks (secondary): all four NOT TESTED.**
+- There were no drops, no adopted program wrong on gold, and no audit mismatches.
+- Every rule check compared 600 cases and found 0 disagreements, so nothing was judged.
+  **Judging 12 cases across kinds was not exercised.** It is covered only by its unit
+  tests.
+- **The second program's code was kept** on all four checks (11 to 20 lines each). That
+  change works as intended.
+
+**Errors:** none in either arm.
+
+**Descriptive:**
+- Attempts: 4 adopted, none rejected.
+- Audits: checked 59, inconclusive 4, mismatches 0.
+- Flag: unflagged 199/199 right; flagged 1/1.
+- Calls: P 1,587, R 1,000.
+- **Cost:** credit fell from $20.43 to $19.50, about $0.93, against an estimate of $1.80.
+
+**Expectation:** right. It predicted SUPPORTED near 0.7. The ratio was 0.71.
+
+**What this shows, and what it does not:**
+1. Three runs in a row, on twelve unseen shapes in all, P was faster than R and at least
+   as accurate.
+2. Programs were right on every answer again: 148/148. Across V2 to V8 they were right
+   on 991 of 993, the 2 being V2 reading errors.
+3. These shapes were easy for the roster: no errors in either arm. They did not test the
+   rule check, the new judging, or the drop rules. A run that does needs shapes where a
+   first program is likely to be wrong, or a planted fault.
+
+Files: `fast_path_rule_probes_v8.jsonl` (`143f7a378b4b8f6a3d9fbd848ffbefebb47fc548b1df53729df1054248b55aca`) and
+`fast_path_rule_probes_v8_analysis.json` (`eebf99aa8d79518ae49da170a252082c078efdde5a68de9963a4bff262cc0398`).

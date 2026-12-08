@@ -5556,3 +5556,12 @@ V17 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen
 | `config_fast_path.json` | `c90b5a35aa293b1a98b44c40fe2afb96070da41f3cf5a8ad0af5308d07f786b1` |
 | `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
 | `FAST_PATH_RULE_PROBES_V8_PLAN.md` | `6b18a61075debef4aca910695509752fa7242594bef098a3ae305741f4432278` |
+
+## 2026-12-10 — Rule probes V8 (prospective): SUPPORTED; checks NOT TESTED
+
+Time 0.71 (0.64 to 0.76), correctness 0.0 (both arms 200/200). All four shapes adopted by job 15; programs right on all 148 answers. Every rule check found 0 disagreements, so the 12-case judging across kinds was not exercised. The second program's code was kept on every check. See `FAST_PATH_RULE_PROBES_V8_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v8.jsonl` | `143f7a378b4b8f6a3d9fbd848ffbefebb47fc548b1df53729df1054248b55aca` |
+| `fast_path_rule_probes_v8_analysis.json` | `eebf99aa8d79518ae49da170a252082c078efdde5a68de9963a4bff262cc0398` |
