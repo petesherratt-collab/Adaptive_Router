@@ -79,3 +79,69 @@ near 0.75, if no shape's race fails to agree.
 - **Credit before the run:** about $23.47, shared with other projects. $20 was added
   before this run.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): SUPPORTED; checks NOT TESTED (nothing to score), fix 1 not exercised
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, rule probes after adoption) |
+|---|---|---|
+| Right | 197/200 | 199/200 |
+| Median time | 1,445 ms | 1,056 ms |
+
+- **Time:** P took **0.73 of R's time (0.64 to 0.78)**. The criterion was met.
+- **Correctness:** **+1.0 point (0.0 to +2.0)**. The criterion was met.
+- **Decision: SUPPORTED.** This is the first frozen run to pass both criteria since V9
+  (steady audit V1).
+
+**Every shape adopted promptly:**
+
+| Shape | First program job | Race disagreements before adoption | Program answers | P median / R median |
+|---|---|---|---|---|
+| laptop_repair | 16 | 1 | 34 | 1,031 / 1,325 |
+| kayak_tour | 17 | 2 | 33 | 1,093 / 1,555 |
+| photo_session | 17 | 0 | 33 | 1,048 / 1,697 |
+| bouncy_castle | 19 | 0 | 31 | 1,056 / 1,341 |
+
+- From each shape's first program job on, P's median was 931 ms against R's 1,461.
+- The slowest shape by P/R median is `bouncy_castle` (0.79). Every shape was faster
+  under P, so leaving one out changes little.
+
+**Checks (secondary): all four NOT TESTED.**
+- There were no drops of either kind.
+- All four adopted programs are right on gold over their streams, and all 131 program
+  answers were right.
+- There were no audit mismatches, so no audit was excused.
+- Every rule check generated 600 cases and found 0 disagreements.
+- **Fix 1 was not exercised.** Every second program was written, so no check was
+  `not_run`. It is covered only by its unit test.
+
+**Errors:**
+- **P, 1:** a race-served `kayak_tour` job where the note was read as beginner, not
+  intermediate.
+- **R, 3:** two `kayak_tour` jobs read the same way, and one `photo_session` priced
+  216.00, not 156.00.
+
+**Descriptive:**
+- Attempts: 4 adopted, none rejected.
+- Audits: checked 63, inconclusive 5, mismatches 0.
+- Flag: unflagged 198/198 right; flagged 1/2.
+- **Cost:** credit fell from $23.47 to $22.33, about $1.13, against an estimate of $2.
+
+**Expectation:** right. It predicted SUPPORTED near 0.75, if no shape's race failed to
+agree. None did.
+
+**What this shows, and what it does not:**
+1. When every shape's race agrees early, write-once with rule probes after adoption is
+   faster than the race and at least as accurate. All four shapes adopted by job 19.
+2. The earlier misses (V2 to V5) each came from one shape that adopted late or never.
+   The causes were a slow agreement, a drop, or a template fault. This run had none of
+   these, partly because the bench now defines every placeholder. One run does not show
+   how often such a shape will occur.
+3. Programs were right on every answer again: 131/131. Across V2 to V6 they were right
+   on 703 of 705, the 2 being V2 reading errors.
+4. The rule check and fix 1 are still untested against a real fault or a missing second
+   program in a prospective run.
+
+Files: `fast_path_rule_probes_v6.jsonl` (`78ea68783b4afeaa590e212081549407a741711bcf9b8e65f2bcea177ea4ca0e`) and
+`fast_path_rule_probes_v6_analysis.json` (`b67dc2cdfff671b0d23db111b5631af0c6f7ad3aa473c53b580ae17765cfb1c7`).

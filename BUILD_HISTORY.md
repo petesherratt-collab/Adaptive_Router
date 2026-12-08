@@ -5469,3 +5469,20 @@ tests pass, and the reference answers 200 generated inputs per shape.
 | `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
 | `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
 | `FAST_PATH_RULE_PROBES_V6_PLAN.md` | `4de7f7b082b8c42928a1dba278dcf97ef351c1a62170129764cf57068d51c00c` |
+
+## 2026-12-10 — Rule probes V6 (prospective): SUPPORTED; checks NOT TESTED
+
+P against R over 200 unseen jobs: time **0.73 (0.64 to 0.78)**, correctness **+1.0 (0.0
+to +2.0)**. Both criteria were met, for the first time since V9.
+
+- Every shape adopted by job 19, and all 131 program answers were right.
+- There were no drops, wrong programs, audit mismatches or missing second programs. The
+  rule-probe checks and fix 1 had nothing to score.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V6_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v6.jsonl` | `78ea68783b4afeaa590e212081549407a741711bcf9b8e65f2bcea177ea4ca0e` |
+| `fast_path_rule_probes_v6_analysis.json` | `b67dc2cdfff671b0d23db111b5631af0c6f7ad3aa473c53b580ae17765cfb1c7` |
