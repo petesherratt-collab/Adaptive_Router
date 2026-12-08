@@ -140,6 +140,28 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(first["rule_probes"]["second_failures"], ["INVALID_PROGRAM", "INVALID_PROGRAM"])
         self.assertFalse(summary["adopted"])
 
+    def test_after_adoption_the_program_serves_then_is_dropped_and_the_rewrite_adopted(self):
+        fake = Fake([SHARED_MISTAKE, RIGHT])
+        summary, router = self.run_jobs(fake, rule_probes=20, rule_adjudications=2, rule_probes_after=True)
+        first, second = summary["attempts"]
+        self.assertEqual(first["outcome"], "ADOPTED")  # adopted on trial and known cases alone
+        self.assertEqual(first["rule_probes"]["known"], 0)
+        self.assertIsNone(first["rule_probes"].get("second_sha256"))  # no call before adoption
+        check = summary["rule_checks"][0]
+        self.assertEqual((check["sha256"], check["second_won"], check["failed"]),
+                         (first["sha256"], 2, 2))
+        self.assertEqual(summary["demotions"][0], {"sha256": first["sha256"], "reason": "RULE_PROBE"})
+        self.assertEqual(second["outcome"], "ADOPTED")
+        self.assertEqual(second["rule_probes"]["known"], 2)  # the rewrite met the kept cases first
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+        self.assertEqual(summary["rule_checks"][1]["failed"], 0)
+
+    def test_generated_inputs_keep_the_order_of_related_numbers(self):
+        inputs = {"start_reading": 100, "end_reading": 140, "days": 3, "note": "x"}
+        got = rule_probes.generated_inputs("Up to 30 units; 1.95 each.", inputs, {"note": ["a"]}, 60, 2)
+        self.assertTrue(all(c["start_reading"] <= c["end_reading"] for c in got))
+        self.assertTrue(any(c["days"] > c["start_reading"] for c in got))  # unrelated names are free
+
     def test_generated_inputs_stay_in_range_and_keep_types(self):
         inputs = {"rides": [{"id": "A", "minutes": 30}, {"id": "B", "minutes": 7}], "hours": 7.5, "note": "x"}
         got = rule_probes.generated_inputs("Up to 240 minutes; 1.85 a block.", inputs, {"note": ["a"]}, 50, 1)

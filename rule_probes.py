@@ -109,8 +109,26 @@ def _mutate(rng, value, pool, strings):
     return value
 
 
+def _related_orders(inputs):
+    """Pairs of top-level number inputs whose names share a word (start_reading and
+    end_reading, check_in_day and check_out_day), with the order the example shows
+    between them: ``[(a, b)]`` meaning a <= b. A case that breaks one is one the task
+    probably does not define (rule probes V1: a negative water use). The cost: a task
+    where the order may flip (a meter that rolls over) loses those cases."""
+    names = [n for n, v in inputs.items() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    words = {n: set(n.split("_")) for n in names}
+    pairs = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if words[a] & words[b]:
+                pairs.append((a, b) if inputs[a] <= inputs[b] else (b, a))
+    return pairs
+
+
 def generated_inputs(description, inputs, labels, count, seed):
-    """``count`` distinct input sets near the example, prose inputs left as given."""
+    """``count`` distinct input sets near the example, prose inputs left as given, and
+    the example's order kept between related number inputs."""
+    orders = _related_orders({n: v for n, v in inputs.items() if n not in labels})
     numbers, strings = set(), set()
     plain = {n: v for n, v in inputs.items() if n not in labels}
     _collect(plain, numbers, strings)
@@ -119,6 +137,8 @@ def generated_inputs(description, inputs, labels, count, seed):
     out, seen = [], set()
     for _ in range(count * 20):
         case = {n: (v if n in labels else _mutate(rng, v, pool, sorted(strings))) for n, v in inputs.items()}
+        if any(case[a] > case[b] for a, b in orders):
+            continue
         key = sandbox.canonical(case)
         if key not in seen:
             seen.add(key)
@@ -216,7 +236,7 @@ def _pick(disagreements, limit):
     return (chosen + rest)[:limit]
 
 
-def check(writer, description, inputs, program, known_cases=()):
+def check(writer, description, inputs, program, known_cases=(), known_only=False):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
     cases that reject it) and ``rule_cases`` (cases decided against it)."""
     settings = writer.settings
@@ -230,7 +250,7 @@ def check(writer, description, inputs, program, known_cases=()):
         if not (ok and sandbox.canonical(got) == sandbox.canonical(case["expected"])):
             summary["failed"] += 1
             summary["failures"].append({**case, "got": got, "why": "KNOWN_CASE"})
-    if summary["failed"]:
+    if summary["failed"] or known_only:
         return summary
     labels = prose_labels(program)
     if labels is None:

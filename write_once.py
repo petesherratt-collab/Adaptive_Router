@@ -561,6 +561,10 @@ class WriteOnceRouter:
                     rule_cases = list(self._records[request.template].get("rule_cases", []))
                 attempt = self._write(request.description, examples, rule_cases)
             self._record_attempt(request.template, attempt)
+            if (attempt["outcome"] == "ADOPTED" and self.settings.get("rule_probes", 0)
+                    and self.settings.get("rule_probes_after", False)):
+                # already off the answer path: the program serves while this runs
+                self._rule_check(request, attempt["program"], examples[0]["inputs"])
         finally:
             with self._lock:
                 self._busy.pop(request.template, None)
@@ -579,6 +583,26 @@ class WriteOnceRouter:
             if attempt["outcome"] == "ADOPTED":
                 record["program"] = attempt["program"]
             self._save(template)
+
+    def _rule_check(self, request, program, inputs):
+        """``rule_probes_after``: the full rule-probe check of an adopted program. On a
+        decided disagreement the program is dropped, as on an audit mismatch, and the
+        case is kept so no rewrite repeats it."""
+        summary = rule_probes.check(self, request.description, inputs, program)
+        with self._lock:
+            record = self._records[request.template]
+            record.setdefault("rule_checks", []).append(
+                {"sha256": program["sha256"], **{k: v for k, v in summary.items() if k != "second_code"}})
+            known = record.setdefault("rule_cases", [])
+            seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
+            for case in summary["rule_cases"]:
+                if sandbox.canonical([case["inputs"], case["labels"]]) not in seen:
+                    known.append(case)
+                    seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
+            if summary["failed"] and record["program"] is not None and record["program"]["sha256"] == program["sha256"]:
+                record["demotions"].append({"sha256": program["sha256"], "reason": "RULE_PROBE"})
+                record["program"] = None
+            self._save(request.template)
 
     def _early(self, request):
         """Write and probe the first program at once, without examples. It is
@@ -669,9 +693,12 @@ class WriteOnceRouter:
             if attempt["probes"]["failed"]:
                 outcome = "REJECTED"
         if outcome == "ADOPTED" and self.settings.get("rule_probes", 0):
-            # a second program and contrastive adjudication: see rule_probes.py
+            # a second program and contrastive adjudication: see rule_probes.py. With
+            # rule_probes_after, only the known cases (no call) are checked here, and the
+            # full check runs after adoption (_rule_check).
+            after = self.settings.get("rule_probes_after", False)
             attempt["rule_probes"] = rule_probes.check(self, description, examples[0]["inputs"], program,
-                                                       rule_cases)
+                                                       rule_cases, known_only=after)
             if attempt["rule_probes"]["failed"]:
                 outcome = "REJECTED"
         attempt.update({"outcome": outcome, "trial": {"examples": len(examples), "passed": passed}})
@@ -747,5 +774,6 @@ class WriteOnceRouter:
             return {"examples": len(record["examples"]), "disagreements": record["disagreements"],
                     "attempts": record["attempts"], "adopted": program is not None,
                     "program_jobs": record["jobs"], "demotions": record["demotions"],
+                    "rule_checks": record.get("rule_checks", []),
                     "audits": record.get("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0}),
                     "program": program}
