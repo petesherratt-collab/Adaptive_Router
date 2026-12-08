@@ -97,7 +97,7 @@ The run completed with no stop. All frozen hashes were checked unchanged after t
   so the time criterion was not met.
 - **Correctness:** **0.0 points (−4.0 to +3.0)**. The lower bound is below −2, so this
   criterion was not met either. With 4 shape clusters the interval follows the worst
-  shape: P lost 3  jobs and R lost 2  jobs and 1  job.
+  shape: P lost 3 `car_wash` jobs and R lost 2 `tutor_fees` jobs and 1 `coach_hire` job.
 - **Decision: NOT SUPPORTED.**
 
 **Rule probes after adoption (secondary):**
