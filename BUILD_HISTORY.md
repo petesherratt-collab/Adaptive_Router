@@ -5377,3 +5377,16 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v4.jsonl` | `d87fde85ccb46543a97fb0ea0dda07da5f5efecefd7f3d02e531228b06dd5d42` |
 | `fast_path_rule_probes_v4_analysis.json` | `407d33a5ae88e17629888dea47b103c710a2ab436c71aaca4ff919142b8c8493` |
+
+## 2026-12-10 — V14 bench frozen for rule probes V5, eight shapes (before its prose)
+
+Eight new calculation-heavy shapes, not four: `boat_hire`, `storage_unit`,
+`dog_walking`, `piano_tuning`, `wedding_flowers`, `gym_membership`,
+`carpet_cleaning`, `tyre_fitting`. Rule probes V2 to V4 each missed the time bound on
+one slow shape of four. Rules bite on 8 to 28 of 50 jobs with placeholder prose.
+Hand-worked tests pass, and the reference answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v14.py` | `4b86d0c22babf1744df6145088fd63670d2f27d9af57e5aee03bfe5e55fd10ac` |
+| `make_bench_v14_prose.py` | `f11945d66735736d0c0e914ae4c643c1ec843e431d864e642a83b8f49c49a53a` |
