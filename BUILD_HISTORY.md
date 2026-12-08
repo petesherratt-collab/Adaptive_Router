@@ -5646,3 +5646,21 @@ Two changes from V18 make the plants realistic:
 |---|---|
 | `fast_path_planned_bench_v19.py` | `4a628ab6bfcd0dfeaab435e73936d1b8c48af214b9f5e1964cbc1033bb7d3607` |
 | `make_bench_v19_prose.py` | `c754223798cb91d486cadf9ef52d6e0745cec5ce579d9c794d50c824d9305fc2` |
+
+## 2026-12-10 — Rule probes V10 frozen (planted programs; rewrite no longer held up)
+
+V19 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v19.py` | `4a628ab6bfcd0dfeaab435e73936d1b8c48af214b9f5e1964cbc1033bb7d3607` |
+| `fast_path_planned_bench_v19_prose.json` | `22bdeab74c263fb182add53216110b69babbde76fa8df4e4a1e08b55ed679cde` |
+| `write_once.py` | `3c0ee65eacbc465059917bd03530c9878d843a9acfc228c07c0bbcc98caea1c5` |
+| `rule_probes.py` | `0b019cf61dae6b6e621429192c9010f3e62fb4a62483c52d281790bdd2a8f769` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `babad14ed468d8ffbc13ba2de1bf28665867a9d206e0d6df1dd337dc7b1d4389` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V10_PLAN.md` | `264f96ce2b17d4dcd6e35e3675a6556bc8255dc36658e2e2ad63a6b086407fb9` |

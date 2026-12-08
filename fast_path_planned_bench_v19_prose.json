@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "pressure_washing": "Write short messages for a test set. The messages are short messages from a customer booking a pressure-washing service, saying what surface needs cleaning.\n\nWrite 12 different messages for each of these labels:\n- patio: a patio: paving slabs or stone flags in the garden, by the house\n- driveway: a driveway: block paving, concrete or tarmac where the car is parked\n- decking: wooden or composite decking boards\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"patio\", \"driveway\", \"decking\", each mapping to an array of 12 strings.",
+  "tree_surgery": "Write short messages for a test set. The messages are short messages from a customer booking a tree surgeon, saying what work they want.\n\nWrite 12 different messages for each of these labels:\n- pruning: pruning, trimming, crown thinning or cutting back branches, the tree staying in place\n- felling: felling: cutting the whole tree down\n- stump: grinding out or removing a stump left from a tree already cut down\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"pruning\", \"felling\", \"stump\", each mapping to an array of 12 strings.",
+  "boiler_service": "Write short messages for a test set. The messages are short messages from a customer booking a boiler service, describing their boiler or how it is fuelled.\n\nWrite 12 different messages for each of these labels:\n- gas: a mains gas boiler\n- oil: an oil-fired boiler with an oil tank (heating oil, kerosene)\n- lpg: an LPG boiler fed from LPG bottles or a bulk LPG tank, not mains gas\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"gas\", \"oil\", \"lpg\", each mapping to an array of 12 strings.",
+  "roof_repair": "Write short messages for a test set. The messages are short messages from a customer booking a roofer for a repair, describing the roof.\n\nWrite 12 different messages for each of these labels:\n- tile: a pitched roof of clay or concrete roof tiles\n- slate: a pitched roof of natural slates\n- flat: a flat roof covered in felt, EPDM rubber or similar\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"tile\", \"slate\", \"flat\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "pressure_washing": {
+   "patio": [
+    "Hi, could you pressure wash the patio please? It's the stone slabs right outside the back door and they're covered in moss.",
+    "Need my patio cleaning – the paving flags by the house are black with algae and look awful.",
+    "Can you quote for pressure washing the patio area in the garden? It's slabs and very slippery when wet.",
+    "The patio behind the house needs a good clean. It's stone paving slabs and the grout is full of weeds.",
+    "Please could you clean the flagged patio next to the conservatory? It gets really green over winter.",
+    "Hi, I'd like the patio pressure washed. It's the paved area where we have the table and chairs, by the back wall.",
+    "My garden patio is in a state – the stone flags are stained and need blasting clean.",
+    "Could you come and pressure wash the patio? It's the slabbed area directly outside the kitchen window.",
+    "Looking to book a patio clean. The paving stones at the side of the house are covered in lichen.",
+    "We need the patio power washed before a party. It's the flagstone area in the back garden.",
+    "Hi, the patio slabs are disgusting with green mould. Can you pressure wash them this week?",
+    "Please quote for cleaning the patio – it's the stone paved area by the house where we sit outside."
+   ],
+   "driveway": [
+    "Hi, can you pressure wash the driveway? It's block paving and the car oil stains are bad.",
+    "Need the drive cleaned – the tarmac in front of the garage is covered in moss and tyre marks.",
+    "Could you quote for power washing the drive? It's concrete where we park the cars.",
+    "The driveway is a mess with black algae on the block paving. Can you clean it this week?",
+    "Please pressure wash the drive – it's the paved area where the car goes, right at the front of the house.",
+    "Hi, I'd like my driveway blasting clean. It's tarmac and very slippery when wet.",
+    "Can you come and clean the drive? The block paving by the gate is stained with leaves and moss.",
+    "We need the driveway pressure washed before we sell the house. It's concrete with weeds in the cracks.",
+    "The car parking area on the drive needs cleaning – it's asphalt and looks terrible.",
+    "Could you power wash the front drive? It's block paving and the oil from the car has stained it.",
+    "Hi, please quote for driveway cleaning. The tarmac where we park is green with moss.",
+    "My driveway needs a deep clean – it's the block paving where we park the car in front of the garage."
+   ],
+   "decking": [
+    "Hi, could you pressure wash the decking? The wooden boards at the back of the house are grey and slippery.",
+    "Need my deck cleaned – it's composite decking around the hot tub and covered in algae.",
+    "Can you quote for pressure washing the garden deck? It's wooden planks and needs a good scrub.",
+    "The decking by the back doors is filthy with green mould. Can you clean it this week?",
+    "Please could you power wash the wooden deck in the garden? It's the raised platform with the steps.",
+    "Hi, I'd like the composite decking pressure washed. It's the boards around the outdoor sofa area.",
+    "My deck needs cleaning – the timber boards are black with moss and very slippery.",
+    "Could you come and clean the deck? It's the wooden platform at the end of the garden.",
+    "We need the decking blasting clean before summer. It's composite boards and stained with leaf mulch.",
+    "Hi, please quote for deck cleaning. The wooden planks by the barbecue are covered in algae.",
+    "The garden deck is in a state – the boards are grey and need pressure washing.",
+    "Can you pressure wash the decking around the pool? It's wood-effect composite and slippery."
+   ]
+  },
+  "tree_surgery": {
+   "pruning": [
+    "Hi, could you come and prune my apple tree? It's getting a bit wild and needs shaping before spring.",
+    "Need someone to thin out the crown of the big oak in my front garden – it's blocking the light to the house.",
+    "Can you trim back the branches overhanging the driveway? The tree itself is fine, just needs a tidy up.",
+    "Looking for a tree surgeon to trim back the Leylandii along the fence line – it's getting too tall but the trees stay.",
+    "My pear tree needs a good prune – lots of dead wood and it's getting too dense in the middle.",
+    "Could you lift the crown of the birch so it clears the roof? Just want the lower branches taken off, tree stays.",
+    "Hi, I'd like the maple in the back garden pruned back from the power lines. Please don't remove the tree, just cut the branches away.",
+    "Need a bit of crown reduction on the old willow – it's getting heavy and I want to lighten it up a bit.",
+    "Can you come and trim the overhanging branches from the neighbour's side? The tree is healthy, just needs cutting back.",
+    "Please quote for pruning two cherry trees in the orchard – mainly removing crossing branches and thinning.",
+    "The holly tree by the gate is getting too big – could you cut it back to half its size? It should stay in the ground.",
+    "Hi, do you do seasonal pruning? My cedar needs a light trim to keep it neat, not felled or anything."
+   ],
+   "felling": [
+    "Hi, I need the large pine at the back of my garden felled – it's dying and dangerous. Can you quote?",
+    "Could you cut down the whole sycamore tree in the front yard? It's leaning badly and needs to come down completely.",
+    "Looking for someone to fell a 30ft oak that's split down the middle. Whole tree needs to go.",
+    "Please can you remove the dead ash tree entirely? I want it cut at ground level and taken away.",
+    "Hi, we've got a huge conifer that's blocking all the light – can you fell it and remove all the wood?",
+    "Need a tree surgeon to chop down the birch by the garage. It's rotten at the base and we want it gone.",
+    "Can you quote for felling two trees in the side garden? They need to be taken down to ground level.",
+    "The old apple tree has to come down – it's dead and we're worried about it falling on the shed. Please fell it.",
+    "Hi, do you fell trees? We need the entire rowan removed from our back lawn – cut it down completely.",
+    "Could you take down the big willow overhanging the river? Whole tree needs felling, not just trimming.",
+    "Please can you cut down the tree next to the house? It's too close and we want it completely removed.",
+    "I need a quote to fell the leaning cedar in the front garden – it has to come down entirely before winter."
+   ],
+   "stump": [
+    "Hi, we had a tree cut down last year and there's a big stump left in the lawn. Can you grind it out?",
+    "Could you remove the stump from the oak that was felled in my garden? It's about 2ft across.",
+    "I've got an old stump where the birch used to be – need it ground down so I can replant. Quote please?",
+    "Please can you come and dig out the stump left behind after the tree was removed? It's in the middle of the drive.",
+    "Hi, there's a stump sticking up in the front garden from a tree that was chopped down months ago. Can you clear it?",
+    "Need a stump grinder for the remains of the pine we had taken down. Just the stump removal, tree's already gone.",
+    "Can you quote for removing a couple of stumps in the back yard? The trees were felled by someone else.",
+    "There's a large stump where the old apple tree was – could you grind it down below ground level?",
+    "Hi, do you do stump removal? We've got one left from a tree cut down last summer and it's an eyesore.",
+    "Please can you clear the stump in the corner of the garden? The tree itself was removed ages ago, just the base remains.",
+    "I need the stump from the felled conifer ground out – it's right by the patio and we want to lay turf.",
+    "Could you remove the leftover stump in my driveway? The tree was cut down by the council but they left the stump."
+   ]
+  },
+  "boiler_service": {
+   "gas": [
+    "Hi, I've got a combi boiler running off mains gas, the meter's on the outside wall. Just need the annual service.",
+    "Our boiler is connected to the gas main in the street, so it's piped natural gas rather than anything bottled.",
+    "It's a Worcester Bosch on mains gas — there's a gas pipe coming into the kitchen from the meter box.",
+    "We're on the gas grid here, and the engineer last year mentioned the pressure at the meter. Boiler's about six years old.",
+    "Mains gas supply, standard combi in the airing cupboard. Nothing unusual, just the usual service.",
+    "The house is connected to mains gas, boiler's a Baxi in the garage. Gas meter is by the front door.",
+    "It runs on natural gas from the street main — I pay the gas bill to the supplier every month.",
+    "Gas boiler fed from the mains, the yellow pipe comes up through the floor in the utility room.",
+    "We've got piped gas from the road, boiler's a Vaillant ecoTEC. Service due.",
+    "It's a mains gas system boiler with a cylinder, gas meter in the front garden cabinet.",
+    "Boiler runs off the mains gas connection — the engineer can access the meter outside the kitchen window.",
+    "Natural gas from the grid, combi boiler in the loft. Just a routine check-up please."
+   ],
+   "oil": [
+    "We've got an oil-fired boiler in the garage with a big tank out back. It runs on kerosene.",
+    "The boiler burns heating oil from the tank in the garden, and the tanker delivers kerosene.",
+    "It's an oil boiler, there's a steel tank next to the house and the fuel is 28-second kerosene.",
+    "Oil-fired system, tank's at the side of the house. The burner runs on heating oil, not gas.",
+    "We're off the gas grid so we use an oil tank — the boiler is a Grant outside the back door.",
+    "There's a 1200-litre oil tank in the front garden feeding the boiler in the utility room. It uses kerosene.",
+    "The boiler runs on heating oil from our own tank, delivered by the oil lorry each winter.",
+    "It's a regular oil-fired boiler with the tank in the garage, running on kerosene central heating oil.",
+    "We have an oil tank at the back and the boiler burns that heating oil — no mains gas here.",
+    "It's a Worcester oil boiler with the tank above ground in the shed, running on 28-second oil.",
+    "The house uses an oil-fired boiler, tank's the green one by the hedge. Kerosene, I think.",
+    "Boiler's in the kitchen but the oil tank is outside — it runs on heating oil delivered to the tank."
+   ],
+   "lpg": [
+    "We're not on mains gas — the boiler runs off LPG from two big bottles at the side of the house.",
+    "It's an LPG boiler fed by a bulk tank in the garden, not connected to the gas main.",
+    "The boiler uses bottled LPG, we have four 47kg cylinders in the shed that get swapped regularly.",
+    "No mains gas here, just an LPG tank outside — the boiler runs on propane from the bulk tank.",
+    "Our combi runs on LPG from the tank at the back, the fuel is delivered by tanker not pipe.",
+    "It's a boiler running on LPG bottles, not the mains — there are two large cylinders by the back door.",
+    "We use LPG, stored in a bulk tank in the front garden, so the boiler isn't on mains gas.",
+    "The boiler is fuelled by LPG from cylinders in the garage — we're off the gas grid.",
+    "Runs on bottled gas, LPG — there's a cage with 47kg bottles outside the kitchen.",
+    "It's an LPG system with an above-ground tank behind the garage, not connected to mains gas.",
+    "Boiler's connected to an LPG bulk tank, the supplier fills it up every few months. No mains connection.",
+    "We have LPG bottles (propane) feeding the boiler — two big ones in the side alley, swapped by the supplier."
+   ]
+  },
+  "roof_repair": {
+   "tile": [
+    "Hi, a couple of my clay tiles have cracked and one has slipped out of place on the front slope. Can you come and sort it?",
+    "The concrete tiles on my pitched roof are coming loose near the ridge and I can see daylight through the gaps.",
+    "We've got terracotta pantiles on the house and a few blew off in last night's storm. Need them replaced.",
+    "There's a broken tile above the porch letting water in. It's a standard clay tile roof.",
+    "I need a few missing concrete tiles replaced on the back of the house. The rest of the roof is fine.",
+    "The ridge tiles on my roof are crumbling and need repointing. It's a concrete tile roof, about ten years old.",
+    "A branch fell and smashed three of the plain tiles on my roof. Can you match the existing ones?",
+    "Some of my roof tiles are slipping down the battens on the south side. It's a pitched clay tile roof.",
+    "Water's leaking through where a tile has cracked near the chimney. The roof is made of concrete tiles.",
+    "I've got a gap where a tile has fallen out above the bedroom window. Clay tiles on a pitched roof.",
+    "The tiles on my roof are weathered and a few have blown off the edge. Need a roofer to take a look.",
+    "My neighbour has the same concrete roof tiles and had theirs fixed last year. I need a couple of mine replaced."
+   ],
+   "slate": [
+    "A couple of slates have slipped off my pitched roof near the valley and I can see the underfelt. Can you fix it?",
+    "My Welsh slate roof has a cracked slate above the front door that's letting water in. Need a repair.",
+    "We've got a natural slate roof and one of the slates has chipped badly. The rest are in good condition.",
+    "There's a missing slate on the back slope of my roof and the wind is getting under the others. It's a slate roof.",
+    "I need a few broken slates replaced on my roof. It's traditional grey natural slate, not tile.",
+    "The slates on my roof are delaminating and flaking. It's an old natural slate roof that needs attention.",
+    "A slate came off in the storm and smashed the one below it. Can you source matching natural slates?",
+    "Water is coming through where two slates have slipped out near the chimney stack. Pitched slate roof.",
+    "My roof is covered in natural slates and a few have blown off the ridge. Need them replaced urgently.",
+    "I've got blue-grey slates on my pitched roof and one has a hole in it above the bay window. Can you replace it?",
+    "The slates on the lower section of my roof are loose and rattling in the wind. Natural slate, not concrete.",
+    "There's a cracked slate causing a leak above the landing. It's a slate roof, about fifty years old."
+   ],
+   "flat": [
+    "My flat roof is leaking above the kitchen and there's a big blister in the felt. Can you come and patch it?",
+    "The EPDM rubber on my flat extension roof has split near the drain. Need a repair asap.",
+    "The felt on my flat garage roof has cracked and water is pooling on the surface. Can you re-felt it?",
+    "Hi, my flat roof has a tear in the rubber membrane and it's leaking into the bedroom. Urgent.",
+    "I need someone to look at my flat roof – the bitumen is alligatoring and there are bubbles everywhere.",
+    "There's serious ponding on my flat roof and the felt is lifting at the edges. Can you fix it?",
+    "My balcony has a flat roof with GRP fibreglass and there's a crack near the flashing. Water's getting in.",
+    "The torch-on felt on my flat roof is blistering and peeling back at the seams. Need a new layer.",
+    "We have a flat roof covered in EPDM and a branch has punctured the rubber. Can you patch it?",
+    "My flat roof is leaking where the felt meets the parapet wall. It's about eight years old.",
+    "There's a split in the EPDM membrane on my flat roof above the bathroom. Can you repair the rubber?",
+    "The flat roof on my porch is covered in saturated felt. Need a roofer to strip it and start again."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some give counts ('two cherry trees', 'three of the plain tiles', 'a couple of stumps') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}
