@@ -5852,3 +5852,25 @@ Three planted programs met their first fault on probation; each wrong answer was
 |---|---|
 | `fast_path_rule_probes_v14.jsonl` | `366e4d637e0eeb5d30165b2539b2d0fbc0c45a70388464281a41a57980575d24` |
 | `fast_path_rule_probes_v14_analysis.json` | `5ddedca9a19447f0fe193063653f0050b79ca061454fb9efdd519bad302983f1` |
+
+## 2026-12-08 — Second programs audited but not held; rule probes V15 frozen
+
+**`hold_second_programs` (default true).** With `probation_hold` on and this off, a second program adopted on a drop is audited on every probation answer in the background, but its answers are not held; written (and planted) programs keep the held probation. Adopted second programs carry `source: second_program`. In V14 second programs were 36 of 59 held jobs. Tests: 752 pass.
+
+V15 repeats V14 on the V22 bench with `hold_second_programs=false`. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V15_PLAN.md` | `02d4a166147bab366264ae35b2eed3ed494d1c30499191cd7cee55dd551d9037` |
