@@ -5821,3 +5821,25 @@ With "at least 1" stated, `pest_control` adopted before job 13 and its plant ser
 |---|---|
 | `fast_path_rule_probes_v13.jsonl` | `d3ad031f5818e53258fda292043ca6c3f28586fc74ee1609575afcb42146cc10` |
 | `fast_path_rule_probes_v13_analysis.json` | `d5f05050baf7fd5e2ab679b2e11859140cc55aa1601bc7cf362a7ca7a118d25f` |
+
+## 2026-12-08 — Probation hold; rule probes V14 frozen
+
+**`probation_hold` (default off).** A program answer on probation waits for its audit, whose race now starts alongside the program. If the audit finds it wrong, the audit's answer is served (route `held_audit`, the program's answer kept as `program_value`), the program is dropped and the second program is tried in the background; otherwise the program's answer is served. The audit is split into verdict and action, shared by both paths. Also fixed: an excused audit decided at quorum before every racer answered would have raised an error. Tests: 750 pass.
+
+V14 repeats V13 on the V22 bench with `probation_hold` on. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `435ca64624573fabae28352cf56f91cfdebb99e620439722377dcd2a2a0c1073` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ee8f1816a3f569e3b2ce49ce003d3ac47207fe32a998c5ffb7d0c703fd2e9772` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V14_PLAN.md` | `229d6d7be713585d3c65a8f2f242a6d6186d6e3b76c9e46bb44f3575a326a16f` |
