@@ -5323,3 +5323,16 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v3.jsonl` | `9932fe4089e0db8d7559fc967677a4e6dfe92652ce0293fa430b05484e2ef1aa` |
 | `fast_path_rule_probes_v3_analysis.json` | `a338354750da1f248aea45276aa09574fa916cbb8dceea9ee0ad2c3ce9ceb63e` |
+
+## 2026-12-10 — V13 bench frozen for rule probes V4 (before its prose)
+
+Four new calculation-heavy shapes: `ski_rental`, `window_cleaning`, `pottery_class`,
+`van_rental`. Two take a list of named items. Each shape has rules that bite on only
+some jobs (6 to 25 of 50 with placeholder prose). Hand-worked tests pass. The reference
+answers every generated input (checked on 200 per shape), because V4 scores rule-check
+drops against it.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v13.py` | `947b4e683d92d26172f7c35df7db13e2c651f5d00e0de69706b3186175723046` |
+| `make_bench_v13_prose.py` | `5655df0f7ea7a523c337127c958b2fc403b58033590971a73ba02b8ee40839a7` |
