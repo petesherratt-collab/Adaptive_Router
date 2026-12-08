@@ -5792,3 +5792,23 @@ Deciding audits at quorum cut the drop lag to 2.8 to 3.6 s (V11: 5.3 to 9.4 s); 
 |---|---|
 | `fast_path_rule_probes_v12.jsonl` | `0711fc56a2ac246a15d5a7edab4c37ec06cd987484e950b2383039ed0ed01f57` |
 | `fast_path_rule_probes_v12_analysis.json` | `c2e704d6bc09e7e6d2e9fa2a28213627f39c5bfafc96ff24f1849542243d68af` |
+
+## 2026-12-08 — V22 bench (V21 with input ranges stated); rule probes V13 frozen
+
+In V12 the input probes proposed 0 visits for `pest_control`, which its description left undefined, and rejected a program right on every stream job; the shape never adopted. V22 is V21 with two descriptions stating a range: `pest_control` "visits is the number of visits (at least 1)" and `drain_unblocking` "drains ... (at least 1)". Shapes, references, planted programs, stream seed (20263792), streams, fault jobs and prose are V21's; self-verify checks that only those two descriptions differ. V13 repeats V12 on it with the same code and settings. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `397d2ab1a54877378d46010147bb10dd87dccca7a56885aa25839c330b26c6c1` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V13_PLAN.md` | `e5b26289822062bba7a2c7f1b3cd45bc17b712cab5be3bc7f2c8d25e71187ea4` |
