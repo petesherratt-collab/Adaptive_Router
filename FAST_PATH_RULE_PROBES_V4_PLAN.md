@@ -83,3 +83,71 @@ depends on whether a rule check drops a program for an edge case.
 - **Estimate: about $2.** V3 cost about $1.59.
 - **Credit before the run:** about $9.66, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): NOT SUPPORTED (time bound missed by 0.01); checks NOT TESTED (nothing to score)
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, rule probes after adoption) |
+|---|---|---|
+| Right | 199/200 | **200/200** |
+| Median time | 1,601 ms | 1,247 ms |
+
+- **Time:** P took **0.78 of R's time (0.63 to 1.01)**. The upper bound is 1.0099, just
+  above 1.0, so the time criterion was not met.
+- **Correctness:** **+0.5 points (0.0 to +1.5)**. This criterion was met.
+- **Decision: NOT SUPPORTED.**
+
+**Checks (secondary): all four NOT TESTED.**
+- There were no drops: no `RULE_PROBE` and no `AUDIT_MISMATCH`.
+- No adopted program was wrong on gold. All four are right on all 50 jobs of their
+  streams, and P's 133 program answers were all right.
+- No audit mismatch occurred, so no audit was excused.
+- Every rule check generated 600 cases and found 0 disagreements.
+
+**Why speed missed: `ski_rental` adopted late, for a reason unrelated to the checks.**
+
+| Shape | First program job | Program answers | Race disagreements before adoption |
+|---|---|---|---|
+| ski_rental | 25 | 25 | 13 |
+| window_cleaning | 14 | 36 | 2 |
+| pottery_class | 14 | 36 | 2 |
+| van_rental | 14 | 36 | 0 |
+
+- On `ski_rental` the racers disagreed on 13 jobs before 2 agreed examples were
+  collected, so the program came 11 jobs later than on the other shapes. Its rule
+  check ran after adoption and did not delay it.
+- On that shape P's median was 1,522 ms against R's 1,386, which sets the upper bound.
+- From each shape's first program job on, P's median was 1,026 ms against R's 1,613.
+
+**Errors:** P none. R one: `pottery_class` job 16, a private session priced 285.00, not
+225.00.
+
+**V3's drop rescored by condition 1:** justified. On all three of its cases (0
+vehicles) the reference gives 0.00, as the racers backed. The program gave 6.00, 24.00
+and 378.00. This plan's "What changed" section says that program charged "a negative
+amount". That came from an error in V3's first write-up (since corrected): the negative
+amounts were its rewrite's.
+
+**Descriptive:**
+- Attempts: 4 adopted, none rejected.
+- Audits: checked 62, inconclusive 13, mismatches 0.
+- Flag: unflagged 197/197 right; flagged 3/3.
+- **Cost:** credit fell from $9.66 to $8.29, about $1.37, against an estimate of $2.
+- Scoring script: `score_rule_probe_drops_v1.py` (committed after the run).
+
+**Expectation:** right on accuracy, and speed hinged on one shape as foreseen, though
+the cause was slow race agreement, not a drop.
+
+**What this shows:**
+1. Across V2 to V4 the program route was right on 365 of 367 answers. The 2 wrong
+   answers were V2 reading errors; the programs' own arithmetic was right throughout.
+   P's accuracy now matches or beats the race every time.
+2. Speed has now missed by small margins three times (1.04, 1.10, 1.01), each time
+   because one shape of four adopted late or lost its program. With 4 shape clusters,
+   the bootstrap's upper bound follows the slowest shape.
+3. The rule check is still unproven on a real fault in a prospective run. It caught
+   V3's edge-case bug, and here it ran on four right programs with no false drop.
+
+Files: `fast_path_rule_probes_v4.jsonl` (`d87fde85ccb46543a97fb0ea0dda07da5f5efecefd7f3d02e531228b06dd5d42`) and
+`fast_path_rule_probes_v4_analysis.json` (`407d33a5ae88e17629888dea47b103c710a2ab436c71aaca4ff919142b8c8493`).

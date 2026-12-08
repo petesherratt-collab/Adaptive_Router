@@ -5358,3 +5358,22 @@ drops against it.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
 | `FAST_PATH_RULE_PROBES_V4_PLAN.md` | `914de50005dcf19cdeab9b7286b4fc85b2f06f90a26e88aeeceb8231a062d9f7` |
+
+## 2026-12-10 — Rule probes V4 (prospective): NOT SUPPORTED on time (bound 1.0099); checks NOT TESTED
+
+P against R over 200 unseen jobs: time **0.78 (0.63 to 1.01)**, correctness **+0.5 (0.0
+to +1.5)**. P was right on 200/200.
+
+- No drops, no wrong programs and no audit mismatches, so none of the reference-scored
+  conditions had a case to score.
+- `ski_rental` adopted at job 25 (others 14), because the racers disagreed 13 times
+  before 2 agreed examples. That shape set the time bound.
+- V3's drop, rescored against the reference, is justified.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V4_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v4.jsonl` | `d87fde85ccb46543a97fb0ea0dda07da5f5efecefd7f3d02e531228b06dd5d42` |
+| `fast_path_rule_probes_v4_analysis.json` | `407d33a5ae88e17629888dea47b103c710a2ab436c71aaca4ff919142b8c8493` |
