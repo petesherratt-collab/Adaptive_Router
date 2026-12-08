@@ -145,12 +145,12 @@ second program:**
 
 | Program | Wrong on gold | Rejected | Disagreements found | Votes on adjudicated cases |
 |---|---|---|---|---|
-| `bike_hire` | 5/50 | **3 of 3** | 337 of 597 | 42 of 43 for the right answer, over 9 cases |
-| `taxi_fare` | 4/50 | **3 of 3** | 49 of 600 | 41 of 43 for the right answer, over 9 cases |
+| `bike_hire` | 5/50 | **3 of 3** | 337 of 597 | 42 of 43 for the right answer, over 9 cases (3 per run) |
+| `taxi_fare` | 4/50 | **3 of 3** | 49 of 600 | 41 of 43 for the right answer, over 9 cases (3 per run) |
 | six right programs | 0/50 | **0 of 18** | 0, except one `laundry_order` case | that case went to the program |
 
 - The racers who share the `taxi_fare` mistake when doing the whole task pick the right
-  answer when shown both: at least 4 of 5 votes on every one of the 9 cases.
+  answer when shown both: at least 3 of 5 votes, and at most 1 against, on all 18 cases.
 - One `energy_bill` run got an invalid second program. The check then has nothing to
   compare with and passes the program. That is a gap: a failed second write should be
   retried, or treated as no check.
