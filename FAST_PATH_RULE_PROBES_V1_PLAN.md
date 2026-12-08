@@ -82,3 +82,68 @@ near 0.55 and no adopted program wrong. Adoption about 2 to 5 jobs later than in
   adjudication calls. Step 1 cost about $0.50 for 24 checks.
 - **Credit before the run:** about $15.40, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): NOT SUPPORTED (on speed); rule probes WORKED, but with one false rejection
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+| | R (race) | P (write once, rule probes on) |
+|---|---|---|
+| Right | 197/200 | 198/200 |
+| Median time | 1,631 ms | 1,997 ms |
+
+- **Time:** P took **1.22 of R's time (0.78 to 1.51)**. The time criterion was not met,
+  so the result is **NOT SUPPORTED**. This is the first run since V8 where speed failed.
+- **Correctness:** **+0.5 points (0.0 to +1.5)**. The criterion was met.
+- **Rule probes: WORKED** under the frozen rule. No adopted program served a wrong
+  answer: all 55 program answers were right. But no adopted candidate here was wrong,
+  so the check never had a real fault to catch. The one wrong program (the first
+  `print_shop` program) failed its 2 trial examples, before rule probes ran.
+
+**Why speed failed: programs came late, and one shape never got one.**
+
+| Shape | First program job (V9: 11 to 15) | Program answers | Every program scored against gold |
+|---|---|---|---|
+| pet_boarding | 24 | 27 | adopted: right |
+| print_shop | never served | 0 | 1st wrong (failed trial); 2nd right, adopted after job 50 |
+| ferry_fare | 26 | 25 | adopted: right |
+| water_bill | 48 | 3 | **1st right but rejected by rule probes**; 2nd right, adopted |
+
+- **The extra check sits on the adoption path.** It writes a second program and, where
+  the programs disagree, waits for votes. With jobs arriving back to back, the tens of
+  seconds this takes are about 10 jobs, which P serves from its slower race: P's
+  race-served median was 2,348 ms, against R's 1,631. Only 55 of 200 jobs were served
+  by a program, against 151 in V9.
+- **A false rejection.** The first `water_bill` program was right on all 50 jobs, but
+  rule probes rejected it. The generator made an end reading below the start reading
+  (each field was kept in range, but not the order between them). That gives negative
+  units, on which the two programs round 90% differently, and the racers backed the
+  second program 5–0 on a case the task does not cover. The rewrite was adopted at job
+  48.
+- **`print_shop`** disagreements, 12 of 600: 2 adjudicated for the program, 1
+  undecided. The program was right on gold. It was adopted after the stream ended.
+
+**Descriptive:**
+- Audits: checked 34, inconclusive 16, mismatches 0. No demotions.
+- Flag: unflagged 182/182 right; flagged 16/18.
+- P's 2 errors were race-served `ferry_fare` jobs.
+- **Cost:** credit fell from $15.40 to $13.48, about $1.92, against an estimate of
+  $1.50.
+
+**Expectation:** wrong on speed (it predicted 0.55 and adoption 2 to 5 jobs later), and
+right on accuracy.
+
+**What this shows:**
+
+1. The generator must keep the order between fields that the example shows (end
+   reading ≥ start reading, check-out ≥ check-in). Otherwise it makes cases the task
+   does not define, and the racers' vote on those is not evidence.
+2. The check should run after adoption, not before it, as audits do. A program would
+   be adopted after its trial and probes as before, and rule probes would run in the
+   background and drop it on a decided disagreement. That keeps V9's speed. The risk
+   is that a wrong program serves for the tens of seconds the check takes.
+
+Neither change is tested here.
+
+Files: `fast_path_rule_probes_v1.jsonl` (`ba96f2b79c3008689e118de819277d63dfdd5b9b4ae040c9af9f0e6d4ba9b9a9`) and
+`fast_path_rule_probes_v1_analysis.json` (`0aff014dce68e10d90d7172f6df468533ef19d1c324ba9ecca33aa2eaa75949c`).

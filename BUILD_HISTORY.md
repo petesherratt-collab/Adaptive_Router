@@ -5191,3 +5191,22 @@ writer model as V8 and V9.
 | `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
 | `config_fast_path.json` | `a8e09d7b7bbbc5434cd1994e0b126715a3612fe0841ebcc265f4349ef241dfb9` |
 | `FAST_PATH_RULE_PROBES_V1_PLAN.md` | `8c9268caf00bebe3e993324250ef0a2d18b2c1adfb3e213f9606b4a123968185` |
+
+## 2026-12-09 — Rule probes V1 (prospective): NOT SUPPORTED on speed; rule probes WORKED
+
+P against R over 200 unseen jobs: time **1.22 (0.78 to 1.51)**, correctness **+0.5 (0.0
+to +1.5)**. Accuracy met; speed did not.
+
+- No adopted program served a wrong answer (55/55 right), but none of the adopted
+  candidates was wrong.
+- Rule probes delayed adoption by about 10 jobs, because they sit on the adoption path.
+- They falsely rejected a right `water_bill` program: the generator made an end
+  reading below the start, a case the task does not define.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V1_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v1.jsonl` | `ba96f2b79c3008689e118de819277d63dfdd5b9b4ae040c9af9f0e6d4ba9b9a9` |
+| `fast_path_rule_probes_v1_analysis.json` | `0aff014dce68e10d90d7172f6df468533ef19d1c324ba9ecca33aa2eaa75949c` |
