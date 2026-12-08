@@ -5210,3 +5210,16 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v1.jsonl` | `ba96f2b79c3008689e118de819277d63dfdd5b9b4ae040c9af9f0e6d4ba9b9a9` |
 | `fast_path_rule_probes_v1_analysis.json` | `0aff014dce68e10d90d7172f6df468533ef19d1c324ba9ecca33aa2eaa75949c` |
+
+## 2026-12-10 — V11 bench frozen for the after-adoption rule-probe test (before its prose)
+
+Four new calculation-heavy shapes: `car_wash`, `tutor_fees`, `coach_hire`,
+`cake_order`. Each has rules that bite on only some jobs (8 to 37 of 50 with
+placeholder prose; the `tutor_fees` generator was widened before this freeze, because
+the 600-minute discount bit on 1 job of 50). Hand-worked tests pass. The prose is
+written next by the same writer model as V8 to V10.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v11.py` | `4185f097d585a90f66e07aeecb8c9103d91bee6620f2b942fb2d2fc479858744` |
+| `make_bench_v11_prose.py` | `1f153e548d3adee1ea3aa650b41f836b926c4018aa256e48935b14084c9490be` |
