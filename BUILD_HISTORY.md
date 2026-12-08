@@ -5525,3 +5525,16 @@ Time 0.66 (0.59 to 0.76), correctness +1.5 points (0.0 to +3.0). All four shapes
 |---|---|
 | `fast_path_rule_probes_v7.jsonl` | `5f038db9fbf3d8198e39604a0cc20b6a02ee61827bcb2c834acf1e7196415df8` |
 | `fast_path_rule_probes_v7_analysis.json` | `506970879a1c25bb3da2ee73f52520fef3f47fdf0cac36c28bc39805f0ca25c3` |
+
+## 2026-12-10 — V17 bench frozen for rule probes V8 (before its prose)
+
+Four new calculation-heavy shapes: `chimney_sweep`, `marquee_hire`, `pet_sitting`,
+`tile_fitting`. Every output placeholder is defined. Rules bite on 5 to 38 of 50 jobs
+with placeholder prose. Hand-worked tests pass, and the reference answers 200 generated
+inputs per shape under every label. Two first-draft shapes (`window_cleaning`,
+`boat_hire`) were replaced before freezing, because earlier benches had used them.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v17.py` | `43fa5e5e8604f71114f9b603291e11e2919051c9c1ea509a7336fe722856b311` |
+| `make_bench_v17_prose.py` | `730e3ee71546542a8e1261fc536b4dc46f6f2fb96ff0ea993bf71be26c00dbf3` |
