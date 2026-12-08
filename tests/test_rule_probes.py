@@ -178,3 +178,18 @@ class RuleProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ListedValueTests(unittest.TestCase):
+    def test_strings_are_drawn_from_values_the_task_lists(self):
+        description = "The vehicles input is a JSON array of vehicle types (car, suv or van). Van washes cost 10."
+        cases = rule_probes.generated_inputs(description, {"vehicles": ["car", "car"], "note": "x"},
+                                             ["note"], 100, 1)
+        kinds = {v for c in cases for v in c["vehicles"]}
+        self.assertEqual(kinds, {"car", "suv", "van"})
+        self.assertTrue(any(c["vehicles"].count("van") >= 3 for c in cases))
+
+    def test_a_listed_group_not_holding_the_value_is_ignored(self):
+        description = "Choose a size (small, medium or large) for the box."
+        cases = rule_probes.generated_inputs(description, {"colour": "red", "note": "x"}, ["note"], 50, 1)
+        self.assertEqual({c["colour"] for c in cases}, {"red"})

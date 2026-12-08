@@ -573,6 +573,9 @@ class WriteOnceRouter:
         with self._lock:
             record = self._records[template]
             record["attempts"].append({k: v for k, v in attempt.items() if k != "program"})
+            if attempt["outcome"] == "ADOPTED":
+                # kept so every adopted program can be scored against gold afterwards
+                record["attempts"][-1]["adopted_program"] = attempt["program"]
             # cases rule probes decided against a program bar any rewrite that repeats them
             known = record.setdefault("rule_cases", [])
             seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
@@ -754,6 +757,15 @@ class WriteOnceRouter:
             audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
         if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
             return
+        if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
+            # the program gives the audit's answer under another reading: the reading
+            # step disagreed with the audit, not the program, so the program stays
+            with self._lock:
+                record = self._records[request.template]
+                record["audits"]["reading_mismatches"] = record["audits"].get("reading_mismatches", 0) + 1
+                record.setdefault("reading_mismatch_cases", []).append(
+                    {"sha256": sha, "inputs": request.inputs, "audit": value, "served": served})
+            return
         with self._lock:
             record = self._records[request.template]
             # keep the case the program got wrong, so no rewrite that repeats it is adopted
@@ -765,6 +777,30 @@ class WriteOnceRouter:
                 record["program"] = None
             self._save(request.template)
 
+    def _reading_explains(self, request, sha, value):
+        """True if the program with ``sha`` reproduces the audit's ``value`` on this job
+        under some choice of labels for its readings (no model call). Rule probes V2:
+        an audit dropped a right program because the note was read as ``deluxe`` where
+        the racers read ``valet``. Readings over each item of a list are not tried."""
+        with self._lock:
+            program = self._records[request.template]["program"]
+        if program is None or program["sha256"] != sha:
+            return False
+        readings = program["readings"]
+        if not readings or any(r.get("each") for r in readings):
+            return False
+        sets = [{}]
+        for reading in readings:
+            sets = [{**s, reading["id"]: label} for s in sets for label in reading["labels"]]
+            if len(sets) > 64:
+                return False
+        run = sandbox.run_function(program["code"], [[request.inputs, s] for s in sets],
+                                   self.settings["sandbox_timeout_seconds"])
+        if not run.ok:
+            return False
+        return any(r.get("ok") and sandbox.canonical(r.get("value")) == sandbox.canonical(value)
+                   for r in run.results)
+
     def summary(self, template):
         with self._lock:
             record = self._records.get(template)
@@ -775,5 +811,6 @@ class WriteOnceRouter:
                     "attempts": record["attempts"], "adopted": program is not None,
                     "program_jobs": record["jobs"], "demotions": record["demotions"],
                     "rule_checks": record.get("rule_checks", []),
+                    "reading_mismatch_cases": record.get("reading_mismatch_cases", []),
                     "audits": record.get("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0}),
                     "program": program}

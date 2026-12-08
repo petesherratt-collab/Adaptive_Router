@@ -48,6 +48,7 @@
     "rule_probes_after": false,
     "rule_adjudications": 3,
     "rule_second_attempts": 3,
-    "second_program_model": "google/gemini-3.8-flash"
+    "second_program_model": "google/gemini-3.8-flash",
+    "audit_reading_check": false
   }
 }

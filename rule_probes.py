@@ -98,7 +98,12 @@ def _mutate(rng, value, pool, strings):
     if isinstance(value, (int, float)):
         return _number(rng, value, pool) if rng.random() < 0.6 else value
     if isinstance(value, str):
-        return rng.choice(strings) if strings and rng.random() < 0.3 else value
+        named = strings.get(value) if isinstance(strings, dict) else None
+        if named:
+            # a value the task lists with others ("car, suv or van"): any of them
+            return rng.choice(named) if rng.random() < 0.6 else value
+        seen = strings.get("", []) if isinstance(strings, dict) else strings
+        return rng.choice(seen) if seen and rng.random() < 0.3 else value
     if isinstance(value, dict):
         return {k: _mutate(rng, v, pool, strings) for k, v in value.items()}
     if isinstance(value, list):
@@ -107,6 +112,29 @@ def _mutate(rng, value, pool, strings):
         size = rng.choice([0, 1, len(value), len(value) + 1, len(value) + 3, rng.randint(0, 2 * len(value) + 2)])
         return [_mutate(rng, rng.choice(value), pool, strings) for _ in range(size)]
     return value
+
+
+_LISTED = re.compile(r"\(([A-Za-z0-9_-]+(?:, [A-Za-z0-9_-]+)*,? (?:or|and) [A-Za-z0-9_-]+)\)")
+
+
+def _named_values(description):
+    """Groups of single-word values the task lists in brackets, as in "a JSON array of
+    vehicle types (car, suv or van)". Rule probes V2: with only the example's strings,
+    a list of two cars generated only more cars, so no rule about vans was reached."""
+    groups = []
+    for match in _LISTED.finditer(description):
+        groups.append(re.split(r",? (?:or|and) |, ", match.group(1)))
+    return groups
+
+
+def _string_choices(description, strings):
+    """``{value: [values listed with it]}``, and under ``""`` the strings seen."""
+    choices = {"": sorted(strings)}
+    for group in _named_values(description):
+        for value in group:
+            if value in strings:
+                choices[value] = sorted(set(choices.get(value, [])) | set(group))
+    return choices
 
 
 def _related_orders(inputs):
@@ -133,10 +161,11 @@ def generated_inputs(description, inputs, labels, count, seed):
     plain = {n: v for n, v in inputs.items() if n not in labels}
     _collect(plain, numbers, strings)
     pool = sorted(set(_anchors(description)) | numbers) or [0, 1]
+    choices = _string_choices(description, strings)
     rng = random.Random(seed)
     out, seen = [], set()
     for _ in range(count * 20):
-        case = {n: (v if n in labels else _mutate(rng, v, pool, sorted(strings))) for n, v in inputs.items()}
+        case = {n: (v if n in labels else _mutate(rng, v, pool, choices)) for n, v in inputs.items()}
         if any(case[a] > case[b] for a, b in orders):
             continue
         key = sandbox.canonical(case)
