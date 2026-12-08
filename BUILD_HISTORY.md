@@ -5664,3 +5664,12 @@ V19 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are u
 | `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V10_PLAN.md` | `264f96ce2b17d4dcd6e35e3675a6556bc8255dc36658e2e2ad63a6b086407fb9` |
+
+## 2026-12-10 — Rule probes V10 (planted programs, rule-check fix): checks WORKED; fix FAILED
+
+All four planted programs passed their trials and were dropped by probation audits after 1 to 2 wrong answers, every drop justified. Rule checks on them were abandoned after the drops. Rewrites were right but served 14 to 24 jobs after the drop (criterion: within 15), so the fix criterion failed on 3 of 4 shapes, though rewrites now serve (V9: almost none). P/R time 1.11, correctness −2.5. See `FAST_PATH_RULE_PROBES_V10_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v10.jsonl` | `68028a957f015d0425b3b2ce40f29a586fbf20ac1689cdee6ae97fc0c410fbff` |
+| `fast_path_rule_probes_v10_analysis.json` | `39364fc54449c9f99628f6bedbfe6c1142d957c17fa813a81774043c4821641d` |

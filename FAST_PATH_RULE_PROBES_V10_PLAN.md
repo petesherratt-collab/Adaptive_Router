@@ -85,3 +85,97 @@ In V9 no shape did.
   serve and to be checked.
 - **Credit before the run:** about $18.02, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): checks WORKED (4 of 4 planted programs caught); fix FAILED (1 of 4 within 15 jobs)
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+
+**Primary 1: the checks WORKED.** Conditions 2 and 3 held on every case; 1 and 4 had
+no case.
+
+| Shape | Planted trial | Dropped by | At job | Wrong answers served | Drop justified |
+|---|---|---|---|---|---|
+| `pressure_washing` | 2 of 2 | probation audit | 13 | 1 (13) | yes |
+| `boiler_service` | 2 of 2 | probation audit | 15 | 1 (15) | yes |
+| `roof_repair` | 2 of 2 | probation audit | 17 | 2 (17, 18) | yes |
+| `tree_surgery` | 2 of 2 | probation audit | 22 | 2 (22, 24) | yes |
+
+- **Every planted program passed its trial,** as a slipped fault would, and was dropped
+  on its first fault job after adoption. Each served at most 2 wrong answers.
+- **The drop takes effect 1 to 2 jobs after the wrong answer,** while the audit race
+  runs. The planted program kept serving in that time (job 14 to 15 on
+  `pressure_washing`, 16 on `boiler_service`, 18 on `roof_repair`, 23 to 24 on
+  `tree_surgery`). Of those answers, 2 were wrong.
+- **Every rule check on a planted program was abandoned** after the audit drop
+  (`during_adjudication`), as the fix intends. Before stopping, they had found 12 to
+  324 disagreements in 1 to 3 kinds, and judged 0 or 1 case. The two judged verdicts
+  (`tree_surgery`, `boiler_service`) went to the second program, and the reference
+  agrees with both.
+- **Every rewrite was right on gold** over its stream, with 0 rule-check disagreements.
+
+**Primary 2: the fix FAILED.** The rewrite served within 15 jobs of the drop on 1 shape
+of 4:
+
+| Shape | Drop job | Rewrite's first served job | Jobs after drop | First adoption from cold |
+|---|---|---|---|---|
+| `boiler_service` | 15 | 29 | 14 | job 14 |
+| `roof_repair` | 17 | 34 | 17 | job 16 |
+| `pressure_washing` | 13 | 31 | 18 | job 13 |
+| `tree_surgery` | 22 | 46 | 24 | job 22 |
+
+- The fix helped. In V9 the rewrites served almost nothing; here they served 16 to 21
+  jobs on three shapes, and 4 on `tree_surgery`.
+- But a rewrite took about as long as a first adoption from cold (14 to 24 jobs against
+  13 to 22).
+- Writing and probing the rewrite take about 10 to 15 s (write 3 to 9 s, probe races in
+  parallel). That is roughly 7 to 10 jobs at about 1.5 s per job.
+- The rest of the delay is not explained by this run's logs, which have no timestamps
+  for when a rewrite started. One candidate is contention for the shape's 4 background
+  workers. During probation, every program answer starts an audit race on them, and
+  every race job starts an observation. The abandoned rule check also holds a worker
+  until its next step. Its slow parts (writing the second program, running 1,200 cases)
+  cannot stop midway.
+
+**Secondary (descriptive):**
+
+| | R (race) | P (with planted programs) |
+|---|---|---|
+| Right | 196/200 | 191/200 |
+| Median time | 1,262 ms | 1,399 ms |
+
+- P took **1.11 of R's time (0.99 to 1.24)**, against 1.34 in V9. Correctness was
+  **−2.5 points (−4.0 to −1.0)**.
+- P's 9 errors: 6 planted-program answers, and 3 race answers on `boiler_service` that
+  gave the label "LPG" instead of "lpg". R made the same case error on 4 jobs.
+- In the last five jobs per shape, P's median was 854 ms against R's 1,274.
+- Program-served answers: 72, of which 66 were right (all 6 wrong ones from planted
+  programs).
+- Attempts: 8 adopted (4 planted, 4 rewrites), none rejected.
+- Audits: checked 53, inconclusive 14, mismatches 5 (all from planted programs).
+- Calls: P 1,879, R 1,000.
+- **Cost:** credit fell from $18.02 to $16.73, about $1.29, against an estimate of
+  $1.80.
+
+**Expectation:** partly right.
+- Planted programs passed their trials and were caught by audits on their first fault
+  job after adoption, with 1 to 2 wrong answers, as predicted.
+- The rule check did not drop any first, even on `boiler_service`.
+- Rewrites took 14 to 24 jobs, not 5 to 10, so the fix criterion failed.
+- The time ratio was 1.11, near 1 as predicted.
+
+**What this shows, and what it does not:**
+1. **The safety checks work on realistic planted faults.** Four programs that passed their
+   trials were each dropped after 1 to 2 wrong answers, every drop justified. Together
+   with V9 that is 7 of 7 planted programs caught, none serving 3 wrong answers.
+2. **Probation audits, not the rule check, are what catch faults** under back-to-back
+   arrival. The rule check's verdicts are right (35 of 35 across V9 and V10), but it
+   finishes later.
+3. **Recovery after a drop is the weak point.** A rewrite takes about as long as a first
+   adoption. An obvious candidate is the rule check's second program: it is already
+   written, checked and backed by the judges when an audit drops the first. This run
+   does not test that.
+4. Rewrite delay needs timestamps on attempts (start, write, probes, adopted) to
+   diagnose. This run cannot say where the time went.
+
+Files: `fast_path_rule_probes_v10.jsonl` (`68028a957f015d0425b3b2ce40f29a586fbf20ac1689cdee6ae97fc0c410fbff`) and
+`fast_path_rule_probes_v10_analysis.json` (`39364fc54449c9f99628f6bedbfe6c1142d957c17fa813a81774043c4821641d`).
