@@ -5673,3 +5673,38 @@ All four planted programs passed their trials and were dropped by probation audi
 |---|---|
 | `fast_path_rule_probes_v10.jsonl` | `68028a957f015d0425b3b2ce40f29a586fbf20ac1689cdee6ae97fc0c410fbff` |
 | `fast_path_rule_probes_v10_analysis.json` | `39364fc54449c9f99628f6bedbfe6c1142d957c17fa813a81774043c4821641d` |
+
+## 2026-12-10 — Timing logs and second-program adoption; V20 bench frozen for rule probes V11 (before its prose)
+
+**Timing (from V10).** Each attempt records wall-clock times: `started`, `written`,
+`checked` and `recorded`. Each drop records `at`, and each rule check records
+`started`, `second_written` and `finished`. Every background task records when it was
+submitted, started and finished (`queue`), and every job row records `started_at`.
+
+**`adopt_second_on_drop` (default off).** When a program is dropped, by an audit or by
+its rule check, the second program its rule check wrote is adopted at once, if it
+passes three checks:
+- for an audit drop, it reproduces the audit's answer on the dropped job;
+- it passes every trial example and counterexample;
+- it passes every known rule case.
+
+The second program is then on probation and rule-checked like any adopted program. If
+it is written only after the drop, it is tried then. A model rewrite that finishes after
+another program was adopted is logged `NOT_NEEDED` and does not replace it. Tests: 739
+pass.
+
+**V20 bench.** Built as V19. The stream seed (20269693) is the first from 20261219 on
+where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on. It was
+searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `oven_cleaning` | with several ovens, 25% off every oven | 31: from job 7 |
+| `gutter_cleaning` | only the first downpipe free, not two | 23: from job 8 |
+| `fence_painting` | discount from the twentieth panel, not after it | 12: from job 12 |
+| `aquarium_cleaning` | marine water test charged once, not per tank | 7: from job 14 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v20.py` | `84344675bc373d4161367f7ccc8cddd7017b371f7fb97e93071d0f4fb8f115bb` |
+| `make_bench_v20_prose.py` | `4e0c57089ba423ec644a4f9da649f0d429b197ddc97a4a76f63961ea14c0fcf7` |
