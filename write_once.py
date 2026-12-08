@@ -206,6 +206,25 @@ def _now():
     return round(time.time(), 3)
 
 
+def _when_all_done(futures, fn):
+    """Call ``fn()`` once every future in ``futures`` is done, without waiting here.
+    It runs in the thread that finishes the last future (or here, if all are done)."""
+    lock = threading.Lock()
+    left = [len(futures)]
+
+    def done(_):
+        with lock:
+            left[0] -= 1
+            last = left[0] == 0
+        if last:
+            fn()
+
+    if not futures:
+        fn()
+    for future in futures:
+        future.add_done_callback(done)
+
+
 class WriteOnceRouter:
     def __init__(self, router, store_dir=None):
         self.router = router
@@ -580,8 +599,9 @@ class WriteOnceRouter:
                 attempt = self._write(request.description, examples, rule_cases)
                 attempt = self._plant(request, attempt, examples)
             attempt["times"] = {"started": started, **attempt.get("times", {})}
-            self._record_attempt(request.template, attempt)
-            check = (attempt["outcome"] == "ADOPTED" and self.settings.get("rule_probes", 0)
+            # the recorded outcome: NOT_NEEDED if a second program was adopted meanwhile
+            outcome = self._record_attempt(request.template, attempt)
+            check = (outcome == "ADOPTED" and self.settings.get("rule_probes", 0)
                      and self.settings.get("rule_probes_after", False))
         finally:
             with self._lock:
@@ -675,6 +695,7 @@ class WriteOnceRouter:
             if attempt["outcome"] == "ADOPTED":
                 record["program"] = attempt["program"]
             self._save(template)
+        return attempt["outcome"]
 
     def _rule_check(self, request, program, inputs):
         """``rule_probes_after``: the full rule-probe check of an adopted program. On a
@@ -867,14 +888,12 @@ class WriteOnceRouter:
         return summary
 
     def _audit(self, request, futures, served, sha):
-        agreed, value, _ = planner.PlanningRouter._agreement(
-            futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
-        with self._lock:
-            audits = self._records[request.template].setdefault(
-                "audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
-            audits["checked"] += 1
-            audits["inconclusive"] += not agreed
-            audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
+        if self.settings.get("audit_decide_at_quorum", False):
+            agreed, value = self._audit_at_quorum(request, futures, served, sha)
+        else:
+            agreed, value, _ = planner.PlanningRouter._agreement(
+                futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
+            self._count_audit(request.template, agreed, value, served)
         if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
             return
         if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
@@ -901,6 +920,67 @@ class WriteOnceRouter:
             self._save(request.template)
         if dropped:
             self._adopt_second(request, sha)
+
+    def _count_audit(self, template, agreed, value, served):
+        with self._lock:
+            audits = self._records[template].setdefault(
+                "audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
+            audits["checked"] += 1
+            audits["inconclusive"] += not agreed
+            audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
+
+    def _audit_at_quorum(self, request, futures, served, sha):
+        """``audit_decide_at_quorum``: decide an audit as racers answer, not after the
+        slowest (rule probes V11: waiting for all five racers took 5-10 s, in which a
+        wrong program served 2-4 more answers). Mismatch: ``agreement_quorum`` valid
+        answers agree on a value other than the served one, with no valid answer so far
+        disagreeing. Match: any valid answer equals the served value (the all-racer rule
+        could then never find a mismatch). Otherwise the all-racer rule decides. Once
+        every racer has answered, what the all-racer rule would have decided is added to
+        the audit's log entry, and the ``audits`` counts are kept by that rule as before.
+        Returns ``(agreed, value)``: a mismatch, or ``(False, None)``."""
+        started = time.monotonic()
+        quorum = self.settings["agreement_quorum"]
+        served_key = sandbox.canonical(served)
+        counts, answers, decision = {}, 0, None
+        for future in as_completed(futures):
+            answer = future.result()
+            if not answer["valid"]:
+                continue
+            answers += 1
+            key = sandbox.canonical(answer["value"])
+            counts[key] = counts.get(key, 0) + 1
+            if key == served_key:
+                decision = ("match", False, None)
+                break
+            if len(counts) == 1 and counts[key] >= quorum:
+                decision = ("mismatch", True, answer["value"])
+                break
+        if decision is None:
+            agreed, value, _ = planner.PlanningRouter._agreement(
+                futures, quorum, self.settings.get("job_agreement_min"))
+            mismatch = agreed and sandbox.canonical(value) != served_key
+            decision = ("all_racers_mismatch" if mismatch else "all_racers_no_mismatch",
+                        mismatch, value if mismatch else None)
+        kind, agreed, value = decision
+        entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,
+                 "audit": value, "answers": answers, "seconds": round(time.monotonic() - started, 3),
+                 "at": _now()}
+        with self._lock:
+            self._records[request.template].setdefault("audit_log", []).append(entry)
+
+        def all_answered():
+            full, full_value, _ = planner.PlanningRouter._agreement(
+                futures, quorum, self.settings.get("job_agreement_min"))
+            self._count_audit(request.template, full, full_value, served)
+            with self._lock:
+                entry["all_racers"] = {
+                    "agreed": full, "value": full_value,
+                    "mismatch": bool(full and sandbox.canonical(full_value) != served_key),
+                    "at": _now()}
+
+        _when_all_done(list(futures), all_answered)
+        return agreed, value
 
     def _reading_explains(self, request, sha, value):
         """True if the program with ``sha`` reproduces the audit's ``value`` on this job
@@ -938,5 +1018,6 @@ class WriteOnceRouter:
                     "rule_checks": record.get("rule_checks", []),
                     "reading_mismatch_cases": record.get("reading_mismatch_cases", []),
                     "audits": record.get("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0}),
+                    "audit_log": record.get("audit_log", []),
                     "queue": [q for q in self._queue_log if q.get("template") in (template, None)],
                     "program": program}

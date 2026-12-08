@@ -353,3 +353,90 @@ class PickTests(unittest.TestCase):
     def test_fewer_disagreements_than_the_limit_are_all_judged(self):
         cases = [self.case({"t": "a"}, str(n), str(n + 1)) for n in range(4)]
         self.assertEqual(rule_probes._pick(cases, 12), cases)
+
+
+class AuditQuorumTests(unittest.TestCase):
+    """``audit_decide_at_quorum``: an audit is decided as racers answer (rule probes V12)."""
+
+    def build(self, **overrides):
+        router = RuleProbeTests.build(self, Fake([]), **overrides)
+        router._save = lambda template: None
+        router._records["t"] = {"program": {"sha256": "p", "readings": [], "code": ""},
+                                "attempts": [], "demotions": [], "examples": [], "rule_cases": []}
+        return router
+
+    @staticmethod
+    def future(value=None, valid=True):
+        from concurrent.futures import Future
+        f = Future()
+        if value is not None or not valid:
+            f.set_result({"valid": valid, "value": value, "model": "m"})
+        return f
+
+    def audit(self, router, futures, served=10, wait=5):
+        import threading
+        import types
+        req = types.SimpleNamespace(template="t", inputs={"n": 1}, description="d")
+        done = threading.Event()
+        threading.Thread(target=lambda: (router._audit(req, futures, served, "p"), done.set()),
+                         daemon=True).start()
+        self.done = done
+        return done.wait(wait)
+
+    def test_a_mismatch_is_decided_when_a_quorum_agree_without_waiting_for_the_rest(self):
+        router = self.build(audit_decide_at_quorum=True)
+        slow = self.future()
+        self.assertTrue(self.audit(router, [self.future(12), self.future(12), slow]))
+        record = router._records["t"]
+        self.assertIsNone(record["program"])
+        self.assertEqual(record["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        entry = record["audit_log"][0]
+        self.assertEqual((entry["decision"], entry["audit"], entry["answers"]), ("mismatch", 12, 2))
+        self.assertNotIn("all_racers", entry)
+        slow.set_result({"valid": True, "value": 10, "model": "m"})  # the last racer backs the program
+        self.assertEqual(entry["all_racers"]["mismatch"], False)  # the all-racer rule would not drop
+        self.assertEqual(record["audits"], {"checked": 1, "inconclusive": 1, "mismatches": 0})
+
+    def test_an_answer_equal_to_the_served_one_ends_the_audit_with_no_drop(self):
+        router = self.build(audit_decide_at_quorum=True)
+        self.assertTrue(self.audit(router, [self.future(10), self.future(), self.future()]))
+        record = router._records["t"]
+        self.assertEqual(record["program"]["sha256"], "p")
+        self.assertEqual(record["audit_log"][0]["decision"], "match")
+        self.assertEqual(record["demotions"], [])
+
+    def test_disagreeing_racers_leave_it_to_the_all_racer_rule(self):
+        router = self.build(audit_decide_at_quorum=True)
+        self.assertTrue(self.audit(router, [self.future(12), self.future(13), self.future(valid=False)]))
+        record = router._records["t"]
+        self.assertEqual(record["audit_log"][0]["decision"], "all_racers_no_mismatch")
+        self.assertEqual(record["program"]["sha256"], "p")
+        self.assertEqual(record["audit_log"][0]["all_racers"]["agreed"], False)
+
+    def test_invalid_answers_do_not_count_toward_the_quorum(self):
+        router = self.build(audit_decide_at_quorum=True)
+        self.assertTrue(self.audit(router, [self.future(12), self.future(valid=False), self.future(12)]))
+        entry = router._records["t"]["audit_log"][0]
+        self.assertEqual((entry["decision"], entry["answers"]), ("mismatch", 2))
+
+    def test_without_the_setting_the_audit_waits_for_every_racer(self):
+        router = self.build()
+        slow = self.future()
+        self.assertFalse(self.audit(router, [self.future(12), self.future(12), slow], wait=0.3))  # waiting
+        slow.set_result({"valid": True, "value": 10, "model": "m"})
+        self.assertTrue(self.done.wait(5))
+        record = router._records["t"]
+        self.assertEqual(record["program"]["sha256"], "p")  # 12, 12, 10: no agreement, no drop
+        self.assertNotIn("audit_log", record)
+
+    def test_an_attempt_recorded_as_not_needed_gets_no_rule_check(self):
+        import types
+        router = self.build(rule_probes=20, rule_probes_after=True)
+        checked = []
+        router._rule_check = lambda *args: checked.append(args)
+        router._write = lambda *args: {"outcome": "ADOPTED", "program": {"sha256": "y"}}
+        router._busy["t"] = True
+        req = types.SimpleNamespace(template="t", inputs={"n": 1}, description="d")
+        router._attempt(req, None, [{"inputs": {"n": 1}, "expected": 3}])
+        self.assertEqual(router._records["t"]["attempts"][0]["outcome"], "NOT_NEEDED")
+        self.assertEqual(checked, [])

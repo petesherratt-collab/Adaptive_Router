@@ -49,6 +49,7 @@
     "rule_adjudications": 12,
     "plant_faults": {},
     "adopt_second_on_drop": false,
+    "audit_decide_at_quorum": false,
     "rule_second_attempts": 3,
     "second_program_model": "google/gemini-3.8-flash",
     "audit_reading_check": false
