@@ -5486,3 +5486,15 @@ Frozen hashes checked unchanged after the run. Details are in
 |---|---|
 | `fast_path_rule_probes_v6.jsonl` | `78ea68783b4afeaa590e212081549407a741711bcf9b8e65f2bcea177ea4ca0e` |
 | `fast_path_rule_probes_v6_analysis.json` | `b67dc2cdfff671b0d23db111b5631af0c6f7ad3aa473c53b580ae17765cfb1c7` |
+
+## 2026-12-10 — V16 bench frozen for rule probes V7, a repeat of V6 (before its prose)
+
+Four new calculation-heavy shapes: `escape_room`, `hedge_trimming`,
+`music_lessons`, `furniture_delivery`. Every output placeholder is defined. Rules bite
+on 6 to 26 of 50 jobs with placeholder prose. Hand-worked tests pass, and the reference
+answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v16.py` | `e32ac676d261a514ae9408abfc18838f20abb0111607804c0b6d32273f67ce79` |
+| `make_bench_v16_prose.py` | `79b6675f35ffd5d202d56af6c9c08ce8addacdd1195ee3ba232b410076ec177f` |
