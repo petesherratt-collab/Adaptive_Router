@@ -5412,3 +5412,25 @@ Hand-worked tests pass, and the reference answers 200 generated inputs per shape
 | `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
 | `score_rule_probe_drops_v1.py` | `61dee2378fff042bcf5e361627f158ae1872df2ad719b240c6506a775039db06` |
 | `FAST_PATH_RULE_PROBES_V5_PLAN.md` | `a2ac301179c8033e423e493a1e970c199f775a15e927572b969fa6a7e1520f31` |
+
+## 2026-12-10 — Rule probes V5 (prospective, eight shapes): NOT SUPPORTED on time (bound 1.13); checks FAILED
+
+P against R over 400 unseen jobs: time **0.83 (0.68 to 1.13)**, correctness **+0.5
+(−0.5 to +1.75)**. Accuracy met; speed did not.
+
+- `carpet_cleaning` never got a program: the racers disagreed on all 50 jobs, because
+  its output template never says what "<r>" is. Without that shape (descriptive only):
+  0.74 (0.65 to 0.86).
+- The `storage_unit` program, right on its stream, was dropped when no second program
+  could be written (`NO_SECOND_PROGRAM`). It was dropped after the last job, so it cost
+  no speed. It counts as an unjustified drop; the scoring script passes it vacuously.
+- All 207 program answers were right.
+- Credit is now about $3.56.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V5_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v5.jsonl` | `1509f7c9c3a6215f1165a6ce68286f500978e5315edbe393d5427784d3eeb8cf` |
+| `fast_path_rule_probes_v5_analysis.json` | `6484e5f07f234e5583509ec7d27195663640b6377d1a1af047aacf37e700b818` |

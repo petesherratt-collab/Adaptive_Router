@@ -1,0 +1,270 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v5",
+ "task_clusters": 8,
+ "arms": {
+  "R": {
+   "jobs": 400,
+   "correct": 392,
+   "unanswered": 0,
+   "median_ms": 1422.625868500063,
+   "p90_ms": 1953.3018476999594,
+   "last_five_median_ms": 1422.625868500063
+  },
+  "P": {
+   "jobs": 400,
+   "correct": 394,
+   "unanswered": 0,
+   "median_ms": 1174.3318814999384,
+   "p90_ms": 2565.209914900106,
+   "last_five_median_ms": 892.1796925000081
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.8254678250284371,
+  "time_ratio_interval_95": [
+   0.6771964103826149,
+   1.1342225190147144
+  ],
+  "correctness_difference": 0.0050000000000000044,
+  "correctness_interval_95": [
+   -0.0050000000000000044,
+   0.01749999999999996
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  null,
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 1,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 2,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 23,
+    "correct": 17
+   },
+   "unflagged": {
+    "jobs": 377,
+    "correct": 377
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "boat_hire": 28,
+   "storage_unit": 22,
+   "dog_walking": 11,
+   "piano_tuning": 21,
+   "wedding_flowers": 20,
+   "gym_membership": 20,
+   "carpet_cleaning": null,
+   "tyre_fitting": 21
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "dog_walking": 11,
+  "wedding_flowers": 20,
+  "gym_membership": 20,
+  "piano_tuning": 21,
+  "tyre_fitting": 21,
+  "storage_unit": 22,
+  "boat_hire": 28
+ },
+ "shapes_with_program": 7,
+ "w_routes": {
+  "race": {
+   "jobs": 193,
+   "correct": 187,
+   "median_ms": 1962.7900370001043
+  },
+  "program": {
+   "jobs": 207,
+   "correct": 207,
+   "median_ms": 885.6936800000312
+  }
+ },
+ "attempt_outcomes": {
+  "REJECTED": 1,
+  "ADOPTED": 7
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1424.3986950000362,
+  "P": 885.6936800000312
+ },
+ "per_shape": {
+  "boat_hire": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1552.6868265000076
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1328.0336504999468
+   }
+  },
+  "storage_unit": {
+   "P": {
+    "correct": 46,
+    "median_ms": 1132.2033704999512
+   },
+   "R": {
+    "correct": 44,
+    "median_ms": 2150.3727125000296
+   }
+  },
+  "dog_walking": {
+   "P": {
+    "correct": 50,
+    "median_ms": 942.3922905000381
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1643.0553959999088
+   }
+  },
+  "piano_tuning": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1185.621759500009
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1035.2862909999203
+   }
+  },
+  "wedding_flowers": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1073.6184995000713
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1365.437265500077
+   }
+  },
+  "gym_membership": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1511.329622000062
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1039.7495509999999
+   }
+  },
+  "carpet_cleaning": {
+   "R": {
+    "correct": 49,
+    "median_ms": 1504.8018349999666
+   },
+   "P": {
+    "correct": 48,
+    "median_ms": 1925.2112875000194
+   }
+  },
+  "tyre_fitting": {
+   "R": {
+    "correct": 49,
+    "median_ms": 1411.6505445000485
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 953.110573999993
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 2974,
+   "prompt_tokens": 867108,
+   "completion_tokens": 769058
+  },
+  "R": {
+   "calls": 2000,
+   "prompt_tokens": 698679,
+   "completion_tokens": 774884
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": true,
+ "decision": "NOT_SUPPORTED"
+}
