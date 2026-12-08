@@ -5336,3 +5336,25 @@ drops against it.
 |---|---|
 | `fast_path_planned_bench_v13.py` | `947b4e683d92d26172f7c35df7db13e2c651f5d00e0de69706b3186175723046` |
 | `make_bench_v13_prose.py` | `5655df0f7ea7a523c337127c958b2fc403b58033590971a73ba02b8ee40839a7` |
+
+## 2026-12-10 — V13 prose hand checked; rule probes V4 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V4_PLAN.md`. V3's command and primary rule on new
+  shapes. Edge cases are kept, and drops are scored against the bench reference on the
+  cases that caused them. No router code changed since V3.
+- **Credit at the freeze:** $9.66.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v13.py` | `947b4e683d92d26172f7c35df7db13e2c651f5d00e0de69706b3186175723046` |
+| `fast_path_planned_bench_v13_prose.json` | `ed8f037062b5bc7f7e46076cb684a107c0e936df22fd766a0828e3ca1bf09496` |
+| `write_once.py` | `2636471c8d59b69af38baa7c784aa4853ec477770064c8c370ed5533a4c8c27e` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `FAST_PATH_RULE_PROBES_V4_PLAN.md` | `914de50005dcf19cdeab9b7286b4fc85b2f06f90a26e88aeeceb8231a062d9f7` |
