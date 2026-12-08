@@ -5565,3 +5565,28 @@ Time 0.71 (0.64 to 0.76), correctness 0.0 (both arms 200/200). All four shapes a
 |---|---|
 | `fast_path_rule_probes_v8.jsonl` | `143f7a378b4b8f6a3d9fbd848ffbefebb47fc548b1df53729df1054248b55aca` |
 | `fast_path_rule_probes_v8_analysis.json` | `eebf99aa8d79518ae49da170a252082c078efdde5a68de9963a4bff262cc0398` |
+
+## 2026-12-10 — Planting hook added; V18 bench frozen for rule probes V9 (before its prose)
+
+Test-only planting: with `--plant`, `run_fast_path_planned_v1.py` sets `plant_faults`,
+and `WriteOnceRouter._plant` swaps each shape's first adopted program for the bench's
+`PLANTED` one before it serves. The model's readings are kept, and the swap is recorded
+on the attempt (`planted`). An audit drop now also records the job's inputs, the audit's
+answer and the served answer, so audit drops can be scored against the reference.
+Tests: 731 pass.
+
+Four new shapes, each with a planted program carrying one known fault:
+
+| Shape | Planted fault | Wrong on stream jobs |
+|---|---|---|
+| `skip_hire` | extra days counted after day 6, not 7 | 31 of 50 |
+| `dog_grooming` | a 25 kg dog taken as large, not medium | 3 of 50 |
+| `driving_lessons` | a motorbike test charged at the car fee | 16 of 50 |
+| `lawn_care` | whole hundreds of square metres, not started ones | 23 of 50 |
+
+Self-verify checks that each planted program is wrong on exactly the jobs its `FAULT` names.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v18.py` | `1a51e0c0b287e78333d0c7c7f34c6eccb5dc625a8447fba025ffec3845eefeac` |
+| `make_bench_v18_prose.py` | `9a4dee46a08fb1c662cdedf319fb13e6dda08ed397f91ca62d06c97838883339` |

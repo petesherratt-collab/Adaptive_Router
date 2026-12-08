@@ -560,6 +560,7 @@ class WriteOnceRouter:
                 with self._lock:
                     rule_cases = list(self._records[request.template].get("rule_cases", []))
                 attempt = self._write(request.description, examples, rule_cases)
+                attempt = self._plant(request, attempt, examples)
             self._record_attempt(request.template, attempt)
             if (attempt["outcome"] == "ADOPTED" and self.settings.get("rule_probes", 0)
                     and self.settings.get("rule_probes_after", False)):
@@ -568,6 +569,25 @@ class WriteOnceRouter:
         finally:
             with self._lock:
                 self._busy.pop(request.template, None)
+
+    def _plant(self, request, attempt, examples):
+        """Test only (``plant_faults``, keyed by task description): the first program
+        adopted for the task is swapped for a known-wrong one before it serves. The
+        model's readings are kept, so only the calculation is planted. The swap is
+        recorded on the attempt, with how the planted code does on the trial examples."""
+        code = (self.settings.get("plant_faults") or {}).get(request.description)
+        if code is None or attempt.get("outcome") != "ADOPTED":
+            return attempt
+        with self._lock:
+            record = self._records[request.template]
+            if record.get("planted"):
+                return attempt
+            record["planted"] = True
+        written = attempt["program"]
+        program = {**written, "code": code, "sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
+        return {**attempt, "program": program, "sha256": program["sha256"],
+                "planted": {"over": written["sha256"],
+                            "trial_passed": self._trial(program, examples), "trial_examples": len(examples)}}
 
     def _record_attempt(self, template, attempt):
         with self._lock:
@@ -778,7 +798,8 @@ class WriteOnceRouter:
             if sandbox.canonical(request.inputs) not in known:
                 record["counterexamples"].append({"inputs": request.inputs, "expected": value})
             if record["program"] is not None and record["program"]["sha256"] == sha:
-                record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH"})
+                record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH",
+                                            "inputs": request.inputs, "audit": value, "served": served})
                 record["program"] = None
             self._save(request.template)
 

@@ -157,6 +157,24 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(summary["rule_checks"][1]["failed"], 0)
         self.assertEqual(check["second_code"], RIGHT["code"])  # kept, so a disagreement can be read back
 
+    def test_a_planted_program_replaces_the_first_adoption_only_and_is_caught(self):
+        fake = Fake([RIGHT, RIGHT])
+        summary, _ = self.run_jobs(fake, rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                                   plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]})
+        first, second = summary["attempts"]
+        self.assertEqual(first["outcome"], "ADOPTED")
+        self.assertEqual(first["adopted_program"]["code"], SHARED_MISTAKE["code"])
+        self.assertEqual(first["adopted_program"]["readings"], READING)  # the model's readings kept
+        self.assertEqual(first["planted"]["trial_passed"], 2)  # sale-day examples cannot show it
+        self.assertEqual(summary["demotions"][0], {"sha256": first["sha256"], "reason": "RULE_PROBE"})
+        self.assertNotIn("planted", second)  # the rewrite is the model's own
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
+    def test_no_plant_without_a_matching_description(self):
+        summary, _ = self.run_jobs(Fake([RIGHT]), plant_faults={"another task": SHARED_MISTAKE["code"]})
+        self.assertNotIn("planted", summary["attempts"][0])
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
     def test_after_adoption_no_second_program_leaves_the_program_serving(self):
         class NoSecond(Fake):
             def __call__(self, prompt, config, api_key):
