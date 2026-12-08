@@ -5223,3 +5223,26 @@ written next by the same writer model as V8 to V10.
 |---|---|
 | `fast_path_planned_bench_v11.py` | `4185f097d585a90f66e07aeecb8c9103d91bee6620f2b942fb2d2fc479858744` |
 | `make_bench_v11_prose.py` | `1f153e548d3adee1ea3aa650b41f836b926c4018aa256e48935b14084c9490be` |
+
+## 2026-12-10 — V11 prose hand checked; rule probes V2 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. Many `coach_hire`
+  and four `cake_order` texts state a group size or tier count that differs from the job
+  inputs; they were kept, and the plan reports those shapes apart. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V2_PLAN.md`. V1's command and primary rule with
+  `rule_probes_after=true`, on new shapes.
+- **Credit at the freeze:** $13.34.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v11.py` | `4185f097d585a90f66e07aeecb8c9103d91bee6620f2b942fb2d2fc479858744` |
+| `fast_path_planned_bench_v11_prose.json` | `0dbb4c6b9a24192d446832fb0f2b4299a12cb7e713607ecba5d6d47780be3d10` |
+| `write_once.py` | `9734abc1bd0c3dc18770fe407f4ef4a6d0ba0b9db3b2e75af4344a71c31b2436` |
+| `rule_probes.py` | `1a9246ff0094e063cdada4d1987495c1f6d165d0d98f70b4ffb49de944c501fb` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `05548fdddaad94217c0f75494dd9121ad44c17da9c66932d65a2d34b7f3e4c53` |
+| `FAST_PATH_RULE_PROBES_V2_PLAN.md` | `f38a57e86a86a2d26b1942c74e14e68a1526f2fa60c52787e29a70a02b359cea` |

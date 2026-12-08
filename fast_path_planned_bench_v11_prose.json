@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "car_wash": "Write short messages for a test set. The messages are short messages from a customer booking a car wash, saying how thorough a wash they want.\n\nWrite 12 different messages for each of these labels:\n- basic: a quick ordinary wash, nothing extra\n- deluxe: a better wash with extras such as wax or wheel cleaning, but not a full valet\n- valet: a full valet, inside and out, the most thorough clean\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"basic\", \"deluxe\", \"valet\", each mapping to an array of 12 strings.",
+  "tutor_fees": "Write short messages for a test set. The messages are short messages from a parent or student about tutoring, saying what the student is studying.\n\nWrite 12 different messages for each of these labels:\n- gcse: a secondary-school student working towards GCSE exams\n- a_level: a sixth-form student working towards A-level exams\n- university: a university student on a degree course\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"gcse\", \"a_level\", \"university\", each mapping to an array of 12 strings.",
+  "coach_hire": "Write short messages for a test set. The messages are short messages from someone hiring a coach, saying what the trip is for.\n\nWrite 12 different messages for each of these labels:\n- school: a school trip or outing for pupils\n- private: a private group outing such as a wedding, a club trip or a party\n- airport: a transfer to or from an airport for a flight\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"school\", \"private\", \"airport\", each mapping to an array of 12 strings.",
+  "cake_order": "Write short messages for a test set. The messages are short messages from a customer ordering a celebration cake, saying what kind of cake they need.\n\nWrite 12 different messages for each of these labels:\n- classic: an ordinary cake with no dietary requirement\n- vegan: a cake with no animal products at all: no eggs, milk or butter\n- gluten_free: a cake with no gluten, for someone with coeliac disease or a gluten intolerance\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"classic\", \"vegan\", \"gluten_free\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "car_wash": {
+   "basic": [
+    "Just need a quick wash, nothing fancy.",
+    "Basic exterior wash please, I'm in a hurry.",
+    "Can I get the standard wash? Just the outside is fine.",
+    "Quick wash only, no extras needed.",
+    "Just a regular wash will do, thanks.",
+    "I'll take the basic package, that's all.",
+    "Simple wash please, nothing more.",
+    "Just need the car washed quickly, no wax or anything.",
+    "Standard wash is fine, keep it simple.",
+    "Quick exterior clean only, please.",
+    "The cheapest option works for me, just a wash.",
+    "Just a fast wash, no need for anything extra."
+   ],
+   "deluxe": [
+    "I'd like the deluxe wash with wax and wheel cleaning please.",
+    "Can you do a wash with wax and clean the wheels too? Not looking for interior work.",
+    "Deluxe package please – wax and tire shine would be great.",
+    "A better wash with some extras like wax, but no need to vacuum inside.",
+    "Please give it a thorough exterior clean with wax and wheel detail.",
+    "I want the mid-tier option: wash plus wax and wheel cleaning, but skip the interior.",
+    "Wash with wax and shiny wheels please, that's all I need.",
+    "Deluxe wash with protective wax and clean rims, no interior detailing required.",
+    "Can I get a wash with wax and wheel brightening? Exterior only is fine.",
+    "The deluxe exterior package – wax and tire cleaning included, but not a full valet.",
+    "Please do a nice wash with wax and clean the wheels, but don't bother with the inside.",
+    "I'd like the premium exterior wash with wax and wheel care, no interior cleaning needed."
+   ],
+   "valet": [
+    "I need a full valet, inside and out – please do the interior thoroughly too.",
+    "Full detailing please: vacuum, dashboard, everything inside plus a wash outside.",
+    "Can you do a complete valet? I want the inside cleaned as well as the outside.",
+    "Please book me in for the full valet service, interior and exterior deep clean.",
+    "I'd like the most thorough clean possible – valet with interior shampoo and exterior wash.",
+    "Full valet please, make sure you get the carpets and seats inside.",
+    "Do a proper valet: wash outside and clean every bit of the interior.",
+    "I need the car detailed inside and out – full valet service.",
+    "Please give it the works: exterior wash plus a full interior clean and vacuum.",
+    "Book a full valet – I want the inside spotless as well as the outside.",
+    "The complete package: valet with interior detailing, leather cleaning, and exterior wash.",
+    "Full valet, top to bottom – don't miss the inside, I need it immaculate."
+   ]
+  },
+  "tutor_fees": {
+   "gcse": [
+    "Hi, my daughter is in Year 11 and revising for her GCSE Maths and English exams in May. Could we book a weekly session to go over past papers?",
+    "Looking for a tutor for my son who's doing GCSE Science triple. He's struggling with the chemistry modules.",
+    "We need help with GCSE History – my child has mocks next week and needs to work on essay structure.",
+    "My daughter just started Year 10 and we want to get ahead with her GCSE Spanish so she feels confident by Year 11.",
+    "Can you tutor GCSE Geography? My son has fieldwork coming up and needs help with the case studies.",
+    "Hi, I'm a Year 11 student myself and I really need help with GCSE Combined Science. My predicted grade is a 5 and I want a 7.",
+    "We're looking for a tutor for our twins – they're both taking GCSE Drama and need help with their practical performance pieces.",
+    "My son is in secondary school and his school says he needs extra support in GCSE English Literature. He's studying Macbeth and AIC.",
+    "Need a tutor for GCSE Computer Science – my daughter is finding the programming project tricky.",
+    "Hi, my child is preparing for GCSE French orals and written exams. We'd like a native speaker if possible.",
+    "Looking for online tutoring for GCSE Maths – my son has ADHD and needs patient, structured sessions.",
+    "My daughter is doing her GCSEs this year in Art and Design and needs help with her portfolio coursework."
+   ],
+   "a_level": [
+    "Hi, my son is in Year 13 and sitting his A-level Biology and Chemistry exams this summer. He needs help with the synoptic paper.",
+    "Looking for a tutor for A-level Maths – my daughter is doing Edexcel and struggling with the mechanics modules.",
+    "We need support with A-level English Literature. My child is studying Hamlet and the poetry anthology for OCR.",
+    "My daughter just started sixth form and is taking A-level History, Sociology and Psychology. She needs help getting used to the workload.",
+    "Can you help with A-level Physics? My son is in Year 12 and finding the practical endorsement difficult.",
+    "Hi, I'm a sixth-form student doing A-level Economics and Business. I need help with essay technique for the 25-mark questions.",
+    "We're looking for a tutor for A-level Computer Science NEA – my son needs guidance on his programming project.",
+    "My daughter is applying to UCAS and needs help with her personal statement for A-level Media Studies.",
+    "Need a tutor for A-level French – my child is doing the film and literature components and needs conversation practice.",
+    "Hi, my son is doing A-level Further Maths and needs help with the decision maths optional module.",
+    "Looking for help with A-level Geography fieldwork – my daughter needs to analyse her data for the NEA.",
+    "My child is in Year 12 studying A-level Art and needs help developing her portfolio for university applications."
+   ],
+   "university": [
+    "Hi, I'm a first-year undergraduate studying BSc Psychology and I'm struggling with the statistics module. Could we arrange a session?",
+    "Looking for a tutor for my daughter who's doing a BA in English Literature at uni. She has a 3,000-word essay due on Paradise Lost next week.",
+    "My son is in his second year of a Mechanical Engineering degree and needs help with the thermodynamics lectures.",
+    "Can you help with university-level maths? I'm doing a BSc in Economics and the econometrics coursework is tough.",
+    "Hi, I'm a mature student starting a nursing degree and I need help with my reflective practice assignments.",
+    "We need a tutor for my daughter's dissertation – she's doing a BA in History and needs help structuring her 10,000-word project.",
+    "My son is studying Computer Science at university and needs help with his algorithms and data structures module.",
+    "Looking for help with my law degree – I'm struggling with the contract law problem questions in my seminars.",
+    "Hi, I'm in my final year of a Media Studies degree and need help with my capstone project and research methods.",
+    "My daughter is doing a BSc in Biomedical Science at uni and needs help with her lab report writing.",
+    "Can you tutor me in university-level Spanish? I'm on an Erasmus exchange and need to improve my academic writing.",
+    "My son is studying Architecture at university and needs help with his design studio portfolio for the end-of-year review."
+   ]
+  },
+  "coach_hire": {
+   "school": [
+    "Hi, we're organising a Year 8 trip to the Natural History Museum next Thursday and need a coach for 32 pupils plus 4 teachers.",
+    "Can you quote us for transport to take our primary school class to the zoo on Friday morning? About 28 children.",
+    "Hello, our school is doing a field trip to the science centre on the 12th. We need a 50-seater for the whole of Year 10.",
+    "We need a coach for a school outing to the theatre next week. It's for 25 sixth-form students and 2 staff.",
+    "Hi there, could you arrange a coach to take Class 7B to the botanical gardens on Tuesday? We'll need seatbelts for the kids.",
+    "Our academy is organising a trip to the war museum for 40 Year 9 students on Monday. Can you help?",
+    "Good morning, we're looking for transport for a school trip to the aquarium next month. Roughly 35 pupils aged 10-11.",
+    "Need a coach for our school's annual trip to the castle. 45 students from Years 5 and 6, leaving at 9am.",
+    "Hi, can you provide a coach for a school excursion to the art gallery on the 15th? We have 30 children and 3 teachers.",
+    "We're a secondary school in Leeds and need transport for 38 pupils to a sports tournament next Friday.",
+    "Could you send a quote for taking our form group to the library archives? It's a school trip for 22 Year 11 students.",
+    "Hello, we need a coach for a school trip to the beach for our Year 6 class on June 3rd. About 28 kids plus teachers."
+   ],
+   "private": [
+    "Hi, we need a coach for my sister's wedding on Saturday. Pick up 30 guests from the hotel at 2pm and take them to the venue.",
+    "Can you arrange transport for our book club's day trip to the Cotswolds next month? There are 18 of us.",
+    "Hello, we're organising a stag do to Liverpool this weekend and need a coach for 12 lads from Friday evening to Sunday.",
+    "We need a minibus for a family reunion at the countryside pub on Sunday. About 20 of us from 11am.",
+    "Hi, could you quote for a coach to take our hiking club to the Peak District on the 10th? 25 members.",
+    "We're having a 40th birthday party at a vineyard next Saturday and need transport for 35 guests from the city centre.",
+    "Can you provide a coach for our photography society's trip to the coast? We're 15 people going on Sunday.",
+    "Hello, we need transport for a hen party to Brighton next Friday. Pick up 14 of us at 10am.",
+    "Hi, our Rotary club is going on an outing to Stratford next month. Can you fit 30 members?",
+    "We need a coach for a private party at a stately home on the 20th. 40 guests, pickup at 6pm.",
+    "Could you arrange a minibus for our friends' reunion at the lake house? 12 of us on Saturday afternoon.",
+    "Hi, we're a group of 22 friends hiring a coach for a day out to York next month. Can you help?"
+   ],
+   "airport": [
+    "Hi, we need a coach to take 25 of us to Heathrow Terminal 5 on Sunday morning for our flight to Dubai.",
+    "Can you pick us up from Gatwick Airport at 6pm on Tuesday after our flight and bring us back to the hotel in central London?",
+    "Hello, we're flying out of Manchester on Friday at 9am and need transport for 30 passengers from the city centre to the airport.",
+    "We need a coach for an airport transfer to Stansted on the 14th. Our flight to Rome leaves at 11am, so we need to be there by 8:30.",
+    "Hi, could you arrange to collect our group from Birmingham Airport on Saturday evening? Our flight lands at 7pm, 20 people.",
+    "We're catching a flight from Edinburgh Airport next Monday at 6am. Need a coach to get 15 of us there from the city.",
+    "Can you provide transport to Luton Airport for our 10am flight to Spain on the 3rd? There are 40 of us.",
+    "Hello, we need an airport run for 12 people to Heathrow on Thursday. Our plane leaves at 2pm.",
+    "Hi, our flight lands at Glasgow Airport at 9pm on Friday and we need a coach to take us to our hotel. 28 passengers with luggage.",
+    "Could you quote for taking our group to Cardiff Airport on Sunday? Flight to Amsterdam at 1pm, so pickup at 10am.",
+    "We need a coach to take 35 people from Leeds to Manchester Airport on the 20th for our early flight to New York.",
+    "Hi, can you do an airport transfer from the hotel to Bristol Airport on Saturday morning? We have a 7am flight, 18 guests."
+   ]
+  },
+  "cake_order": {
+   "classic": [
+    "Hi, I'd like a chocolate fudge cake for my son's birthday on Saturday – please use your usual recipe with butter and eggs.",
+    "Can I get a large vanilla sponge with strawberry jam and buttercream? No dietary requirements, just a classic celebration cake.",
+    "We need a two-tier lemon drizzle cake for our anniversary. Regular flour is fine. Nothing special needed.",
+    "Ordering a red velvet cake for Friday pickup. Just the standard version with cream cheese frosting, please.",
+    "I'd like a carrot cake with walnuts for my mum's 60th. No allergies or restrictions, just a normal cake.",
+    "Please make me a classic Black Forest gateau. Use whatever you normally use – eggs, butter, wheat flour, the works. Thanks!",
+    "Hi there, I need a birthday cake for 20 people. A simple sponge with buttercream is perfect.",
+    "Can you do a coffee and walnut cake? Standard recipe is fine, I'm not avoiding anything.",
+    "I'd like a fruit cake for Christmas. Traditional recipe with flour and butter, please.",
+    "Ordering a chocolate layer cake for a party. Just the regular one, nothing vegan or gluten-free.",
+    "Please bake a Victoria sponge for Sunday. Use eggs and butter as usual.",
+    "Hi, I want a celebration cake for my daughter. A plain chocolate cake with buttercream will do nicely – no dietary needs."
+   ],
+   "vegan": [
+    "Hi, I need a vegan chocolate cake for my friend's birthday. Please make sure there are no eggs, milk, or butter in it.",
+    "Can I order a plant-based vanilla sponge with dairy-free frosting? It must be completely free of animal products.",
+    "I'd like a vegan red velvet cake for Saturday. No eggs, no dairy, no honey – strictly plant-based.",
+    "Please make a vegan carrot cake with coconut cream instead of buttercream. Ensure no animal ingredients at all.",
+    "Ordering a vegan lemon drizzle cake. Use oil and plant milk, no eggs or butter.",
+    "Hi, I need a celebration cake that's vegan – no eggs, milk, butter, or any animal products whatsoever.",
+    "Can you do a vegan chocolate fudge cake? I'm allergic to dairy and eggs, so it must be 100% plant-based.",
+    "I'd like a vegan fruit cake for my mum. Please use dairy-free margarine and no eggs.",
+    "Please bake a vegan sponge with raspberry jam and vegan buttercream. Nothing from animals, please.",
+    "I need a vegan birthday cake for 15 people. Make sure it's egg-free and dairy-free throughout.",
+    "Hi, can I get a vegan Black Forest cake? Use plant-based cream and no eggs in the sponge.",
+    "Ordering a vegan coffee cake. Substitute all butter and milk with vegan alternatives, please."
+   ],
+   "gluten_free": [
+    "Hi, I need a gluten-free chocolate cake for my daughter's party. She has coeliac disease, so no wheat, barley, or rye.",
+    "Can I order a cake that's completely gluten-free? My son is coeliac and can't have any gluten at all.",
+    "I'd like a gluten-free vanilla sponge with buttercream for Saturday. Please ensure it's safe for someone with coeliac disease.",
+    "Please make a wheat-free celebration cake. No gluten-containing flour, I have a severe gluten intolerance.",
+    "Hi, I need a gluten-free red velvet cake. Use a gluten-free flour blend and make sure there's no cross-contamination.",
+    "Ordering a gluten-free fruit cake for Christmas. Must be suitable for coeliacs – no wheat, barley, or rye flour.",
+    "I'd like a gluten-free carrot cake with cream cheese frosting. Please use a certified gluten-free flour mix.",
+    "Can you do a gluten-free chocolate layer cake? My friend has coeliac disease, so it must be strictly gluten-free.",
+    "Please bake a gluten-free lemon drizzle cake. No gluten ingredients, for someone with gluten intolerance.",
+    "Hi, I need a celebration cake that's gluten-free. Use almond flour or a gluten-free blend, no wheat.",
+    "I'd like a gluten-free Black Forest gateau for Friday. Ensure the sponge is made without any gluten-containing grains.",
+    "Ordering a gluten-free birthday cake for 20 people. It must be safe for coeliacs – absolutely no gluten."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Many coach_hire texts, and four cake_order texts, mention a group size or a tier count (e.g. '32 pupils', 'two-tier', 'for 20 people') that will usually differ from the job's passengers, guests or tiers inputs. The task says those inputs are the counts, so gold uses them. These texts were kept, since excluding them would leave coach_hire with almost no texts; the plan reports errors on these two shapes separately."
+ }
+}
