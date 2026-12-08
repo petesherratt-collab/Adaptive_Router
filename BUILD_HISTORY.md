@@ -5446,3 +5446,26 @@ tests pass, and the reference answers 200 generated inputs per shape.
 |---|---|
 | `fast_path_planned_bench_v15.py` | `62f6b4a5fd6b2420efe6cc1517071a7bd44338f97877e80e59dd62ffb18e8fe0` |
 | `make_bench_v15_prose.py` | `52c11653d7feb7c89ae02b44b14011f8aa34b0b33f4ee48bf8c5ce1b25a457ea` |
+
+## 2026-12-10 — V15 prose hand checked; rule probes V6 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V6_PLAN.md`. V4's command and primary rule on new
+  shapes, with fix 1 (a missing second program no longer drops a serving program) and
+  drop scoring v2.
+- **Credit at the freeze:** $23.47, after $20 was added.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v15.py` | `62f6b4a5fd6b2420efe6cc1517071a7bd44338f97877e80e59dd62ffb18e8fe0` |
+| `fast_path_planned_bench_v15_prose.json` | `3bd51050299fef0207812d71aca4caefa6d507b83a8ef8e5a37bd91dd45fad12` |
+| `write_once.py` | `b7630ddb20ffc9a01a98d547b78c39336170fee02199c13736ecec4416a51cbf` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V6_PLAN.md` | `4de7f7b082b8c42928a1dba278dcf97ef351c1a62170129764cf57068d51c00c` |
