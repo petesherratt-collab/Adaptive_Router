@@ -5538,3 +5538,21 @@ inputs per shape under every label. Two first-draft shapes (`window_cleaning`,
 |---|---|
 | `fast_path_planned_bench_v17.py` | `43fa5e5e8604f71114f9b603291e11e2919051c9c1ea509a7336fe722856b311` |
 | `make_bench_v17_prose.py` | `730e3ee71546542a8e1261fc536b4dc46f6f2fb96ff0ea993bf71be26c00dbf3` |
+
+## 2026-12-10 — Rule probes V8 frozen (second program kept; 12 judged across kinds)
+
+V17 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v17.py` | `43fa5e5e8604f71114f9b603291e11e2919051c9c1ea509a7336fe722856b311` |
+| `fast_path_planned_bench_v17_prose.json` | `dfdc6e78a4c4fb248ab8fc0d4c28b38c0ed20b7dba207d20ffdca0694316f2bd` |
+| `write_once.py` | `9fdc3654c0197e82d64c18ec13d57661353730b3994a80a131c7a9696e919a0e` |
+| `rule_probes.py` | `7ff33cc2c6262e699509b6ae74288533a95026e8cf0222c163a068c0fe837205` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `c90b5a35aa293b1a98b44c40fe2afb96070da41f3cf5a8ad0af5308d07f786b1` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V8_PLAN.md` | `6b18a61075debef4aca910695509752fa7242594bef098a3ae305741f4432278` |

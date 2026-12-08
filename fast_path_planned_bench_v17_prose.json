@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "chimney_sweep": "Write short messages for a test set. The messages are short messages from a customer booking a chimney sweep, describing the fire or stove they use.\n\nWrite 12 different messages for each of these labels:\n- wood: a wood-burning stove or open fire burning logs or wood\n- coal: an open fire or stove burning coal or smokeless coal\n- gas: a gas fire or gas appliance with a flue\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"wood\", \"coal\", \"gas\", each mapping to an array of 12 strings.",
+  "marquee_hire": "Write short messages for a test set. The messages are short messages from someone hiring a marquee for an event, describing the ground where it will stand.\n\nWrite 12 different messages for each of these labels:\n- lawn: a lawn or grass field\n- gravel: a gravel or shingle drive, courtyard or path\n- hardstanding: a hard surface such as concrete, tarmac, paving slabs or a patio\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"lawn\", \"gravel\", \"hardstanding\", each mapping to an array of 12 strings.",
+  "pet_sitting": "Write short messages for a test set. The messages are short messages from a pet owner booking a pet sitter to visit their home, saying which pet is to be looked after.\n\nWrite 12 different messages for each of these labels:\n- cat: a cat\n- dog: a dog\n- rabbit: a rabbit\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"cat\", \"dog\", \"rabbit\", each mapping to an array of 12 strings.",
+  "tile_fitting": "Write short messages for a test set. The messages are short messages from a customer booking a tiler, saying which tiles they have chosen.\n\nWrite 12 different messages for each of these labels:\n- ceramic: ordinary glazed ceramic tiles\n- porcelain: porcelain tiles\n- stone: natural stone tiles such as marble, slate, travertine or limestone\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"ceramic\", \"porcelain\", \"stone\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "chimney_sweep": {
+   "wood": [
+    "Hi, I've got a wood-burning stove in the living room that needs sweeping. It only burns logs.",
+    "Please can you sweep the chimney for my open fire? We only burn seasoned wood in it.",
+    "I need a sweep for my log burner. It's a 5kW wood stove on the ground floor.",
+    "Our chimney serves an open fireplace where we burn wood logs every winter.",
+    "Booking a sweep for the wood-burning range in the kitchen, used with logs for heating.",
+    "Hello, could you come and sweep the flue for my Morso wood-burning stove?",
+    "We have a Clearview stove that takes logs; the chimney needs cleaning before winter.",
+    "My open fire is used for burning wood only, so I'd like it swept please.",
+    "Need a chimney sweep for a small wood burner in the snug. It's only ever had logs in it.",
+    "Please sweep the chimney above our fireplace — we burn kiln-dried logs there.",
+    "I've got a DEFRA-exempt wood-burning stove and need the flue swept annually.",
+    "Hi, the chimney for our living room open fire needs sweeping; it's a wood-only fire."
+   ],
+   "coal": [
+    "Hi, I need my chimney swept for an open fire that burns house coal.",
+    "Please can you sweep the flue for my coal-burning open fireplace in the lounge?",
+    "We have an open fire in the front room and we only burn smokeless coal in it.",
+    "Booking a sweep for the chimney serving our coal fire. It's a traditional grate with a coal bed.",
+    "Hello, my stove is set up for coal only — could you sweep the chimney?",
+    "I'd like the chimney above my open coal fire swept before the season starts.",
+    "Our living room fire burns smokeless coal, so the flue needs sweeping.",
+    "Please sweep the chimney for a coal-burning range in the kitchen.",
+    "We burn coal in the open fire and need the chimney swept.",
+    "Could you come and sweep the flue for my solid coal fire? It's an old cast iron insert burning coal.",
+    "I need a sweep for the chimney of my coal-burning stove in the dining room.",
+    "Hello, the open fire in our bedroom burns smokeless coal only, so please sweep that flue."
+   ],
+   "gas": [
+    "Hi, I need the flue swept for my gas fire in the living room. It's a balanced flue model.",
+    "Please can you sweep the flue for a gas insert fire? It's flued to the outside.",
+    "I've got a gas log-effect fire with a flue that needs an annual sweep.",
+    "Booking a sweep for the flue of my gas fire — it's a Baxi Bermuda with a chimney.",
+    "Hello, could you sweep the flue for our gas appliance? It's a flued gas heater in the hall.",
+    "We have a gas fire with an open flue; the sweep is due.",
+    "Need a chimney sweep for a gas fire that vents through the chimney, not a balanced flue.",
+    "My living room has a gas fire connected to a masonry flue — please sweep it.",
+    "Please sweep the flue for my gas fire with ceramic logs — it's a gas appliance.",
+    "Hi, I need the flue cleaned for a gas fire in the bedroom. It has a pre-cast flue.",
+    "Could you come and sweep the flue of our gas room heater? It's flued to the chimney.",
+    "Booking an annual sweep for a gas fire with a conventional chimney flue."
+   ]
+  },
+  "marquee_hire": {
+   "lawn": [
+    "We're putting the marquee on the back lawn, so it's all soft grass.",
+    "The field behind the house is grassy and slightly uneven, but there's plenty of space.",
+    "It's a grassy paddock, so the legs will need to go deep into the soil.",
+    "Just a standard grass field at the edge of the garden, nothing hard underfoot.",
+    "The marquee will sit on the front lawn, which is flat and well-kept turf.",
+    "We've booked a big grassy area in the park for the tent.",
+    "It's a meadow, so the ground is all grass and earth.",
+    "The site is a grass field next to the barn, no paving at all.",
+    "Thinking of the south lawn - it's all grass, so bring long pegs.",
+    "The garden is mostly lawn where we want the marquee to go.",
+    "It's a grassy clearing in the woods, soft and a bit damp.",
+    "We're using the school field, which is just open grass."
+   ],
+   "gravel": [
+    "The marquee will go on the gravel drive at the front of the house.",
+    "We've got a shingle courtyard behind the pub that's wide enough for the tent.",
+    "It's a gravel path area, but we've cleared it so the legs have room.",
+    "The ground is all loose gravel and pebbles, no grass or concrete.",
+    "We're using the gravel parking area next to the barn.",
+    "It's a shingle driveway, so the surface is uneven stones.",
+    "The courtyard is covered in gravel, which should be fine for anchoring.",
+    "There's a large gravel yard at the side of the venue, all crushed stone.",
+    "The site is a gravel lot, loose shingle underfoot.",
+    "We want it on the pebbled drive by the stables.",
+    "It's a gravelled area behind the hall, typical country stones.",
+    "The ground is covered in loose gravel, no soil for pegs."
+   ],
+   "hardstanding": [
+    "The marquee will stand on the concrete patio at the back of the house.",
+    "We've got a tarmac driveway that's perfect for the tent.",
+    "It's a paved courtyard with large stone slabs.",
+    "The ground is solid concrete, so you'll need weights instead of pegs.",
+    "We're using the patio area, which is all paving slabs.",
+    "The yard by the warehouse is all asphalt, flat and solid.",
+    "The site is a concrete yard, completely flat and solid.",
+    "It's a block-paved driveway, so the surface is hard and even.",
+    "We want the marquee on the patio, which is tiled concrete.",
+    "The area is tarmacadam, like a small car park.",
+    "It's a paved courtyard with brick paving, very solid.",
+    "The ground is a concrete slab, so no stakes will go in."
+   ]
+  },
+  "pet_sitting": {
+   "cat": [
+    "Hi! Could you come feed my cat, Whiskers, twice a day next week? She's an indoor tabby.",
+    "I need a sitter for my elderly cat—he needs his medication at 6pm sharp.",
+    "Looking for someone to scoop my kitty's litter box and refill her food bowl daily.",
+    "My cat Luna is very shy but just needs fresh water and kibble left out each morning.",
+    "Can you stop by to play with my cat and make sure he has enough dry food?",
+    "Booking visits for my two cats while I'm away; they need their wet food in the evenings.",
+    "My cat Mittens hides under the bed but comes out for treats—please leave some out for her.",
+    "I'm going on holiday and need someone to check on my indoor cat, Oliver, every other day.",
+    "My cat needs daily insulin injections—are you comfortable giving them?",
+    "Please look after my cat, Felix. He likes his scratching post and a clean litter tray.",
+    "Just need a quick visit to feed my cat and refresh his water. Thanks!",
+    "My cat is independent but needs someone to open a can of food for her each night."
+   ],
+   "dog": [
+    "Hi! I need a dog walker for my golden retriever, Max, every morning next week.",
+    "Could you take my beagle out for a walk and feed him dinner at 6pm?",
+    "Looking for a sitter to walk my energetic husky twice a day while I'm at the conference.",
+    "My puppy needs potty breaks every three hours—can you come by during the day?",
+    "Please feed my senior dog and help him up the stairs; he also needs his pills.",
+    "My dog Bella loves fetch in the backyard—just need someone to play with her and give her food.",
+    "I'm away for five days and need someone to walk my small terrier and refill his water bowl.",
+    "Can you stop by to let my dog out for a quick pee break and give him a treat?",
+    "My chihuahua needs his insulin shot in the morning—experience with diabetic dogs preferred.",
+    "Booking a sitter for my dog, Rocky. He needs a long walk and his kibble topped up.",
+    "My dog pulls on the leash but is friendly—just need two walks a day and some company.",
+    "Just need someone to feed my dog and take him out to the garden for toilet breaks."
+   ],
+   "rabbit": [
+    "Hi! I need someone to check on my rabbit, Clover, while I'm out of town this weekend.",
+    "Could you refill my bunny's hay rack and water bottle each morning? He also needs fresh greens.",
+    "Looking for a sitter for my lop-eared rabbit—please top up his pellets and clean his hutch.",
+    "My rabbit lives in a garden hutch; just need his food refreshed and hay replenished daily.",
+    "I have a pair of rabbits who need their cage cleaned and fresh veggies every evening.",
+    "Please feed my bunny some leafy greens and make sure his water is fresh—he's very picky!",
+    "My rabbit, Thumper, is litter-trained but needs his corner tray scooped out every couple of days.",
+    "Can you visit daily to give my rabbit his pellets and check that his hutch is secure?",
+    "I'm booking a sitter for my indoor rabbit—he has a large pen that needs cleaning and fresh hay.",
+    "My bunny needs fresh hay and a small piece of carrot each evening. Are you available July 10-15?",
+    "My rabbit, Snowball, needs his food bowl refilled and his litter changed. He's very gentle.",
+    "Just need someone to look after my rabbit and make sure he has plenty of hay and water."
+   ]
+  },
+  "tile_fitting": {
+   "ceramic": [
+    "Hi, we've gone for the glossy white ceramic subway tiles for the kitchen splashback.",
+    "Just confirming we picked the blue patterned ceramic wall tiles for the bathroom.",
+    "We chose the small hexagonal ceramic mosaic sheets for the shower floor.",
+    "The tiles are standard glazed ceramic in beige, 300x300, for the utility room.",
+    "I've ordered the warm orange ceramic floor tiles for the hallway.",
+    "We're using plain matt grey ceramic tiles, 600x600, in the living room.",
+    "Can you bring grout suitable for ceramic tiles? We selected the white glossy ones for the ensuite.",
+    "We went with a decorative floral ceramic tile for the kitchen splashback.",
+    "Just to let you know, the tiles we chose are the light grey ceramic floor tiles, 20 square metres.",
+    "We picked the classic 4x4 white ceramic tiles for the downstairs toilet walls.",
+    "The selection is the dark blue glazed ceramic tiles for the feature wall.",
+    "We've chosen the cream ceramic tiles with a subtle pattern for the bathroom floor."
+   ],
+   "porcelain": [
+    "Hi, we've chosen large format polished porcelain tiles in grey for the open-plan kitchen.",
+    "We went for 600x1200 rectified porcelain tiles in a matte grey finish for the living room.",
+    "Just confirming the order: 30 square metres of matte porcelain floor tiles, 800x800.",
+    "The tiles we picked are through-body porcelain in a light beige, perfect for high traffic.",
+    "We've selected large polished porcelain slabs for the bathroom walls.",
+    "I've ordered the wood-look porcelain planks for the hallway floor.",
+    "We chose the dark grey anti-slip porcelain tiles for the wet room.",
+    "The selection is 900x900 porcelain tiles with a smooth polished finish.",
+    "We're going with full-body porcelain tiles in white for the ensuite, 300x600.",
+    "Can you make sure the adhesive is for porcelain? We picked the large format grey ones.",
+    "We've chosen rectified porcelain tiles with a matte finish for the patio.",
+    "Just to confirm, we want the glossy black porcelain tiles for the feature wall."
+   ],
+   "stone": [
+    "Hi, we've chosen Carrara marble tiles for the bathroom floor.",
+    "We went for black slate tiles in the hallway, the natural ones.",
+    "Just confirming we picked honed travertine for the kitchen splashback.",
+    "The tiles are natural limestone, 600x600, for the living room.",
+    "We've selected polished marble for the ensuite walls.",
+    "I've ordered the rustic slate tiles for the porch floor.",
+    "We chose beige travertine tiles with filled holes for the bathroom.",
+    "The selection is grey slate, uncalibrated, for the patio.",
+    "We're using white marble mosaic sheets for the shower floor.",
+    "Can you seal the stone? We picked limestone tiles for the utility room.",
+    "We've chosen black granite tiles for the kitchen floor.",
+    "Just to let you know, we went with natural stone tiles, specifically slate, for the entrance."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some mention other materials in passing ('wood-look porcelain planks') or a stone not listed in the context ('black granite', a natural stone); the tile kind is still clear. Some give sizes or counts ('20 square metres', 'two cats') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}
