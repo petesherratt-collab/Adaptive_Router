@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "car_valeting": "Write short messages for a test set. The messages are short messages from a customer booking a mobile car-valeting visit, describing their vehicle.\n\nWrite 12 different messages for each of these labels:\n- hatchback: a hatchback or small car: a city car or supermini such as a Fiesta, Polo, Corsa or Yaris\n- suv: an SUV or 4x4: a sport utility vehicle such as a Range Rover, Qashqai, X5 or a large 4x4\n- van: a van: a panel van, camper van or minibus such as a Transit, Vivaro or Sprinter\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"hatchback\", \"suv\", \"van\", each mapping to an array of 12 strings.",
+  "wallpapering": "Write short messages for a test set. The messages are short messages from a customer asking for a decorator to hang wallpaper, saying what is being hung.\n\nWrite 12 different messages for each of these labels:\n- standard: ordinary paper wallpaper: plain, patterned or woodchip paper\n- vinyl: vinyl wallpaper: wipeable or washable vinyl, for example in a kitchen or bathroom\n- mural: a wall mural: a large printed picture or photo design across a wall, supplied in panels\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"vinyl\", \"mural\", each mapping to an array of 12 strings.",
+  "solar_panel_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking solar-panel cleaning, saying where the panels are.\n\nWrite 12 different messages for each of these labels:\n- roof: panels on a sloping, pitched roof of a house\n- flat: panels on a flat roof, for example of an extension, garage or commercial building\n- ground: ground-mounted panels on frames in a garden or field\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"roof\", \"flat\", \"ground\", each mapping to an array of 12 strings.",
+  "locksmith_callout": "Write short messages for a test set. The messages are short messages from a customer calling a locksmith, saying what they need.\n\nWrite 12 different messages for each of these labels:\n- lockout: they are locked out of their home and need to get in (keys lost or locked inside)\n- replace: they want a lock changed or replaced, and are not locked out (a broken, worn or old lock, or new locks after moving in)\n- safe: they need a safe opened (a forgotten code, lost key or jammed safe)\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"lockout\", \"replace\", \"safe\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "car_valeting": {
+   "hatchback": [
+    "Hi, I've got a Ford Fiesta that needs a clean inside and out. It's just a small hatchback, parked on the drive.",
+    "Just my little VW Polo to valet this week, it's a compact 5-door.",
+    "Can you do my Vauxhall Corsa? It's a small city car, pretty standard size.",
+    "Booking for my Toyota Yaris. Small hatchback, easy to get around.",
+    "I have a 3-door Mini Cooper that needs hoovering out. It's tiny but messy inside! Can you come Thursday?",
+    "My Seat Ibiza needs a full valet. Just a regular small car, nothing fancy.",
+    "Hi, it's a blue Peugeot 208 I need cleaning. Small supermini, fits on my driveway easily.",
+    "Could you valet my Nissan Micra? It's a little hatchback, very compact.",
+    "I've got a Kia Rio to clean. Small car, 5 doors, parked outside.",
+    "Just my Hyundai i20 needs doing. It's a compact hatchback, quite small really.",
+    "Can you come round for my Renault Clio? Small city car, needs the inside doing mostly.",
+    "Valeting my Mazda 2 please. It's a tiny hatchback, very easy to park."
+   ],
+   "suv": [
+    "Hi, I need my Range Rover Sport valeting. It's a big SUV, quite tall.",
+    "Can you do my BMW X5? Large 4x4, needs a full clean inside and out.",
+    "Just booking for my Nissan Qashqai, it's a medium-large SUV.",
+    "I've got a Land Rover Discovery to clean. Big 4x4, lots of interior space.",
+    "My Audi Q7 needs valeting. Large SUV, seven seats.",
+    "Could you come to my Mercedes GLE? It's a big SUV, quite high off the ground.",
+    "Valeting my Volvo XC90 please. Large 4x4, family SUV.",
+    "Hi, it's a Jeep Wrangler I need cleaning. Proper 4x4, very rugged and tall.",
+    "I have a Porsche Cayenne to valet. SUV, fairly large vehicle.",
+    "Can you do my Hyundai Tucson? It's a mid-size SUV, crossover type.",
+    "My Kia Sportage needs a clean. SUV, not a van, just a regular 4x4.",
+    "Booking for my Tesla Model X. Large electric SUV with falcon doors. Needs a full valet please."
+   ],
+   "van": [
+    "Hi, I've got a Ford Transit van that needs cleaning. It's a panel van, quite big.",
+    "Can you valet my VW camper van? It's a T5 with a pop-top roof.",
+    "I need my Mercedes Sprinter minibus cleaning. 9-seater van, lots of seats inside.",
+    "Booking for my Vauxhall Vivaro. It's a commercial van, white, needs the cab cleaning.",
+    "My Renault Trafic needs a valet please, it's a high roof panel van.",
+    "Could you do my campervan? It's a converted VW Transporter with a bed inside.",
+    "I've got a small minibus to clean. 12-seater van, used for school runs.",
+    "Hi, it's a Luton van I need doing. Box van with a tail lift. Quite large so you'll need space.",
+    "Valeting my Citroen Relay please. Big panel van, needs the load area hoovering too.",
+    "Can you come round for my Toyota Proace? It's a medium van, crew cab.",
+    "My Fiat Ducato motorhome needs a clean. Camper van, big vehicle.",
+    "Just my Nissan NV200 to valet. Small van, compact commercial vehicle."
+   ]
+  },
+  "wallpapering": {
+   "standard": [
+    "Hi, I need someone to hang woodchip wallpaper in the living room – it's the plain white textured paper.",
+    "Could you quote for hanging patterned paper wallpaper in the hallway? It's a floral design on paper.",
+    "We've bought traditional paper wallpaper for the bedroom, just a plain grey. Can you do it next week?",
+    "Looking for a decorator to hang plain paper wallpaper in the dining room. Nothing fancy, just standard stuff.",
+    "Hi there, I need the spare room done with woodchip paper. It's the rough textured kind.",
+    "Can you hang some patterned wallpaper in the study? It's paper with a small geometric print.",
+    "We have rolls of plain paper wallpaper ready for the lounge and just need someone to put it up properly.",
+    "Need a decorator to hang woodchip in the hall. It's ordinary paper, the bumpy kind.",
+    "Hello, I'd like floral paper wallpaper hung in the nursery. It's lightweight traditional paper.",
+    "Could you come and hang standard paper wallpaper in the office? It's a subtle stripe pattern.",
+    "We're having the landing papered with plain wallpaper. Just a simple job.",
+    "Hi, looking for someone to hang a damask patterned paper in the sitting room. It's classic paper wallpaper."
+   ],
+   "vinyl": [
+    "Hi, can you hang wipeable vinyl wallpaper in the kitchen behind the cooker?",
+    "We need washable vinyl wallpaper put up in the bathroom. It's the white embossed kind.",
+    "Looking for a decorator to hang vinyl in the downstairs loo. Needs to be wipeable.",
+    "Could you quote for hanging washable vinyl wallpaper in the kitchen? It's for easy cleaning.",
+    "Hi, I've got vinyl wallpaper for the bathroom – the wipe-clean kind. Can you fit it?",
+    "Need someone to hang washable vinyl in the kitchen, not paper.",
+    "We're having the bathroom done with wipeable vinyl. Can you do that next week?",
+    "Hello, can you hang vinyl wallpaper in the utility room? It needs to be washable.",
+    "Looking for a decorator to put up wipe-clean vinyl in the ensuite.",
+    "Hi, I need vinyl wallpaper hung in the kitchen – the washable kind with a pattern.",
+    "Could you come and hang wipeable vinyl in the cloakroom? It's high traffic so needs to be washable.",
+    "We've chosen vinyl wallpaper for the bathroom because it's washable. Can you install it next month?"
+   ],
+   "mural": [
+    "Hi, I need a decorator to hang a wall mural in the living room – a big forest photo supplied in panels.",
+    "Can you install a mural across the feature wall? It's a large printed cityscape in four panels.",
+    "We've ordered a beach scene mural that comes in panels. Can you hang it in the lounge?",
+    "Looking for someone to fit a large printed galaxy mural in the bedroom. It's on multiple panels.",
+    "Hi, could you hang a photo mural in the hallway? It's a big black and white picture in strips.",
+    "Need a decorator to put up a scenic mountain mural in the sitting room, printed on panels.",
+    "We want a tropical jungle wall mural in the playroom. It comes in six panels.",
+    "Can you hang a large mural in the office? It's a printed world map on panels.",
+    "Hi, I've bought a city skyline mural – a big photo supplied in panels. Can you fit it?",
+    "Looking for a decorator to install a floral photo mural in the dining room, supplied in panels.",
+    "We need someone to hang a mural in the master bedroom. It's a large printed picture of waves in strips.",
+    "Could you put up a photo mural in the games room? It's a huge stadium image, supplied in panels."
+   ]
+  },
+  "solar_panel_cleaning": {
+   "roof": [
+    "Hi, could you clean the panels on the pitched roof of my house? They're on the south-facing slope and getting quite dirty.",
+    "The solar panels are up on the sloping roof of our two-storey home. Access is via the ladder at the side.",
+    "We need the array on the steep gable end of the house roof cleaned. It's a standard tiled pitch.",
+    "Please clean the panels mounted on the angled roof of the cottage.",
+    "Hi there, the panels on the main pitched roof need a clean. Not the garage – just the house roof.",
+    "Our panels sit on the sloped roof at the front of the house, about 6 metres up. Thanks.",
+    "Could you quote for cleaning the panels on the pitched roof of my detached house? It's the front elevation.",
+    "The panels are on both sides of our steep house roof.",
+    "I need the solar panels on the sloping roof of the main house cleaned this month. Let me know when you're free.",
+    "Hi, the array is on the pitched roof of the property, facing the road. It's a 30-degree pitch.",
+    "Please clean the panels on the angled roof of our home. We're in the village centre.",
+    "We've got panels on the sloped roof of the house that need attention. The back side is worst."
+   ],
+   "flat": [
+    "Hi, the panels are on the flat roof of our extension at the back. Easy access from the patio.",
+    "Could you clean the solar array on the flat roof of the garage? The door is unlocked.",
+    "We need the panels on the flat roof of our commercial building cleaned. It's the unit on the industrial estate.",
+    "The panels sit on the flat roof of the single-storey outbuilding.",
+    "Please quote for the panels on the flat roof of the conservatory. It's at the side of the house.",
+    "Hi, our panels are mounted on the flat roof of the shop. We're open weekdays.",
+    "The array is on the flat roof of the warehouse in the industrial park. There's a loading bay at the back.",
+    "Could you clean the panels on the flat roof of the bungalow extension?",
+    "We've got panels on the flat roof of the new build extension. It was finished last year.",
+    "Please clean the solar panels on the flat roof at the rear of the house. You can reach it from the garden.",
+    "Hi, the panels are on the flat roof of the office block downtown. Parking is in the rear.",
+    "The panels are on the flat roof of the garage, easy to reach from the driveway."
+   ],
+   "ground": [
+    "Hi, our panels are ground-mounted on frames in the back garden. They're about 1 metre off the ground.",
+    "The solar array is in the field behind the house, mounted low on the ground. There's a gate at the lane.",
+    "We need the ground-mounted panels in our paddock cleaned.",
+    "Please clean the panels on the frames in the meadow at the back. The sheep are in the next field.",
+    "The panels are on ground mounts at the bottom of the garden.",
+    "Hi, we have a ground-mounted system in the side field. It's fenced off.",
+    "Could you clean the solar panels standing on frames in the lawn? They're near the patio.",
+    "Our panels are mounted on the ground in the orchard behind the barn.",
+    "Please quote for cleaning the panels on the ground-mounted rack in the garden. It's a 5kW system.",
+    "We've got panels on frames in the field next to the house, not on the roof.",
+    "The array is ground-mounted in the pasture at the rear of the property. Cows are in the adjacent field.",
+    "Hi, the panels are on ground mounts in the back field. There's a track to the gate."
+   ]
+  },
+  "locksmith_callout": {
+   "lockout": [
+    "Hi, I'm standing outside my apartment and my keys are inside on the table. Can someone come let me in?",
+    "Locked myself out of the house with the door slamming behind me. Need help getting back in ASAP.",
+    "I lost my keys and I'm locked out of my place. Please send someone over.",
+    "Hey, I can't get into my home—keys are locked inside. Do you do lockouts?",
+    "Just got home and realized I left my keys on the kitchen counter inside. Locked out, need entry.",
+    "My kid locked the door and went to school, now we're stuck outside. Can you let us in?",
+    "I'm locked out of my house right now and it's freezing. Please come unlock the front door.",
+    "Oops—slammed the door with my keys still in the lock. I'm outside with nothing. Help?",
+    "Lost my only set of house keys yesterday and now I'm locked out. Need someone to let me in.",
+    "We're locked out of our home after the door auto-locked. Any chance you can get us in tonight?",
+    "Hi, I'm outside my place and can't get in—keys are inside. How soon can a locksmith arrive?",
+    "My front door locked behind me when I took the trash out. I'm locked out, please help."
+   ],
+   "replace": [
+    "Hi, I just moved into a new place and want all the exterior locks replaced. Can you quote that?",
+    "The lock on my front door is old and sticking—I can still turn the key fine, but I'd like a new one installed.",
+    "We bought a house and need the locks changed before we move in. Do you do rekeying or full replacement?",
+    "My back door lock is worn out and hard to turn, but I have my keys and it still works. I'd like it replaced this week.",
+    "Hello, I want to upgrade the lock on my apartment door to a smart lock. I have my keys, just want it swapped out.",
+    "The deadbolt on my door won't lock properly anymore—the door still operates normally, but I need a replacement installed.",
+    "Just moved into a new place and want new locks fitted on all the doors for peace of mind. We have access, not an emergency.",
+    "My garage side door lock is rusted and old. I'm inside the house with access, so no lockout—just want it changed out.",
+    "Can you replace the knob on my bedroom door? It's loose and the latch doesn't catch. I have access, just need a new one.",
+    "We're renovating and want all the old locks replaced with new ones. We're not locked out, just upgrading.",
+    "The lock on my shed is busted but I can still operate it with the key. Want to swap it for a new lock—whatever you recommend.",
+    "Hi, after a break-in attempt I want the damaged front lock replaced. The door still works with my key, I just need a new lock fitted."
+   ],
+   "safe": [
+    "Hi, I forgot the combination to my home safe and can't get it open. Can a locksmith help?",
+    "My safe key is lost and the safe is locked. Need someone to open it without damaging it if possible.",
+    "The safe in my closet is jammed—the door won't budge and the code isn't working. Can you take a look?",
+    "I have a digital safe and the keypad stopped responding; I think it's jammed. Need it opened.",
+    "Forgot my safe's code years ago and now I need the documents inside. Can you open it?",
+    "My floor safe won't open—I've tried the combination but the dial spins freely. Please help.",
+    "Lost the key to my wall safe and it's locked. Do you open safes or just doors?",
+    "The safe in my office is stuck shut; the handle turns but the bolts don't retract. Need a safe technician.",
+    "I think my kid changed the code on our safe and now nobody knows it. Can you reset or open it?",
+    "My old combination safe is jammed after I spilled something near the dial. It won't open. Help?",
+    "Hi, I need my gun safe opened—I lost the key and the backup code isn't working. Can you come out?",
+    "The electronic lock on my safe is dead and it's locked. Need someone who can open a safe, not a door."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-09",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Camper vans, a motorhome on a van base, minibuses and a Luton box van are vans; a 3-door Mini is a hatchback; woodchip and damask papers are standard paper; murals 'in strips' are murals. Some replacement texts stress the customer is not locked out, and some lockout texts mention lost keys; each fits only its label. Some texts give counts ('four panels', 'six panels', '9-seater', '5kW') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

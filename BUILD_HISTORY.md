@@ -5883,3 +5883,36 @@ Every planted program met its first fault on probation; each wrong answer was he
 |---|---|
 | `fast_path_rule_probes_v15.jsonl` | `b9ee1851dfccc9d13105dd936e455571d8be7041ac8e11f481bd3012b9db213a` |
 | `fast_path_rule_probes_v15_analysis.json` | `51b1faedafb5056c7428eb4f42bace02bb218af5ff47e70fdeff268b71a99d11` |
+
+## 2026-12-09 — V23 bench frozen for rule probes V16 (before its prose); V16 frozen
+
+**V23 bench.** Four unseen shapes, built as V21, with every input's range stated (the V12 lesson). The stream seed (20270893) is the first from 20261209 on where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on; it was searched before the prose. Four fault kinds not planted before:
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `car_valeting` | van access charge also made for SUVs | 15: from job 9 |
+| `solar_panel_cleaning` | blocks of 10 rounded to the nearest block, not up | 14: from job 11 |
+| `locksmith_callout` | out-of-hours 50% on the whole bill, not only the callout fee | 12: from job 6 |
+| `wallpapering` | no cap on the stripping charge | 8: 6, 8, 10, 18, 20, 38, 44, 45 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `make_bench_v23_prose.py` | `ac58b80fc79c5541a7e60073fc5893a7afda7531ec65e75a8e67047009263ee6` |
+
+V23 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. V16 runs V15's code and settings on it. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V16_PLAN.md` | `87ac14a719b665f7729e463b54ed3da066672f49fb8979a2ea74f4a24e0c9415` |
