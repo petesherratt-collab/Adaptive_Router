@@ -122,3 +122,87 @@ planted and is not tested.
 - **Estimate: about $1.35,** as V21 ($1.33).
 - **Credit before the run:** about $3.38, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): STOPPED by the provider-failure rule after 402 of 560 jobs; on the jobs recorded, every rewrite started at its drop and served 4 to 5 jobs after it
+
+**The run did not complete.**
+- An `OPENROUTER_HTTP_402` (insufficient credits) tripped the runner's stop rule, which
+  stops at once on an account-level error.
+- By then it had recorded 45, 52, 55 and 49 jobs a shape in each arm.
+- The key's own limit was far from reached ($838 left). The account balance, shared with
+  other projects, was about $2.46.
+- A likely cause, not confirmed: the run keeps many requests in flight. If each one's
+  worst-case cost is set aside against the balance, they can exceed what is left.
+- The output is kept as `fast_path_rule_probes_v22_stopped.jsonl` (the runner's
+  `.partial` file, renamed, unchanged). All frozen hashes were checked unchanged
+  afterwards.
+
+**Per the stop rule, no verdicts are claimed.** Everything below is descriptive. The
+events Primaries 3, 4 and 6 measure all happened before the stop:
+- the four drops, at audited jobs 30 to 36;
+- the four rewrites;
+- each rewrite's first program answer, by job 41.
+
+Readings that need all 70 jobs (Primaries 1, 2 and 5) are on the recorded jobs only.
+
+**The rewrite now starts at the drop (Primary 6's event: 4 of 4 within 1.0 s).**
+
+| Shape | Drop's job | Rewrite started | Written | Tried | Adopted | First program answer | Jobs after the drop (V21) |
+|---|---|---|---|---|---|---|---|
+| `car_valeting` | 30 | +0.0 s | +3.0 s | +5.8 s | +5.8 s (job 33) | job 34 | **4** (6) |
+| `wallpapering` | 30 | +0.0 s | +2.8 s | +5.9 s | +5.9 s (job 33) | job 34 | **4** (5) |
+| `locksmith_callout` | 30 | +0.0 s | +3.7 s | +6.2 s | +6.2 s (job 33) | job 34 | **4** (not tested) |
+| `solar_panel_cleaning` | 36 | +0.0 s | +3.7 s | +6.2 s | +6.2 s (job 40) | job 41 | **5** (6) |
+
+"Rewrite started" and "Adopted" are measured from the drop. "Written" and "Tried" are
+measured from the rewrite's start.
+
+- **The queue log shows each rewrite (`_attempt`) queued and started at +0.0 s.** The
+  first `_observe` after the drop came 1.9 to 3.8 s later, which is when V21's rewrites
+  would have started.
+- **The second program's trial ran alongside** and was recorded REJECTED at +2.7 to
+  +3.3 s, as before.
+- **Adoption came 5.8 to 6.2 s after the drop,** against V21's 10.7 to 11.9 s and V20's
+  25.5 to 44.2 s. That is within the expected 6 to 7 s.
+- **Recovery took 4 to 5 jobs after the drop's job,** against V21's 5 to 6. The expected
+  range was 2 to 5. The audited answer is recorded a job later than the job itself on 2
+  shapes, and the first program answer is held for its audit. That leaves 2 to 3 race
+  jobs after each drop (V21: 4).
+
+**The rewrites were right.**
+- They served 11, 18, 14 and 15 answers before the stop (10 held each), all right.
+- Each one's rule check found 0 disagreements in 600 cases.
+- The scorer runs each adopted program offline over all 70 stream jobs, with the true
+  labels: all four rewrites are right on every job. That is the code, not the served
+  answers; the rest of the run was not recorded.
+
+**No shared-fault replacement:** all four `PLANTED_SECOND` programs were rejected on the
+audited job (2 of 3) and served nothing.
+
+**Planted wrong answers:** 1, 1, 7 and 2, from the 25% sample as before.
+- `solar_panel_cleaning` again served 7 before its first sampled fault answer, job 36.
+- So on the recorded jobs, Primary 2 and condition 3 would read FAILED whatever the rest
+  of the run did. Condition 2 held on all 4 drops.
+
+**P against R, recorded jobs only:** P right on 190 of 201, R on 201 of 201. P served 145
+program answers and 56 race answers. The time ratio from the analysis script is not
+computed for a stopped run.
+
+**Cost:** about $0.92 to the stop. The account balance afterwards was about $2.46.
+
+**What this shows, and what it does not:**
+1. **Starting the rewrite at the drop removes the 4 to 6 s wait.** On all four shapes
+   the rewrite was queued and started at the drop. It was adopted about 6 s later and
+   served 4 to 5 jobs after the drop's job.
+2. **With V21's change, recovery is now about 4 jobs:**
+   - about 3 s to write;
+   - about 3 s to try;
+   - the held first answer;
+   - the job or so between the audited answer and its verdict.
+3. **Not shown:** the run's full 70 jobs. That includes P/R time over the run, and any
+   late drop of a rewrite (none happened before the stop).
+4. **Not measured:** the cost of the setting when the second program is right. The
+   rewrite then ends `NOT_NEEDED`, costing a write, a trial and an attempt. Here every
+   `PLANTED_SECOND` was rejected.
+5. **A complete rerun needs more account credit.** At about $2.46, the same stop is
+   likely.

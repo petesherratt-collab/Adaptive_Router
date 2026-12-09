@@ -6106,3 +6106,11 @@ In V21 recovery took 5 to 6 jobs, of which 4.1 to 6.4 s was waiting for the rewr
 | `config_fast_path.json` | `965d1d9d95c0a838b238ad099d903752811de1c365e6b6a156abe6301070620f` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V22_PLAN.md` | `2e11ac6cac995c380d960475b08f4a718d8ffb3e657ca52c69ea5ac0b9108ef1` |
+
+## 2026-12-09 — Rule probes V22 (V21 again, the rewrite starts at the drop): STOPPED after 402 of 560 jobs (HTTP 402); on the recorded jobs, recovery in 4 to 5 jobs
+
+The runner stopped at once on an `OPENROUTER_HTTP_402` (insufficient credits), with 45 to 55 jobs a shape recorded in each arm; the key's own limit was far from reached, the shared account balance was about $2.46. No verdicts are claimed. All four drops and rewrites happened before the stop: with `rewrite_at_drop`, each rewrite was queued and started at +0.0 s from its drop (V21: 4.1 to 6.4 s, from the first `_observe` after it), written in 2.8 to 3.7 s, tried in 2.5 to 3.1 s, adopted 5.8 to 6.2 s after the drop (V21: 10.7 to 11.9 s), and first served 4, 4, 4 and 5 jobs after the drop's job (V21: 5 to 6). The four rewrites served 58 answers before the stop, all right; offline, all four are right on all 70 stream jobs. Each `PLANTED_SECOND` was rejected. Planted wrong answers 1, 1, 7 and 2 (the sample, unchanged). P 190/201 against R's 201/201 on the recorded jobs. Cost about $0.92 to the stop. The output is kept renamed as `fast_path_rule_probes_v22_stopped.jsonl`. A complete rerun needs more account credit. See `FAST_PATH_RULE_PROBES_V22_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v22_stopped.jsonl` | `8097e2cc443e16c625d029b5c1d9ecbbd1062b6892cf14bfcd74ef64b4678cc6` |
