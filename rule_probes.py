@@ -12,14 +12,17 @@ answer from elsewhere:
    example holds, lists are shortened, lengthened and reshuffled, other strings are
    swapped among those seen. Every set is run under every label of each prose input, so
    no reading call is made and every label is tested. Both programs run on all of them;
-   this costs no model call.
+   this costs no model call. With ``rule_inputs_in_range``, a set holding a number
+   outside the range the description states for that input is drawn again
+   (``stated_ranges``; rule probes V18).
 3. **Contrastive adjudication** only where the programs disagree (both answering, with
    different results): every racer sees the task, the inputs, the label and both
    answers, and picks the one the task requires. A strict majority of the roster
    decides, on at most ``rule_adjudications`` disagreements, the most distinct first.
    The program fails if the majority picks the second program's answer. A case with no
    majority, or "neither", does not count either way: a generated input may be one the
-   task does not really cover.
+   task does not really cover. With ``rule_drop_first``, judging stops at the first
+   case decided against the program, which fails it either way (rule probes V18).
 
 The first version had a model propose boundary pairs. Retrospectively they never hit
 either known fault, so they were replaced by generated inputs.
@@ -37,6 +40,7 @@ import hashlib
 import json
 import random
 import re
+import time
 
 import sandbox
 
@@ -153,9 +157,70 @@ def _related_orders(inputs):
     return pairs
 
 
-def generated_inputs(description, inputs, labels, count, seed):
+_WORD_EDGE = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"
+_CLAUSE_END = re.compile(r";|\.(?!\d)")
+
+
+def stated_ranges(description, names):
+    """``{name: {"low", "high", "values"}}`` for the inputs among ``names`` whose own
+    clause in the description states a range: "(at least 1)", "(0 or more)", "from 0
+    to 23", "at most 10", or "1 if ... and 0 if not" (values 0 and 1). An input's
+    clause runs from its first mention to the next mention of another input or the end
+    of the sentence. Rule probes V17: without this, generated inputs went far outside
+    the stated range ("interior is 1 if ... and 0 if not" was given 16 and 2000), and a
+    program right on every defined input was dropped over them."""
+    found = {}
+    for name in names:
+        first = re.search(_WORD_EDGE.format(re.escape(name)), description)
+        if first is None:
+            continue
+        rest = description[first.end():]
+        end = len(rest)
+        for other in names:
+            if other != name:
+                hit = re.search(_WORD_EDGE.format(re.escape(other)), rest)
+                if hit is not None:
+                    end = min(end, hit.start())
+        stop = _CLAUSE_END.search(rest)
+        if stop is not None:
+            end = min(end, stop.start())
+        clause = rest[:end]
+        bounds = {"low": None, "high": None, "values": None}
+        if re.search(r"\b1 if\b", clause) and re.search(r"\b0 (?:if|otherwise)\b", clause):
+            bounds["values"] = [0, 1]
+        span = re.search(r"\bfrom (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?)", clause)
+        if span:
+            bounds["low"], bounds["high"] = float(span.group(1)), float(span.group(2))
+        low = re.search(r"\bat least (\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?) or more\b", clause)
+        if low:
+            bounds["low"] = float(low.group(1) or low.group(2))
+        high = re.search(r"\bat most (\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?) or (?:less|fewer)\b", clause)
+        if high:
+            bounds["high"] = float(high.group(1) or high.group(2))
+        if any(v is not None for v in bounds.values()):
+            found[name] = bounds
+    return found
+
+
+def _in_range(case, ranges):
+    for name, bounds in ranges.items():
+        value = case.get(name)
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            continue
+        if bounds["values"] is not None and value not in bounds["values"]:
+            return False
+        if bounds["low"] is not None and value < bounds["low"]:
+            return False
+        if bounds["high"] is not None and value > bounds["high"]:
+            return False
+    return True
+
+
+def generated_inputs(description, inputs, labels, count, seed, ranges=None):
     """``count`` distinct input sets near the example, prose inputs left as given, and
-    the example's order kept between related number inputs."""
+    the example's order kept between related number inputs. With ``ranges`` (from
+    ``stated_ranges``), a set with a top-level number outside its stated range is
+    drawn again."""
     orders = _related_orders({n: v for n, v in inputs.items() if n not in labels})
     numbers, strings = set(), set()
     plain = {n: v for n, v in inputs.items() if n not in labels}
@@ -167,6 +232,8 @@ def generated_inputs(description, inputs, labels, count, seed):
     for _ in range(count * 20):
         case = {n: (v if n in labels else _mutate(rng, v, pool, choices)) for n, v in inputs.items()}
         if any(case[a] > case[b] for a, b in orders):
+            continue
+        if ranges and not _in_range(case, ranges):
             continue
         key = sandbox.canonical(case)
         if key not in seen:
@@ -332,10 +399,15 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
     if on_second is not None:
         on_second(second)
     seed = int(hashlib.sha256(program["sha256"].encode()).hexdigest()[:8], 16)
-    generated = generated_inputs(description, inputs, labels, settings["rule_probes"], seed)
+    ranges = None
+    if settings.get("rule_inputs_in_range", False):
+        ranges = stated_ranges(description, [n for n in inputs if n not in labels])
+        summary["ranges"] = ranges
+    generated = generated_inputs(description, inputs, labels, settings["rule_probes"], seed, ranges)
     cases = [(g, l) for g in generated for l in _label_sets(labels)]
     summary["generated"] = len(cases)
     mine, theirs = run_many(program, cases, timeout), run_many(second, cases, timeout)
+    summary["compared_at"] = round(time.time(), 3)
     disagreements = []
     for (case_inputs, case_labels), (ok_p, got_p), (ok_s, got_s) in zip(cases, mine, theirs):
         if not (ok_p and ok_s):
@@ -352,10 +424,17 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
             break
         verdict, votes = adjudicate(writer.router, description, case)
         summary["adjudicated"] += 1
+        summary.setdefault("verdicts", []).append({"verdict": verdict, "at": round(time.time(), 3)})
         summary[{"program": "program_won", "second": "second_won", "undecided": "undecided"}[verdict]] += 1
         if verdict == "second":
             summary["failed"] += 1
             summary["failures"].append({**case, "votes": votes})
             summary["rule_cases"].append({"inputs": case["inputs"], "labels": case["labels"],
                                           "expected": case["second"]})
+            if settings.get("rule_drop_first", False):
+                # one decided case already fails the program; judging the rest only
+                # delays the drop (rule probes V17: 7 to 11 cases were decided against
+                # planted programs while they served wrong answers)
+                summary["stopped"] = "first_against"
+                break
     return summary

@@ -316,6 +316,94 @@ if __name__ == "__main__":
     unittest.main()
 
 
+CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
+       "interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance "
+       "to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. An "
+       "outside wash costs per vehicle 15.00 for a hatchback, 20.00 for an SUV and 25.00 for a van. Travel "
+       "costs 0.40 for each mile beyond the first 10.")
+LOCK = ("Price a locksmith callout. locks is the number of locks worked on (at least 1) and hour the hour "
+        "the call comes in, from 0 to 23; the job_note input is the customer's message. The callout fee is "
+        "60.00 for a lockout, 50.00 for a replacement and 90.00 for a safe. At most 10 locks are worked on.")
+
+
+class StatedRangeTests(unittest.TestCase):
+    """Rule probes V18: generated inputs keep to each input's stated range."""
+
+    def test_each_input_is_read_from_its_own_clause(self):
+        got = rule_probes.stated_ranges(CAR, ["cars", "interior", "miles", "vehicle_note"])
+        self.assertEqual(got, {"cars": {"low": 1.0, "high": None, "values": None},
+                               "interior": {"low": None, "high": None, "values": [0, 1]},
+                               "miles": {"low": 0.0, "high": None, "values": None}})
+        got = rule_probes.stated_ranges(LOCK, ["locks", "hour", "job_note"])
+        # "At most 10" is in another sentence, so it does not bound locks
+        self.assertEqual(got, {"locks": {"low": 1.0, "high": None, "values": None},
+                               "hour": {"low": 0.0, "high": 23.0, "values": None}})
+
+    def test_an_input_with_no_stated_range_is_left_out(self):
+        self.assertEqual(rule_probes.stated_ranges(DESCRIPTION, ["n", "note"]), {})
+
+    def test_generated_inputs_with_ranges_stay_inside_them(self):
+        inputs = {"cars": 2, "interior": 1, "miles": 12, "vehicle_note": "x"}
+        labels = {"vehicle_note": ["hatchback", "suv", "van"]}
+        ranges = rule_probes.stated_ranges(CAR, ["cars", "interior", "miles"])
+        free = rule_probes.generated_inputs(CAR, inputs, labels, 200, 3)
+        self.assertTrue(any(c["interior"] not in (0, 1) for c in free))  # what V17 met
+        kept = rule_probes.generated_inputs(CAR, inputs, labels, 200, 3, ranges)
+        self.assertEqual(len(kept), 200)
+        self.assertTrue(all(c["interior"] in (0, 1) and c["cars"] >= 1 and c["miles"] >= 0 for c in kept))
+        self.assertEqual({c["interior"] for c in kept}, {0, 1})
+        self.assertGreater(len({c["cars"] for c in kept}), 3)  # other inputs still vary
+
+    def test_a_check_records_the_ranges_it_used_only_with_the_setting(self):
+        build = RuleProbeTests.build
+        for on in (False, True):
+            router = build(self, Fake([]), rule_probes=20, rule_adjudications=1, rule_inputs_in_range=on)
+            summary = rule_probes.check(router, DESCRIPTION.replace("the number of items", "the number of items "
+                                                                     "(at least 1)"),
+                                        {"n": 2, "note": "x"}, {**SHARED_MISTAKE, "sha256": "s"})
+            self.assertEqual("ranges" in summary, on)
+            if on:
+                self.assertEqual(summary["ranges"], {"n": {"low": 1.0, "high": None, "values": None}})
+
+
+class DropFirstTests(unittest.TestCase):
+    """Rule probes V18: with ``rule_drop_first`` the check ends at its first case decided
+    against the program. The program would fail on that case anyway; the rest only
+    delayed the drop."""
+
+    build = RuleProbeTests.build
+    run_jobs = RuleProbeTests.run_jobs
+
+    def test_the_check_stops_at_the_first_case_against_the_program(self):
+        router = self.build(Fake([]), rule_probes=20, rule_adjudications=4, rule_drop_first=True)
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 2, "note": "x"}, {**SHARED_MISTAKE, "sha256": "s"})
+        self.assertEqual((summary["adjudicated"], summary["failed"], summary["stopped"]), (1, 1, "first_against"))
+        self.assertEqual([v["verdict"] for v in summary["verdicts"]], ["second"])
+        self.assertEqual(len(summary["rule_cases"]), 1)
+
+    def test_without_the_setting_every_picked_case_is_judged(self):
+        router = self.build(Fake([]), rule_probes=20, rule_adjudications=4)
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 2, "note": "x"}, {**SHARED_MISTAKE, "sha256": "s"})
+        self.assertGreater(summary["adjudicated"], 1)
+        self.assertNotIn("stopped", summary)
+        self.assertEqual(summary["failed"], summary["adjudicated"])
+
+    def test_cases_that_back_the_program_do_not_stop_the_check(self):
+        router = self.build(Fake([], adjudicators_right=False), rule_probes=20, rule_adjudications=4,
+                            rule_drop_first=True)
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 2, "note": "x"}, {**SHARED_MISTAKE, "sha256": "s"})
+        self.assertGreater(summary["adjudicated"], 1)
+        self.assertEqual((summary["failed"], summary["program_won"]), (0, summary["adjudicated"]))
+
+    def test_after_adoption_the_program_is_dropped_after_one_case(self):
+        summary, _ = self.run_jobs(Fake([SHARED_MISTAKE]), rule_probes=20, rule_adjudications=4,
+                                   rule_probes_after=True, adopt_second_on_drop=True, rule_drop_first=True)
+        self.assertEqual(summary["demotions"][0]["reason"], "RULE_PROBE")
+        check = summary["rule_checks"][0]
+        self.assertEqual((check["adjudicated"], check["stopped"]), (1, "first_against"))
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])  # the second program serves
+
+
 class ListedValueTests(unittest.TestCase):
     def test_strings_are_drawn_from_values_the_task_lists(self):
         description = "The vehicles input is a JSON array of vehicle types (car, suv or van). Van washes cost 10."

@@ -47,6 +47,8 @@
     "rule_probes": 0,
     "rule_probes_after": false,
     "rule_adjudications": 12,
+    "rule_drop_first": false,
+    "rule_inputs_in_range": false,
     "plant_faults": {},
     "adopt_second_on_drop": false,
     "audit_decide_at_quorum": false,

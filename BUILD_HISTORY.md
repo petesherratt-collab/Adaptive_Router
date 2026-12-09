@@ -5956,3 +5956,25 @@ V16's four planted faults, met after probation instead of on it. Every planted p
 |---|---|
 | `fast_path_rule_probes_v17.jsonl` | `9fe5d1507810fef5b98ff35ea94dbce9781cfde09e45799924e1f58bd608b5be` |
 | `fast_path_rule_probes_v17_analysis.json` | `936a94a22ad53c2d9ae09a4a9be885101e03a36831007f97ac7a39dd25f391c0` |
+
+## 2026-12-09 — Rule check acts on its first case and stays in range; rule probes V18 frozen
+
+Two rule-check settings, both off by default, from V17. `rule_drop_first`: the check stops at its first case decided against the program (which already failed it under the old rule), so the drop comes after one adjudication instead of up to 12. `rule_inputs_in_range`: `rule_probes.stated_ranges` reads each input's stated range from its own clause in the description ("(at least N)", "(N or more)", "from A to B", "at most N", "1 if ... and 0 if not"), and a generated set with a number outside it is drawn again (V17 generated `interior` 12 to 2000 where the task says 1 or 0, and dropped a correct second program on it). Replaying V17's rule checks offline reproduced its disagreement counts exactly; with ranges on, every planted program still disagreed (200 to 429 of 600 cases) and the wrongly dropped second program on none. 8 new tests; 760 pass. V18 repeats V17 (V24 bench, same streams) with both settings on. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `1673f09425ae938892202fdc72a3a88cfeb7f531ceb737d1364a1724aa59b9a5` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V18_PLAN.md` | `919c81780e646696ab5488c101a22c186406f13ab927162bdaf69a47751523fa` |
