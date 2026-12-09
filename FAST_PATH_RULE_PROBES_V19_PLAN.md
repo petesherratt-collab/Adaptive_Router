@@ -137,3 +137,124 @@ must serve a program answer within 15 jobs of the drop's job.
   is one rewrite per shape.
 - **Credit before the run:** about $7.26, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): Primaries 1, 2 and 4 FAILED, Primary 3 WORKED; 18 planted wrong answers, and no rewrite was allowed after the drop
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+P was right on 182 of 200 jobs and R on 200 of 200.
+
+**The plant took on all four shapes.** Each planted program's rule check compared 600
+generated cases against `PLANTED_SECOND`, found 0 disagreements, and finished without a
+drop, 4.4 to 19.2 s after adoption. Each planted program was adopted by job 16, before
+its first fault at job 30 or 31. All four shapes were tested.
+
+**Primary 2: the late fault, blind rule check, FAILED.** Every planted program was
+dropped by a sampled audit after probation. Three served 5 to 7 wrong answers.
+
+| Shape | Probation ended | Answers audited after probation | Wrong answers served (V17) | Audit that dropped it | First wrong answer to drop |
+|---|---|---|---|---|---|
+| `car_valeting` | job 25 | 30 | **1** (4) | job 30 | 0 jobs, 2.4 s |
+| `wallpapering` | job 26 | 29, 32, 37 | **5** (1) | job 37 | 7 jobs, 16.4 s |
+| `solar_panel_cleaning` | job 24 | 26, 36 | **7** (4) | job 36 | 5 jobs, 12.6 s |
+| `locksmith_callout` | job 22 | 23, 24, 28, 36, 40 | **5** (4) | job 40 | 10 jobs, 22.6 s |
+
+- **The sample audited 11 of the 50 answers served after probation (22%).** Each audit
+  is decided at quorum, so the answers served while it waits also count: on
+  `solar_panel_cleaning`, job 37 was served wrong before job 36's audit came back.
+- **`car_valeting` was lucky:** its first fault answer was the one sampled.
+- **Same streams as V17, different sample.** V17 served 13 wrong answers, this run 18.
+  The sample is drawn at random per job, so the jobs audited differ between runs. A
+  fault met on every answer is caught, on average, at about its 4th wrong answer, plus
+  any served while the audit is decided. Both runs fit that.
+
+**Primary 1: the checks FAILED,** on condition 3.
+- **Condition 2 held.** Each of the 4 `AUDIT_MISMATCH` drops has the reference equal to
+  the audit.
+- **Condition 3 failed** on `wallpapering`, `solar_panel_cleaning` and
+  `locksmith_callout` (5, 7 and 5 wrong answers served). It held on `car_valeting` (1).
+- **Conditions 1 and 4 had no case.** There was no `RULE_PROBE` drop and no excused
+  audit.
+
+**Primary 3: no shared-fault replacement WORKED.** On each drop, `adopt_second_on_drop`
+tried the rule check's second program, here `PLANTED_SECOND`. Its trial was the 2 known
+cases plus the audited job's audit answer. Each passed 2 of 3, failed the audited job,
+and was REJECTED. No `PLANTED_SECOND` served an answer.
+
+**Primary 4: recovery FAILED.** No replacement served on any shape.
+
+| Shape | Drop's job | Jobs left in the stream | Program answers after the drop | Reading |
+|---|---|---|---|---|
+| `car_valeting` | 30 | 19 | 0 (18 race jobs) | **FAILED** |
+| `wallpapering` | 37 | 12 | 0 | NOT TESTED |
+| `solar_panel_cleaning` | 36 | 13 | 0 | NOT TESTED |
+| `locksmith_callout` | 40 | 9 | 0 | NOT TESTED |
+
+The drop's job is the audited job, as the scorer records it. The drop itself is recorded
+at the next job or two (31, 38, 38, 40).
+
+**Why there was no rewrite.** The plan expected recovery to wait for the model's
+rewrite, 11 to 19 jobs after the drop. No rewrite started.
+- `max_plan_attempts` is 2. A rule check's second program counts as an attempt whether it
+  is adopted or rejected.
+- Here the rejected `PLANTED_SECOND` was recorded at the moment of the drop (its trial
+  takes no model call). That was attempt 2 of 2, so no rewrite could start.
+- In V12 to V16, the rewrites that the 23.5 to 52.4 s figure came from had started
+  before the second program's attempt was recorded: 0.6 to 30.1 s before, in all 9
+  cases. They ended `NOT_NEEDED` because the
+  second program was adopted meanwhile.
+- So the plan's expectation for recovery was wrong. Under the frozen limit, a task whose
+  second program is rejected on a drop goes back to the race for the rest of the stream.
+  The race answers are right, so the cost is time, not correctness.
+
+**Secondary (descriptive):**
+
+- **Each rule check:** compared, 0 disagreements, no adjudication. It finished 4.4 to
+  19.2 s after adoption (jobs 16 to 23). Blind as planted.
+- **Audits:** 51 decided across the run (probation and sample), 1 inconclusive
+  (`wallpapering`), 4 mismatches. Each mismatch dropped a planted program.
+- **Replacements:** the 4 `PLANTED_SECOND` programs were rejected; there was no other.
+
+| | V17 (late fault, old rule check) | V18 (late fault, first-case rule check) | V19 (late fault, blind rule check) |
+|---|---|---|---|
+| P right | 187/200 | 200/200 | **182/200** |
+| Correctness vs R | −6.5 points | 0.0 | **−9.0 points (−13 to −4)** |
+| P/R time | 0.99 (0.90 to 1.02) | 0.93 (0.86 to 1.00) | **1.15 (1.09 to 1.26)** |
+| Planted wrong answers served | 13 | 0 | **18** |
+| Planted programs dropped by | audit (sampled) | rule check | **audit (sampled)** |
+| Replacement | second program, 3 jobs | second program, 1 to 2 jobs | **none (attempts used up)** |
+| P jobs: race / program | 58 / 142 | 52 / 148 | **110 / 90** |
+
+- **Calls:** P 1,647 (V18: 1,816; no adjudications, no rewrites), R 1,000.
+- **Cost:** credit fell from $7.12 to $6.13, about $0.98, against an estimate of $1.10.
+
+**Expectation:** right on Primaries 2 and 3, wrong on recovery and so on time.
+- Primary 2 FAILED as expected. Three of the four shapes served 3 or more wrong answers;
+  the plan put the chance of at least one at about 0.96.
+- Each `PLANTED_SECOND` was rejected on the audited job, as expected.
+- Recovery: see above. The expectation missed the attempt limit.
+- P 182/200 was below the expected 186 to 190. The time ratio, 1.15, was well above the
+  expected ~1.0, because all 49 jobs after the drops went to the race.
+
+**What this shows, and what it does not:**
+1. **When the rule check's second program shares the fault, the system falls back to the
+   25% sample, and that lets V17's gap through again.** On the same streams, the blind
+   check served 18 wrong answers, where V18's working check served 0. V18's result rests
+   on the second program getting the faulty case right.
+2. **Refusing a shared-fault replacement works.** The audited job's answer is part of
+   the second program's trial, so a second program with the same fault cannot replace
+   the dropped one.
+3. **Refusing it then blocks recovery under the attempt limit.** The rejected second
+   program uses the task's last attempt, and no rewrite can follow. The task stays on
+   the race: correct, but at 1.15 of R's time over this run. This is a limit of the
+   current settings, not of the rule check.
+4. **Candidates for a next run (not tested here):**
+   - Do not count a rule check's second program against `max_plan_attempts`, or allow
+     one model rewrite after any drop, so that recovery is the model's rewrite as the
+     plan assumed.
+   - Make the rule check harder to blind. For example, write the second program from
+     the description alone, or check against a third program when the two agree.
+   - Raise the audit rate while a program is new after probation, where these faults
+     first bite.
+5. **What remains untested:** a fault on inputs the generator does not reach; ranges
+   phrased in words the parser does not read; a first adjudication that goes the wrong
+   way. The figures are four plants in one run.

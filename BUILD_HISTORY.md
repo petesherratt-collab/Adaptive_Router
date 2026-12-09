@@ -6010,3 +6010,12 @@ V18 left open a fault that the rule check's second program shares: the two progr
 | `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V19_PLAN.md` | `58435826114d6125a5bbedcdb4776a67e8554ffa3846542a87b198373a7821e7` |
+
+## 2026-12-09 — Rule probes V19 (V18 again, with the rule check's second program sharing the fault): Primaries 1, 2 and 4 FAILED, Primary 3 WORKED; 18 planted wrong answers
+
+Same bench streams and settings as V18, plus `--plant-second`. Each planted program's rule check compared 600 cases against `PLANTED_SECOND`, found 0 disagreements and dropped nothing. That left the audits: every planted program finished probation clean (its faults first bite at job 30 or 31) and was dropped by the 25% sample after serving 1, 5, 7 and 5 wrong answers (18 in all; V17 on the same streams 13, V18 0). P 182/200 at 1.15 of R's time (1.09 to 1.26), against R's 200/200. Each `PLANTED_SECOND` was tried on the drop and rejected on the audited job's answer (2 of 3), so none served (Primary 3 WORKED). No rewrite followed: `max_plan_attempts` is 2, and the rejected second program, recorded at the drop, was attempt 2. In V12 to V16 the rewrites after a drop had all started (0.6 to 30.1 s) before the second program's attempt was recorded, and ended `NOT_NEEDED`; the plan's recovery expectation missed this. Every shape stayed on the race for the rest of the stream (49 jobs); `car_valeting`, the only shape with 15 or more jobs left after its drop, fails recovery. Cost about $0.98. Candidates: do not count a rule check's second program against the attempt limit, or allow one rewrite after any drop; make the rule check harder to blind; audit more often just after probation. See `FAST_PATH_RULE_PROBES_V19_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v19.jsonl` | `744fa608a59483127fe555c8f5dcbde63a0672648ff10e0288b934d6dfd3e815` |
+| `fast_path_rule_probes_v19_analysis.json` | `58c6f5551ef5037430d6d0847c188b8914aba4389f4b60793de89f385a8a0557` |
