@@ -474,6 +474,59 @@ class RewriteProbeTests(unittest.TestCase):
         self.assertTrue(summary["attempts"][2]["rewrite"])
 
 
+class RewriteAtDropTests(unittest.TestCase):
+    """Rule probes V22: with ``rewrite_at_drop``, the model's rewrite is queued at the
+    drop, not from the first race job after it."""
+
+    def drop_only(self, **overrides):
+        # the drop job and nothing after it: no race job, so no _observe after the drop
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = RuleProbeTests.build(self, RightRace([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=2,
+                                      rule_probes_after=True, adopt_second_on_drop=True, probation_jobs=10,
+                                      second_programs_uncounted=True, rewrite_probes=0,
+                                      plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]}, **overrides)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        router.handle(request(4, note="an ordinary day"))  # the planted fault shows here
+        router.drain()
+        return router.summary(next(iter(router._records)))
+
+    def outcomes(self, summary):
+        return [(a["outcome"], a.get("source") or "model") for a in summary["attempts"]]
+
+    def test_without_the_setting_no_rewrite_starts_until_a_race_job(self):
+        summary = self.drop_only(plant_second_faults={DESCRIPTION: SHARED_ALIKE})
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertEqual(self.outcomes(summary), [("ADOPTED", "model"), ("REJECTED", "second_program")])
+        self.assertIsNone(summary["program"])
+
+    def test_with_the_setting_the_rewrite_follows_the_drop_at_once(self):
+        summary = self.drop_only(rewrite_at_drop=True, plant_second_faults={DESCRIPTION: SHARED_ALIKE})
+        self.assertEqual(sorted(self.outcomes(summary)),
+                         sorted([("ADOPTED", "model"), ("REJECTED", "second_program"), ("ADOPTED", "model")]))
+        rewrite = summary["attempts"][-1] if summary["attempts"][-1].get("rewrite") else summary["attempts"][1]
+        self.assertTrue(rewrite["rewrite"])
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
+    def test_a_right_second_program_and_the_rewrite_race_one_is_adopted(self):
+        # no planted second: the rule check's own second program is right, and the
+        # rule check drops the planted program; second program and rewrite both follow
+        summary = self.drop_only(rewrite_at_drop=True)
+        after = [o for o in self.outcomes(summary)[1:]]
+        self.assertEqual(sorted(o for o, _ in after), ["ADOPTED", "NOT_NEEDED"])
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
+
 CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
        "interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance "
        "to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. An "

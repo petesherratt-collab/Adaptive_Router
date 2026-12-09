@@ -590,6 +590,15 @@ class WriteOnceRouter:
             elif distinct > 1:
                 record["disagreements"] += 1
             self._save(request.template)
+        self._start_write(request)
+
+    def _start_write(self, request, inline=True):
+        """Write a program for the task if none serves, none is being written, enough
+        examples exist and attempts are left. ``inline``: when there is no writer pool,
+        write on this thread (from ``_observe``); otherwise queue it in the background
+        (from a drop, so the second program's trial is not kept waiting)."""
+        with self._lock:
+            record = self._records[request.template]
             ready = (record["program"] is None and request.template not in self._busy
                      and len(record["examples"]) >= self.settings["plan_examples"]
                      and self._attempts_left(record))
@@ -604,7 +613,10 @@ class WriteOnceRouter:
             self._pending.append(self._writer.submit(
                 self.router._in_background, self._attempt, request, candidate, examples))
             return
-        self._attempt(request, candidate, examples)
+        if inline:
+            self._attempt(request, candidate, examples)
+        else:
+            self._submit(self._attempt, request, candidate, examples)
 
     def _attempt(self, request, candidate, examples):
         check = False
@@ -658,7 +670,14 @@ class WriteOnceRouter:
         program its rule check wrote, if it reproduces the audit's answer on the dropped
         job (for an audit drop), every trial example and counterexample, and every known
         rule case. It is then on probation and rule-checked like any adopted program.
-        Rule probes V10: a rewrite after a drop took 14 to 24 jobs to serve."""
+        Rule probes V10: a rewrite after a drop took 14 to 24 jobs to serve.
+
+        ``rewrite_at_drop``: the model's rewrite is queued here, at the drop, alongside
+        this trial, instead of from the first race job after the drop once all its racers
+        have answered (rule probes V21: the rewrite started 4.1 to 6.4 s after the drop).
+        If the second program is adopted first, the rewrite is recorded ``NOT_NEEDED``."""
+        if self.settings.get("rewrite_at_drop", False):
+            self._start_write(request, inline=False)
         if not self.settings.get("adopt_second_on_drop"):
             return
         started = _now()
