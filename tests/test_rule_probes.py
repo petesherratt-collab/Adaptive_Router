@@ -399,9 +399,11 @@ class UncountedSecondTests(unittest.TestCase):
         self.assertFalse(router._attempts_left({"attempts": [{"outcome": "ADOPTED"}, {"outcome": "NOT_NEEDED"},
                                                              {"outcome": "ADOPTED", "source": "second_program"}]}))
 
-    def _drop_then_jobs(self, **overrides):
+    def _drop_then_jobs(self, _calls=None, **overrides):
         class RightRace(Fake):
             def __call__(self, prompt, config, api_key):
+                if _calls is not None:
+                    _calls.append(prompt)
                 if prompt.startswith("Carry out the task"):
                     i = job_inputs(prompt)
                     label = "sale" if "sale" in i["note"] else "normal"
@@ -410,7 +412,7 @@ class UncountedSecondTests(unittest.TestCase):
                 if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
                     return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
                 return super().__call__(prompt, config, api_key)
-        router = self.build(RightRace([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=2,
+        router = RuleProbeTests.build(self, RightRace([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=2,
                             rule_probes_after=True, adopt_second_on_drop=True, probation_jobs=10,
                             plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
                             plant_second_faults={DESCRIPTION: SHARED_ALIKE}, **overrides)
@@ -433,6 +435,43 @@ class UncountedSecondTests(unittest.TestCase):
         self.assertEqual([(a["outcome"], a.get("source")) for a in after["attempts"]],
                          [("ADOPTED", None), ("REJECTED", "second_program"), ("ADOPTED", None)])
         self.assertEqual(after["program"]["code"], RIGHT["code"])
+
+
+class RewriteProbeTests(unittest.TestCase):
+    """Rule probes V21: ``rewrite_probes`` sets how many edge-case jobs probe a program
+    written after the task's program was dropped. The first program is probed as before."""
+
+    def run_drop(self, **overrides):
+        fake_calls = []
+        router = UncountedSecondTests._drop_then_jobs(self, program_probes=3, second_programs_uncounted=True,
+                                                      _calls=fake_calls, **overrides)
+        return router, fake_calls
+
+    def test_a_rewrite_after_a_drop_skips_probes_with_rewrite_probes_0(self):
+        summary, calls = self.run_drop(rewrite_probes=0)
+        planted, second, rewrite = summary["attempts"]
+        self.assertEqual(rewrite["outcome"], "ADOPTED")
+        self.assertTrue(rewrite["rewrite"])
+        self.assertIsNone(rewrite.get("probes"))  # not probed
+        self.assertIn("tried", rewrite["times"])
+        self.assertNotIn("probed", rewrite["times"])
+        self.assertIsNotNone(planted.get("probes"))  # the first program is probed as before
+        self.assertNotIn("rewrite", planted)
+        self.assertEqual(sum(c.startswith("List edge-case") for c in calls), 1)
+
+    def test_without_rewrite_probes_a_rewrite_is_probed_like_any_program(self):
+        summary, calls = self.run_drop()
+        rewrite = summary["attempts"][2]
+        self.assertTrue(rewrite["rewrite"])
+        self.assertIsNotNone(rewrite.get("probes"))
+        self.assertIn("probed", rewrite["times"])
+        self.assertEqual(sum(c.startswith("List edge-case") for c in calls), 2)
+
+    def test_a_rewrite_can_get_fewer_probes_than_the_first_program(self):
+        summary, calls = self.run_drop(rewrite_probes=1)
+        prompts = [c for c in calls if c.startswith("List edge-case")]
+        self.assertEqual(len(prompts), 2)
+        self.assertTrue(summary["attempts"][2]["rewrite"])
 
 
 CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
@@ -641,7 +680,7 @@ class AuditQuorumTests(unittest.TestCase):
         router = self.build(rule_probes=20, rule_probes_after=True)
         checked = []
         router._rule_check = lambda *args: checked.append(args)
-        router._write = lambda *args: {"outcome": "ADOPTED", "program": {"sha256": "y"}}
+        router._write = lambda *args, **kwargs: {"outcome": "ADOPTED", "program": {"sha256": "y"}}
         router._busy["t"] = True
         req = types.SimpleNamespace(template="t", inputs={"n": 1}, description="d")
         router._attempt(req, None, [{"inputs": {"n": 1}, "expected": 3}])

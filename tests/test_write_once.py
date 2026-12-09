@@ -99,7 +99,7 @@ class WriteOnceTests(unittest.TestCase):
             router = self.build(Fake([GOOD]), fast_adoption=fast)
             threads = []
             original = router._write
-            router._write = lambda *a: (threads.append(threading.current_thread().name), original(*a))[1]
+            router._write = lambda *a, **k: (threads.append(threading.current_thread().name), original(*a, **k))[1]
             for n in (1, 2, 3):
                 router.handle(request(n))
                 router.drain()

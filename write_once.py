@@ -614,8 +614,10 @@ class WriteOnceRouter:
                 attempt = self._judge_candidate(candidate, examples)
             else:
                 with self._lock:
-                    rule_cases = list(self._records[request.template].get("rule_cases", []))
-                attempt = self._write(request.description, examples, rule_cases)
+                    record = self._records[request.template]
+                    rule_cases = list(record.get("rule_cases", []))
+                    rewrite = bool(record["demotions"])  # a program for this task was dropped
+                attempt = self._write(request.description, examples, rule_cases, rewrite=rewrite)
                 attempt = self._plant(request, attempt, examples)
             attempt["times"] = {"started": started, **attempt.get("times", {})}
             # the recorded outcome: NOT_NEEDED if a second program was adopted meanwhile
@@ -848,16 +850,28 @@ class WriteOnceRouter:
             passed += ok and sandbox.canonical(value) == sandbox.canonical(example["expected"])
         return passed
 
-    def _write(self, description, examples, rule_cases=()):
+    def _write(self, description, examples, rule_cases=(), rewrite=False):
+        """Write, try and check one program. ``rewrite``: a program for the task was
+        dropped. With ``rewrite_probes`` set (not null), a rewrite is probed with that
+        many edge-case jobs instead of ``program_probes`` (rule probes V20: the 6 probes
+        and the trial took 18 to 35 s of a 25 to 44 s recovery; a rewrite must already
+        reproduce the audit-caught case and is held on probation)."""
         attempt = self._compose(description, examples[0]["inputs"])
         attempt["times"] = {"written": _now()}
         program = attempt.get("program")
         if program is None:
             return attempt
+        probes = self.settings.get("program_probes", 0)
+        if rewrite:
+            attempt["rewrite"] = True
+            if self.settings.get("rewrite_probes") is not None:
+                probes = self.settings["rewrite_probes"]
         passed = self._trial(program, examples)
+        attempt["times"]["tried"] = _now()
         outcome = "ADOPTED" if passed == len(examples) else "REJECTED"
-        if outcome == "ADOPTED" and self.settings.get("program_probes", 0):
-            attempt["probes"] = self._probe(description, examples[0]["inputs"], program)
+        if outcome == "ADOPTED" and probes:
+            attempt["probes"] = self._probe(description, examples[0]["inputs"], program, probes)
+            attempt["times"]["probed"] = _now()
             if attempt["probes"]["failed"]:
                 outcome = "REJECTED"
         if outcome == "ADOPTED" and self.settings.get("rule_probes", 0):
@@ -875,12 +889,12 @@ class WriteOnceRouter:
             attempt["rejected_program"] = program
         return attempt
 
-    def _probe(self, description, inputs, program):
-        """Edge-case jobs: the probe model proposes inputs (prose inputs held
-        at the example's values), the whole-task race answers them, and the
-        program must reproduce every agreed answer. No model judges the
-        program; the probes only add agreed examples."""
-        limit = self.settings["program_probes"]
+    def _probe(self, description, inputs, program, limit=None):
+        """Edge-case jobs: the probe model proposes up to ``limit`` inputs (by default
+        ``program_probes``; prose inputs held at the example's values), the whole-task
+        race answers them, and the program must reproduce every agreed answer. No model
+        judges the program; the probes only add agreed examples."""
+        limit = limit or self.settings["program_probes"]
         fixed = sorted({r["input"] for r in program["readings"]})
         summary = {"proposed": 0, "agreed": 0, "failed": 0, "error": None, "failures": []}
         if not [n for n in inputs if n not in fixed]:
