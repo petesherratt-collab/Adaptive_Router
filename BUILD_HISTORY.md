@@ -5978,3 +5978,12 @@ Two rule-check settings, both off by default, from V17. `rule_drop_first`: the c
 | `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V18_PLAN.md` | `919c81780e646696ab5488c101a22c186406f13ab927162bdaf69a47751523fa` |
+
+## 2026-12-09 — Rule probes V18 (V17 again, rule check acts on its first case and stays in range): all four primaries WORKED; 0 planted wrong answers
+
+Same bench and streams as V17, with `rule_drop_first` and `rule_inputs_in_range` on. The rule check dropped every planted program on its first adjudicated case, 7.3 to 10.9 s after adoption (jobs 14 to 19), while it was still on probation and 11 to 16 jobs before its first fault. Planted wrong answers served: 0 (V17: 13). Each drop rests on one case, backed by the reference; all four cases lie inside the stated ranges. No correct program was dropped (V17: 1, on `interior` 2000). Recovery took 1 to 2 jobs; all four second programs are right on gold. P 200/200 at 0.93 of R's time (0.86 to 1.00), against V17's 187/200 at 0.99. The comparison of the two programs took 0.1 s or less, not the ~10 s V17's estimate assumed (in V16 that interval also held the replacement's adoption); a correction note is added to V17's result. Cost about $0.87. Untested: a fault the second program shares, inputs the generator does not reach, ranges phrased in words the parser does not read, a first adjudication that goes the wrong way. See `FAST_PATH_RULE_PROBES_V18_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v18.jsonl` | `0aab955726c08ca0a5a7002206b6568db5e5cf90cf9be948bb12e9a7bdf4b26f` |
+| `fast_path_rule_probes_v18_analysis.json` | `b5a0e8dfda171342bc0d2014e57472700f04f3d3818ca11109b75c8aac4bbdd3` |

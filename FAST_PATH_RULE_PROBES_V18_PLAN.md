@@ -147,3 +147,119 @@ states. The ranges are checked against the hand-written list above, not the pars
 - **Estimate: about $1.05.** V17 cost $1.25; fewer adjudications now.
 - **Credit before the run:** about $8.15, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): all four primaries WORKED; 0 planted wrong answers, against V17's 13 on the same streams
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+P was right on 200 of 200 jobs and R on 200 of 200.
+
+**Primary 2: the late fault WORKED.** All four shapes were tested: each planted program
+was adopted by job 15, and the first fault came at job 30 or 31.
+
+| Shape | Adopted before job | Dropped by | Adoption to drop | Drop's job | Wrong answers served (V17) |
+|---|---|---|---|---|---|
+| `wallpapering` | 12 | rule check, 1st case | 7.3 s | 14 | **0** (1) |
+| `solar_panel_cleaning` | 11 | rule check, 1st case | 7.5 s | 14 | **0** (4) |
+| `locksmith_callout` | 11 | rule check, 1st case | 10.9 s | 15 | **0** (4) |
+| `car_valeting` | 15 | rule check, 1st case | 10.9 s | 19 | **0** (4) |
+
+- Each planted program was dropped while still on probation, after 3 to 5 held answers.
+  None of those answers met a fault, so all were right.
+- Each was dropped 11 to 16 jobs before its first fault.
+
+**Primary 1: the checks WORKED.**
+- **Condition 1 held.** Each of the 4 `RULE_PROBE` drops rests on one case, and on each
+  the reference gives the racers' answer.
+- **Condition 3 held.** Each planted program was dropped having served no wrong answer.
+  No other program was wrong on gold.
+- **Conditions 2 and 4 had no case.** There was no audit drop and no excused audit.
+
+**Primary 3: recovery WORKED.**
+
+| Shape | Last program job before the drop | Replacement first serves | Jobs after |
+|---|---|---|---|
+| `solar_panel_cleaning` | 14 | 15 | 1 |
+| `wallpapering` | 14 | 16 | 2 |
+| `locksmith_callout` | 15 | 17 | 2 |
+| `car_valeting` | 19 | 21 | 2 |
+
+**Primary 4: in range WORKED.** The four cases decided against a program were all inside
+the stated ranges (hand-written list):
+
+| Shape | Case |
+|---|---|
+| `car_valeting` | cars 11, interior 0, miles 1960, `suv` |
+| `wallpapering` | rolls 15, strip_walls 3000 |
+| `solar_panel_cleaning` | panels 2654 |
+| `locksmith_callout` | locks 1, hour 0 |
+
+Three of the cases use large values. No upper bound is stated for those inputs, so the
+task defines them.
+
+**Secondary (descriptive):**
+
+- **Each rule check:**
+  - The second program was written 3.7 to 7.7 s after adoption.
+  - Both programs ran on the 600 cases in 0.1 s or less.
+  - The first adjudication took 2.5 to 4.0 s.
+  - On every shape it went against the program.
+  - Disagreements: `car_valeting` 200 (1 kind), `wallpapering` 429, `solar_panel_cleaning`
+    216 and `locksmith_callout` 213 (3 kinds each). These are the offline replay's
+    counts exactly.
+- **Correction to V17's estimate:** V17's write-up assumed about 10 s to run both
+  programs, taken from V16. In V16 that interval also held the replacement's adoption:
+  the program had been dropped while its second program was being written, and that
+  replacement was adopted inside the check. So the first decided case comes sooner
+  than V17 estimated.
+- **No correct program was dropped.** All four second programs are right on gold, and
+  their own rule checks found no disagreement in range. On probation they ran at
+  943 ms against R's 1,130 on the same 40 jobs.
+
+| | V16 (fault on probation) | V17 (fault after probation) | V18 (same streams, new rule check) |
+|---|---|---|---|
+| P right | 200/200 | 187/200 | **200/200** |
+| Correctness vs R | 0.0 | −6.5 points | **0.0** |
+| P/R time | 0.98 (0.91 to 1.03) | 0.99 (0.90 to 1.02) | **0.93 (0.86 to 1.00)** |
+| Planted wrong answers served | 0 | 13 | **0** |
+| Planted programs dropped by | audit (held) | audit (sampled) | **rule check** |
+| Correct programs dropped | 0 | 1 (out of range) | **0** |
+
+- **After adoption,** P's median was 961 ms against R's 1,109 (0.87).
+- **Audits:** 85 decided at quorum, all matches. No audit was needed to drop anything.
+- **Attempts:** 8 adopted (4 planted, 4 second programs), none rejected.
+- **Calls:** P 1,816 (V17: 2,091), R 1,000.
+- **Cost:** credit fell from $8.13 to $7.26, about $0.87, against an estimate of $1.05.
+
+**Expectation:** right on the outcome, and faster than predicted.
+- The plan expected drops 19 to 25 s after adoption, around job 20 to 27. They came at
+  7.3 to 10.9 s, jobs 14 to 19, because the 10 s run-time assumption was wrong (see the
+  correction above).
+- No planted wrong answer, no correct program dropped, and 200/200 were all as
+  expected.
+- The time ratio, 0.93, was a little better than the expected 0.95 to 1.0.
+
+**What this shows, and what it does not:**
+1. **A rule check that acts on its first decided case closes V17's gap on these
+   faults.**
+   - On the same streams, every planted program was dropped 7 to 11 s after adoption,
+     before its fault ever bit: 0 wrong answers against V17's 13.
+   - The change alters only when a program is dropped, not whether: under the old rule
+     the same single case already failed it.
+2. **Keeping generated inputs in the stated ranges stopped the false drop.** The case
+   that dropped `car_valeting`'s correct second program in V17 cannot be generated now.
+   This run dropped no correct program.
+3. **On these plants, the rule check now does the work the hold did in V14 to V16,**
+   whenever the fault bites. Each planted program was gone before the 25% sample or the
+   end of probation mattered.
+4. **What remains untested:**
+   - A fault that the rule check's second program shares: there is then no
+     disagreement to judge, and only the audits are left.
+   - A fault on inputs the generator does not reach.
+   - A range phrased in words the parser does not read. That input then gets no range,
+     as before.
+   - A first adjudication that goes the wrong way or stays undecided. Here all four went
+     against the planted program at the first try.
+   - The figures are four plants in one run.
+
+Files: `fast_path_rule_probes_v18.jsonl` (`0aab955726c08ca0a5a7002206b6568db5e5cf90cf9be948bb12e9a7bdf4b26f`) and
+`fast_path_rule_probes_v18_analysis.json` (`b5a0e8dfda171342bc0d2014e57472700f04f3d3818ca11109b75c8aac4bbdd3`).

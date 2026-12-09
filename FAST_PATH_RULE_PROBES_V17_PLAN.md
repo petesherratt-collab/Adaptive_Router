@@ -288,3 +288,9 @@ job 20 to 25, and its first fault came at job 30 or 31.
 
 Files: `fast_path_rule_probes_v17.jsonl` (`9fe5d1507810fef5b98ff35ea94dbce9781cfde09e45799924e1f58bd608b5be`) and
 `fast_path_rule_probes_v17_analysis.json` (`936a94a22ad53c2d9ae09a4a9be885101e03a36831007f97ac7a39dd25f391c0`).
+
+**Correction (V18, 2026-12-09):** the estimate above assumed about 10 s to run both
+programs, taken from V16. In V16 that interval also held the replacement's adoption, so
+the assumption was too high. In V18, on the same streams, the comparison took 0.1 s or
+less, and the first decided case came 7 to 11 s after adoption, before every first
+fault. This includes `car_valeting`.
