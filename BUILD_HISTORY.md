@@ -5925,3 +5925,25 @@ On four unseen shapes with four new kinds of planted fault, every planted progra
 |---|---|
 | `fast_path_rule_probes_v16.jsonl` | `601067c3910f1afd51b994094f0954402aea494b7627771527f8ec5c8230f65f` |
 | `fast_path_rule_probes_v16_analysis.json` | `0f7477ce252767c8404ee34368757798a3d02b00f9b81465cb2f8c10afbc1722` |
+
+## 2026-12-09 — V24 bench and rule probes V17 frozen: a planted fault that first bites after probation
+
+V14 to V16 left one case open: a fault that first bites after probation, where answers are not held and only the 25% audit sample and the background rule check (up to 12 adjudications, 66.5 s in V14) can catch it. V24 keeps V23's shapes, descriptions, references, planted programs and prose unchanged; only the streams differ. Until a stream holds 30 jobs, a job the planted program would get wrong is redrawn; from job 30 on, jobs are drawn as in V23. The seed is the first from 20261209 on giving every shape at least 3 fault jobs from job 30 on (20261209 itself). A natural seed search was tried first: three shapes found streams after 118,438 to 713,132 seeds, but `solar_panel_cleaning` found none in 2.08 million (its fault-free cases run out under the distinct-jobs rule), so one redraw rule was used for all four. Fault jobs: `car_valeting` 30, 32, 36, 37, 40, 46; `wallpapering` 30, 34 to 37, 42 to 46, 48, 49; `solar_panel_cleaning` 31 to 37, 43; `locksmith_callout` 30, 31, 33, 34, 40, 44, 45, 47. V17 runs V16's code and settings on it. Expectation stated in the plan: each shape has about a 0.56 chance of serving 3 or more wrong answers, so condition 3 likely fails on at least one shape. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V17_PLAN.md` | `b8d676f47dfefd24bcae32d48c28f4b348fd486d0cea232740e55c26a78c39d2` |
