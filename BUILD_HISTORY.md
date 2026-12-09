@@ -5916,3 +5916,12 @@ V23 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are u
 | `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V16_PLAN.md` | `87ac14a719b665f7729e463b54ed3da066672f49fb8979a2ea74f4a24e0c9415` |
+
+## 2026-12-09 — Rule probes V16 (V15's settings on unseen shapes): all four primaries WORKED; P 200/200 at 0.98 of R's time
+
+On four unseen shapes with four new kinds of planted fault, every planted program met its first fault on probation (1st to 7th answer). Each wrong answer was held and replaced by the audit's right answer, so no planted program served a wrong answer, and all 4 audit drops were justified. Recovery took 2 to 3 jobs, each by the rule check's second program, valid at the first try. The four second programs, unheld on probation, were right on gold and ran at 917 ms against R's 1,089 on the same jobs (23 of 23 right across V11 to V16, the first 4 on unseen shapes). The quorum audit decided one mismatch (`locksmith_callout`, job 12) that the all-racer rule would have left inconclusive; the reference backed it (20 of 20 across V12 to V16). P was 200/200, but at 0.98 of R's time (0.91 to 1.03), against 0.82 in V15. P's own times matched V15's (program route 958 ms against 960); R answered these shapes faster (1,097 ms against 1,322), leaving less for a program to win. Cost about $0.96. See `FAST_PATH_RULE_PROBES_V16_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v16.jsonl` | `601067c3910f1afd51b994094f0954402aea494b7627771527f8ec5c8230f65f` |
+| `fast_path_rule_probes_v16_analysis.json` | `0f7477ce252767c8404ee34368757798a3d02b00f9b81465cb2f8c10afbc1722` |
