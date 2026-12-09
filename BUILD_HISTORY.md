@@ -6114,3 +6114,7 @@ The runner stopped at once on an `OPENROUTER_HTTP_402` (insufficient credits), w
 | File | SHA-256 |
 |---|---|
 | `fast_path_rule_probes_v22_stopped.jsonl` | `8097e2cc443e16c625d029b5c1d9ecbbd1062b6892cf14bfcd74ef64b4678cc6` |
+
+## 2026-12-09 — Rule probes V22 rerun, as frozen, after a credit top-up
+
+V22 stopped on an insufficient-credit error (HTTP 402). Credit was added, and V22 is rerun with its frozen command unchanged, writing `fast_path_rule_probes_v22.jsonl`. The code hashes and the plan, up to the stopped run's result, were checked unchanged before the rerun (the plan's text before `## Result` hashes to its frozen `2e11ac6c…`). The stopped run's readings stay as recorded; the rerun's result will be added below them.
