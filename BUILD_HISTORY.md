@@ -6042,3 +6042,12 @@ V19's rule check was blind, and the audits dropped every planted program. Each s
 | `config_fast_path.json` | `a2b207598362ae06a48844208f9af9ceac822b9aa3a1debfc6a2737276b77a4e` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V20_PLAN.md` | `fc467260a28be857937606fe18b2b0fb4047cf8b1993200807c1f988aba7f082` |
+
+## 2026-12-09 — Rule probes V20 (V19 again, a rejected second program no longer uses an attempt, 70 jobs): recovery happens, in 13 to 18 jobs; Primaries 3 and 5 WORKED, 1, 2 and 4 FAILED
+
+V19's settings and plants with `second_programs_uncounted` on, on V19's streams extended to 70 jobs. As in V19, each planted program's blind rule check found nothing, the 25% sample dropped each one after probation, and each `PLANTED_SECOND` was rejected on the audited job. This time the model's rewrite followed on the three shapes with jobs left: it started 4.2 to 5.8 s after the drop (after the second program's ~3 s trial), was written in 3.0 to 3.8 s and checked (6 probe jobs and the trial) in 18.0 to 35.4 s, and first served 13, 17 and 18 jobs after the drop's job. Two missed the 15-job bar, so Primary 4 FAILED; `locksmith_callout` was dropped at its last job (NOT TESTED). All three rewrites were right on gold over 62 answers (24 of them on fault jobs), passed their own rule checks (0 disagreements in 600) and held probation (Primary 5 WORKED). Planted wrong answers: 1, 2, 7 and 16; on `locksmith_callout` the sample missed 15 fault answers in a row (chance about 1.3%; the sample is uuid4-random). P 254/280 at 1.01 of R's time (0.89 to 1.04); on the first 50 jobs, the same as V19's, 182/200 at 1.09 against V19's 1.15. Cost about $1.41. Candidates: fewer probes for a rewrite after a drop, and starting it alongside the second program's trial; the V19 gap (a blind rule check leaves only the sample) is unchanged. See `FAST_PATH_RULE_PROBES_V20_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v20.jsonl` | `d0f143738e766d72b0e3e30eddafdcc2fd1532a0dce4968568b49e1f53b0f151` |
+| `fast_path_rule_probes_v20_analysis.json` | `f50e6cd05c7fe86149513bf529a8f1e866bf482120bcea46025e4e6a15f02022` |

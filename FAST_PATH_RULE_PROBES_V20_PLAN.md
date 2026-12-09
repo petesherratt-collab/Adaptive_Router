@@ -145,3 +145,131 @@ A shape is **tested** if both hold (as in V19):
   one rewrite per shape, each with probes and its own rule check.
 - **Credit before the run:** about $6.11, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): recovery now happens, but in 13 to 18 jobs against a 15-job bar; Primaries 3 and 5 WORKED, 1, 2 and 4 FAILED
+
+The run completed with no stop and no provider errors. All frozen hashes were checked
+unchanged after the run. Over 70 jobs a shape, P was right on 254 of 280 jobs and R on
+280 of 280.
+
+**The change did what it was for.** On three shapes, the planted program was dropped
+and its `PLANTED_SECOND` rejected, as in V19. This time the model's rewrite followed and
+was adopted. On the fourth, `locksmith_callout`, the drop came at the last job, so no
+rewrite could serve.
+
+| Shape | Attempts |
+|---|---|
+| `car_valeting` | planted ADOPTED, second program REJECTED, **rewrite ADOPTED** |
+| `wallpapering` | planted ADOPTED, second program REJECTED, **rewrite ADOPTED** |
+| `solar_panel_cleaning` | planted ADOPTED, second program REJECTED, **rewrite ADOPTED** |
+| `locksmith_callout` | planted ADOPTED, second program REJECTED (at job 69) |
+
+**Primary 4: recovery FAILED.** All three shapes tested here recovered, but two missed
+the bar by 2 and 3 jobs.
+
+| Shape | Drop's job | Rewrite started | Rewrite adopted | First program answer | Jobs after the drop | Reading |
+|---|---|---|---|---|---|---|
+| `solar_panel_cleaning` | 36 | +4.2 s | +25.5 s (job 48) | job 49 | **13** | met |
+| `car_valeting` | 30 | +5.8 s | +44.2 s (job 46) | job 47 | **17** | missed |
+| `wallpapering` | 34 | +5.8 s | +39.8 s (job 51) | job 52 | **18** | missed |
+| `locksmith_callout` | 69 | none | | | 0 jobs left | NOT TESTED |
+
+Times are measured from the drop.
+
+**Where the time went:**
+1. **The second program's trial came first.** It took 2.6 to 3.1 s. The rewrite then
+   started at the next race job: 4.2 to 5.8 s after the drop, 2 to 3 jobs later.
+2. **Writing the rewrite took 3.0 to 3.8 s.**
+3. **Checking it took 18.0 to 35.4 s:** the 6 probe jobs, raced, and the trial. This is
+   most of the delay.
+4. **Its first answer was served at the next job.** It was held for its audit, as the
+   first 10 answers of every rewrite were.
+
+At about 3 s a job on the race, that is 13 to 18 jobs. The plan expected 8 to 19 jobs
+and leaned towards WORKED. The range held, but the lean did not.
+
+**Primary 5: the rewrites are right, WORKED.**
+- The three rewrites served 23, 18 and 21 answers, including 10 held ones each. All
+  were right on gold.
+- They served 24 fault jobs where the planted program would have been wrong (8, 7
+  and 9).
+- Each one's own rule check, against the model's own second program, compared 600 cases
+  and found 0 disagreements.
+- Each rewrite's trial included the audit-caught case and passed 3 of 3.
+
+**Primary 3: no shared-fault replacement WORKED.** All four `PLANTED_SECOND` programs
+passed 2 of 3 in their trial, failed the audited job, and were rejected. None served.
+
+**Primary 2: the late fault, blind rule check, FAILED.** It was expected to.
+
+| Shape | Answers audited after probation | Wrong answers served (V19) | Drop's job |
+|---|---|---|---|
+| `car_valeting` | 24, 29, 30 | **1** (1) | 30 |
+| `wallpapering` | 32, 34 | **2** (5) | 34 |
+| `solar_panel_cleaning` | 36 | **7** (7) | 36 |
+| `locksmith_callout` | 26, 32, 43, 46, 50, 61, 65, 69 | **16** (5) | 69 |
+
+- **On `locksmith_callout` the sample missed 15 fault answers in a row** (jobs 30 to 66).
+  The 7 audits before job 69 all fell on jobs without the fault.
+  - At 1 in 4, the chance of missing the first 15 is about 1.3%.
+  - The sample is drawn from a fresh uuid4 per answer, so nothing ties it to the job.
+  - Across V19 and V20, it audited 32 of 161 answers after probation (20%, against 25%
+    expected): about 1.5 standard deviations low.
+- **`solar_panel_cleaning` served 7 wrong answers again.** Its first sampled answer after
+  probation was job 36, in both runs.
+
+**Primary 1: the checks FAILED,** on condition 3.
+- **Condition 2 held.** Each of the 4 `AUDIT_MISMATCH` drops has the reference equal to
+  the audit.
+- **Condition 3 failed** on `solar_panel_cleaning` (7) and `locksmith_callout` (16). It
+  held on `car_valeting` (1) and `wallpapering` (2). The three rewrites are right on
+  gold, so condition 3 does not apply to them.
+- **Conditions 1 and 4 had no case.**
+
+**Secondary (descriptive):**
+
+| | V19 (50 jobs) | V20, first 50 jobs | V20, all 70 jobs |
+|---|---|---|---|
+| P right | 182/200 | 182/200 | 254/280 |
+| Correctness vs R | −9.0 points (−13 to −4) | −9.0 points (−15 to −3) | −9.3 points (−18 to −2) |
+| P/R time | 1.15 (1.09 to 1.26) | **1.09 (1.01 to 1.13)** | **1.01 (0.89 to 1.04)** |
+| P jobs: race / program | 110 / 90 | 97 / 103 | 99 / 181 |
+| Program-route median | 1,019 ms | 959 ms | 939 ms |
+
+- **The first 50 jobs are the same jobs as V19's.** P right is 182 in both by
+  coincidence: the wrong answers fell on different shapes (V19: 1, 5, 7, 5; V20: 1, 2,
+  7, 8). The time ratio fell from 1.15 to 1.09 because the program served again from
+  jobs 47 to 52.
+- **Calls:** P 2,466, R 1,400, over 70 jobs.
+- **Cost:** credit fell from $6.11 to $4.71, about $1.41, against an estimate of $1.45.
+
+**Expectation:** right on everything but the recovery lean.
+- Primaries 1 and 2 FAILED, and Primaries 3 and 5 WORKED, as expected.
+- The rewrite's start-to-record times, 21.3 to 38.4 s, were inside the expected 20.5 to
+  46.6 s. Recovery came in 13 to 18 jobs, inside the expected 8 to 19, but the bar is
+  15.
+- The plan said the rewrite would start at the next race job. It started 2 to 3 jobs
+  after the drop, because the second program's trial went first.
+- P on the first 50 jobs, 182/200, was within the expected 180 to 190. The time ratio was
+  below V19's, as expected.
+
+**What this shows, and what it does not:**
+1. **Not counting a rule check's second program toward the attempt limit removes V19's
+   dead end.** A rejected shared-fault second program now leaves room for the model's
+   rewrite. All three rewrites that had time to serve were right, passed their own rule
+   checks and probation, and brought the program back. Over 70 jobs P ran at 1.01 of R's
+   time, against V19's 1.15 over 50.
+2. **Recovery is slow: 13 to 18 jobs, mostly the rewrite's checking.** Writing takes
+   about 3 s. The 6 probe jobs and the trial take 18 to 35 s. Two candidates, untested
+   here:
+   - check a rewrite after a drop with fewer probes. It must already reproduce the
+     audit-caught case, and its first 10 answers are held anyway;
+   - start the rewrite at the drop, alongside the second program's trial, not after it.
+     That would save 4 to 6 s, about 2 jobs.
+3. **The gap V19 measured is unchanged:** a blind rule check leaves only the 25% sample
+   after probation. Here it let 16 wrong answers through on one shape, by chance. P was
+   9 points behind R on correctness. The candidates from V19 still stand:
+   - a rule check that is harder to blind;
+   - denser audits just after probation.
+4. **The figures are three recoveries in one run.** The 15-job bar is in jobs, so it
+   depends on the race's pace: about 3 s a job here, with jobs arriving back to back.
