@@ -734,8 +734,13 @@ class WriteOnceRouter:
             if not serving():
                 self._adopt_second(request, program["sha256"])  # dropped while it was written
 
+        # test only (plant_second_faults): the check on the planted program gets a second
+        # program that shares its fault, so it finds nothing to judge (rule probes V19)
+        planted = (self.settings.get("plant_faults") or {}).get(request.description)
+        second_code = ((self.settings.get("plant_second_faults") or {}).get(request.description)
+                       if planted is not None and program["code"] == planted else None)
         summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
-                                    on_second=on_second)
+                                    on_second=on_second, second_code=second_code)
         times["finished"] = _now()
         summary = {**summary, "times": times}
         unchecked = summary.get("error") == "NO_SECOND_PROGRAM"

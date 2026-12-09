@@ -409,6 +409,9 @@ def main():
                         help="add arm L (as P, with fast_adoption: more learning workers, programs written on their own pool)")
     parser.add_argument("--plant", action="store_true",
                         help="test only: swap each shape's first adopted program for the bench's PLANTED one")
+    parser.add_argument("--plant-second", action="store_true",
+                        help="test only (with --plant): the rule check on the planted program gets the bench's "
+                             "PLANTED_SECOND as its second program, sharing the planted fault")
     parser.add_argument("--arms", help="comma-separated arms to run, e.g. R,D,E,W (default: all)")
     parser.add_argument("--shapes", help="comma-separated shape names to run (default: all)")
     parser.add_argument("--limit-shapes", type=int)
@@ -436,6 +439,10 @@ def main():
     bench = load_bench(args.bench)
     if args.plant:
         settings["plant_faults"] = {s["description"]: bench.PLANTED[s["name"]] for s in bench.SHAPES}
+    if args.plant_second:
+        if not args.plant:
+            parser.error("--plant-second needs --plant")
+        settings["plant_second_faults"] = {s["description"]: bench.PLANTED_SECOND[s["name"]] for s in bench.SHAPES}
     ceiling = load_bench(args.ceiling).READING if args.ceiling else None
     code_only = load_bench(args.code_only).RULES if args.code_only else None
     shapes = bench.SHAPES[: args.limit_shapes] if args.limit_shapes else bench.SHAPES

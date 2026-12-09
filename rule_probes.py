@@ -354,12 +354,14 @@ def _pick(disagreements, limit):
 
 
 def check(writer, description, inputs, program, known_cases=(), known_only=False, serving=None,
-          on_second=None):
+          on_second=None, second_code=None):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
     cases that reject it) and ``rule_cases`` (cases decided against it). ``serving``,
     if given, is asked before the second program is written and before each judged
     case; once it is false the check stops (``abandoned``). ``on_second``, if given, is
-    called with the second program as soon as it is written."""
+    called with the second program as soon as it is written. ``second_code`` (test only,
+    ``plant_second_faults``) replaces the second program's code once it is written, its
+    readings kept, so a second program that shares a planted fault can be tested."""
     settings = writer.settings
     timeout = settings["sandbox_timeout_seconds"]
     summary = {"known": 0, "generated": 0, "compared": 0, "disagreements": 0, "adjudicated": 0,
@@ -388,6 +390,10 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
             break
         outcomes.append(attempt.get("outcome"))
     summary["second_failures"] = outcomes
+    if second is not None and second_code is not None:
+        second = {**second, "code": second_code,
+                  "sha256": hashlib.sha256(second_code.encode("utf-8")).hexdigest()}
+        summary["second_planted"] = True
     if second is None:
         # nothing to compare with: the program is not adopted unchecked
         summary["error"] = "NO_SECOND_PROGRAM"

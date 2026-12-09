@@ -316,6 +316,64 @@ if __name__ == "__main__":
     unittest.main()
 
 
+# the planted mistake, written another way: a second program that shares the fault
+SHARED_ALIKE = "def solve(inputs, readings):\n    t = inputs['n'] * 3\n    return t // 2\n"
+
+
+class PlantSecondTests(unittest.TestCase):
+    """Rule probes V19 (test only): the rule check on the planted program gets a second
+    program that shares the planted fault, so the check has nothing to judge."""
+
+    build = RuleProbeTests.build
+    run_jobs = RuleProbeTests.run_jobs
+
+    def test_a_second_program_sharing_the_fault_finds_nothing_and_drops_nothing(self):
+        summary, _ = self.run_jobs(Fake([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=2,
+                                   rule_probes_after=True,
+                                   plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                                   plant_second_faults={DESCRIPTION: SHARED_ALIKE})
+        check = summary["rule_checks"][0]
+        self.assertTrue(check["second_planted"])
+        self.assertEqual(check["second_code"], SHARED_ALIKE)
+        self.assertEqual((check["disagreements"], check["adjudicated"], check["failed"]), (0, 0, 0))
+        self.assertEqual(summary["demotions"], [])
+        self.assertEqual(summary["program"]["code"], SHARED_MISTAKE["code"])  # still serving
+
+    def test_only_the_planted_programs_check_gets_the_planted_second(self):
+        # the model writes the mistake itself; nothing is planted, so the real second judges it
+        summary, _ = self.run_jobs(Fake([SHARED_MISTAKE]), rule_probes=20, rule_adjudications=2,
+                                   rule_probes_after=True, plant_second_faults={DESCRIPTION: SHARED_ALIKE})
+        self.assertNotIn("second_planted", summary["rule_checks"][0])
+        self.assertEqual(summary["demotions"][0]["reason"], "RULE_PROBE")
+
+    def test_on_an_audit_drop_a_second_sharing_the_fault_is_not_adopted(self):
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = self.build(RightRace([RIGHT]), rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                            adopt_second_on_drop=True, probation_jobs=10,
+                            plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                            plant_second_faults={DESCRIPTION: SHARED_ALIKE})
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        router.handle(request(4, note="an ordinary day"))  # the shared fault shows here
+        router.drain()
+        summary = router.summary(next(iter(router._records)))
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        second = [a for a in summary["attempts"] if a.get("source") == "second_program"][0]
+        self.assertEqual(second["outcome"], "REJECTED")  # it repeats the audited mistake
+        self.assertEqual(second["trial"]["passed"], second["trial"]["examples"] - 1)
+        self.assertNotEqual((summary["program"] or {}).get("code"), SHARED_ALIKE)
+
+
 CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
        "interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance "
        "to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. An "

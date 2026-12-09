@@ -5987,3 +5987,26 @@ Same bench and streams as V17, with `rule_drop_first` and `rule_inputs_in_range`
 |---|---|
 | `fast_path_rule_probes_v18.jsonl` | `0aab955726c08ca0a5a7002206b6568db5e5cf90cf9be948bb12e9a7bdf4b26f` |
 | `fast_path_rule_probes_v18_analysis.json` | `b5a0e8dfda171342bc0d2014e57472700f04f3d3818ca11109b75c8aac4bbdd3` |
+
+## 2026-12-09 — V25 bench and rule probes V19 frozen: a planted fault the second program shares
+
+V18 left open a fault that the rule check's second program shares: the two programs then agree everywhere, the check has nothing to judge, and only the audits remain. New test-only plant: with `--plant-second` (setting `plant_second_faults`), the rule check on the planted program gets the bench's `PLANTED_SECOND` as its second program (the model's readings kept); `rule_probes.check` takes `second_code`, and only the planted program's check is affected. V25 is V24 (same streams, faults first biting at job 30 or 31) plus `PLANTED_SECOND`: per shape, a program written apart from the planted one with the same fault; self-verify checks they agree on 1,514 to 3,818 answers per shape (stream, a grid over each stated range, and the rule check's own cases). 3 new tests; 763 pass. V19 runs V18's settings with both plants. Expected: as V17, each shape about 0.56 likely to serve 3 or more wrong answers (Primary 2 expected to FAIL); the shared-fault second program rejected on the audited job; recovery by the model's rewrite, 11 to 19 jobs after a drop in V12 to V16. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `f8bde7da6c9d583742bd1e4aef8b105f8bcc371c8fafc2ef611dc609f1def6c2` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V19_PLAN.md` | `58435826114d6125a5bbedcdb4776a67e8554ffa3846542a87b198373a7821e7` |
