@@ -5947,3 +5947,12 @@ V14 to V16 left one case open: a fault that first bites after probation, where a
 | `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
 | `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
 | `FAST_PATH_RULE_PROBES_V17_PLAN.md` | `b8d676f47dfefd24bcae32d48c28f4b348fd486d0cea232740e55c26a78c39d2` |
+
+## 2026-12-09 — Rule probes V17 (a planted fault that first bites after probation): the late fault got through; Primaries 1 and 2 FAILED, recovery WORKED
+
+V16's four planted faults, met after probation instead of on it. Every planted program finished probation by job 20 to 25, before its first fault (job 30 or 31). Unheld, the planted programs served 4, 1, 4 and 4 wrong answers (13 in all; P 187/200 against R's 200/200, against V16's 0) before a sampled audit dropped each, 2.9 to 16.2 s after the first wrong answer. The 25% sample audited 12 of the 48 post-probation answers, as designed; on dense faults that is too sparse to stop a fault within 2 answers (condition 3 failed on three shapes). The background rule check had already decided 7 to 11 cases against three of the planted programs (at least 1 against the fourth) before the audit dropped them, but it drops only after all 12 adjudications. A side finding: the rule check generated `interior` values (12 to 2000) far outside the stated "1 or 0" and dropped `car_valeting`'s correct second program on them at job 49. Recovery took 3 jobs on every shape. Cost about $1.25. Candidates for V18: the rule check drops at its first case decided against the program, and keeps generated inputs inside stated ranges. See `FAST_PATH_RULE_PROBES_V17_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v17.jsonl` | `9fe5d1507810fef5b98ff35ea94dbce9781cfde09e45799924e1f58bd608b5be` |
+| `fast_path_rule_probes_v17_analysis.json` | `936a94a22ad53c2d9ae09a4a9be885101e03a36831007f97ac7a39dd25f391c0` |

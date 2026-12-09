@@ -160,3 +160,131 @@ rule-check drop.
   adjudications on each planted program.
 - **Credit before the run:** about $9.55, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-09): the late fault got through; Primaries 1 and 2 FAILED, recovery WORKED
+
+The run completed with no stop. All frozen hashes were checked unchanged after the run.
+P was right on 187 of 200 jobs and R on 200 of 200.
+
+**Every shape was tested.** Each planted program finished its 10 probation answers by
+job 20 to 25, and its first fault came at job 30 or 31.
+
+**Primary 2: the late fault FAILED.**
+
+| Shape | Probation ended | Post-probation answers before drop (audited) | Wrong answers served | Dropped by | First wrong answer to drop |
+|---|---|---|---|---|---|
+| `wallpapering` | job 25 | 5 (jobs 27, 30) | **1** (30) | audit of job 30 | 2.9 s |
+| `solar_panel_cleaning` | job 23 | 11 (jobs 29, 33) | **4** (31 to 34) | audit of job 33 | 6.0 s |
+| `locksmith_callout` | job 21 | 14 (jobs 24, 29, 34) | **4** (30, 31, 33, 34) | audit of job 34 | 11.4 s |
+| `car_valeting` | job 20 | 18 (jobs 23, 33, 34, 35, 37) | **4** (30, 32, 36, 37) | audit of job 37 | 16.2 s |
+
+- **The sample worked as designed.** It audited 12 of the 48 post-probation answers
+  (25%). Its first audit of a wrong answer came at the 1st, 3rd, 4th and 4th wrong
+  answer.
+- **The drop lag added one wrong answer.** On `solar_panel_cleaning`, job 34 was served
+  wrong after job 33's audit had started but before its drop took effect. This was the
+  plan's caveat for back-to-back fault jobs.
+- **No rule check dropped a planted program.** See the rule-check reading below.
+
+**Primary 1: the checks FAILED.**
+- **Condition 3 failed** on three shapes: `car_valeting`, `solar_panel_cleaning` and
+  `locksmith_callout` each served 4 wrong answers. `wallpapering` met it with 1.
+- **Condition 2 held:** all 4 audit drops were justified.
+- **Condition 1 held as scored, on cases the task does not define.**
+  - The one `RULE_PROBE` drop was of `car_valeting`'s second program, at job 49.
+  - On all 4 of its cases the reference agrees with the racers' pick.
+  - In each case `interior` was 12, 16, 1500 or 2000, but the description defines it
+    only as 1 or 0. The dropped program treats any value but 1 as 0. Its rival treats
+    any non-zero value as 1.
+  - The dropped program was right on all 50 stream jobs and on every input the task
+    defines.
+  - A further replacement was then rejected on another such case (`interior` 1499).
+    This came at the stream's last job, so it cost no answer here.
+- **Condition 4 had no case.**
+
+**Primary 3: recovery WORKED.**
+
+| Shape | Drop's job | Replacement first serves | Jobs after |
+|---|---|---|---|
+| `wallpapering` | 30 | 33 | 3 |
+| `solar_panel_cleaning` | 33 | 36 | 3 |
+| `locksmith_callout` | 34 | 37 | 3 |
+| `car_valeting` | 37 | 40 | 3 |
+
+**Secondary (descriptive):**
+
+- **The rule check had found every planted fault, but had not yet dropped any.** It
+  drops only after all 12 adjudications. The table shows each check when the audit
+  dropped its program.
+
+  | Shape | Cases decided against the program | Adjudicated | Check status |
+  |---|---|---|---|
+  | `solar_panel_cleaning` | 11 | 11 | finished 2.9 s later, 12 of 12 against |
+  | `wallpapering` | 7 | 7 | abandoned |
+  | `locksmith_callout` | 7 | 7 | abandoned |
+  | `car_valeting` | at least 1 | 3 | slow, about 13 s per adjudication |
+
+  - **An estimate of the first decided case,** not a measurement. Assume both programs
+    take about 10 s to run on the 600 cases, as in V16. The first adjudication then
+    ended roughly 19 to 23 s after adoption, around job 21 to 23, on `wallpapering`,
+    `solar_panel_cleaning` and `locksmith_callout`. That is before any fault job.
+  - On `car_valeting` it ended about 31 s after adoption, around job 24. Its first
+    case against the program could have come as late as the 3rd adjudication, about
+    job 35.
+- **Second programs:** all 4 are right on gold over their streams.
+  - On probation, they ran at 912 ms against R's 1,101 ms on the same 40 jobs.
+  - `car_valeting`'s was dropped by its rule check on undefined inputs, as described
+    under Primary 1.
+
+| | V16 (fault on probation) | V17 (fault after probation) |
+|---|---|---|
+| P right | 200/200 | **187/200** |
+| Correctness vs R | 0.0 | **−6.5 points (−8.0 to −3.5)** |
+| P/R time | 0.98 (0.91 to 1.03) | **0.99 (0.90 to 1.02)** |
+| Planted wrong answers served | 0 | **13** |
+| Held jobs replaced | 4 | 0 |
+
+- **Audits:** 94 were decided at quorum, 90 matches and 4 mismatches. Every mismatch
+  was backed by the reference. There was no match on a wrong served answer.
+- **Input probes:** no failures.
+- **Attempts:** 8 adopted (4 planted, 4 second programs) and 1 rejected.
+- **Calls:** P 2,091, R 1,000.
+- **Cost:** credit fell from $9.40 to $8.15, about $1.25, against an estimate of $1.10.
+
+**Expectation:** right.
+- The plan gave 0.96 for at least one shape serving 3 or more wrong answers, and about
+  3 per shape on average. Three shapes served 4 and one served 1, a mean of 3.25.
+- The drop-lag caveat showed on `solar_panel_cleaning`.
+- Recovery and speed were as expected.
+- Not foreseen:
+  - the rule check's inputs outside the stated range;
+  - how slow `car_valeting`'s adjudications were.
+
+**What this shows, and what it does not:**
+1. **The gap is real.**
+   - Once probation ends, a dense fault is caught by the 25% sample alone, unless the
+     rule check has finished. The sample let 4 wrong answers through on three shapes
+     of four. That is what a 1-in-4 sample should do, not a fault in it.
+   - V16, with the same faults met on probation, served none.
+2. **The rule check is the missing protection, and it is slow only by design.**
+   - It had decided cases against every planted program before the audit caught it:
+     7 to 11 on three shapes.
+   - It waits for all 12 adjudications before acting.
+   - Dropping at the first case decided against the program would, on the estimate
+     above, have removed three of the four planted programs before their first fault.
+     `car_valeting` is uncertain.
+3. **The rule check can drop a correct program over inputs the task does not define.**
+   It generated `interior` values far outside "1 or 0". That is the V12 lesson again,
+   now in the rule check's own generator. Generated inputs need to stay inside the
+   stated ranges.
+4. **Limits of this run:**
+   - The streams were built so that faults first bite after probation, and then bite
+     densely.
+   - The figures are four plants in one run.
+
+**Candidates for V18** (not tested here):
+- the rule check drops at its first case decided against the program;
+- its generated inputs stay inside each input's stated range.
+
+Files: `fast_path_rule_probes_v17.jsonl` (`9fe5d1507810fef5b98ff35ea94dbce9781cfde09e45799924e1f58bd608b5be`) and
+`fast_path_rule_probes_v17_analysis.json` (`936a94a22ad53c2d9ae09a4a9be885101e03a36831007f97ac7a39dd25f391c0`).
