@@ -569,7 +569,13 @@ class WriteOnceRouter:
             self._writer.shutdown(wait=True)
 
     def _attempts_left(self, record):
-        used = sum(a["outcome"] != "REMOTE_ERROR" for a in record["attempts"])
+        """Whether another program may be written. With ``second_programs_uncounted`` on,
+        a rule check's second program tried on a drop does not count: it costs no
+        program-writing call of its own (rule probes V19: a rejected second program,
+        recorded at the drop, used the last of 2 attempts, and no rewrite followed)."""
+        free = self.settings.get("second_programs_uncounted", False)
+        used = sum(a["outcome"] != "REMOTE_ERROR" and not (free and a.get("source") == "second_program")
+                   for a in record["attempts"])
         return used < self.settings["max_plan_attempts"]
 
     def _observe(self, request, futures):

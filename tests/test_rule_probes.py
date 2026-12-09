@@ -374,6 +374,67 @@ class PlantSecondTests(unittest.TestCase):
         self.assertNotEqual((summary["program"] or {}).get("code"), SHARED_ALIKE)
 
 
+class UncountedSecondTests(unittest.TestCase):
+    """Rule probes V20: with ``second_programs_uncounted`` on, a rule check's second
+    program tried on a drop does not use up one of ``max_plan_attempts``, so a rejected
+    one leaves room for the model's rewrite."""
+
+    build = RuleProbeTests.build
+
+    def router(self, **overrides):
+        router = RuleProbeTests.build(self, Fake([]), **overrides)
+        return router
+
+    def test_attempts_left_ignores_second_programs_only_when_set(self):
+        record = {"attempts": [{"outcome": "ADOPTED"},
+                               {"outcome": "REJECTED", "source": "second_program"}]}
+        self.assertFalse(self.router()._attempts_left(record))
+        self.assertTrue(self.router(second_programs_uncounted=True)._attempts_left(record))
+
+    def test_written_programs_and_remote_errors_count_as_before(self):
+        router = self.router(second_programs_uncounted=True)
+        self.assertFalse(router._attempts_left({"attempts": [{"outcome": "ADOPTED"}, {"outcome": "REJECTED"}]}))
+        self.assertTrue(router._attempts_left({"attempts": [{"outcome": "ADOPTED"},
+                                                            {"outcome": "REMOTE_ERROR"}]}))
+        self.assertFalse(router._attempts_left({"attempts": [{"outcome": "ADOPTED"}, {"outcome": "NOT_NEEDED"},
+                                                             {"outcome": "ADOPTED", "source": "second_program"}]}))
+
+    def _drop_then_jobs(self, **overrides):
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = self.build(RightRace([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=2,
+                            rule_probes_after=True, adopt_second_on_drop=True, probation_jobs=10,
+                            plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                            plant_second_faults={DESCRIPTION: SHARED_ALIKE}, **overrides)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        router.handle(request(4, note="an ordinary day"))  # the shared fault shows here
+        router.drain()
+        for n in range(6, 9):  # race jobs after the drop: a rewrite may start on these
+            router.handle(request(n))
+            router.drain()
+        return router.summary(next(iter(router._records)))
+
+    def test_after_a_rejected_second_program_the_model_rewrites_only_when_set(self):
+        before = self._drop_then_jobs()
+        self.assertEqual([(a["outcome"], a.get("source")) for a in before["attempts"]],
+                         [("ADOPTED", None), ("REJECTED", "second_program")])
+        self.assertIsNone(before["program"])  # V19: no rewrite, the task stays on the race
+        after = self._drop_then_jobs(second_programs_uncounted=True)
+        self.assertEqual([(a["outcome"], a.get("source")) for a in after["attempts"]],
+                         [("ADOPTED", None), ("REJECTED", "second_program"), ("ADOPTED", None)])
+        self.assertEqual(after["program"]["code"], RIGHT["code"])
+
+
 CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
        "interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance "
        "to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. An "

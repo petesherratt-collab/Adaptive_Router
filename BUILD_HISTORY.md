@@ -6019,3 +6019,26 @@ Same bench streams and settings as V18, plus `--plant-second`. Each planted prog
 |---|---|
 | `fast_path_rule_probes_v19.jsonl` | `744fa608a59483127fe555c8f5dcbde63a0672648ff10e0288b934d6dfd3e815` |
 | `fast_path_rule_probes_v19_analysis.json` | `58c6f5551ef5037430d6d0847c188b8914aba4389f4b60793de89f385a8a0557` |
+
+## 2026-12-09 — A rejected second program no longer uses up the last attempt; rule probes V20 frozen
+
+V19's rule check was blind, and the audits dropped every planted program. Each shared-fault second program was rightly refused on the audited job, but it counted toward `max_plan_attempts` (2), so no rewrite followed and every task stayed on the race (P at 1.15 of R's time). New setting `second_programs_uncounted` (off by default): a rule check's second program tried on a drop no longer counts toward the limit (it costs no program-writing call of its own); written programs count as before. 3 new tests, one replaying V19 in miniature with the setting off (no rewrite) and on (the model's rewrite adopted); 766 pass. `score_rule_probe_drops_v4.py` is v3 drawing the stream at the run's own length (identical to v3 on V19). V20 repeats V19 with the setting on, on V19's streams extended from 50 to 70 jobs so that recovery can be tested on every shape: the first 50 jobs are V19's unchanged, and `PLANTED_SECOND` shares the fault on all 70 (both checked). New Primary 5: each rewrite is right on gold. Expected: Primaries 1 and 2 FAIL again (the sample is unchanged); the rewrite serves 8 to 19 jobs after each drop, against a 15-job bar. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `d2edcb7affb5c707c6229a73fa48cee7a65e7d69172e4c07a4a3afd8fb8d1b94` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `a2b207598362ae06a48844208f9af9ceac822b9aa3a1debfc6a2737276b77a4e` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V20_PLAN.md` | `fc467260a28be857937606fe18b2b0fb4047cf8b1993200807c1f988aba7f082` |
