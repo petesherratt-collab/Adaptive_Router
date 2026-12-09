@@ -6074,3 +6074,12 @@ V20's recovery took 13 to 18 jobs, mostly checking the rewrite (the trial and 6 
 | `config_fast_path.json` | `b28a00a04c24d9f5445ae16d20c01ac184182af5346d4753ea05ebd16c4258e0` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V21_PLAN.md` | `ea18588214158c61c6913b8c6bdb81dd5a5f653e867d53ccbbbfabdc6bbced41` |
+
+## 2026-12-09 — Rule probes V21 (V20 again, no probes for a rewrite after a drop): recovery in 5 to 6 jobs; Primaries 3, 4 and 5 WORKED, 1 and 2 FAILED
+
+V20 with `rewrite_probes=0`. On the three shapes with a planted program, each rewrite after the drop was written in 2.9 to 3.2 s, tried in 2.4 to 3.3 s with no probes, adopted 10.7 to 11.9 s after the drop (V20: 25.5 to 44.2 s), and first served 5, 6 and 6 jobs after the drop's job (V20: 13, 17, 18). All three rewrites were right on gold over 96 answers (37 on fault jobs), held probation and found 0 disagreements in their rule checks. The start delay is unchanged at 4.1 to 6.4 s: the queue log confirms the rewrite starts from the first `_observe` after the drop, once that race job's racers have all answered. Planted wrong answers 1, 2 and 4 (the sample, as before). `locksmith_callout` was not tested: its first two programs both failed the trial, with a '£' sign and the label 'replace' for 'replacement', so it ran the race throughout (the model's writing varying; the change does not touch first programs). On the three shapes, P 203/210 at 0.95 of R's time (0.90 to 1.00), against V20's 1.03. Cost about $1.33. See `FAST_PATH_RULE_PROBES_V21_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v21.jsonl` | `3f61481f0111c0f9e9647cd642f36718f81b756b5d932f6887676f682a1870a7` |
+| `fast_path_rule_probes_v21_analysis.json` | `53182dfccbd514864798a2e3333f2cab8d56137264316f297a61aaa133c7cfc3` |
