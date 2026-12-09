@@ -6118,3 +6118,12 @@ The runner stopped at once on an `OPENROUTER_HTTP_402` (insufficient credits), w
 ## 2026-12-09 — Rule probes V22 rerun, as frozen, after a credit top-up
 
 V22 stopped on an insufficient-credit error (HTTP 402). Credit was added, and V22 is rerun with its frozen command unchanged, writing `fast_path_rule_probes_v22.jsonl`. The code hashes and the plan, up to the stopped run's result, were checked unchanged before the rerun (the plan's text before `## Result` hashes to its frozen `2e11ac6c…`). The stopped run's readings stay as recorded; the rerun's result will be added below them.
+
+## 2026-12-09 — Rule probes V22 rerun: recovery in 3 to 4 jobs; Primaries 3 to 6 WORKED, 1 and 2 FAILED; P at 0.91 of R's time
+
+The frozen V22 rerun completed (18 rate-limit retries, no stop); hashes unchanged before and after. Every rewrite after a planted program's drop started at the drop (0.000 to 0.002 s; V21: 4.1 to 6.4 s), was written in 2.6 to 3.5 s, tried in 2.4 to 3.0 s, adopted 5.0 to 6.1 s after the drop (V21: 10.7 to 11.9 s; V20: 25.5 to 44.2 s), and first served 3, 3, 4 and 4 jobs after the drop's job (V21: 5 to 6; V20: 13 to 18). All four rewrites were right over 140 answers and offline on all 70 jobs, held probation and found 0 disagreements in their rule checks; every `PLANTED_SECOND` was rejected. Planted wrong answers 1, 2, 2 and 4 (the 25% sample; `solar_panel_cleaning` 4, so Primaries 1 and 2 FAILED as expected). P 271/280 against R's 279/280, at 0.91 of R's time (0.85 to 0.94), the first interval in the series wholly below 1.0; on the three shapes also in V21, 0.89 against 0.95, with the same race/program split, so most of that gain is the program route's speed (median 900 ms against 1,001 ms), not the change. Cost about $1.21. Unmeasured: the cost of `rewrite_at_drop` when the second program is right. See `FAST_PATH_RULE_PROBES_V22_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v22.jsonl` | `588959fa6b42d6616dc2a664f683e46f36bcce6ea3eb1546c705e5d3122a54f9` |
+| `fast_path_rule_probes_v22_analysis.json` | `0f014c77bb032ecb5c2393228520ba2a0796d7347f4fbab4aa99780fe8f0fd7d` |

@@ -206,3 +206,114 @@ computed for a stopped run.
    `PLANTED_SECOND` was rejected.
 5. **A complete rerun needs more account credit.** At about $2.46, the same stop is
    likely.
+
+## Result of the rerun (2026-12-09): recovery in 3 to 4 jobs; Primaries 3 to 6 WORKED, 1 and 2 FAILED; P at 0.91 of R's time
+
+After credit was added, V22 was rerun with its frozen command, writing
+`fast_path_rule_probes_v22.jsonl`.
+- The code hashes, and the plan's text before the stopped run's result, were checked
+  unchanged before and after.
+- The run completed with no stop. There were 18 rate-limit retries (HTTP 429), below the
+  stop rule.
+- Over 70 jobs a shape, P was right on 271 of 280 jobs and R on 279 of 280.
+- All four shapes were tested.
+
+**Primary 6: the rewrite starts at the drop, WORKED.**
+- All four rewrites started 0.000 to 0.002 s after their drop.
+- The queue log shows each `_attempt` queued and started at +0.0 s. The first `_observe`
+  after the drop came 1.8 to 3.1 s later.
+
+**Primary 4: recovery WORKED,** on all four shapes.
+
+| Shape | Drop's job | Written | Tried | Adopted | First program answer | Jobs after the drop (V21, V20) |
+|---|---|---|---|---|---|---|
+| `wallpapering` | 30 | +3.1 s | +6.1 s | +6.1 s (job 32) | job 33 | **3** (5, 18) |
+| `solar_panel_cleaning` | 34 | +2.6 s | +5.0 s | +5.0 s (job 36) | job 37 | **3** (6, 13) |
+| `car_valeting` | 32 | +2.6 s | +5.0 s | +5.0 s (job 35) | job 36 | **4** (6, 17) |
+| `locksmith_callout` | 30 | +3.5 s | +6.1 s | +6.1 s (job 33) | job 34 | **4** (not tested, not tested) |
+
+- Each rewrite started at the drop, so "Written", "Tried" and "Adopted" are measured
+  from both.
+- Adoption came 5.0 to 6.1 s after the drop: V21 10.7 to 11.9 s, V20 25.5 to 44.2 s.
+- Two race jobs a shape came after each drop (V21: 4).
+- The second program's trial ran alongside. It was rejected at +2.5 to +3.0 s.
+
+**Primary 5: the rewrites are right, WORKED.**
+- The four rewrites served 34, 37, 33 and 36 answers, all right on gold, with 10 held on
+  probation each.
+- Offline, each is right on all 70 stream jobs.
+- Each one's rule check, against the model's own second program, found 0
+  disagreements in 600 cases.
+
+**Primary 3: no shared-fault replacement WORKED.** All four `PLANTED_SECOND` programs
+passed 2 of 3 in their trial, failed the audited job, and served nothing.
+
+**Primary 2: the late fault, blind rule check, FAILED,** as expected.
+
+| Shape | Answers audited after probation | Wrong answers served | Drop's job |
+|---|---|---|---|
+| `wallpapering` | 24, 25, 30 | 1 | 30 |
+| `car_valeting` | 22, 24, 31, 32, 33 | 2 | 32 |
+| `locksmith_callout` | 23, 24, 30 | 2 | 30 |
+| `solar_panel_cleaning` | 34 | **4** | 34 |
+
+`solar_panel_cleaning` finished probation at job 26. Its first sampled answer after
+that was job 34, its fourth fault.
+
+**Primary 1: the checks FAILED,** on condition 3.
+- **Condition 2 held.** Each of the 4 `AUDIT_MISMATCH` drops has the reference equal to
+  the audit.
+- **Condition 3 failed** on `solar_panel_cleaning` (4 wrong answers) and held on the
+  others. The rewrites are right on gold.
+- **Conditions 1 and 4 had no case.**
+
+**Secondary (descriptive):**
+
+| | V20 | V21 | V22 |
+|---|---|---|---|
+| Rewrite started after the drop | 4.2 to 5.8 s | 4.1 to 6.4 s | **0.0 s** |
+| Rewrite adopted after the drop | 25.5 to 44.2 s | 10.7 to 11.9 s | **5.0 to 6.1 s** |
+| Recovery, jobs after the drop | 13, 17, 18 | 5, 6, 6 | **3, 3, 4, 4** |
+| Three shapes (car, wallpapering, solar): P right | 200/210 | 203/210 | 203/210 |
+| Three shapes: P/R time | 1.03 (1.01 to 1.04) | 0.95 (0.90 to 1.00) | **0.89 (0.86 to 0.92)** |
+| Three shapes: P jobs, race / program | 85 / 125 | 46 / 164 | 46 / 164 |
+| All four shapes: P/R time | 1.01 (0.89 to 1.04) | 1.09 (no locksmith program) | **0.91 (0.85 to 0.94)** |
+| All four shapes: correctness vs R | −9.3 points | −2.1 points | −2.9 points (−4.6 to −1.4) |
+
+- **This is the first run in the series where P/R time has its whole interval below
+  1.0.** Over 70 jobs it was 0.91 (0.85 to 0.94).
+- **The gain over V21 on the three shapes is not mainly this run's change.** The
+  race/program split is the same, 46 / 164, and starting the rewrite at the drop saved
+  about 2 race jobs a shape. Most of the gain is in the program route's speed: a median
+  of 900 ms here against 1,001 ms in V21. The provider's latency varies from run to run.
+- **R** got one job wrong (`locksmith_callout` job 13).
+- **Calls:** P 2,430, R 1,400.
+- **Cost:** credit used rose from $577.70 to $578.91, about $1.21, against an estimate of
+  $1.35.
+
+**Expectation:** right.
+- Every rewrite started within 0.1 s of its drop.
+- Adoption came at 5.0 to 6.1 s, against the expected 6 to 7.
+- Recovery took 3 to 4 jobs, inside the expected 2 to 5.
+- Primaries 3 to 6 WORKED, and Primaries 1 and 2 FAILED, as expected.
+- On the three shapes, P/R time was below V21's, as expected. The change accounts for
+  only part of that (see above).
+
+**What this shows, and what it does not:**
+1. **Recovery after a drop now takes 3 to 4 jobs, about 5 to 6 s.**
+   - It was 13 to 18 jobs in V20 and 5 to 6 in V21.
+   - V21's change removed the rewrite's probe jobs (about 18 to 35 s).
+   - This run's change removed the wait for the first race job after the drop (about 4
+     to 6 s).
+   - What remains is writing (about 3 s), the trial (about 2.5 s), and the held first
+     answer.
+2. **The rewrites stayed right.** 7 rewrites across V21 and V22 served 236 answers with
+   no error, and are right offline on every stream job. They were checked by their
+   trial, probation and the rule check, without probes.
+3. **Not measured:** the cost of `rewrite_at_drop` when the second program is right.
+   The early rewrite then ends `NOT_NEEDED`, costing a write, a trial and one of
+   `max_plan_attempts`. Every `PLANTED_SECOND` here was rejected.
+4. **Unchanged:** a blind rule check leaves only the 25% sample after probation. It let
+   1, 2, 2 and 4 wrong answers through here. The candidates from V19 still stand:
+   - a rule check that is harder to blind;
+   - denser audits just after probation.
