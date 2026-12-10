@@ -6436,3 +6436,12 @@ In V30 a check that could not write its second program counted as finished: the 
 | `config_fast_path.json` | `be11ccb02aa234051ef2c42470937e363ec05999e7f3921baad4638162705c43` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V31_PLAN.md` | `06a3457ed619bc30f1ac85e600dd3bcb1e419eb60acb9b05be3ff28c80de4090` |
+
+## 2026-12-10 — Rule probes V31 (running again a rule check that could not run): primaries 2 and 3 WORKED; primary 1 reads FAILED as frozen, from the scorer, not from a wrong drop
+
+V30's command with one retry of a check that could not run (after 10 s), `hold_unchecked=true` and a 20 s outage. On every shape the first check on `PLANTED_SECOND` was not run at +15 s (where V30's settings would have released it unheld and unchecked), and the program stayed held. The second run, at +25 s, dropped it by rule check on `wallpapering` and `solar_panel_cleaning` (jobs 33 and 37; faults at 42 and 50). On `car_valeting` it met two real provider errors, and on `locksmith_callout` one, so the held audit caught the fault first at the job itself (37 and 34) and served the right answer. 36 answers came between a not-run check and a check that ran, all held and right; 84 answers held in all (median extra wait 151 ms). Primary 1: scorer v4 matches a `RULE_PROBE` drop with the program's first logged check, here the not-run one, so it scored two justified drops as not justified (no cases). Rescored post hoc on a copy without the 4 retried not-run entries, all 6 `RULE_PROBE` and 4 `AUDIT_MISMATCH` drops are justified, and nothing wrong was served. `hold_unchecked` did not arise. Two tasks raced their last 33 to 35 jobs. P 280/280, R 280/280; P/R time 1.12 (1.02 to 1.19). About $1.43. See `FAST_PATH_RULE_PROBES_V31_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v31.jsonl` | `51c5b435b59d49456fc5b4df16babf2ec358b85d24037fcc2c5abf3abba0fb56` |
+| `fast_path_rule_probes_v31_analysis.json` | `f3e5388c7c63a35be0903796bd4648c74c67c4722b263adf817ac8040f61daec` |

@@ -163,3 +163,135 @@ Readings:
 - **Estimate: about $1.40,** as V30 ($1.41). The failed first runs make no calls.
 - **Credit before the run:** about $9.76, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): primaries 2 and 3 WORKED; primary 1 reads FAILED as frozen, from the scorer, not from a wrong drop
+
+The run completed with no stop. There were 36 rate-limit errors (HTTP 429), below the
+stop rule. All frozen hashes were checked unchanged after the run.
+- P was right on 280 of 280 jobs, and R on 280 of 280.
+
+**The check on `PLANTED_SECOND`:**
+
+| Shape | Adopted before job | First run | Second run (from +25 s) | Dropped | First fault job |
+|---|---|---|---|---|---|
+| `car_valeting` | 20 | not run at +15 s (3 tries in the outage) | real provider errors at +0.7 and +6.3 s; written at +25.6 s | **held audit at job 37,** while the second run was judging | 37 |
+| `wallpapering` | 19 | the same | written at +6.5 s, finished +10.5 s | rule check at job 33 (9 jobs to spare) | 42 |
+| `solar_panel_cleaning` | 23 | the same | written at +5.7 s, finished +8.7 s | rule check at job 37 (13 jobs to spare) | 50 |
+| `locksmith_callout` | 24 | the same | real provider error at +1.0 s; abandoned in its 5 s wait, the program already dropped | **held audit at job 34** | 34 |
+
+**Primary 1: the checks, as frozen, read FAILED. The cause is the scorer, not the
+drops.**
+- **Scorer v4 matches a `RULE_PROBE` drop with the first check logged for that
+  program.**
+  - In this run that is the run that could not write its second program, which decided
+    no cases.
+  - So it scored the drops of `PLANTED_SECOND` on `wallpapering` and
+    `solar_panel_cleaning` as not justified ("no cases", `NO_SECOND_PROGRAM`).
+- **Scored post hoc, with the run that dropped,** both are justified:
+  - each by a case where the program disagreed with the reference;
+  - for example, on `wallpapering`, standard rolls ×15: the program gave 54,300.00 and
+    the reference 360.00.
+  - To score it, the frozen scorer was run, unchanged, on a copy of the run with the 4
+    retried not-run check entries removed.
+- **Otherwise every condition held as frozen:**
+  - the other 4 `RULE_PROBE` drops and all 4 `AUDIT_MISMATCH` drops are justified;
+  - every program wrong on gold was dropped having served no wrong answer;
+  - no audit was excused.
+- **Before another run with check retries, the scorer needs to take the check that
+  dropped the program.**
+
+**Primary 2: the retry WORKED, on 3 of 3 shapes where the second run could write.**
+- **On every shape the first run was recorded not run** at +15 s, and the second run
+  started at +25 s with the program still held.
+- **On `wallpapering` and `solar_panel_cleaning`** it wrote its second program within
+  7 s, and dropped `PLANTED_SECOND` by rule check.
+- **On `car_valeting` it met two real provider errors,** not planted. Its write backoff
+  got it through at +25.6 s. The held audit dropped the program first, so the run was
+  abandoned while judging. That is the WORKED case the plan named.
+- **On `locksmith_callout` it met a real provider error at once.** The held audit dropped
+  the program during the 5 s wait, so the run stopped before writing (`abandoned`, not
+  "not run").
+  - The plan did not name this case, a drop during the second run before its write.
+  - It is reported here, and not judged.
+
+**Primary 3: no unchecked answer WORKED.**
+- **`PLANTED_SECOND` served no answer unheld before a check on it had run,** on all four
+  shapes.
+- **It served no wrong answer.** Where its fault came first (jobs 37 and 34), the held
+  audit served the right answer at that job.
+- **36 answers were given after its first run was recorded not run:** 12, 10, 9 and 5 on
+  the four shapes. All were held, and all were right.
+  - **V30's settings would have released those answers unheld,** with no check to
+    follow. Each shape's fault (jobs 37, 42, 50, 34) would then have been served, since
+    a second program is audited only on probation.
+
+**Answers held for a pending check:**
+
+| Program | Held |
+|---|---|
+| The first planted program | 18 |
+| `PLANTED_SECOND` | 59 |
+| The planted repairs | 2 |
+| The model's second programs | 5 |
+| **Total** | **84** |
+
+- 80 were backed by their audit, and 4 caught and replaced.
+- The median extra wait was 151 ms (quartiles 1 and 278 ms), 15.7 s over the run.
+- **`hold_unchecked` did not arise:** no check was left not run after its last try.
+
+**What followed:**
+- **`car_valeting`:**
+  - R1's planted repair had already failed its trial (1 of 2), using the last attempt.
+  - At the drop, the planted third (the check's second program) was rejected on a known
+    case.
+  - The task raced from job 38 to the end.
+- **`wallpapering` and `solar_panel_cleaning`:**
+  - The planted third was rejected.
+  - The planted repair was adopted before jobs 39 and 42, and caught by its held audit
+    on its first answer.
+  - The model's own second program took over from jobs 42 and 47.
+- **`locksmith_callout`, as in V30:**
+  - No second program had been written.
+  - The planted repair failed its trial on the held drop's case (2 of 3).
+  - The task raced from job 35.
+
+**Secondary (descriptive):**
+- **Attempts at the end:** 2 of 2 counted on every task.
+- **P against R:**
+  - time 1.12 (1.02 to 1.19), against V30's 1.08 and V29's 0.99. The analysis reads
+    NOT SUPPORTED on time;
+  - correctness difference 0.0.
+- **Why P was slower:** mostly more racing (2 tasks raced their last 33 to 35 jobs), and
+  the hold's 15.7 s.
+- **Routes:**
+  - race 150 jobs (median 1,418 ms);
+  - program 126 (median 1,088 ms);
+  - held and replaced by the audit 4 (median 1,370 ms).
+- **Calls:** 3,986.
+- **Cost:** the credit counter rose from $590.24 to $591.67, about $1.43, against an
+  estimate of $1.40. About $8.33 is left.
+
+**Expectation:**
+- **Right:**
+  - the first run was not run at +15 s on all four shapes;
+  - the second run dropped `PLANTED_SECOND` by rule check on `wallpapering` and
+    `solar_panel_cleaning`;
+  - the hold caught it at job 34 on `locksmith_callout`;
+  - 5 to 12 answers a shape were held after the first run (4 to 12 expected).
+- **Wrong on `car_valeting`.** Two real provider errors delayed the second run's write,
+  so the hold caught the fault there too, at job 37, not the check.
+- **P/R time came above the range** (1.12 against 1.04 to 1.10), from the extra racing.
+- **Not foreseen:** scorer v4's one-check-per-program assumption.
+
+**What this shows, and what it does not:**
+1. **A check that cannot run no longer leaves a program serving unchecked.**
+   - With a retry and the hold kept, every answer between a check that could not run
+     and one that did was held: 36 answers, all right.
+   - Two later faults were caught at the job itself.
+   - V30's settings would have served all four faults.
+2. **The retry ran the check on every shape where the program still served.** Twice it
+   was cut short because the hold had already dropped the program.
+3. **What it does not show:**
+   - **`hold_unchecked`, which never arose here.** It is covered by tests only.
+   - **Scorer v4 needs changing** to score drops by checks that were run again.
+   - **The outage is planted, and this is one run.**
