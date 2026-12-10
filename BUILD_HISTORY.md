@@ -6150,3 +6150,12 @@ V22 measured `rewrite_at_drop` only where every second program shared the plante
 | `config_fast_path.json` | `965d1d9d95c0a838b238ad099d903752811de1c365e6b6a156abe6301070620f` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V23_PLAN.md` | `9536390063294a6507f4ec1882f49ee0ce3356a2e7a7613e75f528cc7dcb7e0a` |
+
+## 2026-12-10 — Rule probes V23 (V22 without the shared-fault second program): all four primaries WORKED; the early rewrite cost about $0.002 a drop and the task's last attempt
+
+V22's settings and bench without `--plant-second`. Each planted program's rule check, against the model's own second program, dropped it at the first case decided against it (jobs 17 to 25, before any fault); 0 planted wrong answers; P 280/280 and R 280/280, P at 0.92 of R's time (0.89 to 0.93). On every drop the right second program was adopted 1.95 to 2.36 s after it (V18 without the early rewrite: 1.88 to 2.28 s) and first served 1 to 3 jobs later; the rewrite started at the drop finished 4.7 to 6.8 s after it and was recorded `NOT_NEEDED`. Its cost: one write (P's "other" calls 10 a shape against V18's 9; about 580 prompt and 900 completion tokens, about $0.0005) and a 2-example trial (up to 10 reading calls, up to $0.0012): about $0.002 a drop, about 0.5% of the run's $1.41; no measurable delay (no background task waited). But every task ended with 2 of 2 attempts used (planted, plus the `NOT_NEEDED` rewrite), so a later drop of the second program could not be followed by a rewrite; none happened here (all four second programs right on gold). Candidates: do not count a `NOT_NEEDED` attempt, or cancel the rewrite once the second program is adopted. See `FAST_PATH_RULE_PROBES_V23_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v23.jsonl` | `b8eb92633d2378aa6126a10c528ccd394ba1069de9b6ac6de6095b353dd0f692` |
+| `fast_path_rule_probes_v23_analysis.json` | `c2b069b5b7382f7402540f431e094d31ce105c9331e7b0db90d02a7f6158c1f8` |
