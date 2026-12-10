@@ -6217,3 +6217,12 @@ V24's `locksmith_callout` rewrite wrote a '£' sign (as in V21), failed its tria
 | `config_fast_path.json` | `b13a2493a719592b3422127338021ea6db49cfc875aa9595a69be4688c45fb5a` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V25_PLAN.md` | `c02c09c4ad02aff1e94cf38b1ef5e94bbce332d1e5b53e7300f6c202d490100d` |
+
+## 2026-12-10 — Rule probes V25 (one repair try for a failed rewrite): all three primaries WORKED; 8 of 8 failed rewrites repaired in one try
+
+V24's chain and settings plus `rewrite_repairs=1`, with every rewrite after a drop swapped for `PLANTED_REWRITE` (right but for a '£' before the total). Every planted rewrite (two per shape) failed its trial 0 of 2, got one repair (written in 2.3 to 3.4 s, shown both examples), passed 2 of 2; the four adopted are right on gold on all 70 jobs. The repairs removed the '£' and also rewrote the reading access, and on two shapes a little more. At the first drop each repaired R1 finished 8.7 to 11.5 s after it and was recorded `NOT_NEEDED` (uncounted), so at the second drop (jobs 25 to 31, both drops by rule check, no wrong answers) R2 started at once, failed as planted, was repaired and adopted 9.1 to 10.0 s after the drop (V24 unrepaired: 4.4 to 5.4 s), serving 4 to 6 jobs after it (V24: 3). Without the repair every task would have raced from its second drop to the end. Checks (scorer v4): all 8 drops justified; every program wrong on gold dropped with 0 wrong answers. P 279/280 (the one wrong a race answer), R 279/280; P/R time 0.93 (0.89 to 0.98). A repair costs about 4.6 s and about $0.0015. Run about $1.65 by the credit counter (estimate $1.40; logged tokens differ from V24's by little). Not shown: harder slips, first programs, known-case failures. See `FAST_PATH_RULE_PROBES_V25_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v25.jsonl` | `f05e29c8a3ea2805ddada10a2e568a304da434258157fb5a6f1fd30d41bae44d` |
+| `fast_path_rule_probes_v25_analysis.json` | `d0783a6e588f4446d21e953b5f304ddb3aee5224c9ee21f0ab5bf0b74d14e56d` |
