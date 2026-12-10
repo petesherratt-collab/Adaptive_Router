@@ -681,6 +681,8 @@ class RewriteRepairTests(unittest.TestCase):
         (repair,) = attempt["repairs"]
         self.assertEqual((repair["first_passed"], repair["shown"], repair["passed"]), (0, 2, 2))
         self.assertEqual(repair["from_program"]["code"], OFF_BY_ONE)
+        self.assertEqual(repair["program"]["code"], RIGHT["code"])  # kept, even if the attempt is not needed
+        self.assertEqual([(c["expected"], c["got"]) for c in repair["shown_cases"]], [(1, 2), (3, 4)])
         prompt = [c for c in calls if c.startswith("Write a program")][-1]
         self.assertIn("gave wrong results on worked examples", prompt)
         self.assertIn(json.dumps(OFF_BY_ONE), prompt)  # the failing program is shown

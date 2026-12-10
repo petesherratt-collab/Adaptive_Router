@@ -950,6 +950,8 @@ class WriteOnceRouter:
             shown = failures[:3]
             fixed = self._compose(description, examples[0]["inputs"], repair=(program, shown))
             repair = {"from_sha256": program["sha256"], "from_program": program, "shown": len(shown),
+                      "shown_cases": [{k: f.get(k) for k in ("inputs", "expected", "got", "readings")}
+                                      for f in shown],
                       "first_passed": passed, "outcome": fixed["outcome"], "write_ms": fixed.get("write_ms"),
                       "written": _now()}
             attempt.setdefault("repairs", []).append(repair)
@@ -960,7 +962,8 @@ class WriteOnceRouter:
                             "code_lines": program["code"].count("\n")})
             failures = []
             passed = self._trial(program, examples, failures)
-            repair.update({"sha256": program["sha256"], "passed": passed, "tried": _now()})
+            # the repaired program is kept here too: an attempt recorded NOT_NEEDED keeps no program
+            repair.update({"sha256": program["sha256"], "program": program, "passed": passed, "tried": _now()})
             attempt["times"]["tried"] = repair["tried"]
         outcome = "ADOPTED" if passed == len(examples) else "REJECTED"
         if outcome == "ADOPTED" and probes:
