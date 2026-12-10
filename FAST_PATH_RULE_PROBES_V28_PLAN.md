@@ -154,3 +154,120 @@ Answers held and replaced by the audit's answer are not served by the program.
   This run makes fewer program calls after R2's drop, but has more race jobs.
 - **Credit before the run:** about $13.97, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): both primaries WORKED; no planted repair served a wrong answer, but a rule check lost to provider errors let `PLANTED_SECOND` serve one
+
+The run completed with no stop. There were 35 rate-limit retries (HTTP 429), below the
+stop rule. All frozen hashes were checked unchanged after the run.
+- P was right on 279 of 280 jobs, and R on 279 of 280.
+- P's one wrong answer (`wallpapering` job 42) was served by `PLANTED_SECOND`, not by a
+  planted repair (see below).
+- R's (`solar_panel_cleaning` job 26) was its racers'.
+
+**What happened to each planted repair:**
+
+| Shape | Planted repair | Stopped by | What followed |
+|---|---|---|---|
+| `car_valeting` | R2: adopted before job 32. Its 1st and 2nd answers were right (the slip did not bite there). | **Held audit** on its 3rd answer, job 34 (a hatchback with interior): it answered 116.00, the audit 100.00. The audit's answer was served, and R2 was dropped 7.1 s after adoption. | The rule check's second program, written 6.5 s after adoption, was adopted 3.2 s after the drop (trial 3/3, the audit's case included). It served from job 36 and is right on gold. |
+| `wallpapering` | R2: started at `PLANTED_SECOND`'s audit drop (job 42); adopted before job 49 (trial 3/3, with that job's counterexample). | **Held audit** on its 1st answer, job 49 (a mural): it answered 615.00, the audit 690.00. The audit's answer was served, and R2 was dropped 2.8 s after adoption. | The rule check's second program was written 5.6 s after adoption, after the drop. It was adopted when written, 6.2 s after the drop, served from job 53, and is right on gold. |
+| `solar_panel_cleaning` | R1: the trial examples were jobs 1 and 2, not 0 and 1. Job 2 is a flat roof, where the kept slip bites. | **Its trial:** passed 1 of 2, rejected. | The rejection counted. At the second drop (job 24) no attempt was left, so no R2 was written, `PLANTED_THIRD` was rejected, and the task raced jobs 25 to 69. |
+| `locksmith_callout` | R1: trial examples jobs 1 and 2. Job 2 is a safe with 2 locks. | **Its trial:** passed 1 of 2, rejected. | The same: at the second drop (job 25) no attempt was left, and the task raced jobs 26 to 69. |
+
+On `car_valeting` and `wallpapering`, R1's planted repair passed and was overtaken by
+`PLANTED_SECOND` (`NOT_NEEDED`), as in V27.
+
+**Primary 1: the checks WORKED.**
+- Condition 1 held: all 7 `RULE_PROBE` drops are justified by their case.
+- Condition 2 held: all 3 `AUDIT_MISMATCH` drops are justified. The audit's answer is the
+  reference, and the served answer is not. This covers both planted repairs and
+  `wallpapering`'s `PLANTED_SECOND`.
+- Condition 3 held:
+  - both adopted planted repairs were dropped having served no wrong answer;
+  - `PLANTED_SECOND` on `wallpapering` was dropped having served 1 (fewer than 3);
+  - the rest served none.
+- Condition 4 held: no audit was excused.
+- **Conditions 2 and 3 were tested on a repaired program for the first time.**
+
+**Primary 2: each planted repair is stopped before it serves a wrong answer WORKED,**
+where tested. No planted repair served a wrong answer.
+- **On `car_valeting` and `wallpapering`:** R2 was adopted and dropped within its
+  probation, at its 3rd and 1st answer. In each case that was the first job where its
+  slip bit, and the audit's answer was served.
+- **On `solar_panel_cleaning` and `locksmith_callout`:** no R2 was written, so the
+  primary is NOT TESTED there. R1's planted repair was stopped earlier, by its own trial.
+
+**Not in the plan: a rule check lost to provider errors.**
+- On `wallpapering`, the rule check on `PLANTED_SECOND` tried three times to write its
+  second program. All three got a provider error (`REMOTE_ERROR`) within 2 s.
+- A check made after adoption that has no second program is recorded "not run", and the
+  program keeps serving. There is no retry.
+- So `PLANTED_SECOND` served 22 answers unchecked and unheld, as second programs are.
+  Its fault first bit at job 42, where it served a wrong answer before the background
+  audit caught it.
+- In V24 to V27 the rule check dropped it at jobs 19 to 31, before that.
+- **This is a gap in the checks, apart from the repair.** A provider failure at the
+  wrong moment leaves an adopted program with no rule check for the rest of the stream.
+
+**The model's own repairs** (`over_program`) are all right on gold: 6 of 6, two shapes
+having had no R2.
+- Four are byte for byte earlier repairs:
+  - both of `wallpapering`'s (as V26's and V27's);
+  - `car_valeting`'s R1 (as V26's R1);
+  - `locksmith_callout`'s (as V27's).
+- `locksmith_callout`'s repair was shown only the hidden slip's job (a safe, 2 locks).
+  It still fixed the swapped lockout and replacement prices, which no example showed.
+  This is more evidence that the repair writes from the description.
+
+**Secondary (descriptive):**
+- **Attempts at the end:** 2 of 2 counted on every task.
+  - On `car_valeting` and `wallpapering`: the planted program and R2. The serving
+    program is a second program, uncounted.
+  - On the other two: the planted program and R1, rejected.
+- **P against R:**
+  - time 1.00 (0.89 to 1.11), against V27's 0.93. The analysis reads NOT SUPPORTED on
+    time.
+  - Correctness difference 0.0.
+  - `solar_panel_cleaning` and `locksmith_callout` raced 45 and 44 jobs at the end.
+- **Routes:**
+  - race 160 jobs (median 1,252 ms);
+  - program 118 (median 935 ms);
+  - held and replaced by the audit 2 (median 1,432 ms).
+- **Calls:** 3,874.
+- **Cost:** the credit counter rose from $586.03 to $587.42, about $1.39, against an
+  estimate of $1.40. About $12.58 is left.
+
+**Expectation:**
+- Right that the held audit catches an adopted planted repair at the first job where its
+  slip bites, with no wrong answer served.
+- Right on P/R.
+- **Wrong that all four planted R2s would be adopted.**
+  - On two shapes the trial examples were jobs 1 and 2: job 0 was not among the first
+    two agreed jobs this run. Job 2 shows the kept slip.
+  - So the trial caught the planted repair. The rejection used the task's last attempt,
+    and no R2 was written.
+- **Wrong on recovery, the other way.** I guessed 0 to 2 shapes served by a program
+  again. Both adopted planted repairs were replaced by the rule check's second program,
+  in 2 and 4 jobs:
+  - on `wallpapering` it was written after the drop, and adopted when written.
+- **Not foreseen at all:** the unchecked `PLANTED_SECOND`.
+
+**What this shows, and what it does not:**
+1. **The net stopped every planted wrong repair before it served a wrong answer.**
+   - Twice it was the held audit, at the first job where the slip bit.
+   - Twice it was the trial, when a trial example happened to show the slip.
+2. **After an audit drop, the rule check's second program kept the task on a
+   program,** though both attempts were used. It did so even when it was written after
+   the drop.
+3. **A repaired rewrite that fails its trial still counts as an attempt.** One that is
+   overtaken does not. On two shapes that left the task racing its last 45 jobs. That
+   cost the run its time advantage (P/R 1.00).
+4. **A separate gap: a rule check after adoption that cannot write its second program
+   is not retried.**
+   - The program serves on unchecked. Here that let one wrong answer through (within
+     condition 3).
+   - Retrying the write later, or holding the program's answers until a check has run,
+     would close it.
+5. **What it does not show:**
+   - A wrong repair whose slip first bites after probation. That would leave the rule
+     check alone to catch it.
+   - This is one run.
