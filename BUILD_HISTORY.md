@@ -6399,3 +6399,12 @@ In V29 every check on `PLANTED_SECOND` outlasted its outage, but the retry made 
 | `config_fast_path.json` | `310d9742012eca46dc054bcca176c281e9e5fc96ee85a5bb846fa9e21c0efba3` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V30_PLAN.md` | `db65e4c07c7cd484e05bf0d5f8854cefbb8c63f9b852ddd7cf8d87737f7fa1ac` |
+
+## 2026-12-10 — Rule probes V30 (holding a program's answers until its rule check has finished): all three primaries WORKED; the hold caught `PLANTED_SECOND` at its first fault job on the three shapes where the check was still waiting
+
+V29's command with `hold_until_checked=true`, `rule_second_attempts=5` and a 45 s planted outage, so the check on `PLANTED_SECOND` got its second program only at its fifth try (+50 s). On `car_valeting`, `wallpapering` and `locksmith_callout` the fault first bit while the check was still pending (jobs 37, 42, 34): each time the answer was held, the audit's right answer served, and the program dropped (`AUDIT_MISMATCH`). On `solar_panel_cleaning` the check finished first and dropped it at job 47 (fault at 50). No program answer was served unheld while its check was pending: 122 held (92 of `PLANTED_SECOND`, 8 of the model's second programs, 22 on probation anyway), 116 backed and 6 caught; median extra wait 138 ms, 22.7 s over the run. What followed: on two shapes the check's planted third failed its trial and the planted repair was caught by its held audit, the model's second program taking over from jobs 46 and 52; on `locksmith_callout` no second program had been written, the planted repair failed its trial on the held drop's case, and the task raced from job 35. Checks (scorer v4): 5 `RULE_PROBE` and 6 `AUDIT_MISMATCH` drops justified, nothing wrong served. P 280/280, R 280/280; P/R time 1.08 (1.03 to 1.12; V29 0.99), most of it the hold's wait. About $1.41. See `FAST_PATH_RULE_PROBES_V30_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v30.jsonl` | `0f95e81571b090453f42a6916db1eb9cda14f351611aea36f7532e804027ef22` |
+| `fast_path_rule_probes_v30_analysis.json` | `77868e4137b269152159a3fd06f6d1a08de361638a3496a42d8aa19b107dee42` |
