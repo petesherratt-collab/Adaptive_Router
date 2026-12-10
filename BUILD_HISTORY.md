@@ -6371,3 +6371,31 @@ V28's command with `rule_second_backoff_seconds=5` and a planted 4 s provider ou
 |---|---|
 | `fast_path_rule_probes_v29.jsonl` | `a755b70715b5f10f2fb710a6d2525bb25e6a661550280095c8b21605a3da4e6b` |
 | `fast_path_rule_probes_v29_analysis.json` | `baf36b623d625fccd6a97a7360bae2f06e30615d99c52e9b0fe9cb46b1d7ac1a` |
+
+## 2026-12-10 — Rule probes V30 frozen: holding a program's answers until its rule check has finished
+
+In V29 every check on `PLANTED_SECOND` outlasted its outage, but the retry made the check later, and a second program is not held (`hold_second_programs` off since V15), so it served unchecked meanwhile: on `locksmith_callout` the drop came one job before the fault. Code: `hold_until_checked` (default off, as before): from adoption until its rule check finishes (run, abandoned, not run or an error), each answer of the program waits for its audit, whatever its source; on a mismatch the audit's answer is served and the program dropped. A check that could not run releases the hold, as before (not tested here). Held answers are logged (`check_holds`). Six new tests; full suite 799 passed. Run: V29's command with `hold_until_checked=true`, `rule_second_attempts=5` and a 45 s outage (in place of 4 s), so the check on `PLANTED_SECOND` gets through only at its fifth try (+50 s) and the fault can bite while it waits (in V29 no fault did). Primaries: the checks (scorer v4); on each shape where `PLANTED_SECOND`'s first fault job comes while its check is pending, the held audit serves its answer and drops it; `PLANTED_SECOND` serves no wrong answer. Expected: the hold catches it on `car_valeting`, `wallpapering` and `locksmith_callout` (jobs 37, 42, 34), and the check drops it first on `solar_panel_cleaning`; all three WORKED; P/R time about 1.00 to 1.08. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `7a0b86489da5adc54be8757ae7eb81c5d3938c637b71096c50245c52363a3676` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `d7518f54079268cf3b3bfa7af27a0471ec7b9566ac6260e361e2383a0366ecd8` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `310d9742012eca46dc054bcca176c281e9e5fc96ee85a5bb846fa9e21c0efba3` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V30_PLAN.md` | `db65e4c07c7cd484e05bf0d5f8854cefbb8c63f9b852ddd7cf8d87737f7fa1ac` |

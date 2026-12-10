@@ -313,11 +313,12 @@ class WriteOnceRouter:
             if served is not None:
                 return served
             program = None  # neither side produced an answer: fall through to a plain race
-        hold = False
+        hold = check_hold = False
         if program is not None:
             with self._lock:
                 hold = self._holds(program)
-            if hold:
+                check_hold = self._holds_for_check(request.template, program)
+            if hold or check_hold:
                 # the answer will wait for the audit, so its race starts with the program
                 early = self.router.start_prompt_race(
                     planner.build_task_prompt(request.description, request.inputs))
@@ -330,13 +331,13 @@ class WriteOnceRouter:
                     program["served"] = program.get("served", 0) + 1
                     on_probation = program["served"] <= self.settings.get("probation_jobs", 0)
                 request_id = str(uuid.uuid4())
-                if on_probation or should_shadow(request_id, self.settings.get("plan_audit_rate", 0.0),
-                                                 self.settings.get("audit_salt", "")):
+                if on_probation or check_hold or should_shadow(
+                        request_id, self.settings.get("plan_audit_rate", 0.0), self.settings.get("audit_salt", "")):
                     futures = early if early is not None else self.router.start_prompt_race(
                         planner.build_task_prompt(request.description, request.inputs))
-                    if on_probation and hold:
+                    if (on_probation and hold) or check_hold:
                         return self._held(request, started, futures, value, program["sha256"], readings,
-                                          uncertain)
+                                          uncertain, check_pending=check_hold)
                     self._submit(self._audit, request, futures, value, program["sha256"])
                 rule = self.settings.get("flag_fallback")
                 if uncertain and rule == "review":
@@ -733,11 +734,14 @@ class WriteOnceRouter:
                    "times": {"started": started, "checked": _now()}}
         if outcome == "REJECTED":
             attempt["rejected_program"] = second
-        self._record_attempt(request.template, attempt)
+        recorded = self._record_attempt(request.template, attempt)
         with self._lock:
             adopted = (self._records[request.template]["program"] or {}).get("sha256") == second["sha256"]
         if adopted and self.settings.get("rule_probes", 0) and self.settings.get("rule_probes_after", False):
             self._rule_check(request, second, checks[0]["inputs"])
+        elif recorded == "ADOPTED":
+            with self._lock:
+                self._check_done(request.template, second["sha256"])  # dropped before its check
 
     def _record_attempt(self, template, attempt):
         with self._lock:
@@ -760,6 +764,10 @@ class WriteOnceRouter:
                     seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
             if attempt["outcome"] == "ADOPTED":
                 record["program"] = attempt["program"]
+                if self.settings.get("rule_probes", 0) and self.settings.get("rule_probes_after", False):
+                    # its rule check follows (_attempt, _adopt_second); until it finishes,
+                    # ``hold_until_checked`` holds the program's answers
+                    record.setdefault("checks_pending", []).append(attempt["program"]["sha256"])
             self._save(template)
         return attempt["outcome"]
 
@@ -804,8 +812,13 @@ class WriteOnceRouter:
         outage = None
         if program["code"] == (self.settings.get("plant_second_faults") or {}).get(request.description):
             outage = (self.settings.get("plant_second_write_outage") or {}).get(request.description)
-        summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
-                                    on_second=on_second, second_code=second_code, write_outage=outage)
+        try:
+            summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
+                                        on_second=on_second, second_code=second_code, write_outage=outage)
+        except BaseException:
+            with self._lock:
+                self._check_done(request.template, program["sha256"])
+            raise
         times["finished"] = _now()
         summary = {**summary, "times": times}
         unchecked = summary.get("error") == "NO_SECOND_PROGRAM"
@@ -815,6 +828,7 @@ class WriteOnceRouter:
             record = self._records[request.template]
             record.setdefault("rule_checks", []).append(
                 {"sha256": program["sha256"], **summary})
+            self._check_done(request.template, program["sha256"])
             known = record.setdefault("rule_cases", [])
             seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
             for case in summary["rule_cases"]:
@@ -1053,7 +1067,24 @@ class WriteOnceRouter:
             return False
         return program.get("served", 0) < self.settings.get("probation_jobs", 0)
 
-    def _held(self, request, started, futures, served, sha, readings, uncertain):
+    def _holds_for_check(self, template, program):
+        """``hold_until_checked``: whether this program's next answer waits for its audit
+        because the rule check made after its adoption has not finished. A second program
+        is not held on probation (``hold_second_programs`` off), so until then it served
+        unchecked (rule probes V29: with the write retried, one check dropped its program a
+        single job before the fault). Caller holds the lock."""
+        if not self.settings.get("hold_until_checked", False):
+            return False
+        return program["sha256"] in self._records[template].get("checks_pending", [])
+
+    def _check_done(self, template, sha):
+        """The rule check on the program with ``sha`` has finished, run or not. Caller
+        holds the lock."""
+        pending = self._records[template].get("checks_pending", [])
+        if sha in pending:
+            pending.remove(sha)
+
+    def _held(self, request, started, futures, served, sha, readings, uncertain, check_pending=False):
         """``probation_hold``: a program answer on probation waits for its audit. If the
         audit finds it wrong, the audit's answer is served instead, the program is
         dropped, and the second program is tried in the background (rule probes V13: with
@@ -1072,6 +1103,12 @@ class WriteOnceRouter:
         else:
             result = self._finish(started, served, PROGRAM_ROUTE, None, readings, uncertain)
         result["held_ms"] = held_ms
+        if check_pending:
+            # held because its rule check had not finished (``hold_until_checked``)
+            result["check_pending"] = True
+            with self._lock:
+                self._records[request.template].setdefault("check_holds", []).append(
+                    {"sha256": sha, "at": _now(), "held_ms": round(held_ms, 1), "outcome": outcome})
         return result
 
     def _audit_verdict(self, request, futures, served, sha, held=False):
@@ -1210,6 +1247,7 @@ class WriteOnceRouter:
                     "attempts": record["attempts"], "adopted": program is not None,
                     "program_jobs": record["jobs"], "demotions": record["demotions"],
                     "rule_checks": record.get("rule_checks", []),
+                    "check_holds": record.get("check_holds", []),
                     "reading_mismatch_cases": record.get("reading_mismatch_cases", []),
                     "audits": record.get("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0}),
                     "audit_log": record.get("audit_log", []),

@@ -448,6 +448,138 @@ class SecondWriteRetryTests(unittest.TestCase):
         self.assertEqual(after["generated"] > 0, True)
 
 
+class HoldUntilCheckedTests(unittest.TestCase):
+    """Rule probes V30: with ``hold_until_checked``, a program's answers wait for their
+    audit until the rule check made after its adoption has finished, whatever its source."""
+
+    build = RuleProbeTests.build
+    run_jobs = RuleProbeTests.run_jobs
+
+    class RightRace(Fake):
+        """The racers are right, the adjudicators back the program, and the check's own
+        second-program write waits until ``release`` is set."""
+
+        def __init__(self, programs):
+            super().__init__(programs, adjudicators_right=False)
+            self.release = threading.Event()
+            self.release.set()
+            self.pending_seen = []
+            self.router = None
+
+        def __call__(self, prompt, config, api_key):
+            if prompt.startswith("Write a program") and config["model"] == "second":
+                if self.router is not None:
+                    record = next(iter(self.router._records.values()))
+                    self.pending_seen.append(list(record.get("checks_pending", [])))
+                self.release.wait(10)
+            if prompt.startswith("Carry out the task"):
+                i = job_inputs(prompt)
+                label = "sale" if "sale" in i["note"] else "normal"
+                return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                    model=config["model"], total_ms=1.0)
+            if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+            return super().__call__(prompt, config, api_key)
+
+    SETTINGS = {"rule_probes": 20, "rule_adjudications": 2, "rule_probes_after": True,
+                "audit_decide_at_quorum": True}
+
+    def adopted_with_check_pending(self, program, **overrides):
+        """A run in which ``program`` is adopted and its rule check is still writing its
+        second program when the next job comes."""
+        fake = self.RightRace([program])
+        fake.release.clear()
+        router = self.build(fake, **{**self.SETTINGS, **overrides})
+        fake.router = router
+        router.handle(request(1))
+        router.drain()
+        router.handle(request(2))  # the second agreed example: the program is written and adopted
+        deadline = time.time() + 5
+        while not fake.pending_seen and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(fake.pending_seen)  # the check is waiting on its write
+        return fake, router
+
+    def finish(self, fake, router):
+        fake.release.set()
+        router.drain()
+        return router.summary(next(iter(router._records)))
+
+    def test_a_check_is_pending_from_adoption_until_it_finishes(self):
+        fake = self.RightRace([RIGHT])
+        router = self.build(fake, **self.SETTINGS)
+        fake.router = router
+        for n in range(1, 4):
+            router.handle(request(n))
+            router.drain()
+        summary = router.summary(next(iter(router._records)))
+        sha = summary["attempts"][0]["sha256"]
+        self.assertEqual(fake.pending_seen[0], [sha])  # pending while the check wrote its second program
+        self.assertEqual(router._records[next(iter(router._records))]["checks_pending"], [])
+        self.assertEqual(summary["rule_checks"][0]["sha256"], sha)
+
+    def test_a_check_that_could_not_run_is_no_longer_pending(self):
+        class NoSecond(self.RightRace):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second":
+                    return RemoteResult(True, text="not json", model="second")
+                return super().__call__(prompt, config, api_key)
+        router = self.build(NoSecond([RIGHT]), **self.SETTINGS, rule_second_attempts=2, hold_until_checked=True)
+        for n in range(1, 4):
+            router.handle(request(n))
+            router.drain()
+        record = router._records[next(iter(router._records))]
+        self.assertTrue(record["rule_checks"][0]["not_run"])
+        self.assertEqual(record["checks_pending"], [])  # it serves unheld, as before
+        later = router.handle(request(5))
+        self.assertEqual(later["route"], write_once.PROGRAM_ROUTE)
+        self.assertNotIn("held_ms", later)
+
+    def test_a_second_program_is_held_while_its_check_is_pending_only_when_set(self):
+        second = {"sha256": "s", "source": "second_program", "served": 20}
+        for setting, expected in ((True, True), (False, False)):
+            router = self.build(Fake([]), probation_hold=True, probation_jobs=10, hold_second_programs=False,
+                                hold_until_checked=setting)
+            router.handle(request(1))
+            router.drain()
+            template = next(iter(router._records))
+            router._records[template]["checks_pending"] = ["s"]
+            self.assertFalse(router._holds(second))  # not held on probation
+            self.assertEqual(router._holds_for_check(template, second), expected)
+            router._records[template]["checks_pending"] = []
+            self.assertFalse(router._holds_for_check(template, second))
+
+    def test_in_a_run_a_wrong_answer_while_the_check_is_pending_is_held_and_replaced(self):
+        fake, router = self.adopted_with_check_pending(SHARED_MISTAKE, hold_until_checked=True)
+        result = router.handle(request(4, note="an ordinary day"))  # the shared mistake shows here
+        self.assertEqual((result["value"], result["route"]), (12, write_once.HELD_ROUTE))  # 4 x 3, not halved
+        self.assertTrue(result["check_pending"])
+        summary = self.finish(fake, router)
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertEqual([h["outcome"] for h in summary["check_holds"]], ["dropped"])
+        self.assertEqual(router._records[next(iter(router._records))]["checks_pending"], [])
+
+    def test_without_the_setting_the_same_answer_is_served_wrong(self):
+        fake, router = self.adopted_with_check_pending(SHARED_MISTAKE)
+        result = router.handle(request(4, note="an ordinary day"))
+        self.assertEqual((result["value"], result["route"]), (6, write_once.PROGRAM_ROUTE))  # halved: wrong
+        self.assertNotIn("check_pending", result)
+        summary = self.finish(fake, router)
+        self.assertEqual(summary["check_holds"], [])
+
+    def test_a_right_answer_is_held_until_the_check_finishes_then_served_unheld(self):
+        fake, router = self.adopted_with_check_pending(RIGHT, hold_until_checked=True)
+        held = router.handle(request(3))
+        self.assertEqual((held["value"], held["route"]), (4, write_once.PROGRAM_ROUTE))  # 9 halved
+        self.assertIn("held_ms", held)
+        self.assertTrue(held["check_pending"])
+        summary = self.finish(fake, router)
+        self.assertEqual([h["outcome"] for h in summary["check_holds"]], ["none"])
+        later = router.handle(request(5))
+        self.assertEqual(later["route"], write_once.PROGRAM_ROUTE)
+        self.assertNotIn("held_ms", later)  # checked: no longer held
+
+
 class UncountedSecondTests(unittest.TestCase):
     """Rule probes V20: with ``second_programs_uncounted`` on, a rule check's second
     program tried on a drop does not use up one of ``max_plan_attempts``, so a rejected

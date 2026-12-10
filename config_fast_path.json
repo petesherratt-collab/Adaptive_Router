@@ -54,6 +54,7 @@
     "audit_decide_at_quorum": false,
     "probation_hold": false,
     "hold_second_programs": true,
+    "hold_until_checked": false,
     "second_programs_uncounted": false,
     "rewrite_probes": null,
     "rewrite_at_drop": false,
