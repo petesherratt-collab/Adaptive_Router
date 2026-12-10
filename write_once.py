@@ -778,21 +778,18 @@ class WriteOnceRouter:
         the check could not run: the program keeps serving, and the check is logged as
         not run (rule probes V5 dropped a right program that way). If the program stops
         serving (an audit dropped it) the check stops at its next step, logged as
-        ``abandoned``; cases already decided are still kept."""
+        ``abandoned``; cases already decided are still kept.
+
+        ``rule_check_retries``: a check that could not run is run again, that many times
+        at most, each ``rule_check_retry_seconds`` after the last, while the program still
+        serves; with ``hold_until_checked`` its answers stay held meanwhile.
+        ``hold_unchecked``: once no try is left, a program whose check could not run stays
+        held, instead of serving unheld (rule probes V31: in V30 a check that could not
+        run released the hold)."""
         def serving():
             with self._lock:
                 current = self._records[request.template]["program"]
             return current is not None and current["sha256"] == program["sha256"]
-
-        started = _now()
-        times = {"started": started}
-
-        def on_second(second):
-            times["second_written"] = _now()
-            with self._lock:
-                self._records[request.template].setdefault("seconds", {})[program["sha256"]] = second
-            if not serving():
-                self._adopt_second(request, program["sha256"])  # dropped while it was written
 
         # test only: the check on a planted program gets the next planted program as its
         # second program. plant_faults -> plant_second_faults (rule probes V19: one that
@@ -808,27 +805,80 @@ class WriteOnceRouter:
                 break
         # test only: the check on the planted second program meets a provider outage of
         # that many seconds when it writes its own second program (rule probes V29: in V28
-        # three writes hit provider errors, and the program served on unchecked)
+        # three writes hit provider errors, and the program served on unchecked). A check
+        # run again meets what is left of it, counted from the first check's first write.
         outage = None
         if program["code"] == (self.settings.get("plant_second_faults") or {}).get(request.description):
             outage = (self.settings.get("plant_second_write_outage") or {}).get(request.description)
+        retries = self.settings.get("rule_check_retries", 0) or 0
+        wait = self.settings.get("rule_check_retry_seconds", 0) or 0
+        sha, outage_until = program["sha256"], None
         try:
-            summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
-                                        on_second=on_second, second_code=second_code, write_outage=outage)
+            for round_ in range(retries + 1):
+                write_outage = outage
+                if round_ and outage_until is not None:
+                    left = outage_until - time.time()
+                    write_outage = left if left > 0 else None
+                summary = self._rule_check_once(request, program, inputs, serving, second_code, write_outage)
+                tries = summary.get("second_tries") or []
+                if not round_ and outage and tries:
+                    outage_until = tries[0]["at"] + outage
+                if round_:
+                    summary["round"] = round_
+                unchecked = summary.get("not_run", False)
+                retry = unchecked and round_ < retries and serving()
+                if retry:
+                    summary["retry_in"] = wait
+                keep = unchecked and not retry and self.settings.get("hold_unchecked", False)
+                if keep:
+                    summary["held_unchecked"] = True
+                dropped, entry = self._record_check(request, sha, summary, done=not (retry or keep))
+                if dropped:
+                    self._adopt_second(request, sha)
+                if not retry:
+                    return
+                time.sleep(wait)
+                if not serving():
+                    # dropped during the wait (by its held audit): not checked again
+                    with self._lock:
+                        entry["retry_abandoned"] = True
+                        self._check_done(request.template, sha)
+                        self._save(request.template)
+                    return
         except BaseException:
             with self._lock:
-                self._check_done(request.template, program["sha256"])
+                self._check_done(request.template, sha)
             raise
+
+    def _rule_check_once(self, request, program, inputs, serving, second_code, write_outage):
+        """One run of the rule check; ``not_run`` if no second program could be written."""
+        times = {"started": _now()}
+
+        def on_second(second):
+            times["second_written"] = _now()
+            with self._lock:
+                self._records[request.template].setdefault("seconds", {})[program["sha256"]] = second
+            if not serving():
+                self._adopt_second(request, program["sha256"])  # dropped while it was written
+
+        summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
+                                    on_second=on_second, second_code=second_code, write_outage=write_outage)
         times["finished"] = _now()
         summary = {**summary, "times": times}
-        unchecked = summary.get("error") == "NO_SECOND_PROGRAM"
-        if unchecked:
+        if summary.get("error") == "NO_SECOND_PROGRAM":
             summary = {**summary, "failed": 0, "not_run": True}
+        return summary
+
+    def _record_check(self, request, sha, summary, done):
+        """Log a rule check, keep its decided cases, and drop the program if it failed.
+        ``done``: the check is no longer pending (``hold_until_checked``). Returns
+        ``(dropped, the logged entry)``."""
         with self._lock:
             record = self._records[request.template]
-            record.setdefault("rule_checks", []).append(
-                {"sha256": program["sha256"], **summary})
-            self._check_done(request.template, program["sha256"])
+            entry = {"sha256": sha, **summary}
+            record.setdefault("rule_checks", []).append(entry)
+            if done:
+                self._check_done(request.template, sha)
             known = record.setdefault("rule_cases", [])
             seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
             for case in summary["rule_cases"]:
@@ -836,13 +886,12 @@ class WriteOnceRouter:
                     known.append(case)
                     seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
             dropped = (summary["failed"] and record["program"] is not None
-                       and record["program"]["sha256"] == program["sha256"])
+                       and record["program"]["sha256"] == sha)
             if dropped:
-                record["demotions"].append({"sha256": program["sha256"], "reason": "RULE_PROBE", "at": _now()})
+                record["demotions"].append({"sha256": sha, "reason": "RULE_PROBE", "at": _now()})
                 record["program"] = None
             self._save(request.template)
-        if dropped:
-            self._adopt_second(request, program["sha256"])
+        return dropped, entry
 
     def _early(self, request):
         """Write and probe the first program at once, without examples. It is

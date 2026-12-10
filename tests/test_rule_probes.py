@@ -580,6 +580,99 @@ class HoldUntilCheckedTests(unittest.TestCase):
         self.assertNotIn("held_ms", later)  # checked: no longer held
 
 
+class CheckRetryTests(unittest.TestCase):
+    """Rule probes V31: ``rule_check_retries`` runs a check that could not run again after
+    a wait, while its program serves; with ``hold_until_checked`` the program stays held
+    meanwhile, and ``hold_unchecked`` keeps it held once no try is left."""
+
+    build = RuleProbeTests.build
+    RightRace = HoldUntilCheckedTests.RightRace
+
+    class NoSecond(HoldUntilCheckedTests.RightRace):
+        def __call__(self, prompt, config, api_key):
+            if prompt.startswith("Write a program") and config["model"] == "second":
+                return RemoteResult(True, text="not json", model="second")
+            return super().__call__(prompt, config, api_key)
+
+    SETTINGS = {"rule_probes": 20, "rule_adjudications": 2, "rule_probes_after": True,
+                "audit_decide_at_quorum": True, "hold_until_checked": True}
+
+    def record(self, router):
+        return router._records[next(iter(router._records))]
+
+    def test_a_check_that_could_not_run_is_run_again_after_the_wait(self):
+        fake = self.RightRace([RIGHT])
+        router = self.build(fake, **self.SETTINGS, plant_second_faults={DESCRIPTION: RIGHT["code"]},
+                            plant_second_write_outage={DESCRIPTION: 0.25}, rule_second_attempts=2,
+                            rule_check_retries=2, rule_check_retry_seconds=0.4)
+        fake.router = router
+        for n in range(1, 4):
+            router.handle(request(n))
+            router.drain()
+        record = self.record(router)
+        first, second = record["rule_checks"]  # it ran the second time, so no third
+        self.assertTrue(first["not_run"])
+        self.assertEqual(first["retry_in"], 0.4)
+        self.assertTrue(all(t["planted_outage"] for t in first["second_tries"]))
+        self.assertNotIn("not_run", second)
+        self.assertEqual(second["round"], 1)
+        # the outage is counted from the first check's first write, so it is over
+        self.assertFalse(second["second_tries"][0]["planted_outage"])
+        self.assertGreaterEqual(second["times"]["started"] - first["times"]["finished"], 0.4)
+        self.assertEqual(fake.pending_seen, [[first["sha256"]]])  # still held when it ran again
+        self.assertEqual(record["checks_pending"], [])
+
+    def test_a_wrong_answer_while_the_check_waits_is_held_and_the_check_is_not_run_again(self):
+        fake = self.RightRace([SHARED_MISTAKE])
+        router = self.build(fake, **self.SETTINGS, plant_second_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                            plant_second_write_outage={DESCRIPTION: 5}, rule_second_attempts=1,
+                            rule_check_retries=1, rule_check_retry_seconds=0.5)
+        router.handle(request(1))
+        router.drain()
+        router.handle(request(2))  # the program is adopted, and its check cannot run
+        deadline = time.time() + 5
+        while not self.record(router).get("rule_checks") and time.time() < deadline:
+            time.sleep(0.01)
+        result = router.handle(request(4, note="an ordinary day"))  # during the wait
+        self.assertEqual((result["value"], result["route"]), (12, write_once.HELD_ROUTE))
+        self.assertTrue(result["check_pending"])
+        router.drain()
+        record = self.record(router)
+        self.assertEqual(record["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertEqual(len(record["rule_checks"]), 1)
+        self.assertTrue(record["rule_checks"][0]["retry_abandoned"])
+        self.assertEqual(record["checks_pending"], [])
+
+    def test_hold_unchecked_keeps_the_program_held_once_no_try_is_left(self):
+        for setting in (True, False):
+            router = self.build(self.NoSecond([RIGHT]), **self.SETTINGS, rule_second_attempts=1,
+                                rule_check_retries=1, rule_check_retry_seconds=0.05, hold_unchecked=setting)
+            for n in range(1, 4):
+                router.handle(request(n))
+                router.drain()
+            record = self.record(router)
+            checks = record["rule_checks"]
+            self.assertEqual([c.get("not_run") for c in checks], [True, True])
+            self.assertEqual(checks[1].get("held_unchecked", False), setting)
+            later = router.handle(request(5))
+            self.assertEqual(later["route"], write_once.PROGRAM_ROUTE)
+            if setting:
+                self.assertEqual(record["checks_pending"], [checks[0]["sha256"]])
+                self.assertTrue(later["check_pending"])  # held: its audit decides
+            else:
+                self.assertEqual(record["checks_pending"], [])
+                self.assertNotIn("held_ms", later)
+
+    def test_without_retries_a_check_that_could_not_run_is_logged_once(self):
+        router = self.build(self.NoSecond([RIGHT]), **self.SETTINGS, rule_second_attempts=1)
+        for n in range(1, 4):
+            router.handle(request(n))
+            router.drain()
+        checks = self.record(router)["rule_checks"]
+        self.assertEqual(len(checks), 1)
+        self.assertNotIn("retry_in", checks[0])
+
+
 class UncountedSecondTests(unittest.TestCase):
     """Rule probes V20: with ``second_programs_uncounted`` on, a rule check's second
     program tried on a drop does not use up one of ``max_plan_attempts``, so a rejected

@@ -55,6 +55,7 @@
     "probation_hold": false,
     "hold_second_programs": true,
     "hold_until_checked": false,
+    "hold_unchecked": false,
     "second_programs_uncounted": false,
     "rewrite_probes": null,
     "rewrite_at_drop": false,
@@ -62,6 +63,8 @@
     "rewrite_repairs": 0,
     "rule_second_attempts": 3,
     "rule_second_backoff_seconds": 0,
+    "rule_check_retries": 0,
+    "rule_check_retry_seconds": 0,
     "second_program_model": "google/gemini-3.8-flash",
     "audit_reading_check": false
   }
