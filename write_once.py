@@ -94,6 +94,23 @@ def build_program_prompt(description, inputs):
     return "\n".join(lines)
 
 
+def build_repair_prompt(description, inputs, program, failures):
+    """The program prompt, plus the program a rewrite produced and the trial examples
+    it got wrong (rewrite_repairs, rule probes V25)."""
+    lines = [build_program_prompt(description, inputs), "",
+             "A program written for this task gave wrong results on worked examples. The program:",
+             json.dumps({"readings": program["readings"], "code": program["code"]}), "",
+             "The examples it got wrong:"]
+    for failure in failures:
+        got = (f"it returned {json.dumps(failure['got'])}" if failure.get("ok")
+               else f"it failed: {failure.get('error') or 'no result'}")
+        lines.append(f"- inputs (JSON): {json.dumps(failure['inputs'])}; its readings gave "
+                     f"{json.dumps(failure.get('readings'))}; expected {json.dumps(failure['expected'])}; {got}")
+    lines += ["", "Write a corrected program, in the same reply format. Keep what it does right and change "
+              "what gave these results. It must work for every input, not only these: do not special-case them."]
+    return "\n".join(lines)
+
+
 def _texts(reading, inputs):
     """The texts a reading is made on: one string, or a list for ``each``."""
     value = inputs[reading["input"]]
@@ -854,15 +871,17 @@ class WriteOnceRouter:
         return {**candidate, "outcome": outcome, "trial": {"examples": len(examples), "passed": passed},
                 **({"rejected_program": candidate["program"]} if outcome == "REJECTED" else {})}
 
-    def _compose(self, description, inputs, model=None):
+    def _compose(self, description, inputs, model=None, repair=None):
         """One model call for a program (by ``planner_model`` unless ``model`` is
-        given). Returns an attempt dict with a ``program`` or a failure outcome."""
+        given). Returns an attempt dict with a ``program`` or a failure outcome.
+        ``repair``: ``(program, failures)``, to ask for a corrected program instead."""
         config = {**self.router.remote_config, "model": model or self.settings["planner_model"],
                   "max_tokens": self.settings["planner_max_tokens"]}
         started = time.perf_counter()
         try:
-            result = self.router.remote_fn(build_program_prompt(description, inputs), config,
-                                           self.router.api_key)
+            prompt = (build_program_prompt(description, inputs) if repair is None
+                      else build_repair_prompt(description, inputs, *repair))
+            result = self.router.remote_fn(prompt, config, self.router.api_key)
         except Exception as exc:
             return {"outcome": "REMOTE_ERROR", "reason": type(exc).__name__}
         write_ms = (time.perf_counter() - started) * 1000
@@ -877,11 +896,22 @@ class WriteOnceRouter:
                 "readings": len(program["readings"]), "code_lines": program["code"].count("\n"),
                 "probes": None, "program": program}
 
-    def _trial(self, program, examples):
+    def _trial(self, program, examples, failures=None):
+        """How many examples ``program`` reproduces. ``failures``, if given, collects the
+        examples it gets wrong, with what it returned (or its error) and its readings."""
         passed = 0
         for example in examples:
-            ok, value, _ = self.run_program(program, example["inputs"], background=True)
-            passed += ok and sandbox.canonical(value) == sandbox.canonical(example["expected"])
+            ok, value, readings = self.run_program(program, example["inputs"], background=True)
+            right = ok and sandbox.canonical(value) == sandbox.canonical(example["expected"])
+            passed += right
+            if failures is not None and not right:
+                failure = {"inputs": example["inputs"], "expected": example["expected"], "ok": ok,
+                           "got": value, "readings": readings}
+                if not ok and len(readings) == len(program["readings"]):
+                    run = sandbox.run_function(program["code"], [[example["inputs"], readings]],
+                                               self.settings["sandbox_timeout_seconds"])
+                    failure["error"] = (run.results[0].get("error") if run.results else run.error)
+                failures.append(failure)
         return passed
 
     def _write(self, description, examples, rule_cases=(), rewrite=False):
@@ -900,8 +930,38 @@ class WriteOnceRouter:
             attempt["rewrite"] = True
             if self.settings.get("rewrite_probes") is not None:
                 probes = self.settings["rewrite_probes"]
-        passed = self._trial(program, examples)
+            # test only (plant_rewrite_faults): the rewrite as written is swapped for a
+            # known-wrong program, its readings kept (rule probes V25)
+            code = (self.settings.get("plant_rewrite_faults") or {}).get(description)
+            if code is not None:
+                attempt["planted_rewrite"] = {"over": program["sha256"]}
+                program = {**program, "code": code, "sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
+                attempt.update({"program": program, "sha256": program["sha256"], "code_lines": code.count("\n")})
+        failures = []
+        passed = self._trial(program, examples, failures)
         attempt["times"]["tried"] = _now()
+        # ``rewrite_repairs``: a rewrite that fails its trial is shown, with the examples it
+        # got wrong, to the writer for a corrected program, up to this many times, within
+        # the same attempt (rule probes V21 and V24: a rewrite that wrote a '£' sign was
+        # rejected, used the task's last attempt, and the task raced to the end)
+        for _ in range(self.settings.get("rewrite_repairs", 0) if rewrite else 0):
+            if passed == len(examples):
+                break
+            shown = failures[:3]
+            fixed = self._compose(description, examples[0]["inputs"], repair=(program, shown))
+            repair = {"from_sha256": program["sha256"], "from_program": program, "shown": len(shown),
+                      "first_passed": passed, "outcome": fixed["outcome"], "write_ms": fixed.get("write_ms"),
+                      "written": _now()}
+            attempt.setdefault("repairs", []).append(repair)
+            if fixed.get("program") is None:
+                break
+            program = fixed["program"]
+            attempt.update({"program": program, "sha256": program["sha256"], "readings": len(program["readings"]),
+                            "code_lines": program["code"].count("\n")})
+            failures = []
+            passed = self._trial(program, examples, failures)
+            repair.update({"sha256": program["sha256"], "passed": passed, "tried": _now()})
+            attempt["times"]["tried"] = repair["tried"]
         outcome = "ADOPTED" if passed == len(examples) else "REJECTED"
         if outcome == "ADOPTED" and probes:
             attempt["probes"] = self._probe(description, examples[0]["inputs"], program, probes)

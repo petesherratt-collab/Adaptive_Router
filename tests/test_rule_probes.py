@@ -651,6 +651,109 @@ class NotNeededUncountedTests(unittest.TestCase):
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
 
 
+# Rule probes V25: a rewrite that gets every example wrong by one (as a '£' sign would)
+OFF_BY_ONE = ("def solve(inputs, readings):\n    t = inputs['n'] * 3\n"
+              "    return (t // 2 if readings['day'] == 'sale' else t) + 1\n")
+SALE_EXAMPLES = [{"inputs": {"n": 1, "note": "big sale today"}, "expected": 1},
+                 {"inputs": {"n": 2, "note": "big sale today"}, "expected": 3}]
+
+
+class RewriteRepairTests(unittest.TestCase):
+    """Rule probes V25: with ``rewrite_repairs``, a rewrite that fails its trial is shown,
+    with the examples it got wrong, to the writer for a corrected program, within the
+    same attempt."""
+
+    def write(self, programs, rewrite=True, **overrides):
+        fake = Fake(programs)
+        calls = []
+
+        def remote(prompt, config, api_key):
+            calls.append(prompt)
+            return fake(prompt, config, api_key)
+        router = RuleProbeTests.build(self, remote, **overrides)
+        return router._write(DESCRIPTION, SALE_EXAMPLES, rewrite=rewrite), calls
+
+    def test_a_failed_rewrite_is_repaired_and_adopted_in_one_attempt(self):
+        attempt, calls = self.write([{"readings": READING, "code": OFF_BY_ONE}, RIGHT], rewrite_repairs=1)
+        self.assertEqual(attempt["outcome"], "ADOPTED")
+        self.assertEqual(attempt["program"]["code"], RIGHT["code"])
+        self.assertEqual(attempt["trial"], {"examples": 2, "passed": 2})
+        (repair,) = attempt["repairs"]
+        self.assertEqual((repair["first_passed"], repair["shown"], repair["passed"]), (0, 2, 2))
+        self.assertEqual(repair["from_program"]["code"], OFF_BY_ONE)
+        prompt = [c for c in calls if c.startswith("Write a program")][-1]
+        self.assertIn("gave wrong results on worked examples", prompt)
+        self.assertIn(json.dumps(OFF_BY_ONE), prompt)  # the failing program is shown
+        self.assertIn('expected 1; it returned 2', prompt)  # with what it got wrong
+        self.assertIn('its readings gave {"day": "sale"}', prompt)
+
+    def test_without_the_setting_a_failed_rewrite_is_rejected(self):
+        attempt, _ = self.write([{"readings": READING, "code": OFF_BY_ONE}, RIGHT])
+        self.assertEqual(attempt["outcome"], "REJECTED")
+        self.assertNotIn("repairs", attempt)
+
+    def test_a_first_program_is_not_repaired(self):
+        attempt, _ = self.write([{"readings": READING, "code": OFF_BY_ONE}, RIGHT], rewrite=False, rewrite_repairs=1)
+        self.assertEqual(attempt["outcome"], "REJECTED")
+        self.assertNotIn("repairs", attempt)
+
+    def test_a_repair_that_still_fails_is_rejected_after_one_try(self):
+        bad = {"readings": READING, "code": OFF_BY_ONE}
+        attempt, calls = self.write([bad, bad, RIGHT], rewrite_repairs=1)
+        self.assertEqual(attempt["outcome"], "REJECTED")
+        self.assertEqual([r["passed"] for r in attempt["repairs"]], [0])
+        self.assertEqual(sum(c.startswith("Write a program") for c in calls), 2)
+
+    def test_a_passing_rewrite_is_not_repaired(self):
+        attempt, calls = self.write([RIGHT, RIGHT], rewrite_repairs=1)
+        self.assertEqual(attempt["outcome"], "ADOPTED")
+        self.assertNotIn("repairs", attempt)
+        self.assertEqual(sum(c.startswith("Write a program") for c in calls), 1)
+
+    def test_a_planted_rewrite_replaces_the_rewrite_only_and_is_repaired(self):
+        attempt, _ = self.write([RIGHT, RIGHT], rewrite_repairs=1, plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE})
+        self.assertIn("planted_rewrite", attempt)
+        self.assertEqual(attempt["repairs"][0]["from_program"]["code"], OFF_BY_ONE)
+        self.assertEqual(attempt["program"]["code"], RIGHT["code"])  # the model's repair
+        first, _ = self.write([RIGHT], rewrite=False, plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE})
+        self.assertNotIn("planted_rewrite", first)
+        self.assertEqual(first["outcome"], "ADOPTED")
+
+    def test_in_a_run_the_repaired_rewrite_follows_a_rejected_second_program(self):
+        def run(**overrides):
+            class RightRace(Fake):
+                def __call__(self, prompt, config, api_key):
+                    if prompt.startswith("Carry out the task"):
+                        i = job_inputs(prompt)
+                        label = "sale" if "sale" in i["note"] else "normal"
+                        return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                            model=config["model"], total_ms=1.0)
+                    if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                        return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                    return super().__call__(prompt, config, api_key)
+            router = RuleProbeTests.build(self, RightRace([RIGHT, RIGHT, RIGHT]), rule_probes=20,
+                                          rule_adjudications=2, rule_probes_after=True, adopt_second_on_drop=True,
+                                          probation_jobs=10, second_programs_uncounted=True, rewrite_at_drop=True,
+                                          rewrite_probes=0, plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                                          plant_second_faults={DESCRIPTION: SHARED_ALIKE},
+                                          plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE}, **overrides)
+            for n in range(1, 6):
+                router.handle(request(n))
+                router.drain()
+            router.handle(request(4, note="an ordinary day"))  # the planted fault shows here: an audit drop
+            router.drain()
+            return router.summary(next(iter(router._records)))
+        before = run()
+        self.assertEqual(sorted((a["outcome"], a.get("source") or "model") for a in before["attempts"]),
+                         sorted([("ADOPTED", "model"), ("REJECTED", "second_program"), ("REJECTED", "model")]))
+        self.assertIsNone(before["program"])  # 2 of 2 used: the task stays on the race
+        after = run(rewrite_repairs=1)
+        rewrite = next(a for a in after["attempts"] if a.get("rewrite"))
+        self.assertEqual(rewrite["outcome"], "ADOPTED")
+        self.assertEqual(len(rewrite["repairs"]), 1)
+        self.assertEqual(after["program"]["code"], RIGHT["code"])
+
+
 CAR = ("Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), "
        "interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance "
        "to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. An "

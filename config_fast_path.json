@@ -58,6 +58,7 @@
     "rewrite_probes": null,
     "rewrite_at_drop": false,
     "not_needed_uncounted": false,
+    "rewrite_repairs": 0,
     "rule_second_attempts": 3,
     "second_program_model": "google/gemini-3.8-flash",
     "audit_reading_check": false
