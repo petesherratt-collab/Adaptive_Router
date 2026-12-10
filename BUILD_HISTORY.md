@@ -6183,3 +6183,12 @@ V23 left every task with no attempt after recovery: the rewrite started at the d
 | `config_fast_path.json` | `db1d1251eac2c6b6f64fdace20a830697a9c3d11b9c7babb2cb360a4626fb9ec` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V24_PLAN.md` | `566a0c4d5269e6fa2f9a70db64ea2158779bd87f3e533a73b23c8cf67e105c68` |
+
+## 2026-12-10 — Rule probes V24 (NOT_NEEDED rewrites uncounted): all three primaries WORKED on the 3 tested shapes; `locksmith_callout` NOT TESTED
+
+V23's settings plus `not_needed_uncounted`, on bench V26 with `--plant-second --plant-third`. Every chain went as built: each planted program was dropped by its rule check against `PLANTED_SECOND` (jobs 15 to 21, before any fault), `PLANTED_SECOND` was adopted 1.8 to 1.9 s after the drop, then dropped by its own rule check against `PLANTED_THIRD` (jobs 24 to 31, 8.2 to 19.8 s after adoption, before its own part came up, so no wrong answer), and `PLANTED_THIRD` was rejected on the case kept from the first drop. On `car_valeting`, `wallpapering` and `solar_panel_cleaning` the rewrite started at the first drop ended `NOT_NEEDED`; at the second drop the new rule counted 1 attempt (V23's: 2 of 2), a rewrite started at +0.00 s, was adopted 4.4 to 5.4 s after the drop and served 3 jobs after it, right on gold for the rest. Under V23's counting those tasks would have raced their last 44 to 45 jobs. `locksmith_callout` was not tested: its first rewrite failed its trial (a '£' sign, as in V21), which counts under either rule, so nothing could follow its second drop and it raced from job 31 to the end (18 program answers, against 52 to 56). Checks (scorer v4): all 8 drops justified; every program wrong on gold dropped with 0 wrong answers. P 280/280, R 279/280; P/R time 0.98 (0.84 to 1.11), up from V23's 0.92 mostly through `locksmith_callout`. Cost about $1.37 (estimate $1.55). Candidates: one repair try for a rewrite that fails its trial; keep an overtaken rewrite (it passed its trial) for a later drop. See `FAST_PATH_RULE_PROBES_V24_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v24.jsonl` | `cdcd737cb840914cbf8fb1c44435152ce1161b427643f68f3768e4fff5726618` |
+| `fast_path_rule_probes_v24_analysis.json` | `93d9cb3bb4a86eb8bd5152e3882f993f3b0ce5bdc027579b49c7a24db198bf68` |
