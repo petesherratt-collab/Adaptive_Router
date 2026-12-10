@@ -6362,3 +6362,12 @@ In V28 a rule check after adoption got three provider errors in 2 s writing its 
 | `config_fast_path.json` | `ae38e17009e670ef9434d53a09251fbab04e7d71855f86e1c1d8faeb7a9f3ae1` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V29_PLAN.md` | `9246a88fbb841e76afc5269c314ccbe8b7f0a4c8954703d49a55ec7ce84c60e7` |
+
+## 2026-12-10 — Rule probes V29 (retrying the second program's write): all three primaries WORKED; every check outlasted its outage, one with a single job to spare
+
+V28's command with `rule_second_backoff_seconds=5` and a planted 4 s provider outage on the check of `PLANTED_SECOND`. On all four shapes that check met the outage on its first write, waited 5 s, wrote its second program at +11.4 to +22.1 s (V27 and V28: +5.6 to +17.7 s), ran (200 to 423 disagreements) and dropped `PLANTED_SECOND` by rule check at jobs 28 to 33, before its fault first bites (34 to 50): no check recorded not run, no wrong answer from it. The margin on `locksmith_callout` was one job (dropped at 33, first wrong at 34): the retry delays a check, and an unheld second program serves unchecked meanwhile. Three real provider errors on other checks (jobs 37 to 41, same burst) were also retried past. Planted repairs as in V28: three adopted and caught by their held audit at the first job their slip bit, replaced by the rule check's second program in 3 to 4 jobs; on `solar_panel_cleaning` R1's failed its trial and the task raced from job 30. Checks (scorer v4): 8 `RULE_PROBE` and 3 `AUDIT_MISMATCH` drops justified, nothing wrong served. P 280/280, R 280/280; P/R time 0.99 (0.94 to 1.06). About $1.39. See `FAST_PATH_RULE_PROBES_V29_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v29.jsonl` | `a755b70715b5f10f2fb710a6d2525bb25e6a661550280095c8b21605a3da4e6b` |
+| `fast_path_rule_probes_v29_analysis.json` | `baf36b623d625fccd6a97a7360bae2f06e30615d99c52e9b0fe9cb46b1d7ac1a` |

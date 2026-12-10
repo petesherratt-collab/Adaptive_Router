@@ -130,3 +130,113 @@ before its fault first bites, as in V24 to V27.
   failures make none), and the check that runs adds about 20 calls on one shape.
 - **Credit before the run:** about $12.58, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-10): all three primaries WORKED; every check outlasted its outage, but one dropped `PLANTED_SECOND` a single job before its fault
+
+The run completed with no stop. There were 37 rate-limit errors (HTTP 429), below the
+stop rule. All frozen hashes were checked unchanged after the run.
+- P was right on 280 of 280 jobs, and R on 280 of 280.
+
+**Each check on `PLANTED_SECOND`:**
+
+| Shape | First try | Retry (from +5 s) written | Check finished | Disagreements | Dropped at job | First wrong job | Margin |
+|---|---|---|---|---|---|---|---|
+| `car_valeting` | outage | +14.7 s | +26.8 s | 200 | 28 | 37 | 9 jobs |
+| `wallpapering` | outage | +22.1 s | +28.5 s | 423 | 32 | 42 | 10 jobs |
+| `solar_panel_cleaning` | outage | +13.3 s | +16.1 s | 246 | 29 | 50 | 21 jobs |
+| `locksmith_callout` | outage | +11.4 s | +19.0 s | 210 | 33 | 34 | **1 job** |
+
+Times are from the check's start, made when `PLANTED_SECOND` was adopted. In V27 and V28
+these checks wrote their second program at +5.6 to +17.7 s and finished at +8.5 to
++25.0 s.
+
+**Primary 1: the checks WORKED.**
+- Condition 1 held: all 8 `RULE_PROBE` drops are justified by their case.
+- Condition 2 held: all 3 `AUDIT_MISMATCH` drops are justified. All three are of planted
+  repairs.
+- Condition 3 held: every program wrong on gold was dropped having served no wrong
+  answer.
+- Condition 4 held: no audit was excused.
+
+**Primary 2: the retry WORKED, 4 of 4.**
+- Every check on `PLANTED_SECOND` met the outage on its first write.
+- It waited 5 s, and its second try wrote the second program, at +11.4 to +22.1 s. That
+  write took 6.4 to 17.1 s, as `wallpapering`'s always do (+17.7 s in V27).
+- Every check then ran: 200 to 423 disagreements, and a drop by rule check.
+- **None was recorded not run.**
+
+**Primary 3: `PLANTED_SECOND` served no wrong answer WORKED,** on all four shapes. It
+was dropped at jobs 28 to 33, before its fault first bit at jobs 34 to 50.
+
+**But `locksmith_callout`'s margin was one job.** The retry delays a check by at least
+its wait, and a second program is not held meanwhile.
+- `PLANTED_SECOND` was adopted later than in V28 (its first drop came at job 23, against
+  17).
+- Its check, written about 5 s late, finished at +19.0 s, and dropped it at job 33. Its
+  fault first bites at job 34.
+- One job later, it would have served a wrong answer before its background audit caught
+  it (within condition 3, as in V28).
+
+**Real provider errors, not planted, also met the retry.**
+- Three more checks got a provider error on their first write, at +0.6 to +0.9 s and
+  about the same moment (jobs 37 to 41): `car_valeting`, `wallpapering` and
+  `locksmith_callout`.
+- These were the checks on the second programs adopted after the planted repairs were
+  dropped.
+- Each retried after 5 s, wrote its second program at +15.4 to +16.3 s, and ran
+  (0 disagreements: those programs are right).
+- Without the backoff, their three tries would have come within a second or two, the
+  same burst. That is how V28's check was lost.
+
+**The planted repairs (secondary), as in V28:**
+- **Adopted and caught by the held audit,** on `car_valeting`, `wallpapering` and
+  `locksmith_callout`:
+  - at its 1st, 2nd and 1st answer (jobs 34, 39 and 38), the first job its slip bit;
+  - 2.7, 6.2 and 2.3 s after adoption;
+  - the audit's answer served, no wrong answer.
+- **What followed:** each time the rule check's second program took over, 3 to 4 jobs
+  after the drop. It is right on gold.
+- **`locksmith_callout` differed from V28.** Its trial examples were jobs 0 and 1 this
+  time, so R1 passed and was overtaken, and R2 was adopted.
+- **`solar_panel_cleaning`, as in V28:** R1's planted repair failed its trial (1 of 2).
+  The rejection used the last attempt, and the task raced from job 30.
+- **The model's own repairs:** all 7 are right on gold.
+
+**Secondary (descriptive):**
+- **Attempts at the end:** 2 of 2 counted on every task.
+- **P against R:**
+  - time 0.99 (0.94 to 1.06). The analysis reads NOT SUPPORTED on time, as in V28's
+    1.00;
+  - correctness difference 0.0.
+- **Routes:**
+  - race 132 jobs (median 1,278 ms);
+  - program 145 (median 919 ms);
+  - held and replaced by the audit 3 (median 1,677 ms).
+- **Calls:** 3,979.
+- **Cost:** the credit counter rose from $587.42 to $588.81, about $1.39, against an
+  estimate of $1.45. About $11.19 is left.
+
+**Expectation:**
+- Right on all three primaries.
+- Right on the delay: second programs written at +11.4 to +22.1 s, drops at jobs 28 to
+  33.
+- Right on the planted repairs.
+- **Not foreseen:**
+  - the real provider errors the retry also got past;
+  - how small the margin was on `locksmith_callout`.
+
+**What this shows, and what it does not:**
+1. **Waiting before retrying the write closes V28's gap.**
+   - Four planted outages, twice as long as V28's, and three real provider errors all
+     ended in a check that ran.
+   - No check was recorded not run, and no `PLANTED_SECOND` served a wrong answer.
+2. **The retry costs the check time, and an unheld second program serves unchecked
+   meanwhile.** On `locksmith_callout` that left one job to spare.
+   - The backoff fixes a check that never ran, but it cannot make a late check early.
+   - If that exposure matters, the remedy is the other one named in V28: hold a
+     program's answers while its check is waiting on a retry, or until a check has
+     run.
+3. **What it does not show:**
+   - An outage longer than the retries' 15 s. Then the check is still not run, as
+     before.
+   - This is one run.
