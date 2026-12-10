@@ -377,6 +377,77 @@ class PlantSecondTests(unittest.TestCase):
         self.assertNotEqual((summary["program"] or {}).get("code"), SHARED_ALIKE)
 
 
+class SecondWriteRetryTests(unittest.TestCase):
+    """Rule probes V29: with ``rule_second_backoff_seconds``, a rule check whose write of
+    its second program meets a provider error waits before the next try, so a short
+    outage no longer leaves an adopted program unchecked."""
+
+    build = RuleProbeTests.build
+    run_jobs = RuleProbeTests.run_jobs
+
+    def check(self, fake=None, outage=None, serving=None, **overrides):
+        router = self.build(fake or Fake([]), rule_probes=20, rule_adjudications=2, **overrides)
+        started = time.time()
+        summary = rule_probes.check(router, DESCRIPTION, {"n": 1, "note": "big sale today"},
+                                    {**RIGHT, "sha256": "r"}, serving=serving, write_outage=outage)
+        return summary, time.time() - started
+
+    def test_without_backoff_a_short_outage_leaves_no_second_program(self):
+        summary, _ = self.check(outage=0.3)
+        self.assertEqual(summary["error"], "NO_SECOND_PROGRAM")
+        self.assertEqual(summary["second_failures"], ["REMOTE_ERROR"] * 3)
+        self.assertTrue(all(t["planted_outage"] for t in summary["second_tries"]))
+
+    def test_with_backoff_the_write_is_retried_after_the_outage(self):
+        summary, _ = self.check(outage=0.15, rule_second_backoff_seconds=0.1)
+        self.assertIsNone(summary["error"])
+        self.assertEqual(summary["second_failures"], ["REMOTE_ERROR", "REMOTE_ERROR"])
+        tries = summary["second_tries"]
+        self.assertEqual([t["planted_outage"] for t in tries], [True, True, False])
+        self.assertGreaterEqual(tries[1]["at"] - tries[0]["at"], 0.1)  # 1 x backoff
+        self.assertGreaterEqual(tries[2]["at"] - tries[1]["at"], 0.2)  # 2 x backoff
+        self.assertEqual(summary["failed"], 0)  # the check ran, and found nothing against it
+
+    def test_an_invalid_reply_is_retried_at_once(self):
+        class Invalid(Fake):
+            bad = 2
+
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program") and config["model"] == "second" and self.bad:
+                    self.bad -= 1
+                    return RemoteResult(True, text="not json", model="second")
+                return super().__call__(prompt, config, api_key)
+        summary, took = self.check(Invalid([]), rule_second_backoff_seconds=5)
+        self.assertIsNone(summary["error"])
+        self.assertEqual(summary["second_failures"], ["INVALID_PROGRAM", "INVALID_PROGRAM"])
+        self.assertLess(took, 2)  # no wait: the provider answered
+
+    def test_a_program_dropped_during_the_wait_is_not_checked(self):
+        calls = []
+
+        def serving():
+            calls.append(1)
+            return len(calls) == 1  # serving when the check starts, dropped by the retry
+        summary, _ = self.check(outage=5, serving=serving, rule_second_backoff_seconds=0.05)
+        self.assertEqual(summary["abandoned"], "before_second_program")
+        self.assertEqual(len(summary["second_tries"]), 1)
+
+    def test_in_a_run_the_check_on_an_adopted_program_outlasts_the_outage(self):
+        def run(**overrides):
+            # the model's own program stands in for the planted second program, so the
+            # planted outage meets its check
+            summary, _ = self.run_jobs(Fake([RIGHT]), rule_probes=20, rule_adjudications=2, rule_probes_after=True,
+                                       plant_second_faults={DESCRIPTION: RIGHT["code"]},
+                                       plant_second_write_outage={DESCRIPTION: 0.15}, **overrides)
+            return summary["rule_checks"][0]
+        before = run()
+        self.assertEqual((before["error"], before.get("not_run")), ("NO_SECOND_PROGRAM", True))
+        after = run(rule_second_backoff_seconds=0.1)
+        self.assertIsNone(after["error"])
+        self.assertNotIn("not_run", after)
+        self.assertEqual(after["generated"] > 0, True)
+
+
 class UncountedSecondTests(unittest.TestCase):
     """Rule probes V20: with ``second_programs_uncounted`` on, a rule check's second
     program tried on a drop does not use up one of ``max_plan_attempts``, so a rejected

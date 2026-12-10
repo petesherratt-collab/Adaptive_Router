@@ -354,7 +354,7 @@ def _pick(disagreements, limit):
 
 
 def check(writer, description, inputs, program, known_cases=(), known_only=False, serving=None,
-          on_second=None, second_code=None):
+          on_second=None, second_code=None, write_outage=None):
     """Run rule probes on ``program``. Returns a summary with ``failed`` (the count of
     cases that reject it) and ``rule_cases`` (cases decided against it). ``serving``,
     if given, is asked before the second program is written and before each judged
@@ -382,14 +382,33 @@ def check(writer, description, inputs, program, known_cases=(), known_only=False
     if serving is not None and not serving():
         summary["abandoned"] = "before_second_program"
         return summary
-    second, outcomes = None, []
-    for _ in range(settings.get("rule_second_attempts", 3)):
-        attempt = writer._compose(description, inputs, model=settings["second_program_model"])
+    second, outcomes, tries = None, [], []
+    # ``rule_second_backoff_seconds``: after a provider error the next write waits that
+    # long times the tries so far (rule probes V28: three writes 2 s apart all hit
+    # provider errors, and the adopted program it checked served on unchecked)
+    backoff = settings.get("rule_second_backoff_seconds", 0) or 0
+    # test only (``write_outage``): writes fail as a provider error would, without a
+    # call, for that many seconds from the first write
+    outage_until = time.time() + write_outage if write_outage else None
+    for k in range(settings.get("rule_second_attempts", 3)):
+        if k and backoff and outcomes[-1] == "REMOTE_ERROR":
+            time.sleep(backoff * k)
+            if serving is not None and not serving():
+                summary.update({"abandoned": "before_second_program", "second_failures": outcomes,
+                                "second_tries": tries})
+                return summary
+        if outage_until is not None and time.time() < outage_until:
+            attempt = {"outcome": "REMOTE_ERROR", "planted_outage": True}
+        else:
+            attempt = writer._compose(description, inputs, model=settings["second_program_model"])
         second = attempt.get("program")
+        tries.append({"at": time.time(), "outcome": attempt.get("outcome"),
+                      "planted_outage": attempt.get("planted_outage", False)})
         if second is not None:
             break
         outcomes.append(attempt.get("outcome"))
     summary["second_failures"] = outcomes
+    summary["second_tries"] = tries
     if second is not None and second_code is not None:
         second = {**second, "code": second_code,
                   "sha256": hashlib.sha256(second_code.encode("utf-8")).hexdigest()}

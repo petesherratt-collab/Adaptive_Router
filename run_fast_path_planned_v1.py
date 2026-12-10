@@ -421,6 +421,9 @@ def main():
     parser.add_argument("--plant-repair", action="store_true",
                         help="test only (with --plant-rewrite): every repaired rewrite is swapped, as written, "
                              "for the bench's PLANTED_REPAIR (its readings kept), before its trial")
+    parser.add_argument("--plant-second-outage", type=float,
+                        help="test only (with --plant-second): the rule check on the planted second program "
+                             "meets a provider outage of this many seconds when it writes its own second program")
     parser.add_argument("--arms", help="comma-separated arms to run, e.g. R,D,E,W (default: all)")
     parser.add_argument("--shapes", help="comma-separated shape names to run (default: all)")
     parser.add_argument("--limit-shapes", type=int)
@@ -462,6 +465,10 @@ def main():
         if not args.plant_rewrite:
             parser.error("--plant-repair needs --plant-rewrite")
         settings["plant_repair_faults"] = {s["description"]: bench.PLANTED_REPAIR[s["name"]] for s in bench.SHAPES}
+    if args.plant_second_outage is not None:
+        if not args.plant_second:
+            parser.error("--plant-second-outage needs --plant-second")
+        settings["plant_second_write_outage"] = {s["description"]: args.plant_second_outage for s in bench.SHAPES}
     ceiling = load_bench(args.ceiling).READING if args.ceiling else None
     code_only = load_bench(args.code_only).RULES if args.code_only else None
     shapes = bench.SHAPES[: args.limit_shapes] if args.limit_shapes else bench.SHAPES

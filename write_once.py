@@ -798,8 +798,14 @@ class WriteOnceRouter:
             if planted is not None and program["code"] == planted:
                 second_code = after.get(request.description)
                 break
+        # test only: the check on the planted second program meets a provider outage of
+        # that many seconds when it writes its own second program (rule probes V29: in V28
+        # three writes hit provider errors, and the program served on unchecked)
+        outage = None
+        if program["code"] == (self.settings.get("plant_second_faults") or {}).get(request.description):
+            outage = (self.settings.get("plant_second_write_outage") or {}).get(request.description)
         summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
-                                    on_second=on_second, second_code=second_code)
+                                    on_second=on_second, second_code=second_code, write_outage=outage)
         times["finished"] = _now()
         summary = {**summary, "times": times}
         unchecked = summary.get("error") == "NO_SECOND_PROGRAM"

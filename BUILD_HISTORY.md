@@ -6334,3 +6334,31 @@ V27's chain with every repaired rewrite swapped, as written, for V29's `KEEPS_HI
 |---|---|
 | `fast_path_rule_probes_v28.jsonl` | `9648f97abe071bea33e5099416be1b6cb4a6dcbec1873583b95bd5144d47d790` |
 | `fast_path_rule_probes_v28_analysis.json` | `d74f5701b6dcaf66e3a7cbfe7b23439165113f5ac5169d391d3a29f00d29b6cd` |
+
+## 2026-12-10 — Rule probes V29 frozen: retrying the second program's write after a provider error
+
+In V28 a rule check after adoption got three provider errors in 2 s writing its second program, was recorded not run with no retry, and `PLANTED_SECOND` served on unchecked and unheld until its fault bit (one wrong answer). Code: `rule_second_backoff_seconds` (default 0, as before): after a provider error the next write waits that many seconds times the tries so far, after an invalid reply it retries at once, and before each retry it stops if the program no longer serves; each try is logged (`second_tries`). Test only: `plant_second_write_outage` (runner `--plant-second-outage`) makes the check on the planted second program meet a provider outage of that many seconds when writing its second program, so every shape meets one. Five new tests; full suite 793 passed. Run: V28's command (bench V30, all plants) with `rule_second_backoff_seconds=5` and a 4 s outage (twice V28's). Primaries: the checks (scorer v4); every check on `PLANTED_SECOND` retries past the outage and runs; `PLANTED_SECOND` serves no wrong answer (it first bites at jobs 37, 42, 50, 34; past checks dropped it at jobs 19 to 31). Expected: all three WORKED, the second program written about 5 s later than in V27 and V28. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `4f9c4583e9e8f3c92d4c720c56f3cf387808dea2397cfec7a2a3f5e09d153abc` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `d7518f54079268cf3b3bfa7af27a0471ec7b9566ac6260e361e2383a0366ecd8` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ae38e17009e670ef9434d53a09251fbab04e7d71855f86e1c1d8faeb7a9f3ae1` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V29_PLAN.md` | `9246a88fbb841e76afc5269c314ccbe8b7f0a4c8954703d49a55ec7ce84c60e7` |

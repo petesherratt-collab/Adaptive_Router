@@ -60,6 +60,7 @@
     "not_needed_uncounted": false,
     "rewrite_repairs": 0,
     "rule_second_attempts": 3,
+    "rule_second_backoff_seconds": 0,
     "second_program_model": "google/gemini-3.8-flash",
     "audit_reading_check": false
   }
