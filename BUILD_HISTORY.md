@@ -6297,3 +6297,31 @@ V26's settings with bench V29, where each planted rewrite also has a second slip
 |---|---|
 | `fast_path_rule_probes_v27.jsonl` | `53a510306bd5f8d4b2e7110cb7245b30a87b3dd1d6a197cbdb1980c8491e1333` |
 | `fast_path_rule_probes_v27_analysis.json` | `db2c9450d445f1dd4e4a55cd764ee876802b60a2ce9bf20583533b5c345053f1` |
+
+## 2026-12-10 — Rule probes V28 frozen: a wrong repair, planted
+
+In V25 to V27 every repaired program was right on gold (20 of 20), so nothing tested what stops one that is still wrong; and V27 showed the repair writes from the description, so it would likely repeat a misreading of it. Code: `plant_repair_faults` (test only, default unset) swaps every repaired program, as the repair wrote it, for the planted code before its trial, keeping the model's own repair in the log (`repairs[].planted.over_program`); runner flag `--plant-repair` (needs `--plant-rewrite`); four new tests; full suite 788 passed. Bench V30: `PLANTED_REPAIR` is V29's `KEEPS_HIDDEN` (shown slip fixed, hidden slip kept), which passes the trial and is wrong exactly where `HIDDEN` holds (14 to 49 of 70 jobs); self-verify shows it first bites within an R2's first 10 answers (probation) wherever R2 starts from job 25 to 40. Primaries: the checks (scorer v4; conditions 2 and 3 now on the planted repairs); each planted R2 is stopped before it serves a wrong answer (rejected, or dropped within probation with none served). Expected: all four adopted, each caught by its held audit at the first job its slip bites, none served wrong; on 2 or more shapes the rule check's second program is not ready and the task races to the end. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `d11bd461f2b39501bd1429bd7baed2355b1d63304635c7f8fc7c86ed847b91c4` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `7102965b93eae488da1dbe3a4460094abf85b54adffc243b9d8b17cf62f4b702` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `b13a2493a719592b3422127338021ea6db49cfc875aa9595a69be4688c45fb5a` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V28_PLAN.md` | `7711d9d3d94c636759acb0030961ce679c8005cde6f719689c87d84b947275d2` |

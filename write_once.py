@@ -958,6 +958,13 @@ class WriteOnceRouter:
             if fixed.get("program") is None:
                 break
             program = fixed["program"]
+            # test only (plant_repair_faults): the repaired program, as written, is swapped for
+            # a known-wrong program, its readings kept, before its trial (rule probes V28: no
+            # repaired program in V25 to V27 was wrong, so nothing tested what stops one)
+            code = (self.settings.get("plant_repair_faults") or {}).get(description)
+            if code is not None:
+                repair["planted"] = {"over": program["sha256"], "over_program": program}
+                program = {**program, "code": code, "sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
             attempt.update({"program": program, "sha256": program["sha256"], "readings": len(program["readings"]),
                             "code_lines": program["code"].count("\n")})
             failures = []

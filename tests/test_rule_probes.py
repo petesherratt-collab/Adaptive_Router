@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -654,6 +655,9 @@ class NotNeededUncountedTests(unittest.TestCase):
 # Rule probes V25: a rewrite that gets every example wrong by one (as a '£' sign would)
 OFF_BY_ONE = ("def solve(inputs, readings):\n    t = inputs['n'] * 3\n"
               "    return (t // 2 if readings['day'] == 'sale' else t) + 1\n")
+# Rule probes V28: right on SALE_EXAMPLES (sale days only), wrong on every normal day;
+# written apart from SHARED_MISTAKE, so the plant chain does not take it for the planted program
+WRONG_ON_NORMAL = "def solve(inputs, readings):\n    return (inputs['n'] * 3) // 2\n"
 SALE_EXAMPLES = [{"inputs": {"n": 1, "note": "big sale today"}, "expected": 1},
                  {"inputs": {"n": 2, "note": "big sale today"}, "expected": 3}]
 
@@ -683,6 +687,7 @@ class RewriteRepairTests(unittest.TestCase):
         self.assertEqual(repair["from_program"]["code"], OFF_BY_ONE)
         self.assertEqual(repair["program"]["code"], RIGHT["code"])  # kept, even if the attempt is not needed
         self.assertEqual([(c["expected"], c["got"]) for c in repair["shown_cases"]], [(1, 2), (3, 4)])
+        self.assertNotIn("planted", repair)
         prompt = [c for c in calls if c.startswith("Write a program")][-1]
         self.assertIn("gave wrong results on worked examples", prompt)
         self.assertIn(json.dumps(OFF_BY_ONE), prompt)  # the failing program is shown
@@ -720,6 +725,74 @@ class RewriteRepairTests(unittest.TestCase):
         first, _ = self.write([RIGHT], rewrite=False, plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE})
         self.assertNotIn("planted_rewrite", first)
         self.assertEqual(first["outcome"], "ADOPTED")
+
+    def test_a_planted_repair_replaces_the_repaired_program_as_written(self):
+        attempt, _ = self.write([RIGHT, RIGHT], rewrite_repairs=1, plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE},
+                                plant_repair_faults={DESCRIPTION: WRONG_ON_NORMAL})
+        self.assertEqual(attempt["outcome"], "ADOPTED")  # sale days only: the trial cannot see it
+        self.assertEqual(attempt["trial"], {"examples": 2, "passed": 2})
+        self.assertEqual(attempt["program"]["code"], WRONG_ON_NORMAL)
+        self.assertEqual(attempt["program"]["readings"], RIGHT["readings"])  # the repair's readings kept
+        self.assertEqual(attempt["sha256"], hashlib.sha256(WRONG_ON_NORMAL.encode("utf-8")).hexdigest())
+        (repair,) = attempt["repairs"]
+        self.assertEqual(repair["program"]["code"], WRONG_ON_NORMAL)
+        self.assertEqual(repair["planted"]["over_program"]["code"], RIGHT["code"])  # the model's repair, kept
+        self.assertEqual(repair["planted"]["over"], hashlib.sha256(RIGHT["code"].encode("utf-8")).hexdigest())
+
+    def test_a_planted_repair_that_fails_its_trial_is_rejected(self):
+        attempt, _ = self.write([RIGHT, RIGHT], rewrite_repairs=1, plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE},
+                                plant_repair_faults={DESCRIPTION: OFF_BY_ONE})
+        self.assertEqual(attempt["outcome"], "REJECTED")
+        self.assertEqual(attempt["repairs"][0]["passed"], 0)
+        self.assertEqual(attempt["rejected_program"]["code"], OFF_BY_ONE)
+
+    def test_a_rewrite_that_needs_no_repair_is_not_planted(self):
+        attempt, _ = self.write([RIGHT], rewrite_repairs=1, plant_repair_faults={DESCRIPTION: WRONG_ON_NORMAL})
+        self.assertEqual(attempt["outcome"], "ADOPTED")
+        self.assertNotIn("repairs", attempt)
+        self.assertEqual(attempt["program"]["code"], RIGHT["code"])
+
+    def test_in_a_run_a_planted_repair_is_adopted_then_dropped_by_its_held_audit(self):
+        # right on every job the run has seen (sale days, and the normal day of 4 items),
+        # wrong on a normal day of 5 or more
+        late = ("def solve(inputs, readings):\n    t = inputs['n'] * 3\n"
+                "    return t // 2 if readings['day'] == 'sale' or inputs['n'] >= 5 else t\n")
+
+        class RightRace(Fake):
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task"):
+                    i = job_inputs(prompt)
+                    label = "sale" if "sale" in i["note"] else "normal"
+                    return RemoteResult(True, text=f"ANSWER: {right_total(i['n'], label)}",
+                                        model=config["model"], total_ms=1.0)
+                if "ordinary day" in prompt and not prompt.startswith(("Write", "Two programs")):
+                    return RemoteResult(True, text='ANSWER: "normal"', model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        router = RuleProbeTests.build(self, RightRace([RIGHT, RIGHT, RIGHT]), rule_probes=20,
+                                      rule_adjudications=2, rule_probes_after=True, adopt_second_on_drop=True,
+                                      probation_jobs=10, probation_hold=True, second_programs_uncounted=True,
+                                      rewrite_at_drop=True, rewrite_probes=0, rewrite_repairs=1,
+                                      plant_faults={DESCRIPTION: SHARED_MISTAKE["code"]},
+                                      plant_second_faults={DESCRIPTION: SHARED_ALIKE},
+                                      plant_rewrite_faults={DESCRIPTION: OFF_BY_ONE},
+                                      plant_repair_faults={DESCRIPTION: late})
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        router.handle(request(4, note="an ordinary day"))  # the planted first program's audit drop
+        router.drain()
+        template = next(iter(router._records))
+        summary = router.summary(template)
+        rewrite = next(a for a in summary["attempts"] if a.get("rewrite"))
+        self.assertEqual(rewrite["outcome"], "ADOPTED")
+        self.assertEqual(summary["program"]["code"], late)  # the planted repair serves
+        self.assertEqual(rewrite["repairs"][0]["planted"]["over_program"]["code"], RIGHT["code"])
+        result = router.handle(request(5, note="an ordinary day"))  # where the planted repair is wrong
+        router.drain()
+        self.assertEqual((result["value"], result["route"]), (15, write_once.HELD_ROUTE))  # held: the audit's answer
+        summary = router.summary(template)
+        self.assertEqual((summary["demotions"][-1]["reason"], summary["demotions"][-1]["sha256"]),
+                         ("AUDIT_MISMATCH", hashlib.sha256(late.encode("utf-8")).hexdigest()))
 
     def test_in_a_run_the_repaired_rewrite_follows_a_rejected_second_program(self):
         def run(**overrides):
