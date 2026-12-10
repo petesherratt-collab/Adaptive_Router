@@ -572,9 +572,17 @@ class WriteOnceRouter:
         """Whether another program may be written. With ``second_programs_uncounted`` on,
         a rule check's second program tried on a drop does not count: it costs no
         program-writing call of its own (rule probes V19: a rejected second program,
-        recorded at the drop, used the last of 2 attempts, and no rewrite followed)."""
+        recorded at the drop, used the last of 2 attempts, and no rewrite followed).
+
+        With ``not_needed_uncounted`` on, an attempt recorded ``NOT_NEEDED`` does not
+        count either: it was overtaken by another program, not tried and failed (rule
+        probes V23: the rewrite started at a drop ended ``NOT_NEEDED`` on every task and
+        left none with an attempt for a later drop)."""
         free = self.settings.get("second_programs_uncounted", False)
-        used = sum(a["outcome"] != "REMOTE_ERROR" and not (free and a.get("source") == "second_program")
+        unneeded = self.settings.get("not_needed_uncounted", False)
+        used = sum(a["outcome"] != "REMOTE_ERROR"
+                   and not (free and a.get("source") == "second_program")
+                   and not (unneeded and a["outcome"] == "NOT_NEEDED")
                    for a in record["attempts"])
         return used < self.settings["max_plan_attempts"]
 
@@ -761,11 +769,18 @@ class WriteOnceRouter:
             if not serving():
                 self._adopt_second(request, program["sha256"])  # dropped while it was written
 
-        # test only (plant_second_faults): the check on the planted program gets a second
-        # program that shares its fault, so it finds nothing to judge (rule probes V19)
-        planted = (self.settings.get("plant_faults") or {}).get(request.description)
-        second_code = ((self.settings.get("plant_second_faults") or {}).get(request.description)
-                       if planted is not None and program["code"] == planted else None)
+        # test only: the check on a planted program gets the next planted program as its
+        # second program. plant_faults -> plant_second_faults (rule probes V19: one that
+        # shares the fault, so the check finds nothing to judge); plant_second_faults ->
+        # plant_third_faults (rule probes V24: the planted second program, once adopted,
+        # is checked against a planted third)
+        chain = [self.settings.get(k) or {} for k in ("plant_faults", "plant_second_faults", "plant_third_faults")]
+        second_code = None
+        for this, after in zip(chain, chain[1:]):
+            planted = this.get(request.description)
+            if planted is not None and program["code"] == planted:
+                second_code = after.get(request.description)
+                break
         summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
                                     on_second=on_second, second_code=second_code)
         times["finished"] = _now()

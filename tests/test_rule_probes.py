@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 import re
 import tempfile
+import threading
+import time
 import unittest
 
 from fast_path import FastPathRouter
@@ -524,6 +526,128 @@ class RewriteAtDropTests(unittest.TestCase):
         summary = self.drop_only(rewrite_at_drop=True)
         after = [o for o in self.outcomes(summary)[1:]]
         self.assertEqual(sorted(o for o, _ in after), ["ADOPTED", "NOT_NEEDED"])
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])
+
+
+# Rule probes V24 (test only): the planted mistake split in two. The second program is
+# wrong where n is odd on a normal day, the third where n is even; on its own part, each
+# gives the planted program's answer.
+SECOND_PART = ("def solve(inputs, readings):\n    t = inputs['n'] * 3\n"
+               "    return t // 2 if readings['day'] == 'sale' or inputs['n'] % 2 == 1 else t\n")
+THIRD_PART = ("def solve(inputs, readings):\n    t = inputs['n'] * 3\n"
+              "    return t // 2 if readings['day'] == 'sale' or inputs['n'] % 2 == 0 else t\n")
+CHAIN = {"plant_faults": {DESCRIPTION: SHARED_MISTAKE["code"]}, "plant_second_faults": {DESCRIPTION: SECOND_PART},
+         "plant_third_faults": {DESCRIPTION: THIRD_PART}}
+
+
+class NotNeededUncountedTests(unittest.TestCase):
+    """Rule probes V24: with ``not_needed_uncounted`` on, an attempt recorded
+    ``NOT_NEEDED`` does not use up one of ``max_plan_attempts``, so after the rewrite
+    started at a drop is overtaken by the second program, a later drop of that second
+    program can still be followed by a rewrite."""
+
+    def router(self, fake=None, **overrides):
+        return RuleProbeTests.build(self, fake or Fake([]), **overrides)
+
+    def test_attempts_left_ignores_not_needed_only_when_set(self):
+        record = {"attempts": [{"outcome": "ADOPTED"}, {"outcome": "NOT_NEEDED"}]}
+        self.assertFalse(self.router()._attempts_left(record))
+        self.assertTrue(self.router(not_needed_uncounted=True)._attempts_left(record))
+
+    def test_rejected_attempts_still_count(self):
+        router = self.router(not_needed_uncounted=True)
+        self.assertFalse(router._attempts_left({"attempts": [{"outcome": "ADOPTED"}, {"outcome": "NOT_NEEDED"},
+                                                             {"outcome": "REJECTED"}]}))
+        both = self.router(not_needed_uncounted=True, second_programs_uncounted=True)
+        self.assertTrue(both._attempts_left({"attempts": [
+            {"outcome": "ADOPTED"}, {"outcome": "ADOPTED", "source": "second_program"},
+            {"outcome": "NOT_NEEDED"}, {"outcome": "REJECTED", "source": "second_program"}]}))
+
+    def test_the_planted_second_program_is_checked_against_the_planted_third(self):
+        router = self.router(Fake([RIGHT, RIGHT]), rule_probes=20, rule_adjudications=3, rule_probes_after=True,
+                             rule_drop_first=True, adopt_second_on_drop=True, second_programs_uncounted=True,
+                             **CHAIN)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        summary = router.summary(next(iter(router._records)))
+        first, second = summary["rule_checks"][:2]
+        self.assertEqual(first["second_code"], SECOND_PART)  # check on the planted program
+        self.assertEqual(second["second_code"], THIRD_PART)  # check on the planted second, once adopted
+        self.assertTrue(second["second_planted"])
+        self.assertEqual([d["reason"] for d in summary["demotions"]], ["RULE_PROBE", "RULE_PROBE"])
+        seconds = [a for a in summary["attempts"] if a.get("source") == "second_program"]
+        self.assertEqual([a["outcome"] for a in seconds], ["ADOPTED", "REJECTED"])
+        # the third repeats the planted mistake on the case decided at the first drop
+        self.assertEqual(seconds[1]["rule_probes"]["failures"][0]["why"], "KNOWN_CASE")
+        self.assertEqual(summary["program"]["code"], RIGHT["code"])  # the model's rewrite, from a race job
+
+    def gated_chain(self, **overrides):
+        """The rewrite started at the first drop is written only once the planted second
+        program is adopted, and the check on that second program starts only once the
+        rewrite is recorded: so the rewrite ends ``NOT_NEEDED`` before the second drop."""
+        class Gated(Fake):
+            def __init__(self):
+                super().__init__([RIGHT, RIGHT, RIGHT])
+                self.router, self.writes, self.gate = None, {"planner": 0, "second": 0}, threading.Lock()
+
+            def attempts(self):
+                with self.router._lock:
+                    return [a for r in self.router._records.values() for a in r["attempts"]]
+
+            def wait_for(self, done):
+                deadline = time.time() + 5
+                while time.time() < deadline and not done():
+                    time.sleep(0.01)
+
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Write a program"):
+                    kind = "second" if config["model"] == "second" else "planner"
+                    with self.gate:
+                        self.writes[kind] += 1
+                        n = self.writes[kind]
+                    if kind == "planner" and n == 2:  # the rewrite started at the first drop
+                        self.wait_for(lambda: any(a.get("source") == "second_program" and a["outcome"] == "ADOPTED"
+                                                  for a in self.attempts()))
+                    if kind == "second" and n == 2:  # the check on the adopted second program
+                        self.wait_for(lambda: any(a["outcome"] == "NOT_NEEDED" for a in self.attempts())
+                                      and not self.router._busy)
+                return super().__call__(prompt, config, api_key)
+        fake = Gated()
+        router = self.router(fake, rule_probes=20, rule_adjudications=3, rule_probes_after=True,
+                             rule_drop_first=True, adopt_second_on_drop=True, second_programs_uncounted=True,
+                             rewrite_at_drop=True, rewrite_probes=0, **CHAIN, **overrides)
+        fake.router = router
+        router.handle(request(1))
+        router.drain()
+        router.handle(request(2))  # the second example: the program is written, and both drops follow
+        router.drain()
+        return router.summary(next(iter(router._records)))
+
+    def outcomes(self, summary):
+        return [(a["outcome"], a.get("source") or "model") for a in summary["attempts"]]
+
+    def test_without_the_setting_no_rewrite_follows_the_second_drop(self):
+        summary = self.gated_chain()
+        self.assertEqual([d["reason"] for d in summary["demotions"]], ["RULE_PROBE", "RULE_PROBE"])
+        self.assertEqual(self.outcomes(summary), [("ADOPTED", "model"), ("ADOPTED", "second_program"),
+                                                  ("NOT_NEEDED", "model"), ("REJECTED", "second_program")])
+        self.assertIsNone(summary["program"])  # 2 of 2 attempts used: the task stays on the race
+
+    def test_with_the_setting_a_rewrite_follows_the_second_drop(self):
+        summary = self.gated_chain(not_needed_uncounted=True)
+        self.assertEqual([d["reason"] for d in summary["demotions"]], ["RULE_PROBE", "RULE_PROBE"])
+        outcomes = self.outcomes(summary)
+        self.assertEqual(outcomes[:3], [("ADOPTED", "model"), ("ADOPTED", "second_program"),
+                                        ("NOT_NEEDED", "model")])
+        # the rewrite started at the second drop; here the planted third's trial and the
+        # rewrite end at once, so either may be recorded first (or the rewrite may serve
+        # before the third is tried, which is then skipped)
+        later = summary["attempts"][3:]
+        self.assertIn(("ADOPTED", "model"), self.outcomes({"attempts": later}))
+        self.assertLessEqual(set(self.outcomes({"attempts": later})),
+                             {("ADOPTED", "model"), ("REJECTED", "second_program")})
+        self.assertTrue(next(a for a in later if a["outcome"] == "ADOPTED")["rewrite"])
         self.assertEqual(summary["program"]["code"], RIGHT["code"])
 
 

@@ -6159,3 +6159,27 @@ V22's settings and bench without `--plant-second`. Each planted program's rule c
 |---|---|
 | `fast_path_rule_probes_v23.jsonl` | `b8eb92633d2378aa6126a10c528ccd394ba1069de9b6ac6de6095b353dd0f692` |
 | `fast_path_rule_probes_v23_analysis.json` | `c2b069b5b7382f7402540f431e094d31ce105c9331e7b0db90d02a7f6158c1f8` |
+
+## 2026-12-10 — Rule probes V24 frozen: a rewrite marked not needed no longer counts toward the limit
+
+V23 left every task with no attempt after recovery: the rewrite started at the drop ended `NOT_NEEDED` but counted toward `max_plan_attempts`. New setting `not_needed_uncounted` (default off): an attempt recorded `NOT_NEEDED` does not count; rejected and adopted attempts count as before. To test it where it matters, bench V26 splits each planted fault between a planted second program (wrong on one part) and a planted third (wrong on the rest). With `--plant-second --plant-third` (new runner flag; the rule check's test-only plant now follows a chain): the planted program's check gets the second, which is right where they differ, so the planted program is dropped and the second adopted (the rewrite started at that drop should end `NOT_NEEDED`, as in V23); the second's own check gets the third and drops the second at its first wrong case; the third is rejected on the case kept from the first drop; so only a model rewrite can follow, which V23's counting forbids (2 of 2 used). Primaries: the checks (scorer v4, now covering the second program); a rewrite starts within 0.1 s of the second drop and is adopted; a program serves within 15 jobs of the second drop. Expected: all WORKED, recovery 3 to 6 jobs, 0 or 1 wrong answers from a second program on a shape. Tests: `NotNeededUncountedTests` (5); full suite 777 passed. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `e2fc6cb77420d2e28f067e427f0a5ce5ec320fa8e44534662e285e03da08b06d` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `30f7e0b7debf7534b59636f799fe2b5152d63471043d3296ec6facbc18c26e3b` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `db1d1251eac2c6b6f64fdace20a830697a9c3d11b9c7babb2cb360a4626fb9ec` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V24_PLAN.md` | `566a0c4d5269e6fa2f9a70db64ea2158779bd87f3e533a73b23c8cf67e105c68` |

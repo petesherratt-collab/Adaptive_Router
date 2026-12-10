@@ -412,6 +412,9 @@ def main():
     parser.add_argument("--plant-second", action="store_true",
                         help="test only (with --plant): the rule check on the planted program gets the bench's "
                              "PLANTED_SECOND as its second program, sharing the planted fault")
+    parser.add_argument("--plant-third", action="store_true",
+                        help="test only (with --plant-second): the rule check on the planted second program, "
+                             "once adopted, gets the bench's PLANTED_THIRD as its second program")
     parser.add_argument("--arms", help="comma-separated arms to run, e.g. R,D,E,W (default: all)")
     parser.add_argument("--shapes", help="comma-separated shape names to run (default: all)")
     parser.add_argument("--limit-shapes", type=int)
@@ -443,6 +446,10 @@ def main():
         if not args.plant:
             parser.error("--plant-second needs --plant")
         settings["plant_second_faults"] = {s["description"]: bench.PLANTED_SECOND[s["name"]] for s in bench.SHAPES}
+    if args.plant_third:
+        if not args.plant_second:
+            parser.error("--plant-third needs --plant-second")
+        settings["plant_third_faults"] = {s["description"]: bench.PLANTED_THIRD[s["name"]] for s in bench.SHAPES}
     ceiling = load_bench(args.ceiling).READING if args.ceiling else None
     code_only = load_bench(args.code_only).RULES if args.code_only else None
     shapes = bench.SHAPES[: args.limit_shapes] if args.limit_shapes else bench.SHAPES
