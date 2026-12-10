@@ -6252,3 +6252,12 @@ V25 repaired 8 of 8 planted '£' rewrites in one try, but a '£' is wrong everyw
 | `config_fast_path.json` | `b13a2493a719592b3422127338021ea6db49cfc875aa9595a69be4688c45fb5a` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V26_PLAN.md` | `6f95c3c89858e4d300a8fc2d9de41acd70a3cd0cac1122e86b4e28aa9e164e77` |
+
+## 2026-12-10 — Rule probes V26 (repairing a calculation slip): all four primaries WORKED; 8 of 8 slips repaired, every repaired program right on gold
+
+V25's chain and settings with bench V28, where every rewrite after a drop is swapped for a program right but for one calculation slip, wrong on only some inputs: `car_valeting` van access once per visit, `wallpapering` first wall's stripping free, `solar_panel_cleaning` a block added when the panels fill their blocks exactly, `locksmith_callout` lockout and replacement per-lock prices swapped. Every planted rewrite (two per shape) failed its trial (1 of 2 on three shapes, 0 of 2 on solar), got one repair (written in 2.3 to 3.2 s), and passed 2 of 2. Every repaired program, the four recorded `NOT_NEEDED` included (now logged), is right on gold on all 70 jobs, including the 14 to 45 per shape where its slip bites. On solar the repair rounded up (`(panels + 9) // 10`) rather than only taking off the extra block, which would have passed both examples shown and been wrong. On locksmith it was shown only a replacement and swapped both prices back. At the second drop (jobs 19 to 26, both drops by rule check, no wrong answers) R2 was repaired and adopted 8.3 to 10.8 s after the drop and served 4 to 5 jobs after it. Checks (scorer v4): all 8 drops justified; every program wrong on gold dropped with 0 wrong answers. P 280/280, R 280/280; P/R time 0.96 (0.86 to 0.995). Credit counter +$0.77 in the run (it seems to lag: +$2.98 over V25 and V26 together, about $1.49 a run). Not shown: vaguely stated rules, programs wrong in more than one place, slips no trial example shows, first programs. See `FAST_PATH_RULE_PROBES_V26_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v26.jsonl` | `120d3bedb9ff6cb56a63ede52c6480ef8cab9034beff3d38f9fc324271cdb01a` |
+| `fast_path_rule_probes_v26_analysis.json` | `f98eef454aadfd751b562d989340233ded8c5d6007025e361f9843e6137454fd` |
