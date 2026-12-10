@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "ski_rental": "Write short messages for a test set. The messages are short messages from a customer renting ski equipment, saying what kind of kit they want.\n\nWrite 12 different messages for each of these labels:\n- standard: ordinary adult rental kit, nothing special\n- performance: high-end performance or expert kit for a strong adult skier\n- junior: kit for a child or young skier\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"performance\", \"junior\", each mapping to an array of 12 strings.",
+  "window_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking a window cleaner, saying what kind of property it is.\n\nWrite 12 different messages for each of these labels:\n- house: a house: detached, semi-detached, terraced, a bungalow or a cottage\n- flat: a flat or apartment in a block\n- shop: a shop, cafe or other business premises with a shop front\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"house\", \"flat\", \"shop\", each mapping to an array of 12 strings.",
+  "pottery_class": "Write short messages for a test set. The messages are short messages from someone booking at a pottery studio, saying what kind of session they want.\n\nWrite 12 different messages for each of these labels:\n- taster: a single one-off taster or try-it session for beginners\n- course: a course of several weekly classes\n- private: a private session just for their own group, with the studio to themselves\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"taster\", \"course\", \"private\", each mapping to an array of 12 strings.",
+  "van_rental": "Write short messages for a test set. The messages are short messages from someone hiring a van, saying who is hiring it.\n\nWrite 12 different messages for each of these labels:\n- standard: an ordinary private hirer aged 25 or over\n- young: a driver under 25, for example a student or a young driver\n- business: a company or business hiring the van for work\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"young\", \"business\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "ski_rental": {
+   "standard": [
+    "Hi, I'd like to rent a standard adult ski package for the week. Just the usual skis, boots and poles, nothing fancy.",
+    "Hello, can I get a regular adult rental set? I'm an intermediate skier and just need something reliable for a few days.",
+    "Hey, I need skis and boots for an adult, standard size. I'm not looking for anything special, just a basic setup.",
+    "Hi there, do you have a basic rental kit for one adult? Skis, boots, poles - the standard stuff.",
+    "I'd like to book the ordinary rental package for myself. I'm an average adult skier, so standard equipment is fine.",
+    "Could I rent a normal set of skis and boots for an adult? Nothing high-performance, just a regular kit for a week.",
+    "Hello, I'm looking for a standard adult ski rental. Just the basics please - skis, boots, poles.",
+    "Hi, can I get a regular rental for one adult? I ski casually so a standard package works perfectly.",
+    "Hey, I need to rent equipment for myself. Standard adult kit, please - nothing too advanced.",
+    "Good morning, I'd like the basic rental option for an adult skier. Just a normal set of skis and boots.",
+    "Hi, do you rent standard ski equipment for adults? I just need a simple, reliable setup for my holiday.",
+    "Hello, I'm an adult looking for a regular rental kit. Standard skis, boots and poles would be great."
+   ],
+   "performance": [
+    "Hi, I'm looking for your top-tier performance skis and stiff boots. I'm an expert adult skier and need gear that can handle aggressive carving at high speeds.",
+    "Hello, do you have race-level or expert rental equipment? I want the stiffest boots and most responsive skis you've got for an adult.",
+    "Hey, I need a high-performance kit for advanced skiing. I'm a strong adult skier looking for premium carving skis and aggressive flex boots.",
+    "Hi there, I'd like to rent your best performance gear. I'm an expert adult and need top-end skis that hold an edge on hardpack.",
+    "Could I get an expert-level rental package? I'm looking for race skis or high-end all-mountain performance gear for a powerful adult skier.",
+    "Hello, I'm after premium performance equipment - stiff, responsive skis and boots for aggressive skiing. I'm a strong adult, so the top tier please.",
+    "Hi, do you rent high-end demo skis? I want the most advanced, performance-oriented kit available for an expert adult.",
+    "Hey, I need a pro-level rental set. I'm a very strong adult skier and want the stiffest boots and fastest skis you have.",
+    "Good day, I'd like your top performance package. I'm an advanced adult skier needing race-quality equipment for steep, icy terrain.",
+    "Hi, I'm looking for expert gear - high-performance skis with aggressive camber and stiff boots. I'm a powerful adult skier, so premium only.",
+    "Hello, can I rent your best adult performance kit? I want the most responsive, high-end skis and boots for aggressive off-piste skiing.",
+    "Hi there, I need a race or expert rental for a strong adult. Top-tier skis and stiff, performance boots, please."
+   ],
+   "junior": [
+    "Hi, I need to rent skis and boots for my 8-year-old son. He's just starting out, so a junior kit would be perfect.",
+    "Hello, do you have rental equipment for a child? My daughter is 10 and needs a junior set of skis, boots and poles.",
+    "Hey, I'm looking for a kids' ski rental. My son is 12 and needs a junior package for the week.",
+    "Hi there, can I get a junior rental kit for my young daughter? She's 7 and needs appropriately sized skis and boots.",
+    "Hello, I need to rent equipment for a young skier. My 9-year-old needs a child's kit - skis, boots and helmet if possible.",
+    "Hi, do you rent junior ski gear? My twins are 11 and need kids' skis and boots for a few days.",
+    "Hey, I'm looking for a child's rental package. My son is 6 and just learning, so a small junior set please.",
+    "Good morning, I'd like to book a junior kit for my daughter. She's 13 and needs youth-sized skis and boots.",
+    "Hi, can I rent skis for a young teenager? My 14-year-old son needs a youth-sized kit - he's tall for his age but still a kid.",
+    "Hello, I need a kids' ski rental for my 10-year-old. Just a regular junior package with skis, boots and poles.",
+    "Hi there, do you have rental equipment for children? My 8-year-old daughter needs a junior set for her first ski holiday.",
+    "Hey, I'm renting for my young son. He's 12 and needs a junior ski kit - appropriately sized for a child."
+   ]
+  },
+  "window_cleaning": {
+   "house": [
+    "Hi, I need a quote for my detached house in Maple Grove. There are 12 windows across two floors.",
+    "Hello, we live in a semi-detached on Baker Street and want the front and back done.",
+    "Hey, do you clean windows for terraced houses? Ours is the middle one on Elm Road.",
+    "Hi there, I have a bungalow with a conservatory – need all the glass inside and out.",
+    "We've got a stone cottage in the countryside and the windows are filthy after winter.",
+    "Good morning, could you price up a 3-bed detached? We've got a drive and big patio at the back.",
+    "Hi, it's a Victorian terraced house with sash windows, three beds upstairs.",
+    "Hello, booking for my parents' bungalow – ground floor only as they're elderly.",
+    "Hey, we're in a detached house with a double garage. Need the garage windows too if you can.",
+    "Hi, looking to get our thatched cottage windows cleaned before summer.",
+    "Good afternoon, I live in a semi-detached and need both floors done, about 10 windows.",
+    "Hi there, modern detached house with floor-to-ceiling windows on the ground floor."
+   ],
+   "flat": [
+    "Hi, I'm in a 2nd floor flat in a block on High Street. Access via communal stairs.",
+    "Hello, could you clean my studio apartment? It's on the 4th floor with a lift.",
+    "Hey, I live in a flat on the third floor of a converted building. There's a shared entrance.",
+    "Hi there, booking for a top-floor flat in a tower block. Large windows, no balcony.",
+    "Good morning, need my apartment windows done. It's a ground-floor flat in a residential block with flats above.",
+    "Hello, I'm in a maisonette flat with a private entrance at street level.",
+    "Hi, could you do the windows in my one-bed flat? First floor of a three-storey block.",
+    "Hey, we've got a penthouse apartment with floor-to-ceiling glass on the top floor.",
+    "Good afternoon, looking for cleaning for my flat in a tower. Concierge and lift access available.",
+    "Hi, I live in a studio flat on the 5th floor. All windows face the street.",
+    "Hello, booking for a two-bed apartment in a modern block. We're on the second floor with a shared balcony.",
+    "Hi there, it's a basement flat with small windows at ground level, part of a larger building."
+   ],
+   "shop": [
+    "Hi, I run a cafe on King Street and need the shop front windows cleaned weekly.",
+    "Hello, could you quote for my boutique's display windows? It's a shop on the high street.",
+    "Hey, we have a hair salon with large glass fronts – need them streak-free for customers.",
+    "Good morning, I need window cleaning for my bookshop. The shop front faces the main road.",
+    "Hi there, booking for a restaurant – need the ground-floor windows and signage glass done.",
+    "Hello, I own a clothing store in the shopping centre and need the exterior windows cleaned.",
+    "Hi, it's a barbershop with a traditional shop front. Need the windows inside and out.",
+    "Good afternoon, could you clean the windows of my estate agency? Large glass panels at the front.",
+    "Hey, I run a bakery and the shop windows get greasy from the kitchen – need a deep clean.",
+    "Hi, we're an office with a shop front on the ground floor of a commercial building. Need the glass cleaned.",
+    "Hello, I have a florist shop with delicate displays behind the glass. Need careful cleaning.",
+    "Hi there, it's a newsagent's with a large front window and door. Need both cleaned."
+   ]
+  },
+  "pottery_class": {
+   "taster": [
+    "Hi, I'd love to book a single taster session for this Saturday if you have any spots left. I've never tried pottery before and just want to give it a go.",
+    "Do you run any one-off beginner sessions? I'm only free this weekend and can't commit to a full course.",
+    "Looking for a try-it pottery class for one evening only. Something casual for a complete beginner.",
+    "Can I book just one session to see if I like it? Not ready for a multi-week thing yet.",
+    "Is there a taster class available next week? I want to test the waters before signing up for anything longer.",
+    "Hi! I'm interested in a one-time pottery experience for beginners. Just a single 2-hour session would be perfect.",
+    "Do you offer single-session workshops? I'd like to try wheel throwing once without joining a course.",
+    "I'm free Thursday evening only — do you have a one-off beginner class then?",
+    "Want to surprise my mum with a single pottery taster for her birthday. One session is all we need.",
+    "Quick question: can I book a standalone intro session? I can't make weekly classes work right now.",
+    "Are there any drop-in taster sessions this month? Just want a one-off go at the wheel.",
+    "I'd like to book a single beginner's pottery session, please. One evening only, nothing ongoing."
+   ],
+   "course": [
+    "Hi, I'd like to sign up for your 6-week beginner course starting in January. Weekly classes work perfectly for me.",
+    "Do you have any multi-week pottery courses running this term? I want to commit to learning properly over several sessions.",
+    "I'm looking for an 8-week evening course in hand-building. Can I join the next intake?",
+    "Can I book onto the full autumn course? I'd like the weekly classes from September through October.",
+    "Is there a 4-week wheel-throwing course available? I want regular weekly practice, not just a one-off.",
+    "I'd love to enrol in your beginner's series — the one that runs every Tuesday for six weeks.",
+    "Do you offer structured courses with weekly sessions? I'm free Wednesday evenings for the next couple of months.",
+    "Looking to book a place on the 10-week pottery course. I want to build skills week by week.",
+    "Can I join your next course cohort? I'm hoping for something that meets weekly over several weeks.",
+    "I'm interested in the full term course — all the weekly classes from start to finish, please.",
+    "Do you run any semester-long pottery classes? I'd like to sign up for the whole series of weekly workshops.",
+    "Hi, I want to book the complete 5-week course, attending every session. Weekly classes suit my schedule."
+   ],
+   "private": [
+    "Hi, can we book the studio privately for my daughter's birthday? Just our group of 6, with the space to ourselves.",
+    "We'd like to hire the whole studio for a private pottery session on Saturday afternoon. It's for a team-building event, just us.",
+    "Do you do exclusive bookings? My friends and I want the studio to ourselves for a private class next Friday.",
+    "Looking to book a private session for 8 people — we want the studio exclusively for our group, not open to others.",
+    "Can we reserve the entire studio for a private workshop? It's a surprise for my partner, just the two of us plus a few friends.",
+    "Hi, I'd like to arrange a private booking for my hen party. We want the studio to ourselves for the afternoon.",
+    "Is it possible to book out the studio for a private session? Our book club wants an exclusive pottery evening.",
+    "We want a private class for our family reunion — just us in the studio, no other guests. Can you arrange that?",
+    "Do you offer private studio hire for groups? We'd like the space exclusively for our corporate event next month.",
+    "Can I book a private session where it's just my group? We don't want to share the studio with anyone else.",
+    "Looking for a buyout of the studio for a private pottery party. Just our 10 friends, the whole place to ourselves.",
+    "Hi, we'd like to reserve the studio privately for a small group session. Exclusive use only, please — no public bookings that day."
+   ]
+  },
+  "van_rental": {
+   "standard": [
+    "Hi, I'm Tom, 32, and I need the van for the weekend to move some furniture to my new flat.",
+    "Just a private hire – I'm 41 and moving house next Saturday, nothing commercial.",
+    "Hey, it's Sarah here. I'm 28 and need to pick up a sofa from IKEA on Friday afternoon.",
+    "I'm 35 and need the van for a weekend camping trip with friends.",
+    "Private hire for a house move – I'm 45, just me and a friend helping out.",
+    "Hi there, I'm Mike, 38. Need the van to move my daughter into her uni dorm.",
+    "Just me, 30 years old, picking up some second-hand furniture this weekend.",
+    "I'm 52 and hiring for a weekend camping trip with the family.",
+    "Private individual here, 27, moving a few boxes to my sister's place on Sunday.",
+    "Hey, I'm Alex, 40. Need it for a day to clear out my garage and take stuff to the tip.",
+    "I'm a 33-year-old nurse, just need to move some stuff between flats next week.",
+    "Hi, it's Rachel, 29. Hiring for a weekend to help a friend move house."
+   ],
+   "young": [
+    "Hi, I'm a 22-year-old student at the uni and need the van to move into my new student flat.",
+    "Hey, I'm Jake, 19, just passed my test and need to move some stuff to my new place.",
+    "I'm 23 and a student – need the van for the weekend to move my things to halls.",
+    "Hi there, I'm 21, a first-year student. Moving into my shared house next week.",
+    "I'm under 25 – 20 years old – and need to pick up a bed from my parents' house.",
+    "Hey, I'm Mia, 24, just graduated and moving to my first flat. Need it for a day.",
+    "Hi, I'm 19 and just got my licence. Need the van to help my mum move house.",
+    "I'm a 23-year-old student at Manchester Uni. Moving into my new flat on Saturday.",
+    "Hi, I'm Chloe, 21. Student at Leeds, need to move my room out at the end of term.",
+    "Hey, I'm 22 and need the van to move my stuff to my new flat.",
+    "I'm 24, a young driver, just need to pick up some furniture for my new place.",
+    "Hi, I'm Sam, 20, a student. Need the van for the weekend to move into my new shared house."
+   ],
+   "business": [
+    "Hi, this is Dave from Dave's Plumbing – we need the van for a job on Tuesday.",
+    "Hello, we're a small landscaping company and need the van for a week to move equipment.",
+    "Hi, it's Sarah from Blooms & Co florists. Hiring for deliveries this weekend.",
+    "We're City Movers Ltd and need the van for a commercial removal on Friday.",
+    "Hi, this is the office at TechFix Solutions – we need a van to transport servers.",
+    "Hello, Joe's Café here. Need the van to pick up supplies for the weekend rush.",
+    "Hi, we're a small construction firm, BuildRight, hiring for a site job next week.",
+    "This is Mark from Mark's Courier Services – need the van for parcel deliveries.",
+    "Hi, GreenClean cleaning company here. Need the van to move equipment between jobs.",
+    "Hello, we're Petal Pushers flower delivery service, hiring for Valentine's week.",
+    "Hi, it's the team at Smith & Sons Roofing – need the van for a roofing job.",
+    "We're a small IT support company, NetHelp, and need the van to move office equipment."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. 'a maisonette flat with a private entrance' was kept as flat because it says flat. Some texts give a group size or window count ('our group of 6', '12 windows') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

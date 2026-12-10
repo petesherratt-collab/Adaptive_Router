@@ -99,7 +99,7 @@ class WriteOnceTests(unittest.TestCase):
             router = self.build(Fake([GOOD]), fast_adoption=fast)
             threads = []
             original = router._write
-            router._write = lambda *a: (threads.append(threading.current_thread().name), original(*a))[1]
+            router._write = lambda *a, **k: (threads.append(threading.current_thread().name), original(*a, **k))[1]
             for n in (1, 2, 3):
                 router.handle(request(n))
                 router.drain()
@@ -667,3 +667,48 @@ class RunnerFixedArmTests(unittest.TestCase):
         result = analysis.analyse({"header": [{"label": "t"}], "footer": [{"status": "COMPLETED"}],
                                    "job": jobs, "shape": [summary]}, replicates=50, primary_arm="B")
         self.assertEqual(result["uncertainty"]["B"]["unflagged"], {"jobs": 4, "correct": 4})
+
+
+class Misreader(Fake):
+    """The reading step reads a "great but tiring" note as down; the whole-task race
+    counts it as up. The program is right; the reading disagrees (rule probes V2)."""
+
+    def __call__(self, prompt, config, api_key):
+        if not prompt.startswith(("Write a program", "Carry out the task")) and "tiring" in prompt:
+            self.calls.append(prompt[:20])
+            return RemoteResult(True, text='ANSWER: "down"', model=config["model"], total_ms=1.0)
+        return super().__call__(prompt, config, api_key)
+
+
+def _audit_run(case, fake, check, notes):
+    router = case.build(fake, probation_jobs=10, audit_reading_check=check)
+    results = []
+    for n, note in enumerate(notes, start=1):
+        results.append(router.handle(request(n, note)))
+        router.drain()
+    return results, router.summary(next(iter(router._records)))
+
+
+class ReadingMismatchTests(unittest.TestCase):
+    build = WriteOnceTests.build
+
+    def test_a_reading_mismatch_drops_the_program_without_the_check(self):
+        notes = ["great day", "sad day", "great but tiring", "great day"]
+        results, summary = _audit_run(self, Misreader([GOOD, GOOD]), False, notes)
+        self.assertEqual(results[2]["route"], "program")
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+
+    def test_the_check_keeps_a_right_program_on_a_reading_mismatch(self):
+        notes = ["great day", "sad day", "great but tiring", "great day"]
+        results, summary = _audit_run(self, Misreader([GOOD, GOOD]), True, notes)
+        self.assertEqual(results[2]["value"], 3 * 2 + 6)  # served under the misreading
+        self.assertEqual(summary["demotions"], [])
+        self.assertEqual(summary["audits"]["reading_mismatches"], 1)
+        self.assertEqual(summary["audits"]["mismatches"], 1)
+        self.assertEqual(results[3]["route"], "program")
+
+    def test_the_check_still_drops_a_wrong_program(self):
+        notes = ["great day", "sad day", "great day", "great day"]
+        results, summary = _audit_run(self, Fake([SUBTLE, GOOD]), True, notes)
+        self.assertEqual(summary["demotions"][0]["reason"], "AUDIT_MISMATCH")
+        self.assertNotIn("reading_mismatches", summary["audits"])

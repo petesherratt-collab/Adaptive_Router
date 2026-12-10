@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "gutter_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking gutter cleaning, saying what kind of property it is.\n\nWrite 12 different messages for each of these labels:\n- bungalow: a bungalow: a single-storey home\n- house: a house of two or more storeys: a terrace, semi or detached home\n- commercial: a commercial building: a shop, office, warehouse, pub or other business premises\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"bungalow\", \"house\", \"commercial\", each mapping to an array of 12 strings.",
+  "oven_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking an oven-cleaning service, describing their oven.\n\nWrite 12 different messages for each of these labels:\n- single: a standard single oven, with one oven compartment\n- double: a double oven, with two compartments one above the other (a main oven and a smaller top oven)\n- range: a range cooker: a wide freestanding cooker such as an Aga, Rangemaster or Falcon\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"single\", \"double\", \"range\", each mapping to an array of 12 strings.",
+  "fence_painting": "Write short messages for a test set. The messages are short messages from a customer booking a fence-painting job, saying what paint or method they want.\n\nWrite 12 different messages for each of these labels:\n- water: water-based fence paint, brushed on\n- oil: oil-based paint, wood preserver or oil treatment, brushed on\n- spray: paint sprayed on with a sprayer, not brushed\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"water\", \"oil\", \"spray\", each mapping to an array of 12 strings.",
+  "aquarium_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking a cleaning service for their fish, describing the tank or pond.\n\nWrite 12 different messages for each of these labels:\n- freshwater: a freshwater aquarium indoors (tropical or coldwater fish such as guppies or goldfish)\n- marine: a marine, saltwater or reef aquarium (corals, clownfish, salt mix)\n- pond: an outdoor garden pond (koi, pond fish)\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"freshwater\", \"marine\", \"pond\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "gutter_cleaning": {
+   "bungalow": [
+    "Hi, I need my gutters cleaned. It's a bungalow so everything's on one level.",
+    "Just booking for a single-storey bungalow – all ground floor access, no upstairs.",
+    "My place is a bungalow, so the gutters are all low down. Easy job.",
+    "Hello, it's a detached bungalow I need done. One floor only.",
+    "Need gutter cleaning at my bungalow. Single storey, so should be quick.",
+    "Hi there, booking for my bungalow on Elm Street. All on the ground floor.",
+    "Single-storey home here – a bungalow. Gutters are at ground level.",
+    "I live in a bungalow, so no ladders needed upstairs. Just the one level.",
+    "Please quote for a bungalow. It's a one-storey property.",
+    "Bungalow owner here – everything's on one level, gutters included.",
+    "Hi, gutter cleaning for my bungalow. No second floor to worry about.",
+    "Booking for a single-storey bungalow. Access is straightforward from the ground."
+   ],
+   "house": [
+    "Hi, I need gutter cleaning for my two-storey house. Semi-detached on Oak Road.",
+    "Booking for a three-storey terrace house – gutters on every level.",
+    "My property is a detached house with two floors. Need both levels done.",
+    "Need a quote for a two-storey end-terrace. Upstairs gutters are blocked.",
+    "Hello, it's a two-storey house, not a bungalow. Three storeys actually.",
+    "I live in a Victorian terrace – three storeys high, all gutters need clearing.",
+    "Semi-detached house here, two storeys. Front and back gutters.",
+    "Please clean the gutters on my two-storey detached home.",
+    "It's a house with an upstairs, so two levels of guttering. Thanks.",
+    "Booking for a 2-storey house in the suburbs. Proper house, not a flat.",
+    "My home is a two-storey detached house. Need gutters on both floors.",
+    "Hi, gutter cleaning for a three-storey townhouse. All levels."
+   ],
+   "commercial": [
+    "Hi, I need gutter cleaning for my shop on the high street. Retail unit.",
+    "Booking for our office building – commercial premises, three storeys.",
+    "Please quote for gutter cleaning at our warehouse. Large industrial site.",
+    "We run a pub and need the gutters cleared. Commercial property.",
+    "Hello, gutter cleaning needed for our restaurant. Shop front gutters.",
+    "I manage an office block – need all the commercial gutters done.",
+    "Booking for a retail shop. It's a commercial property, not a home.",
+    "Our factory warehouse needs gutter cleaning. Industrial commercial premises.",
+    "Hi, we need gutters cleaned at our café on Main Street. Business premises.",
+    "Please clean the gutters on our office building. Commercial, five storeys.",
+    "Gutter cleaning for our pub. Commercial building with outdoor seating.",
+    "Need a quote for our shop unit. Commercial premises, ground floor retail."
+   ]
+  },
+  "oven_cleaning": {
+   "single": [
+    "Hi, I just have a standard single oven under the hob – nothing fancy, just the one cavity.",
+    "Only one oven to clean please. It's a single built-in model, not a double.",
+    "My oven is a regular single one, about 60cm wide, integrated into the kitchen units.",
+    "I've got a single oven only – one door, one compartment. That's all I need doing.",
+    "Booking for my standard single oven. It's just the one cavity below the countertop.",
+    "Only one oven here – a basic single model, no separate grill compartment above.",
+    "Hi, I need my single oven cleaned. It's a 60cm freestanding cooker but only has the one main oven.",
+    "Just the one oven in the kitchen – a single built-in electric oven.",
+    "My cooker is a simple single oven, one door only. Nothing else to clean.",
+    "Single oven, single cavity – that's what I've got. Standard size, nothing else.",
+    "I only have one oven compartment to worry about – a single oven under the hob.",
+    "Please clean my single oven. It's a standard 60cm model with just one cavity inside."
+   ],
+   "double": [
+    "I've got a built-in double oven – main cavity on the bottom and a smaller grill oven on top. Both need doing.",
+    "My cooker is a double oven with two compartments one above the other, standard 60cm width. Can you clean both?",
+    "Double oven here: big oven below, little one above, fitted into the kitchen units. Please tackle both doors.",
+    "I need both ovens in my double unit cleaned – the top one and the main one underneath. It's a built-in model.",
+    "It's a standard double oven, two cavities stacked vertically in a 60cm housing.",
+    "Hi, booking for a double oven – there's the main oven and a separate smaller oven above it, all built-in.",
+    "Two ovens, one above the other – that's my standard double oven. Both are pretty grimy.",
+    "My kitchen has a double oven: lower main oven and upper compartment, integrated into the units. Clean both please.",
+    "Double oven, two doors one on top of the other. The top one's used as a grill. Standard built-in size.",
+    "I've got the usual double oven setup – one large oven and a smaller one on top, 60cm wide.",
+    "Please clean my double oven – both the bottom cavity and the top grill/oven. It's a built-in double.",
+    "Two compartments stacked vertically in a single 60cm unit – that's my double oven. Both need attention."
+   ],
+   "range": [
+    "I've got a Rangemaster range cooker – the big 110cm wide one with the ovens on the right. Needs a deep clean.",
+    "My Aga is absolutely filthy – it's a range cooker, the wide freestanding kind. Can you handle it?",
+    "Booking for my Falcon range cooker. It's a wide freestanding model, not one of those built-in ones.",
+    "I have a range cooker – a big freestanding one, about 100cm wide. The oven doors need cleaning.",
+    "It's a range cooker, the wide type like a Rangemaster, standing freestanding in the middle of the kitchen.",
+    "Hi, I need my range cooker cleaned – the large freestanding cooker with all the burners on top.",
+    "My cooker is a wide range cooker, Aga style. It's freestanding and much bigger than a normal oven.",
+    "Please clean my range cooker – it's a big Falcon, 90cm wide, standing on its own in the kitchen.",
+    "I've got a range cooker, the kind that's wider than a standard cooker – a freestanding range.",
+    "Range cooker here – a Rangemaster, the wide freestanding type. The ovens are on the right-hand side.",
+    "My kitchen has a range cooker – a big freestanding model, about 100cm wide, not integrated.",
+    "It's a range cooker, like an Aga or Falcon – wide, freestanding, with the ovens built into the range."
+   ]
+  },
+  "fence_painting": {
+   "water": [
+    "Hi, could you use a water-based paint and brush it on by hand?",
+    "I'd like the fence done with water-based paint, brushed on in two coats.",
+    "Please quote for a water-based latex paint, applied with a brush.",
+    "Water-based only, and make sure it's brushed, not sprayed.",
+    "Can you brush on an acrylic water-based stain for the fence?",
+    "I want a water-based finish, hand-brushed onto the panels.",
+    "Just water-based paint, brushed on – thanks.",
+    "Could you apply a water-based wood paint with a brush?",
+    "I'm after water-based paint, brushed on properly.",
+    "Use a water-based paint and brush it on, no spraying please.",
+    "Water-based fence paint, brushed on by hand, that's what I need.",
+    "Hi there. I'd like a water-based paint for the fence, brushed on by hand. Thanks!"
+   ],
+   "oil": [
+    "I'd like an oil-based wood preserver brushed onto the fence.",
+    "Can you apply oil-based paint with a brush, not a sprayer?",
+    "Oil-based stain, brushed on by hand, please.",
+    "Please use an oil treatment and brush it on.",
+    "I need the fence treated with oil-based preserver, applied with a brush.",
+    "Could you brush on some oil-based paint for the fence?",
+    "Oil-based wood oil, brushed on, that's the job.",
+    "Use an oil-based paint and make sure it's brushed on.",
+    "I'm after an oil-based finish, brushed onto the panels.",
+    "Please quote for oil-based preserver, brushed on in two coats.",
+    "Oil treatment only, applied with a brush, thanks.",
+    "Hello. I need an oil-based preserver for the fence. It should be brushed on, not sprayed."
+   ],
+   "spray": [
+    "I'd like the fence sprayed with a sprayer, not brushed.",
+    "Can you spray the paint on instead of using a brush?",
+    "Please use a spray gun to apply the paint.",
+    "Spray application only – no brushing, thanks.",
+    "I want it sprayed on with a sprayer.",
+    "Could you spray the fence rather than brushing it?",
+    "Use a sprayer to paint the fence, that's the method I want.",
+    "Just spray it on, I don't want brush marks.",
+    "I'd prefer a sprayed finish on the fence panels.",
+    "Please spray the paint onto the fence.",
+    "Spray application with a machine, not hand-brushed.",
+    "Hi. I'd like the fence painted by sprayer. Please don't use a brush."
+   ]
+  },
+  "aquarium_cleaning": {
+   "freshwater": [
+    "Hi, I need my 60-gallon tropical tank cleaned this week. It has guppies and neon tetras and the glass is getting algae.",
+    "My goldfish tank in the living room is due for a water change and gravel vac. There are three fancy goldfish in there.",
+    "Could you come clean my freshwater community tank? It's a 40 breeder with angelfish and corydoras.",
+    "I've got a coldwater setup with a few white cloud mountain minnows; the filter needs servicing too.",
+    "Please book a clean for my betta tank on Saturday morning. Just a 5-gallon with live plants.",
+    "My kids' aquarium has guppies and the water looks cloudy. Can you do a full clean and check the filter?",
+    "I need a maintenance visit for my 75-gallon planted freshwater tank with discus.",
+    "Hi, my indoor freshwater tank with tetras and a pleco needs algae scraped off the front glass.",
+    "Can you service my 20-gallon long coldwater tank? It houses a couple of goldfish and some snails.",
+    "Booking a clean for my tropical community aquarium — mostly barbs and rasboras, 55 gallons.",
+    "My shrimp tank (freshwater, 10 gallons) needs a tidy and water top-up. Cherry shrimp and moss.",
+    "Please clean my indoor aquarium with cichlids. It's a 90-gallon freshwater setup and the nitrates are creeping up."
+   ],
+   "marine": [
+    "Hi, I need my 90-gallon reef tank serviced. There are SPS corals and a pair of clownfish, and I need the salt mix topped up.",
+    "Could you come clean my saltwater fish-only tank? It has a lionfish and the protein skimmer needs emptying.",
+    "My marine aquarium with soft corals and a tang is due for a water change. Please bring RODI water.",
+    "Booking a maintenance visit for my nano reef — zoanthids, a clownfish, and some shrimp. 20 gallons of saltwater.",
+    "I need the glass cleaned on my 120-gallon saltwater reef display. Lots of corals and a few chromis.",
+    "Hi, my marine tank has live rock and a couple of clownfish; can you do a gravel vac and check the salinity?",
+    "Please service my reef tank with LPS corals and a mandarin dragonet. It's a 75-gallon saltwater setup.",
+    "My fish-only marine aquarium (FOWLR) with an angelfish needs a clean this week. 55 gallons.",
+    "Can you clean my saltwater nano cube? It has a clownfish and some mushroom corals, 14 gallons.",
+    "I've got a 200-liter reef tank with acropora and a pair of percula clowns; need a full service including testing.",
+    "Booking a clean for my marine aquarium — mostly soft corals and a blenny. The sump needs cleaning too.",
+    "Hi, my saltwater tank with a tomato clownfish and some frags is getting algae on the rocks. Can you handle it?"
+   ],
+   "pond": [
+    "Hi, I need my garden pond cleaned before winter. It has koi and the bottom is full of leaves.",
+    "Could you come out and service my outdoor koi pond? The pump is clogged and the water is green.",
+    "My backyard pond with goldfish needs a clean and a water change. It's about 500 gallons.",
+    "Please book a pond cleaning for my ornamental fish pond. There are a few koi and some lilies.",
+    "I've got an outdoor pond with shubunkins; the filter needs a clean and the edges need trimming.",
+    "Hi, my garden pond is murky and the koi are hard to see. Can you do a full clean this week?",
+    "Can you service my natural wildlife pond? It has a few native fish and lots of blanket weed.",
+    "My koi pond in the back garden needs vacuuming and a partial water change. 1000 liters.",
+    "Booking a clean for my outdoor fish pond with orfe and golden tench. The pump chamber needs attention.",
+    "Hi, my pond has a couple of large koi and the skimmer basket is overflowing. Can you come tomorrow?",
+    "I need my garden pond cleaned — it's got a mix of koi and goldfish and the plants have overgrown.",
+    "Please clean my outdoor pond; it has a few pond fish and the bottom is covered in sludge. It's near the patio."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some give sizes or counts ('a 60-gallon tank', 'three storeys', 'two coats') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

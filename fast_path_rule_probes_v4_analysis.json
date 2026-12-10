@@ -1,0 +1,197 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v4",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 199,
+   "unanswered": 0,
+   "median_ms": 1600.7602554999778,
+   "p90_ms": 2090.323200999978,
+   "last_five_median_ms": 1658.4661480000022
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1247.174866999984,
+   "p90_ms": 2537.977364599999,
+   "last_five_median_ms": 1022.225681000009
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.7791140882682924,
+  "time_ratio_interval_95": [
+   0.6293372948732264,
+   1.0098628041899367
+  ],
+  "correctness_difference": 0.0050000000000000044,
+  "correctness_interval_95": [
+   0.0,
+   0.015000000000000013
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 2,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 3,
+    "correct": 3
+   },
+   "unflagged": {
+    "jobs": 197,
+    "correct": 197
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "ski_rental": 25,
+   "window_cleaning": 14,
+   "pottery_class": 14,
+   "van_rental": 14
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "window_cleaning": 14,
+  "pottery_class": 14,
+  "van_rental": 14,
+  "ski_rental": 25
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 67,
+   "correct": 67,
+   "median_ms": 2208.3738170000515
+  },
+  "program": {
+   "jobs": 133,
+   "correct": 133,
+   "median_ms": 1026.3678180000397
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 4
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 1026.3678180000397,
+  "R": 1613.455670999997
+ },
+ "per_shape": {
+  "ski_rental": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1386.469940000012
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1522.0403139999803
+   }
+  },
+  "window_cleaning": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1117.4448614999903
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1711.7519969999933
+   }
+  },
+  "pottery_class": {
+   "R": {
+    "correct": 49,
+    "median_ms": 1520.4116124999985
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 915.8514969999771
+   }
+  },
+  "van_rental": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1379.329896999991
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1852.0862150000141
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1577,
+   "prompt_tokens": 450149,
+   "completion_tokens": 370957
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 349223,
+   "completion_tokens": 374191
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": true,
+ "decision": "NOT_SUPPORTED"
+}

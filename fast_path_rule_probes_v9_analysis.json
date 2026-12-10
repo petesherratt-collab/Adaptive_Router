@@ -1,0 +1,215 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v9",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 200,
+   "unanswered": 0,
+   "median_ms": 1226.1343074999331,
+   "p90_ms": 1449.5917502999873,
+   "last_five_median_ms": 1190.1445405000004
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 196,
+   "unanswered": 0,
+   "median_ms": 1640.759909499934,
+   "p90_ms": 2291.431075700143,
+   "last_five_median_ms": 1844.836634499984
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 1.338156757757978,
+  "time_ratio_interval_95": [
+   1.3220931493849324,
+   1.4244091579275657
+  ],
+  "correctness_difference": -0.020000000000000018,
+  "correctness_interval_95": [
+   -0.03500000000000003,
+   -0.0050000000000000044
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  null,
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 1,
+    "correct": 1
+   },
+   "unflagged": {
+    "jobs": 199,
+    "correct": 195
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "skip_hire": null,
+   "dog_grooming": 17,
+   "driving_lessons": 12,
+   "lawn_care": 14
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "driving_lessons": 12,
+  "lawn_care": 14,
+  "dog_grooming": 17
+ },
+ "shapes_with_program": 3,
+ "w_routes": {
+  "race": {
+   "jobs": 186,
+   "correct": 186,
+   "median_ms": 1687.2860550000723
+  },
+  "program": {
+   "jobs": 14,
+   "correct": 10,
+   "median_ms": 947.8245519999291
+  }
+ },
+ "attempt_outcomes": {
+  "REJECTED": 2,
+  "ADOPTED": 6
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1231.9911110000703,
+  "P": 1556.238158000042
+ },
+ "per_shape": {
+  "skip_hire": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1230.2240225000105
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1744.7722735000752
+   }
+  },
+  "dog_grooming": {
+   "P": {
+    "correct": 49,
+    "median_ms": 1417.819980499985
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1045.715059000031
+   }
+  },
+  "driving_lessons": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1246.1114044999704
+   },
+   "P": {
+    "correct": 49,
+    "median_ms": 1683.4374000001162
+   }
+  },
+  "lawn_care": {
+   "P": {
+    "correct": 48,
+    "median_ms": 1778.3017800001062
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1308.1571650000114
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1745,
+   "prompt_tokens": 558265,
+   "completion_tokens": 318138
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 345460,
+   "completion_tokens": 206210
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}

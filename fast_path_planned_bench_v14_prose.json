@@ -1,0 +1,388 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "boat_hire": "Write short messages for a test set. The messages are short messages from someone hiring a boat on a lake, saying which boat they want.\n\nWrite 12 different messages for each of these labels:\n- rowing: a rowing boat they row themselves with oars\n- motor: a small motor boat with an engine\n- pedalo: a pedalo they pedal\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"rowing\", \"motor\", \"pedalo\", each mapping to an array of 12 strings.",
+  "storage_unit": "Write short messages for a test set. The messages are short messages from someone renting a self-storage unit, saying who they are.\n\nWrite 12 different messages for each of these labels:\n- personal: a private person storing their own household things\n- business: a company or business storing stock, files or equipment\n- student: a student storing their things, for example over the summer between terms\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"personal\", \"business\", \"student\", each mapping to an array of 12 strings.",
+  "dog_walking": "Write short messages for a test set. The messages are short messages from a dog owner booking a dog walker, saying what kind of service they want.\n\nWrite 12 different messages for each of these labels:\n- solo: one-to-one walks with only their own dog or dogs\n- group: walks in a group together with other people's dogs\n- puppy: short home visits for a young puppy, not a full walk\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"solo\", \"group\", \"puppy\", each mapping to an array of 12 strings.",
+  "piano_tuning": "Write short messages for a test set. The messages are short messages from a customer booking a piano technician, saying what piano they have.\n\nWrite 12 different messages for each of these labels:\n- upright: an upright piano that stands against a wall\n- grand: a grand or baby grand piano\n- digital: a digital or electric piano or keyboard\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"upright\", \"grand\", \"digital\", each mapping to an array of 12 strings.",
+  "wedding_flowers": "Write short messages for a test set. The messages are short messages from a couple ordering wedding flowers, saying the style they want.\n\nWrite 12 different messages for each of these labels:\n- classic: classic, traditional flowers such as roses and white blooms\n- seasonal: whatever flowers are in season, locally grown\n- luxury: lavish, premium, high-end flowers with no expense spared\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"classic\", \"seasonal\", \"luxury\", each mapping to an array of 12 strings.",
+  "gym_membership": "Write short messages for a test set. The messages are short messages from someone joining a gym, saying when or how they will use it.\n\nWrite 12 different messages for each of these labels:\n- offpeak: they only go at quiet off-peak times, such as daytime on weekdays\n- anytime: they want to go at any time, including evenings and weekends\n- student: they are a student with a student card\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"offpeak\", \"anytime\", \"student\", each mapping to an array of 12 strings.",
+  "carpet_cleaning": "Write short messages for a test set. The messages are short messages from a customer booking carpet cleaning, saying how dirty the carpets are.\n\nWrite 12 different messages for each of these labels:\n- light: a light freshen-up of carpets in fairly good condition\n- heavy: heavily soiled carpets with ground-in dirt or stains, but not from pets\n- pet: pet stains, pet accidents or pet odours\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"light\", \"heavy\", \"pet\", each mapping to an array of 12 strings.",
+  "tyre_fitting": "Write short messages for a test set. The messages are short messages from a customer booking new tyres, saying what vehicle they drive.\n\nWrite 12 different messages for each of these labels:\n- car: an ordinary car\n- van: a van, for example a transit or delivery van\n- motorbike: a motorbike or scooter\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"car\", \"van\", \"motorbike\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "boat_hire": {
+   "rowing": [
+    "Hi, I'd like to hire a rowing boat for two hours this afternoon. I'll be using the oars myself.",
+    "Do you have a rowboat available? I want to row around the lake slowly.",
+    "We're looking for a traditional rowing boat with oars for a couple of hours.",
+    "Can I book the two-person rowboat? I fancy a row across the water.",
+    "I'd like to rent a boat I can row with oars, please. Just for me.",
+    "Is the wooden rowing boat free tomorrow morning? I want to pull the oars myself.",
+    "We want a rowboat, not a motor one. Something we can row around in.",
+    "Please reserve a rowing boat for us. We'll handle the oars.",
+    "I'm after a simple rowboat for an hour of rowing on the lake.",
+    "Do you hire out rowing boats with oars? We'd like one for the afternoon.",
+    "Hi, can I get a rowboat? I want to row out to the island.",
+    "Looking to hire a boat to row in – just oars, no engine. Is that possible?"
+   ],
+   "motor": [
+    "Hi, do you have a small motorboat available for hire today? I'd like to cruise around without rowing.",
+    "I'd like to book a motor boat with an engine for a couple of hours.",
+    "Can I rent one of your motorboats? I want to zip across the lake.",
+    "We're after a small engine boat, not a rowboat. Is one free this afternoon?",
+    "Please reserve a motorboat for me. I don't want to pedal or row.",
+    "Do you hire out motor boats? I'd like to drive around the lake.",
+    "I want a boat with a motor, please. Something that goes by engine.",
+    "Is the 5hp motorboat available tomorrow? I'd like to hire it for three hours.",
+    "Hi, looking for a motorboat rental. I want to motor around the lake.",
+    "Can I get a small motor boat? I don't fancy rowing or pedaling today.",
+    "We'd like to hire a boat with an outboard motor for the afternoon.",
+    "Do you have any motorboats left? I want to cruise without any effort."
+   ],
+   "pedalo": [
+    "Hi, can I hire a pedalo for two people? We want to pedal around the lake.",
+    "Do you have a pedal boat available this afternoon? We'd like to pedal out and back.",
+    "We're looking for a pedalo to hire. Something we can pedal with our legs.",
+    "I'd like to book a pedalo for an hour. Just the one with pedals.",
+    "Is the swan-shaped pedalo free? We want to pedal around slowly.",
+    "Can we rent a pedal boat? My kids want to pedal on the water.",
+    "Hi, do you hire out pedal boats? We fancy a pedal around the lake.",
+    "Please reserve a pedalo for us. We'll be pedaling, not rowing.",
+    "I want a pedalo, the kind you pedal like a bike on water.",
+    "Do you have any pedal boats left for today? We'd like to pedal for a bit.",
+    "We'd like to hire a pedalo this afternoon. Something with pedals for two.",
+    "Looking for a pedalo rental. We want to pedal across the lake."
+   ]
+  },
+  "storage_unit": {
+   "personal": [
+    "Hi, I'm Sarah — I'm storing my grandmother's china and winter coats here while I'm between apartments.",
+    "This is Mike. I'm just a guy putting my couch and bookshelves in storage during my kitchen remodel.",
+    "Hey, it's the Johnsons. We're keeping the kids' bikes and holiday decorations here until we close on the new house.",
+    "I'm Lisa, storing my own art supplies and photo albums while I'm renovating my living room.",
+    "Name's Tom — I rent this unit for my fishing rods and camping gear between weekend trips.",
+    "Hi, I'm Rachel. I'm storing my furniture and boxes of clothes while I'm downsizing to a smaller place.",
+    "This is Dave. I'm a private individual storing my motorcycle and garage tools while I declutter the house.",
+    "Hey, it's Emma. I'm putting my books and kitchenware in storage while I'm caring for my mom for a few months.",
+    "I'm Greg, keeping my spare bed and old tax returns here while I redo the guest room.",
+    "Hi, I'm Nina — just me storing my clothes, desk, and sentimental items while I'm between leases.",
+    "This is the Miller family. We're storing seasonal items and extra furniture during our move across town.",
+    "I'm Alex, renting a unit for my personal belongings while I'm house-sitting abroad for a year."
+   ],
+   "business": [
+    "Hi, this is Apex Logistics LLC — we're storing excess inventory and pallets of merchandise here temporarily.",
+    "Hello, I'm the manager at GreenLeaf Cafe. We're keeping our extra tables, chairs, and dry goods in this unit.",
+    "This is Bright Ideas Marketing. We rent this space for our client files and presentation equipment.",
+    "Hi, it's Johnson & Sons Construction. We're storing tools, scaffolding, and building materials here between projects.",
+    "Greetings, this is TechFix Solutions Inc. We're using the unit for spare computer parts and server equipment.",
+    "Hello, I'm the owner of Bella's Boutique. We're storing seasonal stock and mannequins in storage until next quarter.",
+    "This is the accounting department at Smith & Co. We're archiving old tax records and office furniture here.",
+    "Hi, it's the team at Urban Fitness Gym. We're keeping extra exercise machines and mats in this unit during renovations.",
+    "Hello, this is Petal & Stem Florists. We're storing bulk flower supplies and delivery equipment here.",
+    "Hi, I'm the operations manager at Nova Shipping. We're using the space for overflow packages and shipping materials.",
+    "This is Riverside Dental Practice. We're storing patient files and spare dental chairs in the unit.",
+    "Greetings, it's the IT department at Horizon Bank. We're keeping backup servers and networking gear in storage."
+   ],
+   "student": [
+    "Hi, I'm Jake, a sophomore at State University. I'm storing my dorm room stuff here over the summer before fall semester starts.",
+    "Hey, it's Maria from campus housing. I'm putting my mini-fridge, textbooks, and posters in storage between spring and summer terms.",
+    "Hi there, I'm Chen, a grad student at City College. I'm keeping my research materials and bike in the unit while I'm home for summer break.",
+    "Hello, I'm Aisha — I'm a student at Riverside University storing my belongings here during the summer between academic years.",
+    "Hi, I'm Tom, an undergrad at Westfield. I'm renting this space for my clothes and laptop while I'm studying abroad next semester.",
+    "Hey, it's Sofia from the dorms. I'm storing my winter coat and boots here over summer break until I move back in August.",
+    "Hi, I'm Liam, a freshman at Tech Institute. I'm putting my gaming setup and textbooks in storage for the summer between terms.",
+    "Hello, I'm Priya, a student at Metro University. I'm using the unit to store my apartment stuff while I'm back home for the summer.",
+    "Hi, I'm Diego from the university housing office. I'm storing my dorm essentials here during the break between fall and spring.",
+    "Hey, it's Hannah, a junior at Lakeside College. I'm keeping my art supplies and notes in storage over the summer until classes resume.",
+    "Hi, I'm Omar, a student at Capital University. I'm renting this unit for my belongings while I'm interning out of state this summer.",
+    "Hello, I'm Emily, a grad student at Hillcrest. I'm storing my thesis research and personal items here between the spring and fall semesters."
+   ]
+  },
+  "dog_walking": {
+   "solo": [
+    "Hi! I'm looking for a private one-on-one walk for my golden retriever, Max. He gets anxious around other dogs, so just the two of you would be perfect.",
+    "Could you do a solo walk with just my dog Luna? She's reactive and needs individual attention.",
+    "I need a one-to-one walk for my two dogs—just them, no other pups joining us.",
+    "Looking for someone to walk my dog solo, not in a group. He prefers his own company.",
+    "Hi there, do you offer private walks where it's just my dog and the walker? That's what I need.",
+    "My dog Bella needs a solo walk today—she doesn't do well with other dogs around.",
+    "Can you take my dog Charlie out by himself? I want a one-on-one session, not a group walk.",
+    "I'd like to book a private walk for my dog Rocky. Just him and the walker, please.",
+    "Solo walk only, please—my dog is small and gets overwhelmed in groups.",
+    "Do you do individual walks? I need someone to walk just my dog, no other dogs involved.",
+    "Hi! I'm after a one-on-one walk for my dog Daisy. She needs focused exercise without distractions.",
+    "Please book a private solo walk for my pup—just the walker and my dog, one-to-one."
+   ],
+   "group": [
+    "Hi! I'd love to book a group walk for my dog—he loves playing with other dogs.",
+    "Do you run pack walks? My dog is super social and would love a group outing with other pups.",
+    "Looking for a group walk where my dog can be with other dogs. He thrives in a pack!",
+    "Can my dog join your group walks? He loves meeting other dogs on the trail.",
+    "I'm interested in a group walk with other owners' dogs—my dog needs the socialization.",
+    "Hi, do you do walks with multiple dogs at once? My dog would love a group adventure.",
+    "Group walk please! My dog is friendly and loves walking with other dogs.",
+    "I'd like to sign up for a pack walk—my dog enjoys being around other dogs.",
+    "Are there group walks available? My dog loves the company of other pups.",
+    "Can you add my dog to a group walk? He's great with other dogs and loves the energy.",
+    "Looking for a social group walk for my dog—he gets bored walking alone.",
+    "Hi! I want a group walk where my dog can walk alongside other dogs. He's very friendly."
+   ],
+   "puppy": [
+    "Hi! My 10-week-old puppy needs a quick 15-minute home visit for a potty break while I'm at work—not a full walk.",
+    "Can you do a short drop-in for my young puppy? He's only 3 months old and just needs to pee, not a walk.",
+    "I need a brief home visit for my puppy—he's too young for a full walk, just a quick potty break please.",
+    "My 8-week-old pup can't hold it all day. Could you pop in for a short 20-minute visit, not a walk?",
+    "Looking for a quick puppy visit—just let my little guy out to pee, no walking needed.",
+    "Hi, my puppy is only 12 weeks old and needs a short home visit for toilet breaks, not a full walk.",
+    "Can you do a 15-minute drop-in for my young dog? He's a puppy and just needs a quick potty break.",
+    "I need a short visit for my puppy while I'm out—he's too small for a walk, just needs to go outside briefly.",
+    "My new puppy needs a midday potty visit—a quick 20-minute home visit, not a walk.",
+    "Could you come by for a short puppy check? He's young and just needs a brief visit to pee, no walking.",
+    "Hi! My 9-week-old puppy needs a quick home visit for a toilet break—definitely not a full walk.",
+    "Looking for a brief drop-in for my puppy. He's only a few months old and needs a short visit, not a walk."
+   ]
+  },
+  "piano_tuning": {
+   "upright": [
+    "Hi, I have an upright piano in my living room that needs tuning. It's the tall one against the wall.",
+    "Need a tech for my Yamaha upright. It's the vertical model in the corner.",
+    "My spinet piano hasn't been tuned in years. It's the one standing straight up against the wall.",
+    "Booking for my family's old upright. It's the narrow one by the stairs.",
+    "I've got a console piano that sounds a bit off. It's the upright style, not a grand.",
+    "Can you service my vertical piano? It's the one that takes up less floor space against the wall.",
+    "My Kawai upright needs some work on the pedals. It's the tall cabinet style.",
+    "Looking to book a tuning for my upright Steinway. It's the one that stands vertically in the den.",
+    "We have an old upright in the hallway that needs regulating. Definitely not a grand, just the standard wall piano.",
+    "My daughter's practice piano is an upright Baldwin. It's the one with the flat front against the wall.",
+    "Need a technician for a piano that's about 5 feet tall and sits against the wall. It's an upright.",
+    "Hi, my piano is an upright model from the 70s. It's the vertical one in the music room, not horizontal."
+   ],
+   "grand": [
+    "Hi, I need a technician for my baby grand in the living room. The lid opens horizontally.",
+    "My Steinway grand is due for a tuning. It's the 6-foot one with the legs.",
+    "Can you service a grand piano? Mine has the horizontal body and the lid that lifts up.",
+    "Booking for my Yamaha C3 grand. It's the one with the curved side and three legs.",
+    "I have a grand piano that needs voicing. It's the horizontal model, not an upright.",
+    "My piano is a 5 foot 8 inch grand in the center of the room. The keyboard sticks out from the body.",
+    "Need a tech for my Kawai grand. It's the one where you open the top lid to see the strings.",
+    "We have a baby grand that needs regulation. It's the horizontal piano with the open lid.",
+    "Looking to book for my grand piano. It has the long flat shape and sits on three legs.",
+    "My concert grand is making a buzzing sound. It's the large horizontal one in the studio.",
+    "Hi, I own a grand piano, the kind with the lid on top that opens. Need a tuning.",
+    "My piano is a 7-foot grand. It's definitely not an upright; it's the one that extends out into the room."
+   ],
+   "digital": [
+    "Hi, I have a Yamaha P-125 digital piano that needs a key fixed. It plugs into the wall.",
+    "Need a technician for my Roland digital keyboard. One of the keys is stuck and it runs on electricity.",
+    "My Casio Privia electric piano won't power on. It's the digital model with weighted keys.",
+    "Booking for my Korg digital piano. It's the electronic one that uses headphones, no strings inside.",
+    "I have a keyboard piano (digital) that needs servicing. It's the one with the volume knob and power cord.",
+    "Can you fix a digital piano? Mine is a Yamaha Clavinova, the electronic kind that doesn't need tuning but has a broken pedal.",
+    "My electric piano is acting up. It's the digital model with the LCD screen and USB port.",
+    "Need a tech for my Nord Stage keyboard. It's a digital piano that requires an outlet.",
+    "I own a digital piano by Kawai. It's the electronic keyboard with speakers built in, not an acoustic.",
+    "My piano is a Yamaha Arius digital model. It has a power button and headphone jack.",
+    "Looking to repair my electric keyboard. It's the digital piano with the touch-sensitive keys and no hammers.",
+    "Hi, my digital piano (Roland FP-30) has a dead key. It's the electronic one that sits on a stand, not a real piano."
+   ]
+  },
+  "wedding_flowers": {
+   "classic": [
+    "We'd love classic white roses and baby's breath for the bouquets, something timeless and traditional.",
+    "Just traditional arrangements please—think white lilies, roses, and lots of greenery.",
+    "Go for the classic look: blush peonies and white hydrangeas, very elegant and formal.",
+    "We want white roses and carnations, the kind of traditional flowers you'd see at any classic wedding.",
+    "Keep it classic and clean: ivory roses, white blooms, and baby's breath throughout.",
+    "Traditional red roses for the bridal bouquet and white flowers for the tables, please.",
+    "We're after a timeless, classic style—white peonies, roses, and structured greenery.",
+    "Classic white blooms and roses only, nothing modern or wild. Think old-school elegance.",
+    "Please use traditional flowers like white hydrangeas and roses, arranged in a classic formal style.",
+    "We want the classic bridal look: a structured bouquet of white roses and lilies with ivy.",
+    "Just classic, traditional wedding flowers—white roses, peonies, and baby's breath, nothing fancy.",
+    "Go traditional: white and blush roses with lots of classic greenery, very timeless."
+   ],
+   "seasonal": [
+    "We'd love to use whatever flowers are in season locally when we get married—whatever the farms are harvesting.",
+    "Just go with seasonal blooms from local growers. We don't mind what they are as long as they're fresh and local.",
+    "Whatever's blooming in September at the local flower farms, please. We want seasonal and sustainable.",
+    "Use whatever's at its peak in season from nearby farms—we trust you to pick what's freshest that week.",
+    "We want locally grown, in-season flowers only. No imports, just whatever's naturally blooming then.",
+    "Just whatever seasonal flowers the local farms have available for our date. Freshness is key.",
+    "Go with whatever's in season locally—even if it's not the usual wedding flowers, we love the idea of seasonal.",
+    "We're thinking whatever blooms locally in June. Use the freshest seasonal varieties you can find nearby.",
+    "Seasonal and local is what we want—whatever flowers are at their best from regional growers right now.",
+    "Just use whatever's in season at the local farms when we marry. We want it fresh and eco-friendly.",
+    "Whatever local flowers are in season for our wedding date, please. We don't need specific types, just fresh and seasonal.",
+    "Go with whatever the local flower farms are cutting that month—seasonal blooms only, nothing out of season."
+   ],
+   "luxury": [
+    "We want lavish, over-the-top arrangements—spare no expense on the most premium, rare blooms you can find.",
+    "Go all out with luxury flowers only. Money is no object; we want the most extravagant, high-end varieties.",
+    "Think opulent and grand: imported orchids, lush peonies, and gold accents everywhere. No budget limit.",
+    "We want premium, lavish floral designs—use the rarest, most expensive flowers available, even if imported.",
+    "Spare no expense: massive arrangements of high-end blooms like rare orchids and premium roses, cost be damned.",
+    "Luxury only—lavish centerpieces with exotic flowers, abundant greenery, and the finest quality money can buy.",
+    "We want it extravagant and premium: the most lavish arrangements with rare blooms and no expense spared.",
+    "Go big and luxurious—think designer arrangements with imported flowers, gold details, and premium everything.",
+    "No budget constraints: just the most lavish, high-end flowers, the rarest varieties, and over-the-top designs.",
+    "We want the best of the best—lavish, expensive arrangements with exotic blooms and premium details throughout.",
+    "Premium and lavish is the vibe: use the most expensive flowers you have, imported if necessary, and make it abundant.",
+    "We want opulent luxury—rare, high-end flowers in massive arrangements, with no expense spared on any detail."
+   ]
+  },
+  "gym_membership": {
+   "offpeak": [
+    "I only train during weekday mornings when it's quiet.",
+    "I work nights, so I'll only be in between 9am and 4pm on weekdays.",
+    "I'm retired, so I can come Tuesday to Thursday afternoons only.",
+    "I'll stick to lunch breaks on weekdays—never evenings or weekends.",
+    "Weekday daytime only for me; I avoid the busy evening rush completely.",
+    "I can only make it before 5pm Monday to Friday.",
+    "I'll be using the gym exclusively during off-peak hours, so weekday mornings.",
+    "My schedule means I can only come in during the day on weekdays.",
+    "I prefer the quiet times, so I'll only visit between 10am and 3pm, Monday to Friday.",
+    "I'm only available during office hours on weekdays.",
+    "I'll avoid weekends completely and stick to weekday afternoons.",
+    "Off-peak only, please—I can do weekday mornings or early afternoons."
+   ],
+   "anytime": [
+    "I need 24/7 access as my work schedule changes every week.",
+    "I'll be training early mornings, lunchtimes and late evenings, plus weekends.",
+    "I want to come whenever I want, day or night, weekday or weekend.",
+    "My shifts mean I need access at all hours, including Saturday nights.",
+    "I'll use it before work, after work, and on Sundays too.",
+    "I need full access including evenings and weekends—I work rotating shifts.",
+    "I want to train at any time, so I need the anytime membership.",
+    "I'll be in at 6am some days and 9pm others, plus weekends.",
+    "I need to be able to go whenever suits me, including Friday nights.",
+    "I work shifts so I need access 24/7, even on holidays.",
+    "I'll be using the gym at all hours—mornings, evenings and weekends.",
+    "I need unrestricted access as I travel for work and train at odd hours."
+   ],
+   "student": [
+    "I'm a student at the local university—here's my card for the student membership.",
+    "Can I sign up with my student ID to get the discount?",
+    "I'm studying at City College, so I qualify for the student rate.",
+    "Do you offer a student discount? I've got my enrollment letter here.",
+    "I'll be joining as a student during term time; my card is right here.",
+    "I'm a full-time student at State U, so I should be eligible for the cheaper plan.",
+    "Here's my student ID—I heard there's a special rate for students.",
+    "I'm at university nearby; can I get the student membership, please?",
+    "I've got my student card ready to show for the discounted sign-up.",
+    "As a student, I'll be using the student pass—my ID is right here.",
+    "I'm enrolled at the polytechnic, so I can show my student card for verification.",
+    "Student here! I brought my card to get the discounted membership."
+   ]
+  },
+  "carpet_cleaning": {
+   "light": [
+    "Just looking to freshen up the living room carpets – they're in pretty good shape overall, just a bit dusty from everyday use.",
+    "Our carpets are actually in decent condition, we just want a light clean to brighten them up before the holidays.",
+    "Hi, can you do a quick refresh on the hallway carpet? It's not dirty, just needs a light tidy-up.",
+    "The carpets are fairly clean but could use a light freshening after a few months of normal foot traffic.",
+    "Booking a light clean for the bedroom – nothing major, just want to get rid of some surface dust.",
+    "We don't have any stains, just want a gentle clean to make the carpets look fresh again.",
+    "Looking for a light maintenance clean on our lightly used guest room carpet.",
+    "The carpets are in good nick, just a bit dull – a light shampoo should do the trick.",
+    "Hi there, just need a quick freshen-up on the lounge carpet. It's not heavily soiled, just everyday dust.",
+    "Our carpets are well-kept but could use a light clean to lift the surface dust from daily life.",
+    "Can you do a light clean? The carpets are in pretty good condition, just need a refresh.",
+    "Just a light tidy-up needed – the carpets aren't dirty, just a bit flat from use."
+   ],
+   "heavy": [
+    "Our carpets are absolutely filthy – mud ground into the fibres from the kids coming in with boots all winter.",
+    "We've got deep red wine stains in the dining room and ground-in dirt in the hallway that's been there for years.",
+    "The living room carpet is heavily soiled with dark patches of grime that won't shift with a normal vacuum.",
+    "After the renovation, the carpets are covered in plaster dust and paint splatters – they need a serious deep clean.",
+    "There are greasy food stains across the lounge carpet and the hallway is black with ground-in dirt.",
+    "Our carpets have years of built-up dirt and coffee stains – they're pretty disgusting and need heavy-duty cleaning.",
+    "The bedroom carpet has huge dark stains from a leaky roof and the underlay smells musty – it's really bad.",
+    "We spilled a whole pot of curry on the carpet and there are muddy footprints ground deep into the fibres.",
+    "The carpets are caked with dirt from the garden and there are old juice stains that have set in over time.",
+    "Heavy staining throughout – ink marks, mud, and general grime that's been ground in by years of heavy foot traffic.",
+    "Our hallway carpet is nearly black with dirt and the lounge has deep-set stains from dropped food and drinks.",
+    "The carpets are in terrible shape – thick layers of dust and dirt ground right into the pile, plus several old stains."
+   ],
+   "pet": [
+    "Our dog had an accident on the living room carpet and there's a strong urine smell we can't get rid of.",
+    "We've got cat pee stains in the corner of the bedroom and the smell is getting worse – need a proper pet treatment.",
+    "The puppy has had a few accidents on the hallway carpet and there are visible stains plus a lingering odour.",
+    "Our old dog keeps having accidents on the lounge carpet – there are yellow stains and a strong ammonia smell.",
+    "Cat urine has soaked into the carpet in the spare room and the smell is unbearable – can you help with pet odour removal?",
+    "We have two dogs and the carpets have muddy paw prints plus some accidents – need a clean that targets pet stains.",
+    "There's a dark pet stain on the bedroom carpet from when our cat was sick, and it smells bad.",
+    "Our puppy chewed up part of the carpet and there are also some wet spots from accidents – need pet-specific cleaning.",
+    "The dog's favourite spot on the sofa carpet has a strong odour and visible staining from repeated accidents.",
+    "We've got multiple pet accidents on the hallway carpet – stains and smells that regular cleaning hasn't touched.",
+    "Cat hair everywhere plus a nasty smell from an accident last week – the carpet needs deodorising for pets.",
+    "Our elderly dog has been having accidents on the living room rug and the urine smell is really strong now."
+   ]
+  },
+  "tyre_fitting": {
+   "car": [
+    "Hi, I need four new tyres for my Ford Focus. It's a 2018 hatchback. Can you fit them this week?",
+    "Booking tyres for my Vauxhall Astra saloon. Size 205/55 R16 if that helps.",
+    "Do you have tyres in stock for a BMW 3 Series? I drive the estate version.",
+    "My Honda Civic needs replacing all round. It's the 1.8 petrol model.",
+    "Hi there, looking to book new rubber for my Toyota Corolla. Just a standard family car.",
+    "I've got a Mazda MX-5, need two rear tyres. Soft top convertible.",
+    "Can you quote for four tyres on my Kia Ceed? It's a family hatchback.",
+    "My wife's Peugeot 208 needs a new set. Small city car, 15 inch wheels.",
+    "Booking in for tyre replacement on my Audi A4. Saloon, 2020 plate.",
+    "Hi, my Skoda Octavia estate is due. Need all four changing please.",
+    "I drive a Hyundai i30 hatchback and need two front tyres fitted.",
+    "Just wondering if you stock tyres for a Mercedes C-Class. It's my daily driver car."
+   ],
+   "van": [
+    "Hi, I need tyres for my Ford Transit van. It's the LWB high roof model used for deliveries.",
+    "Booking new tyres for my Mercedes Sprinter. 316 CDI panel van.",
+    "Do you stock tyres for a VW Transporter? I use it as a campervan but it's still a van.",
+    "My Nissan NV200 delivery van needs four new tyres. Commercial vehicle.",
+    "Hi, looking to replace tyres on my Renault Master. Big white van, 3.5 tonne.",
+    "I drive a Citroen Berlingo van for work. Need all four changing.",
+    "Can you fit tyres to my Vauxhall Movano? It's the Luton box van version.",
+    "Tyre booking for my Toyota Hiace van. 2.5 diesel, high roof.",
+    "My Fiat Ducato motorhome is technically a van chassis. Need new tyres all round.",
+    "Hi, my Iveco Daily is due for tyres. 35S15 panel van.",
+    "Booking tyres for my Hyundai H-1 van. 8 seater minibus but still a van.",
+    "Need a quote for my LDV V80 van. Used for courier work."
+   ],
+   "motorbike": [
+    "Hi, need a new rear tyre for my Honda CB500F motorbike. 2019 model.",
+    "Booking a tyre change for my Vespa scooter. 125cc GTS.",
+    "My Harley Davidson Sportster motorbike needs new rubber front and back.",
+    "Can you fit a tyre to my Yamaha MT-07 motorcycle? Just the rear.",
+    "Hi, my scooter needs a new front tyre. It's a Piaggio Liberty 150.",
+    "I ride a Royal Enfield Classic 350 motorbike. Need both tyres replacing.",
+    "Tyre booking for my BMW R 1250 GS adventure motorbike. Rear only.",
+    "My Kawasaki Ninja 650 needs a new set. Motorbike, obviously.",
+    "Hi, looking for tyres for my Suzuki Burgman scooter. 400cc maxi scooter.",
+    "Need a rear tyre for my Ducati Monster 821. Motorbike.",
+    "Booking tyres for my Yamaha TMAX 560 scooter. Big maxi scooter.",
+    "My Triumph Bonneville T100 motorcycle needs new tyres. Classic motorbike."
+   ]
+  }
+ },
+ "excluded": [
+  {
+   "shape": "storage_unit",
+   "label": "student",
+   "text": "Hi, I'm Diego from the university housing office. I'm storing my dorm essentials here during the break between fall and spring.",
+   "reason": "'from the university housing office' can be read as a member of staff, not a student"
+  },
+  {
+   "shape": "tyre_fitting",
+   "label": "van",
+   "text": "My Fiat Ducato motorhome is technically a van chassis. Need new tyres all round.",
+   "reason": "a motorhome on a van chassis is arguably not a van"
+  }
+ ],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 288,
+  "excluded": 2,
+  "note": "All 288 texts read by hand against their planted labels before any rule or model read them. Two excluded as open to another reading. Some texts give a count or size ('two-person rowboat', '15 inch wheels') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

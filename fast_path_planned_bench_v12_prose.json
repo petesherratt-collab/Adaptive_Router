@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "bike_service": "Write short messages for a test set. The messages are short messages from a cyclist booking their bike in at a repair shop, saying how much servicing they want.\n\nWrite 12 different messages for each of these labels:\n- check: just a quick safety check, nothing more\n- standard: an ordinary regular service, more than a check but not a full overhaul\n- full: a full service or complete overhaul, the most thorough option\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"check\", \"standard\", \"full\", each mapping to an array of 12 strings.",
+  "bin_collection": "Write short messages for a test set. The messages are short messages from a customer arranging bin collections, saying who the bins are for.\n\nWrite 12 different messages for each of these labels:\n- household: an ordinary home or family household\n- business: a shop, office, restaurant or other business\n- charity: a registered charity or charitable organisation\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"household\", \"business\", \"charity\", each mapping to an array of 12 strings.",
+  "parking_permit": "Write short messages for a test set. The messages are short messages from someone applying for a parking permit, saying who they are.\n\nWrite 12 different messages for each of these labels:\n- resident: they live on the street or in the permit zone\n- visitor: they are visiting someone or are a guest, not living there\n- blue_badge: they hold a blue badge for disabled parking\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"resident\", \"visitor\", \"blue_badge\", each mapping to an array of 12 strings.",
+  "language_course": "Write short messages for a test set. The messages are short messages from someone enquiring about a language course, saying how they want to be taught.\n\nWrite 12 different messages for each of these labels:\n- group: taught in person in a class with other learners\n- private: one-to-one or private lessons with a tutor in person, just for them\n- online: lessons taken online over video, not in person\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"group\", \"private\", \"online\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "bike_service": {
+   "check": [
+    "Hi, just need a quick safety check on my bike please, nothing else.",
+    "Can you do a basic check over? Just want to make sure it's safe to ride.",
+    "Quick look at the brakes and tires would be great, that's all.",
+    "Only booking it in for a safety inspection, no repairs needed.",
+    "Just a fast check to see if anything's obviously wrong, thanks.",
+    "Please give it a quick once-over for safety, nothing more.",
+    "I only need a basic safety check today, not a service.",
+    "Can you just check the chain and brakes quickly? That's all I need.",
+    "Quick safety check only please – don't want any work done.",
+    "Just pop it in for a look-over to make sure it's roadworthy.",
+    "Only need you to check it's safe, no adjustments or parts.",
+    "A brief safety inspection is all I'm after today."
+   ],
+   "standard": [
+    "Hi, can I book a standard service? Gears and brakes need adjusting and it could use a clean.",
+    "Regular tune-up please – adjust the gears, check the cables and give it a wipe down.",
+    "I'd like the usual mid-level service, nothing too drastic.",
+    "Standard service: clean, lube the chain and sort out the braking.",
+    "Can you do a normal service? It's due for its regular maintenance.",
+    "Book me in for a standard tune-up, please – gears are slipping a bit.",
+    "Just the regular service package, thanks. Adjust everything and clean it up.",
+    "Mid-range service please: check the drivetrain and true the wheels if needed.",
+    "I need a standard service – replace the brake pads if they're worn and adjust the derailleurs.",
+    "Ordinary service please, the kind you do every few months.",
+    "Can I get a regular service? Clean it, lube it and make sure everything's running smoothly.",
+    "Standard maintenance please – not a full strip down, just the usual tune-up."
+   ],
+   "full": [
+    "I want a full overhaul – strip it right down and rebuild everything.",
+    "Please book a complete service: new bearings, cables, the works.",
+    "Full strip-down and rebuild, please. Do everything from the bottom bracket up.",
+    "Can you do a total overhaul? Replace all wear parts and deep clean every component.",
+    "I need the full works – complete disassembly, clean and reassembly with new parts where needed.",
+    "Book me in for a full service, the most thorough option you do.",
+    "Complete overhaul please: headset, hubs, bottom bracket, everything.",
+    "Full rebuild – take it apart completely, clean every bit and put it back together like new.",
+    "I want everything done – full service including bearings and a deep clean of the frame.",
+    "Please do a full overhaul on my bike, no shortcuts.",
+    "The works, please – strip down, replace all cables and housing, service all bearings.",
+    "Full comprehensive service: disassemble everything, inspect and replace as needed, reassemble."
+   ]
+  },
+  "bin_collection": {
+   "household": [
+    "Hi, please could you arrange a bin collection for our family home at 14 Maple Road? We're a household of four and just need the usual weekly bins.",
+    "Hello, we've just moved into the house on Elm Street and would like to set up bin collections for our home. Thanks!",
+    "Could you please collect the bins for my mum and dad's house? It's just a normal family home, nothing commercial.",
+    "We need bins for our flat at 3 Riverside Court — it's a private household, not a business.",
+    "Please arrange regular bin collections for our cottage. We're a small family household with two kids and a dog.",
+    "Hi there, can you set up bin collection for our home address? We're a retired couple living in a bungalow.",
+    "We'd like to sign up for bin collections at our house on Baker Street. It's just for our family, thanks.",
+    "Could you collect the bins from our family home weekly? We have two wheelie bins and a recycling box.",
+    "Hello, please add bin collection for the house at 27 Green Lane. It's a private residence.",
+    "We're a household of five in a terraced house and need an extra bin for the kids' rooms.",
+    "Can you arrange bins for our home? We're not a business or anything, just a family living at 8 Church Road.",
+    "Please set up collection for our house — we're a normal family home with no commercial activity."
+   ],
+   "business": [
+    "Please arrange a commercial bin collection for our café on High Street. We need a 240L bin emptied twice a week.",
+    "Hi, we run a small office on King's Road and need bins for paper and general waste. Please treat this as a business account.",
+    "Could you set up waste collection for our restaurant? We generate a lot of food waste and need daily collections.",
+    "We're a retail shop at 5 Market Place and need a business bin service. Please send a quote for weekly collection.",
+    "Please collect bins for our hair salon — it's a business premises, not a home. Thanks!",
+    "Hello, we need a trade waste collection for our workshop on the Industrial Estate. Can you arrange a 1100L bin?",
+    "Our office building on Queen Street needs bin collections. We're a company with 20 staff, so please set up a commercial contract.",
+    "Can you arrange bins for our guesthouse? It's a small business open to the public, so we need commercial rates.",
+    "We run a bakery on Mill Lane and need a bin for food waste. Please set up a business collection.",
+    "Please add a bin collection for our shop front at 12 Bridge Street. It's a business address, not residential.",
+    "Hi, we need waste disposal for our dental practice. Could you arrange a clinical waste bin as well as general bins?",
+    "Our restaurant on the seafront needs an extra bin for the summer. Please treat this as a commercial customer."
+   ],
+   "charity": [
+    "Hello, we are a registered charity (number 1123456) running a community food bank and need bins for our warehouse.",
+    "Please arrange bin collections for our charity shop on Church Street. We're a registered charitable organisation.",
+    "We're a small animal rescue charity (reg. 987654) and need a bin for the shelter. Could you set up a charitable rate?",
+    "Hi, we run a homeless shelter as a registered charity and need regular waste collection. Our charity number is 555123.",
+    "Could you collect bins for our charity's community centre? We are a registered charity (no. 445566) and the bins are for the centre, not a private home.",
+    "We are a registered environmental charity and need bins for our office and event site. Please treat this as a charity account.",
+    "Please set up bin collection for our charity shop — we're a registered charity (reg. 778899) selling donated goods.",
+    "Hello, our hospice is a registered charity (number 321654) and we need clinical and general waste bins.",
+    "We run a youth club under a registered charity (no. 112233) and need bins for the hall. Thanks!",
+    "Could you arrange a bin for our charity's warehouse? We are a registered charitable trust (reg. 667788).",
+    "Hi, we're a registered charity supporting refugees (charity no. 998877) and need bins at our drop-in centre.",
+    "Please collect the bins for our charity-run community garden. We are a registered charity (no. 223344) and the site is used for charitable activities."
+   ]
+  },
+  "parking_permit": {
+   "resident": [
+    "Hi, I live at 14 Maple Grove right on this street.",
+    "I'm a resident of the Oakwood zone – been here three years.",
+    "My flat is number 27, so I need a permit for my own road.",
+    "I reside on Elm Street and park outside my house.",
+    "As a local resident I live within the restricted area.",
+    "I've lived on this street since 2019.",
+    "My home is 8 Birch Lane, inside the permit zone.",
+    "I'm applying as a resident. My council tax is for this address.",
+    "I live full-time at 33 Cedar Avenue.",
+    "My apartment is on the third floor of this building.",
+    "I own the house at 5 Willow Way and park on the street.",
+    "I'm a permanent resident of this neighbourhood."
+   ],
+   "visitor": [
+    "I'm visiting my mother who lives at number 12.",
+    "I'm a guest staying with a friend on this street for the week.",
+    "I'm here to see my sister – she lives in the permit zone.",
+    "I'm visiting my partner who resides here; I don't live in the area.",
+    "I'm a visitor at 45 High Street, staying for the weekend.",
+    "I'm on holiday and staying with relatives on this road.",
+    "I'm a guest of the residents at flat 3B.",
+    "I'm visiting my daughter who lives in the zone.",
+    "I'm here for a meeting with someone on this street, just for today.",
+    "I'm a friend visiting for a few days – I don't reside here.",
+    "I'm looking after my brother's flat while he's away, but I live elsewhere.",
+    "I'm a visitor to this address, not a resident."
+   ],
+   "blue_badge": [
+    "I hold a valid blue badge for disabled parking.",
+    "I'm a blue badge holder and need to park close by.",
+    "My blue badge is registered to this vehicle.",
+    "I have a blue badge due to mobility issues.",
+    "As a blue badge holder, I require disabled parking.",
+    "I'm applying under the blue badge scheme – badge number attached.",
+    "I possess a current blue badge issued by the council.",
+    "My disability permit is a blue badge.",
+    "I'm a registered blue badge holder.",
+    "I need a permit because I hold a blue badge.",
+    "Blue badge holder here – I display it in my car.",
+    "I have the blue badge for disabled drivers."
+   ]
+  },
+  "language_course": {
+   "group": [
+    "Hi, I'm looking for in-person group classes where I can learn alongside other students. Do you have any evening options?",
+    "I'd love to join a classroom-based course with a small group of learners. Face-to-face is important to me.",
+    "Are there any group lessons at your centre? I want to practice speaking with classmates in person.",
+    "Looking for a traditional classroom setting with other adults learning the same language. In person only please.",
+    "I prefer learning in a group environment at a physical location, not alone. What group courses do you run?",
+    "Do you offer face-to-face group tuition? I'd like to be in a class with other students rather than on my own.",
+    "I'm interested in joining a weekly in-person class with other learners. Group dynamics help me stay motivated.",
+    "Want to learn in a real classroom with a teacher and fellow students. No online stuff for me.",
+    "Could you tell me about your in-person group courses? I need to be around other people while learning.",
+    "I'm after a class-based course at your premises with other participants. Face-to-face group learning suits me best.",
+    "Looking for group lessons in person where I can interact with classmates. A shared classroom experience is what I need.",
+    "Hi! Do you have any in-person classes with multiple students? I'd rather learn in a group than solo."
+   ],
+   "private": [
+    "I'm looking for private one-to-one lessons in person, just me and the tutor. No group classes please.",
+    "Can you offer individual face-to-face tuition at your place? I need lessons tailored just to me.",
+    "I'd prefer one-on-one in-person sessions rather than a group. Is that possible?",
+    "Looking for a personal tutor to meet me in person for private lessons. Just the two of us.",
+    "Do you do private in-person lessons? I want one-to-one attention without other students around.",
+    "I need individual tuition face-to-face, not in a group and not online. Just me and a teacher.",
+    "Are there any one-to-one in-person options? I'd like private lessons at your location with a dedicated tutor.",
+    "I'm after personal in-person coaching, one-on-one only. Group settings don't work for me.",
+    "Could I book private face-to-face lessons? I want to work alone with a tutor in person.",
+    "Looking for a tutor to teach me privately in person. One-to-one sessions at your office would be ideal.",
+    "I'd like to arrange individual in-person lessons, just for me. No classmates, please.",
+    "Do you provide one-on-one tuition face-to-face? I need a private in-person arrangement."
+   ],
+   "online": [
+    "I'd like to take lessons online via video call from home. Do you offer Zoom classes?",
+    "Looking for remote online lessons over video, not in person. Can we meet on Skype?",
+    "Are there any virtual classes I can join from my laptop? I prefer online video lessons.",
+    "I can't travel to a classroom, so I need online video tuition. Do you teach via webcam?",
+    "Hi, do you offer online courses? I'd like to learn through video calls rather than face-to-face.",
+    "Looking for distance learning via video. Online lessons from home would be perfect for me.",
+    "I'm interested in online video lessons. Can we do the course remotely over the internet?",
+    "Do you have any webcam-based classes? I want to study online, not in a physical classroom.",
+    "I'd prefer to learn online through video conferencing. No in-person meetings needed.",
+    "Are online video lessons available? I'd like to take the course from home via Zoom or similar.",
+    "Looking for remote tuition over video call. Online only please, I can't come to a location.",
+    "Can I join your classes online? I need video lessons from my computer, not face-to-face."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. A few mention parts, bins or collection frequency ('new cables', 'twice a week') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

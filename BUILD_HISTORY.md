@@ -5091,3 +5091,1104 @@ predicting which rare case a program will get wrong, as targeted probes would.
   the change it fails: the buggy program is re-adopted on every rewrite. 712 tests pass.
 - Not yet tested on a run. `max_plan_attempts` is 2, so a shape whose rewrite also
   fails stays on the race, which is slower but right.
+
+## 2026-12-08 — V9 bench frozen for the steady-audit test (before its prose)
+
+Four new calculation-heavy shapes: `taxi_fare`, `shift_pay`, `phone_bill`,
+`laundry_order`. Each has rules that bite on only a minority of jobs (a minimum fare,
+a shift over 12 hours, a fair-use limit, every fifth shirt free, an express minimum),
+the kind of case `bike_hire` got wrong in long stream V2. Hand-worked tests pass. The
+prose is written next by the same writer model as V8, outside the race roster.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v9.py` | `c9075294b7c665d6c96b8b0d7d96c6cd38c891c0a7b1329c9217f3ef97b96f80` |
+| `make_bench_v9_prose.py` | `338d67e92b1cc095667bbabc9eb5cc2c50b7c81a93c0668b8fca10fb928a4b1d` |
+
+## 2026-12-08 — V9 prose hand checked; steady audit V1 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels; 2 `taxi_fare` texts excluded as
+  fitting another label. The bench hash is unchanged since its freeze.
+- **Plan:** `FAST_PATH_STEADY_AUDIT_V1_PLAN.md`. Same command and primary rule as long
+  stream V2, on the new shapes, with steady 25% audits and kept counterexamples.
+- **Credit at the freeze:** $18.14.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v9.py` | `c9075294b7c665d6c96b8b0d7d96c6cd38c891c0a7b1329c9217f3ef97b96f80` |
+| `fast_path_planned_bench_v9_prose.json` | `54b06345fb8255ad927d60939707f8a0f8c6412a9f121a9e61f05628003923ec` |
+| `write_once.py` | `60fa33337547c8bde949cec4dd20f027d729206bf483183035c5c25f21e4204c` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `c46ad4f3d90f013af20d6cd36bbf230b4209c4d322d55059b753cbd5aa26c3b2` |
+| `FAST_PATH_STEADY_AUDIT_V1_PLAN.md` | `5245be6a2a7369402ef031f228d2c2014e540811629549a3b7d2b39ce198ea78` |
+
+## 2026-12-08 — Steady audit V1 (prospective): NOT SUPPORTED; steady audits FAILED
+
+P against R over 200 unseen jobs: time **0.53 (0.48 to 0.59)**, correctness **+1.0
+(−3.0 to +6.0)**. Speed met; the accuracy bound did not.
+
+The adopted `taxi_fare` program rounded day fares to the nearest 0.10 as well as night
+and holiday fares, and served 3 wrong answers. It was never dropped. Two of those
+answers were audited in probation with no mismatch: the race models make the same
+mistake (arm R served it on 2 of the 4 affected jobs), so an audit that trusts race
+agreement confirms it. Steady sampling cannot catch a fault the racers share.
+
+Program answers 148/151 right. Frozen hashes checked unchanged after the run. Details
+are in `FAST_PATH_STEADY_AUDIT_V1_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_steady_audit_v1.jsonl` | `fe54c9f0a5add2096e58726e7eb960ade3123d648f250d6704cb2f55442df749` |
+| `fast_path_steady_audit_v1_analysis.json` | `0a9c08c84b604f10c512f3b49f196757cb47ffdfc1d8d972a3278952e1b66048` |
+
+## 2026-12-08 — Rule probes built; step 1 (retrospective)
+
+`rule_probes.py` (off by default): a second program by another model family, inputs
+generated near the example under every label, and racer adjudication of disagreements
+only. The first build's model-proposed pairs missed both known faults. The second build
+rejected `bike_hire` (V8) and `taxi_fare` (V9) in 3 of 3 runs each, and passed the six
+right programs in 18 of 18. This is descriptive only: the generator was tuned after the
+faults were known. Details are in `FAST_PATH_RULE_PROBES_V1_DESIGN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `retro_rule_probes_v1.json` | `b49ba855692727cc1471c04e64b3e9c0ac2435eb000ee9bc11c689bfd15d3f3d` |
+| `retro_rule_probes_v1b.json` | `ce780daa1195cf9e6488da1c51b23cf9ae47e6c670687992ab9d528acc86d6fc` |
+
+## 2026-12-09 — V10 bench frozen for the rule-probe test (before its prose)
+
+Four new calculation-heavy shapes: `pet_boarding`, `print_shop`, `ferry_fare`,
+`water_bill`. Each has rules that bite on only some jobs (2 to 24 of 50 with
+placeholder prose). Hand-worked tests pass. The prose is written next by the same
+writer model as V8 and V9.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v10.py` | `fff9dcfaed4bcde557299cb3076dd57157606d06c14717771f0fef37570905c6` |
+| `make_bench_v10_prose.py` | `b7a4ddf57914f0dc1db58a574b2e42a0caa003b36753cc887859c10b95aaa3b6` |
+
+## 2026-12-09 — V10 prose hand checked; rule probes V1 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V1_PLAN.md`. Same command and primary rule as V8 and
+  V9, on the new shapes, with `rule_probes=200`. The secondary reading is that no
+  adopted program serves a wrong answer.
+- **Credit at the freeze:** $15.40.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v10.py` | `fff9dcfaed4bcde557299cb3076dd57157606d06c14717771f0fef37570905c6` |
+| `fast_path_planned_bench_v10_prose.json` | `0c9dcf45ecc41aef922da5abd6d1c414b1891e916837f0a96bc0a2bd91ea162e` |
+| `write_once.py` | `89feebbef79ea2b38250f5ce79c4f4922721ea4506da355fe7954ff0aff13903` |
+| `rule_probes.py` | `2b748d60b5d6e2413e33c7a4a7ee07b32e806f6b0a13ff3840ca3f3b8b22d629` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `a8e09d7b7bbbc5434cd1994e0b126715a3612fe0841ebcc265f4349ef241dfb9` |
+| `FAST_PATH_RULE_PROBES_V1_PLAN.md` | `8c9268caf00bebe3e993324250ef0a2d18b2c1adfb3e213f9606b4a123968185` |
+
+## 2026-12-09 — Rule probes V1 (prospective): NOT SUPPORTED on speed; rule probes WORKED
+
+P against R over 200 unseen jobs: time **1.22 (0.78 to 1.51)**, correctness **+0.5 (0.0
+to +1.5)**. Accuracy met; speed did not.
+
+- No adopted program served a wrong answer (55/55 right), but none of the adopted
+  candidates was wrong.
+- Rule probes delayed adoption by about 10 jobs, because they sit on the adoption path.
+- They falsely rejected a right `water_bill` program: the generator made an end
+  reading below the start, a case the task does not define.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V1_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v1.jsonl` | `ba96f2b79c3008689e118de819277d63dfdd5b9b4ae040c9af9f0e6d4ba9b9a9` |
+| `fast_path_rule_probes_v1_analysis.json` | `0aff014dce68e10d90d7172f6df468533ef19d1c324ba9ecca33aa2eaa75949c` |
+
+## 2026-12-10 — V11 bench frozen for the after-adoption rule-probe test (before its prose)
+
+Four new calculation-heavy shapes: `car_wash`, `tutor_fees`, `coach_hire`,
+`cake_order`. Each has rules that bite on only some jobs (8 to 37 of 50 with
+placeholder prose; the `tutor_fees` generator was widened before this freeze, because
+the 600-minute discount bit on 1 job of 50). Hand-worked tests pass. The prose is
+written next by the same writer model as V8 to V10.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v11.py` | `4185f097d585a90f66e07aeecb8c9103d91bee6620f2b942fb2d2fc479858744` |
+| `make_bench_v11_prose.py` | `1f153e548d3adee1ea3aa650b41f836b926c4018aa256e48935b14084c9490be` |
+
+## 2026-12-10 — V11 prose hand checked; rule probes V2 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. Many `coach_hire`
+  and four `cake_order` texts state a group size or tier count that differs from the job
+  inputs; they were kept, and the plan reports those shapes apart. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V2_PLAN.md`. V1's command and primary rule with
+  `rule_probes_after=true`, on new shapes.
+- **Credit at the freeze:** $13.34.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v11.py` | `4185f097d585a90f66e07aeecb8c9103d91bee6620f2b942fb2d2fc479858744` |
+| `fast_path_planned_bench_v11_prose.json` | `0dbb4c6b9a24192d446832fb0f2b4299a12cb7e713607ecba5d6d47780be3d10` |
+| `write_once.py` | `9734abc1bd0c3dc18770fe407f4ef4a6d0ba0b9db3b2e75af4344a71c31b2436` |
+| `rule_probes.py` | `1a9246ff0094e063cdada4d1987495c1f6d165d0d98f70b4ffb49de944c501fb` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `05548fdddaad94217c0f75494dd9121ad44c17da9c66932d65a2d34b7f3e4c53` |
+| `FAST_PATH_RULE_PROBES_V2_PLAN.md` | `f38a57e86a86a2d26b1942c74e14e68a1526f2fa60c52787e29a70a02b359cea` |
+
+## 2026-12-10 — Rule probes V2 (prospective): NOT SUPPORTED, both bounds just missed
+
+P against R over 200 unseen jobs: time **0.65 (0.55 to 1.04)**, correctness **0.0 (−4.0
+to +3.0)**. Neither criterion was met.
+
+- With the check after adoption, the first program came at jobs 16 to 20 (V1: 24 to
+  never), and 116 jobs were served by programs (V1: 55).
+- No false drop. No adopted program was wrong, so catching a fault was not tested.
+- The `car_wash` rule check was blind: it generated only lists of cars.
+- P's program errors were reading errors (valet read as deluxe). An audit dropped a
+  right program for them.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V2_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v2.jsonl` | `9fdae3580a5df503002e900756c1500a3f04ee695e50f4b7271bf037785c4f48` |
+| `fast_path_rule_probes_v2_analysis.json` | `537652f3994a0a4d0f9fc0c68031da70095688cbf592f17188a1fd12885dcc4c` |
+
+## 2026-12-10 — V12 bench frozen for rule probes V3 (before its prose)
+
+Four new calculation-heavy shapes: `bike_service`, `bin_collection`,
+`parking_permit`, `language_course`. Three take a list of named items, the input kind
+rule probes V2 could not vary. Each shape has rules that bite on only some jobs (4 to 31
+of 50 with placeholder prose; the extra-large-bin and group-discount rates were raised
+before this freeze from 1 and 2 of 50). Hand-worked tests pass.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v12.py` | `a860228b587b41010daa8ef5170cf1c4bd72369d1445d21126f5b7de36281be6` |
+| `make_bench_v12_prose.py` | `deb568763c0ab43b12080c9ea6c89e4defa448e9deac753d20e8a83a8920e44c` |
+
+## 2026-12-10 — V12 prose hand checked; rule probes V3 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V3_PLAN.md`. V2's command and primary rule with
+  `audit_reading_check=true`, on new shapes. Generated strings now come from the values
+  the task lists.
+- **Credit at the freeze:** $11.49.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v12.py` | `a860228b587b41010daa8ef5170cf1c4bd72369d1445d21126f5b7de36281be6` |
+| `fast_path_planned_bench_v12_prose.json` | `595ac2fad94be0d0d8c56aa36c182128d0120af7a7c8c8633b8fcf4c1ef75d91` |
+| `write_once.py` | `2636471c8d59b69af38baa7c784aa4853ec477770064c8c370ed5533a4c8c27e` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `FAST_PATH_RULE_PROBES_V3_PLAN.md` | `6d82230cc010ea24bc3bd2928f9746e4a4a54bf7c6a9267aee4784b17ee9fb6e` |
+
+## 2026-12-10 — Rule probes V3 (prospective): NOT SUPPORTED on time; checks FAILED under the frozen rule
+
+P against R over 200 unseen jobs: time **0.71 (0.65 to 1.10)**, correctness **+4.0 (0.0
+to +8.0)**. Accuracy met; speed did not.
+
+- Every rule check got 600 generated cases; the list-value fix worked.
+- The `parking_permit` program, right on its 50-job stream, was dropped by its rule
+  check. Its adjudicated cases all had 0 vehicles, where it charged as if for one
+  vehicle (its rewrite charged negative amounts); the reference gives 0.00. That is a real bug, but the frozen criterion counts it as a
+  false drop.
+- The shape then stayed on the race, which set the time bound.
+- No adopted program was wrong on its stream (118/118 program answers right), and no
+  audit mismatch occurred.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V3_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v3.jsonl` | `9932fe4089e0db8d7559fc967677a4e6dfe92652ce0293fa430b05484e2ef1aa` |
+| `fast_path_rule_probes_v3_analysis.json` | `a338354750da1f248aea45276aa09574fa916cbb8dceea9ee0ad2c3ce9ceb63e` |
+
+## 2026-12-10 — V13 bench frozen for rule probes V4 (before its prose)
+
+Four new calculation-heavy shapes: `ski_rental`, `window_cleaning`, `pottery_class`,
+`van_rental`. Two take a list of named items. Each shape has rules that bite on only
+some jobs (6 to 25 of 50 with placeholder prose). Hand-worked tests pass. The reference
+answers every generated input (checked on 200 per shape), because V4 scores rule-check
+drops against it.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v13.py` | `947b4e683d92d26172f7c35df7db13e2c651f5d00e0de69706b3186175723046` |
+| `make_bench_v13_prose.py` | `5655df0f7ea7a523c337127c958b2fc403b58033590971a73ba02b8ee40839a7` |
+
+## 2026-12-10 — V13 prose hand checked; rule probes V4 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V4_PLAN.md`. V3's command and primary rule on new
+  shapes. Edge cases are kept, and drops are scored against the bench reference on the
+  cases that caused them. No router code changed since V3.
+- **Credit at the freeze:** $9.66.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v13.py` | `947b4e683d92d26172f7c35df7db13e2c651f5d00e0de69706b3186175723046` |
+| `fast_path_planned_bench_v13_prose.json` | `ed8f037062b5bc7f7e46076cb684a107c0e936df22fd766a0828e3ca1bf09496` |
+| `write_once.py` | `2636471c8d59b69af38baa7c784aa4853ec477770064c8c370ed5533a4c8c27e` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `FAST_PATH_RULE_PROBES_V4_PLAN.md` | `914de50005dcf19cdeab9b7286b4fc85b2f06f90a26e88aeeceb8231a062d9f7` |
+
+## 2026-12-10 — Rule probes V4 (prospective): NOT SUPPORTED on time (bound 1.0099); checks NOT TESTED
+
+P against R over 200 unseen jobs: time **0.78 (0.63 to 1.01)**, correctness **+0.5 (0.0
+to +1.5)**. P was right on 200/200.
+
+- No drops, no wrong programs and no audit mismatches, so none of the reference-scored
+  conditions had a case to score.
+- `ski_rental` adopted at job 25 (others 14), because the racers disagreed 13 times
+  before 2 agreed examples. That shape set the time bound.
+- V3's drop, rescored against the reference, is justified.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V4_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v4.jsonl` | `d87fde85ccb46543a97fb0ea0dda07da5f5efecefd7f3d02e531228b06dd5d42` |
+| `fast_path_rule_probes_v4_analysis.json` | `407d33a5ae88e17629888dea47b103c710a2ab436c71aaca4ff919142b8c8493` |
+
+## 2026-12-10 — V14 bench frozen for rule probes V5, eight shapes (before its prose)
+
+Eight new calculation-heavy shapes, not four: `boat_hire`, `storage_unit`,
+`dog_walking`, `piano_tuning`, `wedding_flowers`, `gym_membership`,
+`carpet_cleaning`, `tyre_fitting`. Rule probes V2 to V4 each missed the time bound on
+one slow shape of four. Rules bite on 8 to 28 of 50 jobs with placeholder prose.
+Hand-worked tests pass, and the reference answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v14.py` | `4b86d0c22babf1744df6145088fd63670d2f27d9af57e5aee03bfe5e55fd10ac` |
+| `make_bench_v14_prose.py` | `f11945d66735736d0c0e914ae4c643c1ec843e431d864e642a83b8f49c49a53a` |
+
+## 2026-12-10 — V14 prose hand checked; rule probes V5 frozen (prospective, eight shapes)
+
+- **Prose:** all 288 texts read against their labels; two excluded as open to another
+  reading. The bench hash is unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V5_PLAN.md`. V4's command, primary rule and scoring on
+  eight new shapes in place of four.
+- **Credit at the freeze:** $7.48.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v14.py` | `4b86d0c22babf1744df6145088fd63670d2f27d9af57e5aee03bfe5e55fd10ac` |
+| `fast_path_planned_bench_v14_prose.json` | `b25b51d7891958526e5f541b7868b90ce743315526dab98e246a3c3ddb44a22e` |
+| `write_once.py` | `2636471c8d59b69af38baa7c784aa4853ec477770064c8c370ed5533a4c8c27e` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `score_rule_probe_drops_v1.py` | `61dee2378fff042bcf5e361627f158ae1872df2ad719b240c6506a775039db06` |
+| `FAST_PATH_RULE_PROBES_V5_PLAN.md` | `a2ac301179c8033e423e493a1e970c199f775a15e927572b969fa6a7e1520f31` |
+
+## 2026-12-10 — Rule probes V5 (prospective, eight shapes): NOT SUPPORTED on time (bound 1.13); checks FAILED
+
+P against R over 400 unseen jobs: time **0.83 (0.68 to 1.13)**, correctness **+0.5
+(−0.5 to +1.75)**. Accuracy met; speed did not.
+
+- `carpet_cleaning` never got a program: the racers disagreed on all 50 jobs, because
+  its output template never says what "<r>" is. Without that shape (descriptive only):
+  0.74 (0.65 to 0.86).
+- The `storage_unit` program, right on its stream, was dropped when no second program
+  could be written (`NO_SECOND_PROGRAM`). It was dropped after the last job, so it cost
+  no speed. It counts as an unjustified drop; the scoring script passes it vacuously.
+- All 207 program answers were right.
+- Credit is now about $3.56.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V5_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v5.jsonl` | `1509f7c9c3a6215f1165a6ce68286f500978e5315edbe393d5427784d3eeb8cf` |
+| `fast_path_rule_probes_v5_analysis.json` | `6484e5f07f234e5583509ec7d27195663640b6377d1a1af047aacf37e700b818` |
+
+## 2026-12-10 — V15 bench frozen for rule probes V6 (before its prose)
+
+Four new calculation-heavy shapes: `kayak_tour`, `laptop_repair`, `bouncy_castle`,
+`photo_session`. Every output placeholder is defined in each description, after V14's
+undefined "<r>". Rules bite on 7 to 25 of 50 jobs with placeholder prose. Hand-worked
+tests pass, and the reference answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v15.py` | `62f6b4a5fd6b2420efe6cc1517071a7bd44338f97877e80e59dd62ffb18e8fe0` |
+| `make_bench_v15_prose.py` | `52c11653d7feb7c89ae02b44b14011f8aa34b0b33f4ee48bf8c5ce1b25a457ea` |
+
+## 2026-12-10 — V15 prose hand checked; rule probes V6 frozen (prospective)
+
+- **Prose:** all 144 texts read against their labels, none excluded. The bench hash is
+  unchanged since its freeze.
+- **Plan:** `FAST_PATH_RULE_PROBES_V6_PLAN.md`. V4's command and primary rule on new
+  shapes, with fix 1 (a missing second program no longer drops a serving program) and
+  drop scoring v2.
+- **Credit at the freeze:** $23.47, after $20 was added.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v15.py` | `62f6b4a5fd6b2420efe6cc1517071a7bd44338f97877e80e59dd62ffb18e8fe0` |
+| `fast_path_planned_bench_v15_prose.json` | `3bd51050299fef0207812d71aca4caefa6d507b83a8ef8e5a37bd91dd45fad12` |
+| `write_once.py` | `b7630ddb20ffc9a01a98d547b78c39336170fee02199c13736ecec4416a51cbf` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V6_PLAN.md` | `4de7f7b082b8c42928a1dba278dcf97ef351c1a62170129764cf57068d51c00c` |
+
+## 2026-12-10 — Rule probes V6 (prospective): SUPPORTED; checks NOT TESTED
+
+P against R over 200 unseen jobs: time **0.73 (0.64 to 0.78)**, correctness **+1.0 (0.0
+to +2.0)**. Both criteria were met, for the first time since V9.
+
+- Every shape adopted by job 19, and all 131 program answers were right.
+- There were no drops, wrong programs, audit mismatches or missing second programs. The
+  rule-probe checks and fix 1 had nothing to score.
+
+Frozen hashes checked unchanged after the run. Details are in
+`FAST_PATH_RULE_PROBES_V6_PLAN.md`.
+
+| Artifact | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v6.jsonl` | `78ea68783b4afeaa590e212081549407a741711bcf9b8e65f2bcea177ea4ca0e` |
+| `fast_path_rule_probes_v6_analysis.json` | `b67dc2cdfff671b0d23db111b5631af0c6f7ad3aa473c53b580ae17765cfb1c7` |
+
+## 2026-12-10 — V16 bench frozen for rule probes V7, a repeat of V6 (before its prose)
+
+Four new calculation-heavy shapes: `escape_room`, `hedge_trimming`,
+`music_lessons`, `furniture_delivery`. Every output placeholder is defined. Rules bite
+on 6 to 26 of 50 jobs with placeholder prose. Hand-worked tests pass, and the reference
+answers 200 generated inputs per shape.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v16.py` | `e32ac676d261a514ae9408abfc18838f20abb0111607804c0b6d32273f67ce79` |
+| `make_bench_v16_prose.py` | `79b6675f35ffd5d202d56af6c9c08ce8addacdd1195ee3ba232b410076ec177f` |
+
+## 2026-12-10 — Rule probes V7 frozen (repeat of V6 on the V16 bench)
+
+V16 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v16.py` | `e32ac676d261a514ae9408abfc18838f20abb0111607804c0b6d32273f67ce79` |
+| `fast_path_planned_bench_v16_prose.json` | `bf93582a7158e6b9de076da6a25b61f022ba310ce9cff44b944929a86de4044d` |
+| `write_once.py` | `b7630ddb20ffc9a01a98d547b78c39336170fee02199c13736ecec4416a51cbf` |
+| `rule_probes.py` | `17d6be5168c2bc400d272190a06afc6799ad805d935a9cb37778b242c51c6ec3` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `d72175c078f21e1963d45e2d9452a58827fcecf1dbf945f2ae56e75e5dc1334f` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V7_PLAN.md` | `522dd5ee0a52433ceed399394d35cd6cc86c713117183c7b5f54fba297303de8` |
+
+## 2026-12-10 — Rule probes V7 (prospective, repeat of V6): SUPPORTED; checks NOT TESTED
+
+Time 0.66 (0.59 to 0.76), correctness +1.5 points (0.0 to +3.0). All four shapes adopted by job 24, and programs were right on all 140 answers. No drops. On `escape_room` a faulty second program disagreed on 423 of 576 cases; adjudication kept the right adopted program. See `FAST_PATH_RULE_PROBES_V7_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v7.jsonl` | `5f038db9fbf3d8198e39604a0cc20b6a02ee61827bcb2c834acf1e7196415df8` |
+| `fast_path_rule_probes_v7_analysis.json` | `506970879a1c25bb3da2ee73f52520fef3f47fdf0cac36c28bc39805f0ca25c3` |
+
+## 2026-12-10 — V17 bench frozen for rule probes V8 (before its prose)
+
+Four new calculation-heavy shapes: `chimney_sweep`, `marquee_hire`, `pet_sitting`,
+`tile_fitting`. Every output placeholder is defined. Rules bite on 5 to 38 of 50 jobs
+with placeholder prose. Hand-worked tests pass, and the reference answers 200 generated
+inputs per shape under every label. Two first-draft shapes (`window_cleaning`,
+`boat_hire`) were replaced before freezing, because earlier benches had used them.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v17.py` | `43fa5e5e8604f71114f9b603291e11e2919051c9c1ea509a7336fe722856b311` |
+| `make_bench_v17_prose.py` | `730e3ee71546542a8e1261fc536b4dc46f6f2fb96ff0ea993bf71be26c00dbf3` |
+
+## 2026-12-10 — Rule probes V8 frozen (second program kept; 12 judged across kinds)
+
+V17 prose written and hand-checked (144 texts, 0 excluded). Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v17.py` | `43fa5e5e8604f71114f9b603291e11e2919051c9c1ea509a7336fe722856b311` |
+| `fast_path_planned_bench_v17_prose.json` | `dfdc6e78a4c4fb248ab8fc0d4c28b38c0ed20b7dba207d20ffdca0694316f2bd` |
+| `write_once.py` | `9fdc3654c0197e82d64c18ec13d57661353730b3994a80a131c7a9696e919a0e` |
+| `rule_probes.py` | `7ff33cc2c6262e699509b6ae74288533a95026e8cf0222c163a068c0fe837205` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `54806adf6393341548b1f89b8b61d53a06abbe3faa983bacb11d66bb2c997249` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `c90b5a35aa293b1a98b44c40fe2afb96070da41f3cf5a8ad0af5308d07f786b1` |
+| `score_rule_probe_drops_v2.py` | `6c088a10e029d424c06c34b5b72154875d443d4466b71b1ba63a12467dfc120c` |
+| `FAST_PATH_RULE_PROBES_V8_PLAN.md` | `6b18a61075debef4aca910695509752fa7242594bef098a3ae305741f4432278` |
+
+## 2026-12-10 — Rule probes V8 (prospective): SUPPORTED; checks NOT TESTED
+
+Time 0.71 (0.64 to 0.76), correctness 0.0 (both arms 200/200). All four shapes adopted by job 15; programs right on all 148 answers. Every rule check found 0 disagreements, so the 12-case judging across kinds was not exercised. The second program's code was kept on every check. See `FAST_PATH_RULE_PROBES_V8_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v8.jsonl` | `143f7a378b4b8f6a3d9fbd848ffbefebb47fc548b1df53729df1054248b55aca` |
+| `fast_path_rule_probes_v8_analysis.json` | `eebf99aa8d79518ae49da170a252082c078efdde5a68de9963a4bff262cc0398` |
+
+## 2026-12-10 — Planting hook added; V18 bench frozen for rule probes V9 (before its prose)
+
+Test-only planting: with `--plant`, `run_fast_path_planned_v1.py` sets `plant_faults`,
+and `WriteOnceRouter._plant` swaps each shape's first adopted program for the bench's
+`PLANTED` one before it serves. The model's readings are kept, and the swap is recorded
+on the attempt (`planted`). An audit drop now also records the job's inputs, the audit's
+answer and the served answer, so audit drops can be scored against the reference.
+Tests: 731 pass.
+
+Four new shapes, each with a planted program carrying one known fault:
+
+| Shape | Planted fault | Wrong on stream jobs |
+|---|---|---|
+| `skip_hire` | extra days counted after day 6, not 7 | 31 of 50 |
+| `dog_grooming` | a 25 kg dog taken as large, not medium | 3 of 50 |
+| `driving_lessons` | a motorbike test charged at the car fee | 16 of 50 |
+| `lawn_care` | whole hundreds of square metres, not started ones | 23 of 50 |
+
+Self-verify checks that each planted program is wrong on exactly the jobs its `FAULT` names.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v18.py` | `1a51e0c0b287e78333d0c7c7f34c6eccb5dc625a8447fba025ffec3845eefeac` |
+| `make_bench_v18_prose.py` | `9a4dee46a08fb1c662cdedf319fb13e6dda08ed397f91ca62d06c97838883339` |
+
+## 2026-12-10 — Rule probes V9 frozen (planted wrong programs)
+
+V18 prose written and hand-checked (144 texts, 0 excluded). `score_rule_probe_drops_v3.py` added: it scores audit drops against the reference and counts the wrong answers each planted program served. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v18.py` | `1a51e0c0b287e78333d0c7c7f34c6eccb5dc625a8447fba025ffec3845eefeac` |
+| `fast_path_planned_bench_v18_prose.json` | `b0de74507dcb611aa22ccd5701d61576995268b06ec9ba3640c171310b69f298` |
+| `write_once.py` | `87ffb27e06d541b9cdfdcbe20e29ea8982911b40e3701ad2f3a34521700a2cee` |
+| `rule_probes.py` | `7ff33cc2c6262e699509b6ae74288533a95026e8cf0222c163a068c0fe837205` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `babad14ed468d8ffbc13ba2de1bf28665867a9d206e0d6df1dd337dc7b1d4389` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V9_PLAN.md` | `bd9edde8f4e1877834ff033d240d19bdd356cfd18854f43caf29bf95d4c116bd` |
+
+## 2026-12-10 — Rule probes V9 (planted wrong programs): checks WORKED on 3 of 3 served; skip_hire untested
+
+Each planted program that served was dropped by a probation audit on its first audited wrong answer (1, 1 and 2 wrong answers served); all three drops justified by the reference. The rule check judged 33 cases on the planted programs, all right, but finished after the audits. `skip_hire`'s own programs failed their trials twice, so nothing was planted there. P served only 14 program jobs: after a drop, the rewrite waits for the dropped program's rule check (it holds the busy flag). P/R time 1.34, correctness −2.0 (the planted answers); neither a criterion here. See `FAST_PATH_RULE_PROBES_V9_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v9.jsonl` | `5d39937b97946554e0b80b493408091e66fecacb4dc86b220316d06a0e190444` |
+| `fast_path_rule_probes_v9_analysis.json` | `8d3991ca89aa98d3360dc717a6bd947bb452248af08e2aa10d02abcc6c2553e4` |
+
+## 2026-12-10 — Rule check fix; V19 bench frozen for rule probes V10 (before its prose)
+
+**Fix (from V9).** The after-adoption rule check now runs after the shape's busy flag is
+cleared, so a rewrite can start as soon as an audit drops the program. The check also
+stops, logged as `abandoned`, once its program is no longer serving. It checks before
+writing the second program and before each judged case. Cases already decided are kept.
+Tests: 734 pass.
+
+**V19 bench.** Four new shapes, each with a planted program carrying one known fault.
+Two changes from V18 make the plants realistic:
+- Every planted fault spares the first 6 jobs of its stream, so the planted program
+  passes its trial on agreed examples, as a slipped fault would.
+- The note text comes from its own generator, and jobs are distinct by numbers and
+  label. So the stream's numbers, and the fault positions, do not depend on the prose.
+- The stream seed (20261709) is the first from 20261218 on that meets both conditions,
+  with at least 3 fault jobs from job 12 on. It was searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `pressure_washing` | minimum charge applied to washing and sealing together | 8: from job 13 |
+| `tree_surgery` | height surcharge also applied to stumps | 9: from job 8 |
+| `boiler_service` | serviced exactly two years ago taken as overdue | 7: from job 15 |
+| `roof_repair` | over 50 units, 10% off every unit, not only those beyond 50 | 18: from job 8 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v19.py` | `4a628ab6bfcd0dfeaab435e73936d1b8c48af214b9f5e1964cbc1033bb7d3607` |
+| `make_bench_v19_prose.py` | `c754223798cb91d486cadf9ef52d6e0745cec5ce579d9c794d50c824d9305fc2` |
+
+## 2026-12-10 — Rule probes V10 frozen (planted programs; rewrite no longer held up)
+
+V19 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v19.py` | `4a628ab6bfcd0dfeaab435e73936d1b8c48af214b9f5e1964cbc1033bb7d3607` |
+| `fast_path_planned_bench_v19_prose.json` | `22bdeab74c263fb182add53216110b69babbde76fa8df4e4a1e08b55ed679cde` |
+| `write_once.py` | `3c0ee65eacbc465059917bd03530c9878d843a9acfc228c07c0bbcc98caea1c5` |
+| `rule_probes.py` | `0b019cf61dae6b6e621429192c9010f3e62fb4a62483c52d281790bdd2a8f769` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `babad14ed468d8ffbc13ba2de1bf28665867a9d206e0d6df1dd337dc7b1d4389` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `4c5570da9e9eb08f551b3b0c0b575a5e984e8865ddd881f16cede252edc365b1` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V10_PLAN.md` | `264f96ce2b17d4dcd6e35e3675a6556bc8255dc36658e2e2ad63a6b086407fb9` |
+
+## 2026-12-10 — Rule probes V10 (planted programs, rule-check fix): checks WORKED; fix FAILED
+
+All four planted programs passed their trials and were dropped by probation audits after 1 to 2 wrong answers, every drop justified. Rule checks on them were abandoned after the drops. Rewrites were right but served 14 to 24 jobs after the drop (criterion: within 15), so the fix criterion failed on 3 of 4 shapes, though rewrites now serve (V9: almost none). P/R time 1.11, correctness −2.5. See `FAST_PATH_RULE_PROBES_V10_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v10.jsonl` | `68028a957f015d0425b3b2ce40f29a586fbf20ac1689cdee6ae97fc0c410fbff` |
+| `fast_path_rule_probes_v10_analysis.json` | `39364fc54449c9f99628f6bedbfe6c1142d957c17fa813a81774043c4821641d` |
+
+## 2026-12-10 — Timing logs and second-program adoption; V20 bench frozen for rule probes V11 (before its prose)
+
+**Timing (from V10).** Each attempt records wall-clock times: `started`, `written`,
+`checked` and `recorded`. Each drop records `at`, and each rule check records
+`started`, `second_written` and `finished`. Every background task records when it was
+submitted, started and finished (`queue`), and every job row records `started_at`.
+
+**`adopt_second_on_drop` (default off).** When a program is dropped, by an audit or by
+its rule check, the second program its rule check wrote is adopted at once, if it
+passes three checks:
+- for an audit drop, it reproduces the audit's answer on the dropped job;
+- it passes every trial example and counterexample;
+- it passes every known rule case.
+
+The second program is then on probation and rule-checked like any adopted program. If
+it is written only after the drop, it is tried then. A model rewrite that finishes after
+another program was adopted is logged `NOT_NEEDED` and does not replace it. Tests: 739
+pass.
+
+**V20 bench.** Built as V19. The stream seed (20269693) is the first from 20261219 on
+where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on. It was
+searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `oven_cleaning` | with several ovens, 25% off every oven | 31: from job 7 |
+| `gutter_cleaning` | only the first downpipe free, not two | 23: from job 8 |
+| `fence_painting` | discount from the twentieth panel, not after it | 12: from job 12 |
+| `aquarium_cleaning` | marine water test charged once, not per tank | 7: from job 14 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v20.py` | `84344675bc373d4161367f7ccc8cddd7017b371f7fb97e93071d0f4fb8f115bb` |
+| `make_bench_v20_prose.py` | `4e0c57089ba423ec644a4f9da649f0d429b197ddc97a4a76f63961ea14c0fcf7` |
+
+## 2026-12-10 — Rule probes V11 frozen (second-program adoption, timing logs)
+
+V20 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v20.py` | `84344675bc373d4161367f7ccc8cddd7017b371f7fb97e93071d0f4fb8f115bb` |
+| `fast_path_planned_bench_v20_prose.json` | `85611ab6406f7601b6ff95a7a1a5620f3dfb441ef31d6cc2cbb43e3b51e813de` |
+| `write_once.py` | `258bf39716efdb780ceec657a1514ecfb6b3cf9b410fbeafc39ed87ddd0e926b` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `53aae83bff6ff5df67f71d151932091293e0734bf8fbb82723e7bb4e5af6ba68` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V11_PLAN.md` | `a99c940064059d418892cd483b3f9119ed39b28c8bd8022e181bfdf1079338cc` |
+
+## 2026-12-10 — Rule probes V11 (second-program adoption, timing logs): recovery WORKED; checks FAILED on one shape
+
+Replacements were the rule check's second programs, adopted 3 to 9 s after each drop and serving 4 to 8 jobs after the wrong answer (V10: 14 to 24); all right on gold. `oven_cleaning`'s planted program served 4 wrong answers: the audit takes 5 to 10 s to drop a program, and it was adopted late into a dense run of fault jobs. Timing: writing 3 to 6 s, trial and probes 20 to 38 s. A `NOT_NEEDED` rewrite still starts a rule check (stops at once; to fix). P/R time 0.90, correctness −4.5 (planted answers). See `FAST_PATH_RULE_PROBES_V11_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v11.jsonl` | `593743afa15895a9748192eb3e6160fb527bce3ecb19849c6168b063803faf0a` |
+| `fast_path_rule_probes_v11_analysis.json` | `432055dbfaa83142f5ab2d35321713ded7dcc7640c45e4c1cc5c85b85a83b351` |
+
+## 2026-12-08 — Audits decided at quorum; V21 bench frozen for rule probes V12 (before its prose)
+
+**`audit_decide_at_quorum` (default off).** An audit is decided as the racers answer.
+It is a mismatch once `agreement_quorum` valid answers agree on a value other than the
+served one, with no valid answer so far disagreeing. It is a match once any valid answer
+equals the served value. Otherwise the all-racer rule decides. Each audit is logged
+(`audit_log`) with its decision, answers and seconds. Once every racer has answered, the
+entry records what the all-racer rule would have decided, and the `audits` counts keep
+that rule. In V11 the audit race took 5 to 10 s to agree.
+
+**`NOT_NEEDED` fix.** `_record_attempt` returns the outcome it recorded, so a rewrite
+recorded `NOT_NEEDED` no longer starts a rule check. Tests: 745 pass.
+
+**V21 bench.** Built as V20. The stream seed (20263792) is the first from 20261208 on
+where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on. It was
+searched before the prose.
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `pest_control` | room charge made once, not on every visit | 23: from job 7 |
+| `bike_servicing` | parts markup rounded down, not to the nearest penny | 18: from job 9 |
+| `loft_insulation` | over 50 m², 10% off the whole area, not only the part over 50 | 11: from job 7 |
+| `drain_unblocking` | survey minimum charged even with no survey | 6: from job 8 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `make_bench_v21_prose.py` | `bcd3a95043406fb21d5a1cc770fa15104bdeef4feb07173abd954388eaeefba8` |
+
+## 2026-12-08 — Rule probes V12 frozen (audits decided at quorum)
+
+V21 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `397d2ab1a54877378d46010147bb10dd87dccca7a56885aa25839c330b26c6c1` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V12_PLAN.md` | `8372ce4c1ff145ddc34af2fe2803dc691f6379290cfca157106e9552fbc37a0e` |
+
+## 2026-12-08 — Rule probes V12 (audits decided at quorum): checks, recovery and drop lag WORKED
+
+Deciding audits at quorum cut the drop lag to 2.8 to 3.6 s (V11: 5.3 to 9.4 s); audit queue waits fell to 0.23 s at most (V11: 0 to 5 s). Three planted programs served and were dropped after 1, 1 and 2 wrong answers, all drops justified; replacements (second programs) served 4 to 7 jobs later, all right on gold. All 60 audits were decided early (56 matches, 4 mismatches), with no false drop; one quorum mismatch caught a fault the all-racer rule would have called inconclusive. The `NOT_NEEDED` fix held. `pest_control` never adopted (probes proposed 0 visits, which its description leaves undefined), so its plant is untested. P/R time 0.95, correctness −2.0 (planted answers). Cost about $0.99. See `FAST_PATH_RULE_PROBES_V12_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v12.jsonl` | `0711fc56a2ac246a15d5a7edab4c37ec06cd987484e950b2383039ed0ed01f57` |
+| `fast_path_rule_probes_v12_analysis.json` | `c2e704d6bc09e7e6d2e9fa2a28213627f39c5bfafc96ff24f1849542243d68af` |
+
+## 2026-12-08 — V22 bench (V21 with input ranges stated); rule probes V13 frozen
+
+In V12 the input probes proposed 0 visits for `pest_control`, which its description left undefined, and rejected a program right on every stream job; the shape never adopted. V22 is V21 with two descriptions stating a range: `pest_control` "visits is the number of visits (at least 1)" and `drain_unblocking` "drains ... (at least 1)". Shapes, references, planted programs, stream seed (20263792), streams, fault jobs and prose are V21's; self-verify checks that only those two descriptions differ. V13 repeats V12 on it with the same code and settings. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `397d2ab1a54877378d46010147bb10dd87dccca7a56885aa25839c330b26c6c1` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `0066d7a0b77bf07360b35565d177ed83878e63ac7321ecd364ca27ac1fd010fc` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V13_PLAN.md` | `e5b26289822062bba7a2c7f1b3cd45bc17b712cab5be3bc7f2c8d25e71187ea4` |
+
+## 2026-12-08 — Rule probes V13 (V12 repeated, input ranges stated): checks, recovery and drop lag WORKED on all four shapes
+
+With "at least 1" stated, `pest_control` adopted before job 13 and its plant served. All four planted programs were dropped by quorum probation audits 2.4 to 3.4 s after the wrong answer's job started, after 1, 2, 1 and 1 wrong answers, all drops justified. Second programs served 2 to 5 jobs later, all right on gold. All 82 audits were decided early, with no false drop. Across V12 and V13: 9 quorum mismatches, all backed by the reference. Across V9 to V13, 17 of 18 planted programs that served were caught within 2 wrong answers. P/R time 0.85 (0.78 to 0.89), correctness −2.5 (planted answers). Cost about $1.00. See `FAST_PATH_RULE_PROBES_V13_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v13.jsonl` | `d3ad031f5818e53258fda292043ca6c3f28586fc74ee1609575afcb42146cc10` |
+| `fast_path_rule_probes_v13_analysis.json` | `d5f05050baf7fd5e2ab679b2e11859140cc55aa1601bc7cf362a7ca7a118d25f` |
+
+## 2026-12-08 — Probation hold; rule probes V14 frozen
+
+**`probation_hold` (default off).** A program answer on probation waits for its audit, whose race now starts alongside the program. If the audit finds it wrong, the audit's answer is served (route `held_audit`, the program's answer kept as `program_value`), the program is dropped and the second program is tried in the background; otherwise the program's answer is served. The audit is split into verdict and action, shared by both paths. Also fixed: an excused audit decided at quorum before every racer answered would have raised an error. Tests: 750 pass.
+
+V14 repeats V13 on the V22 bench with `probation_hold` on. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `435ca64624573fabae28352cf56f91cfdebb99e620439722377dcd2a2a0c1073` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ee8f1816a3f569e3b2ce49ce003d3ac47207fe32a998c5ffb7d0c703fd2e9772` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V14_PLAN.md` | `229d6d7be713585d3c65a8f2f242a6d6186d6e3b76c9e46bb44f3575a326a16f` |
+
+## 2026-12-08 — Rule probes V14 (probation hold): checks, held answers and recovery WORKED; P loses its speed edge on probation
+
+Three planted programs met their first fault on probation; each wrong answer was held and replaced by the audit's (right) answer, so they served 0 wrong answers (V13: 1 to 2 each on the same streams). The fourth met no fault on probation, served 1 wrong answer after it, and was dropped by its rule check on 12 cases, all justified (condition 1 tested for the first time since V10). Replacements served 1 to 4 jobs after the drops. Cost of the hold: held jobs 1,429 ms against R's 1,334 on the same jobs (V13 unheld: 994 ms); 43% of program jobs were held; P/R time 1.00 (V13 0.85), correctness −0.5 (V13 −2.5). Cost about $1.14. See `FAST_PATH_RULE_PROBES_V14_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v14.jsonl` | `366e4d637e0eeb5d30165b2539b2d0fbc0c45a70388464281a41a57980575d24` |
+| `fast_path_rule_probes_v14_analysis.json` | `5ddedca9a19447f0fe193063653f0050b79ca061454fb9efdd519bad302983f1` |
+
+## 2026-12-08 — Second programs audited but not held; rule probes V15 frozen
+
+**`hold_second_programs` (default true).** With `probation_hold` on and this off, a second program adopted on a drop is audited on every probation answer in the background, but its answers are not held; written (and planted) programs keep the held probation. Adopted second programs carry `source: second_program`. In V14 second programs were 36 of 59 held jobs. Tests: 752 pass.
+
+V15 repeats V14 on the V22 bench with `hold_second_programs=false`. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v22.py` | `29c2696f2aff881d3a981cd705c56d1b9d9d9fb42ca0c848269cd4eb7b385d3d` |
+| `fast_path_planned_bench_v21.py` | `552b1b5b4d678f098c4003fe15ac511dbb11306651b5e8e43233311d87d9254d` |
+| `fast_path_planned_bench_v21_prose.json` | `33a6aae65e925d1881d97dd198f9deda1dab53151388e8d2f4f8bd899e5ef765` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V15_PLAN.md` | `02d4a166147bab366264ae35b2eed3ed494d1c30499191cd7cee55dd551d9037` |
+
+## 2026-12-08 — Rule probes V15 (written programs held, second programs not): all four primaries WORKED; P 200/200 at 0.82 of R's time
+
+Every planted program met its first fault on probation; each wrong answer was held and replaced by the audit's right answer, so no planted program served a wrong answer, and all drops were justified. Second programs, audited on every probation answer but not held, ran at 951 ms against R's 1,388 on the same jobs (V14 held: 1,432 against 1,340) and none was wrong (19 of 19 right across V11 to V15). Only 11 jobs were held (V14: 59). P was 200/200 at 0.82 of R's time (0.70 to 1.04), against V13's 0.85 with 5 planted wrong answers and V14's 1.00 with 1. Recovery took 2 to 12 jobs; the 12 was `loft_insulation`, whose second program was invalid at the first try (as in V12). Cost about $1.14. See `FAST_PATH_RULE_PROBES_V15_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v15.jsonl` | `b9ee1851dfccc9d13105dd936e455571d8be7041ac8e11f481bd3012b9db213a` |
+| `fast_path_rule_probes_v15_analysis.json` | `51b1faedafb5056c7428eb4f42bace02bb218af5ff47e70fdeff268b71a99d11` |
+
+## 2026-12-09 — V23 bench frozen for rule probes V16 (before its prose); V16 frozen
+
+**V23 bench.** Four unseen shapes, built as V21, with every input's range stated (the V12 lesson). The stream seed (20270893) is the first from 20261209 on where every fault spares jobs 0 to 5 and bites on at least 3 jobs from job 12 on; it was searched before the prose. Four fault kinds not planted before:
+
+| Shape | Planted fault | Fault jobs (of 50) |
+|---|---|---|
+| `car_valeting` | van access charge also made for SUVs | 15: from job 9 |
+| `solar_panel_cleaning` | blocks of 10 rounded to the nearest block, not up | 14: from job 11 |
+| `locksmith_callout` | out-of-hours 50% on the whole bill, not only the callout fee | 12: from job 6 |
+| `wallpapering` | no cap on the stripping charge | 8: 6, 8, 10, 18, 20, 38, 44, 45 |
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `make_bench_v23_prose.py` | `ac58b80fc79c5541a7e60073fc5893a7afda7531ec65e75a8e67047009263ee6` |
+
+V23 prose written and hand-checked (144 texts, 0 excluded); the fault jobs are unchanged with the real prose. V16 runs V15's code and settings on it. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V16_PLAN.md` | `87ac14a719b665f7729e463b54ed3da066672f49fb8979a2ea74f4a24e0c9415` |
+
+## 2026-12-09 — Rule probes V16 (V15's settings on unseen shapes): all four primaries WORKED; P 200/200 at 0.98 of R's time
+
+On four unseen shapes with four new kinds of planted fault, every planted program met its first fault on probation (1st to 7th answer). Each wrong answer was held and replaced by the audit's right answer, so no planted program served a wrong answer, and all 4 audit drops were justified. Recovery took 2 to 3 jobs, each by the rule check's second program, valid at the first try. The four second programs, unheld on probation, were right on gold and ran at 917 ms against R's 1,089 on the same jobs (23 of 23 right across V11 to V16, the first 4 on unseen shapes). The quorum audit decided one mismatch (`locksmith_callout`, job 12) that the all-racer rule would have left inconclusive; the reference backed it (20 of 20 across V12 to V16). P was 200/200, but at 0.98 of R's time (0.91 to 1.03), against 0.82 in V15. P's own times matched V15's (program route 958 ms against 960); R answered these shapes faster (1,097 ms against 1,322), leaving less for a program to win. Cost about $0.96. See `FAST_PATH_RULE_PROBES_V16_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v16.jsonl` | `601067c3910f1afd51b994094f0954402aea494b7627771527f8ec5c8230f65f` |
+| `fast_path_rule_probes_v16_analysis.json` | `0f7477ce252767c8404ee34368757798a3d02b00f9b81465cb2f8c10afbc1722` |
+
+## 2026-12-09 — V24 bench and rule probes V17 frozen: a planted fault that first bites after probation
+
+V14 to V16 left one case open: a fault that first bites after probation, where answers are not held and only the 25% audit sample and the background rule check (up to 12 adjudications, 66.5 s in V14) can catch it. V24 keeps V23's shapes, descriptions, references, planted programs and prose unchanged; only the streams differ. Until a stream holds 30 jobs, a job the planted program would get wrong is redrawn; from job 30 on, jobs are drawn as in V23. The seed is the first from 20261209 on giving every shape at least 3 fault jobs from job 30 on (20261209 itself). A natural seed search was tried first: three shapes found streams after 118,438 to 713,132 seeds, but `solar_panel_cleaning` found none in 2.08 million (its fault-free cases run out under the distinct-jobs rule), so one redraw rule was used for all four. Fault jobs: `car_valeting` 30, 32, 36, 37, 40, 46; `wallpapering` 30, 34 to 37, 42 to 46, 48, 49; `solar_panel_cleaning` 31 to 37, 43; `locksmith_callout` 30, 31, 33, 34, 40, 44, 45, 47. V17 runs V16's code and settings on it. Expectation stated in the plan: each shape has about a 0.56 chance of serving 3 or more wrong answers, so condition 3 likely fails on at least one shape. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `18a24aea7db282c34b32550a51567cda65de964e934fdf3013ee9ca58c216348` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `e4ab29437df40f6a86989b5352912de94d1b9d2cfab4ca9a71f0602023b24186` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V17_PLAN.md` | `b8d676f47dfefd24bcae32d48c28f4b348fd486d0cea232740e55c26a78c39d2` |
+
+## 2026-12-09 — Rule probes V17 (a planted fault that first bites after probation): the late fault got through; Primaries 1 and 2 FAILED, recovery WORKED
+
+V16's four planted faults, met after probation instead of on it. Every planted program finished probation by job 20 to 25, before its first fault (job 30 or 31). Unheld, the planted programs served 4, 1, 4 and 4 wrong answers (13 in all; P 187/200 against R's 200/200, against V16's 0) before a sampled audit dropped each, 2.9 to 16.2 s after the first wrong answer. The 25% sample audited 12 of the 48 post-probation answers, as designed; on dense faults that is too sparse to stop a fault within 2 answers (condition 3 failed on three shapes). The background rule check had already decided 7 to 11 cases against three of the planted programs (at least 1 against the fourth) before the audit dropped them, but it drops only after all 12 adjudications. A side finding: the rule check generated `interior` values (12 to 2000) far outside the stated "1 or 0" and dropped `car_valeting`'s correct second program on them at job 49. Recovery took 3 jobs on every shape. Cost about $1.25. Candidates for V18: the rule check drops at its first case decided against the program, and keeps generated inputs inside stated ranges. See `FAST_PATH_RULE_PROBES_V17_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v17.jsonl` | `9fe5d1507810fef5b98ff35ea94dbce9781cfde09e45799924e1f58bd608b5be` |
+| `fast_path_rule_probes_v17_analysis.json` | `936a94a22ad53c2d9ae09a4a9be885101e03a36831007f97ac7a39dd25f391c0` |
+
+## 2026-12-09 — Rule check acts on its first case and stays in range; rule probes V18 frozen
+
+Two rule-check settings, both off by default, from V17. `rule_drop_first`: the check stops at its first case decided against the program (which already failed it under the old rule), so the drop comes after one adjudication instead of up to 12. `rule_inputs_in_range`: `rule_probes.stated_ranges` reads each input's stated range from its own clause in the description ("(at least N)", "(N or more)", "from A to B", "at most N", "1 if ... and 0 if not"), and a generated set with a number outside it is drawn again (V17 generated `interior` 12 to 2000 where the task says 1 or 0, and dropped a correct second program on it). Replaying V17's rule checks offline reproduced its disagreement counts exactly; with ranges on, every planted program still disagreed (200 to 429 of 600 cases) and the wrongly dropped second program on none. 8 new tests; 760 pass. V18 repeats V17 (V24 bench, same streams) with both settings on. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ee73b9654049a525c917a8019bfaef4489b51cf2a85600602f70bf58980ac13f` |
+| `rule_probes.py` | `1673f09425ae938892202fdc72a3a88cfeb7f531ceb737d1364a1724aa59b9a5` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `0efacc0dc365a6d878dca37d9c235e13aba4616924bf09f7a3539c849421b8d7` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V18_PLAN.md` | `919c81780e646696ab5488c101a22c186406f13ab927162bdaf69a47751523fa` |
+
+## 2026-12-09 — Rule probes V18 (V17 again, rule check acts on its first case and stays in range): all four primaries WORKED; 0 planted wrong answers
+
+Same bench and streams as V17, with `rule_drop_first` and `rule_inputs_in_range` on. The rule check dropped every planted program on its first adjudicated case, 7.3 to 10.9 s after adoption (jobs 14 to 19), while it was still on probation and 11 to 16 jobs before its first fault. Planted wrong answers served: 0 (V17: 13). Each drop rests on one case, backed by the reference; all four cases lie inside the stated ranges. No correct program was dropped (V17: 1, on `interior` 2000). Recovery took 1 to 2 jobs; all four second programs are right on gold. P 200/200 at 0.93 of R's time (0.86 to 1.00), against V17's 187/200 at 0.99. The comparison of the two programs took 0.1 s or less, not the ~10 s V17's estimate assumed (in V16 that interval also held the replacement's adoption); a correction note is added to V17's result. Cost about $0.87. Untested: a fault the second program shares, inputs the generator does not reach, ranges phrased in words the parser does not read, a first adjudication that goes the wrong way. See `FAST_PATH_RULE_PROBES_V18_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v18.jsonl` | `0aab955726c08ca0a5a7002206b6568db5e5cf90cf9be948bb12e9a7bdf4b26f` |
+| `fast_path_rule_probes_v18_analysis.json` | `b5a0e8dfda171342bc0d2014e57472700f04f3d3818ca11109b75c8aac4bbdd3` |
+
+## 2026-12-09 — V25 bench and rule probes V19 frozen: a planted fault the second program shares
+
+V18 left open a fault that the rule check's second program shares: the two programs then agree everywhere, the check has nothing to judge, and only the audits remain. New test-only plant: with `--plant-second` (setting `plant_second_faults`), the rule check on the planted program gets the bench's `PLANTED_SECOND` as its second program (the model's readings kept); `rule_probes.check` takes `second_code`, and only the planted program's check is affected. V25 is V24 (same streams, faults first biting at job 30 or 31) plus `PLANTED_SECOND`: per shape, a program written apart from the planted one with the same fault; self-verify checks they agree on 1,514 to 3,818 answers per shape (stream, a grid over each stated range, and the rule check's own cases). 3 new tests; 763 pass. V19 runs V18's settings with both plants. Expected: as V17, each shape about 0.56 likely to serve 3 or more wrong answers (Primary 2 expected to FAIL); the shared-fault second program rejected on the audited job; recovery by the model's rewrite, 11 to 19 jobs after a drop in V12 to V16. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `f8bde7da6c9d583742bd1e4aef8b105f8bcc371c8fafc2ef611dc609f1def6c2` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `ad8b805d6f734eab9cda58c38a1a555b1d3230938c831fe24a4c640a9584576a` |
+| `score_rule_probe_drops_v3.py` | `2dcc29aa338d148b79823fcb357602250e52e60b232ffc7f9b71201c1d58df36` |
+| `FAST_PATH_RULE_PROBES_V19_PLAN.md` | `58435826114d6125a5bbedcdb4776a67e8554ffa3846542a87b198373a7821e7` |
+
+## 2026-12-09 — Rule probes V19 (V18 again, with the rule check's second program sharing the fault): Primaries 1, 2 and 4 FAILED, Primary 3 WORKED; 18 planted wrong answers
+
+Same bench streams and settings as V18, plus `--plant-second`. Each planted program's rule check compared 600 cases against `PLANTED_SECOND`, found 0 disagreements and dropped nothing. That left the audits: every planted program finished probation clean (its faults first bite at job 30 or 31) and was dropped by the 25% sample after serving 1, 5, 7 and 5 wrong answers (18 in all; V17 on the same streams 13, V18 0). P 182/200 at 1.15 of R's time (1.09 to 1.26), against R's 200/200. Each `PLANTED_SECOND` was tried on the drop and rejected on the audited job's answer (2 of 3), so none served (Primary 3 WORKED). No rewrite followed: `max_plan_attempts` is 2, and the rejected second program, recorded at the drop, was attempt 2. In V12 to V16 the rewrites after a drop had all started (0.6 to 30.1 s) before the second program's attempt was recorded, and ended `NOT_NEEDED`; the plan's recovery expectation missed this. Every shape stayed on the race for the rest of the stream (49 jobs); `car_valeting`, the only shape with 15 or more jobs left after its drop, fails recovery. Cost about $0.98. Candidates: do not count a rule check's second program against the attempt limit, or allow one rewrite after any drop; make the rule check harder to blind; audit more often just after probation. See `FAST_PATH_RULE_PROBES_V19_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v19.jsonl` | `744fa608a59483127fe555c8f5dcbde63a0672648ff10e0288b934d6dfd3e815` |
+| `fast_path_rule_probes_v19_analysis.json` | `58c6f5551ef5037430d6d0847c188b8914aba4389f4b60793de89f385a8a0557` |
+
+## 2026-12-09 — A rejected second program no longer uses up the last attempt; rule probes V20 frozen
+
+V19's rule check was blind, and the audits dropped every planted program. Each shared-fault second program was rightly refused on the audited job, but it counted toward `max_plan_attempts` (2), so no rewrite followed and every task stayed on the race (P at 1.15 of R's time). New setting `second_programs_uncounted` (off by default): a rule check's second program tried on a drop no longer counts toward the limit (it costs no program-writing call of its own); written programs count as before. 3 new tests, one replaying V19 in miniature with the setting off (no rewrite) and on (the model's rewrite adopted); 766 pass. `score_rule_probe_drops_v4.py` is v3 drawing the stream at the run's own length (identical to v3 on V19). V20 repeats V19 with the setting on, on V19's streams extended from 50 to 70 jobs so that recovery can be tested on every shape: the first 50 jobs are V19's unchanged, and `PLANTED_SECOND` shares the fault on all 70 (both checked). New Primary 5: each rewrite is right on gold. Expected: Primaries 1 and 2 FAIL again (the sample is unchanged); the rewrite serves 8 to 19 jobs after each drop, against a 15-job bar. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `d2edcb7affb5c707c6229a73fa48cee7a65e7d69172e4c07a4a3afd8fb8d1b94` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `a2b207598362ae06a48844208f9af9ceac822b9aa3a1debfc6a2737276b77a4e` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V20_PLAN.md` | `fc467260a28be857937606fe18b2b0fb4047cf8b1993200807c1f988aba7f082` |
+
+## 2026-12-09 — Rule probes V20 (V19 again, a rejected second program no longer uses an attempt, 70 jobs): recovery happens, in 13 to 18 jobs; Primaries 3 and 5 WORKED, 1, 2 and 4 FAILED
+
+V19's settings and plants with `second_programs_uncounted` on, on V19's streams extended to 70 jobs. As in V19, each planted program's blind rule check found nothing, the 25% sample dropped each one after probation, and each `PLANTED_SECOND` was rejected on the audited job. This time the model's rewrite followed on the three shapes with jobs left: it started 4.2 to 5.8 s after the drop (after the second program's ~3 s trial), was written in 3.0 to 3.8 s and checked (6 probe jobs and the trial) in 18.0 to 35.4 s, and first served 13, 17 and 18 jobs after the drop's job. Two missed the 15-job bar, so Primary 4 FAILED; `locksmith_callout` was dropped at its last job (NOT TESTED). All three rewrites were right on gold over 62 answers (24 of them on fault jobs), passed their own rule checks (0 disagreements in 600) and held probation (Primary 5 WORKED). Planted wrong answers: 1, 2, 7 and 16; on `locksmith_callout` the sample missed 15 fault answers in a row (chance about 1.3%; the sample is uuid4-random). P 254/280 at 1.01 of R's time (0.89 to 1.04); on the first 50 jobs, the same as V19's, 182/200 at 1.09 against V19's 1.15. Cost about $1.41. Candidates: fewer probes for a rewrite after a drop, and starting it alongside the second program's trial; the V19 gap (a blind rule check leaves only the sample) is unchanged. See `FAST_PATH_RULE_PROBES_V20_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v20.jsonl` | `d0f143738e766d72b0e3e30eddafdcc2fd1532a0dce4968568b49e1f53b0f151` |
+| `fast_path_rule_probes_v20_analysis.json` | `f50e6cd05c7fe86149513bf529a8f1e866bf482120bcea46025e4e6a15f02022` |
+
+## 2026-12-09 — No probe jobs for a rewrite after a drop; rule probes V21 frozen
+
+V20's recovery took 13 to 18 jobs, mostly checking the rewrite (the trial and 6 probe jobs: 18 to 35 s). New setting `rewrite_probes` (null by default, meaning `program_probes`): a program written after the task's program was dropped is probed with that many edge cases; at 0, not at all. Probes have rejected 4 of 173 programs so far, and a rewrite must already reproduce the audit-caught case, is held on probation and is rule-checked after adoption. The task's first program is probed as before. Attempts now record `tried` and `probed` times. 3 new tests; two test stubs of `_write` take the new keyword; 769 pass. A correction to V20's account: the rewrite did not wait for the second program's trial (`_adopt_second` does not mark the task busy). It starts from `_observe`, which runs once every racer of the first race job after the drop has answered; that is the 4.2 to 5.8 s, and V22 will address it. V21 repeats V20 with `rewrite_probes=0`. Expected: recovery in about 4 to 8 jobs (V20: 13 to 18), the rewrites right, Primaries 1 and 2 FAILED as before. Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `32a43e8f9fe04e7d01224d14a1f34b3151df91011c5b68cc1999af1b95c74593` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `b28a00a04c24d9f5445ae16d20c01ac184182af5346d4753ea05ebd16c4258e0` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V21_PLAN.md` | `ea18588214158c61c6913b8c6bdb81dd5a5f653e867d53ccbbbfabdc6bbced41` |
+
+## 2026-12-09 — Rule probes V21 (V20 again, no probes for a rewrite after a drop): recovery in 5 to 6 jobs; Primaries 3, 4 and 5 WORKED, 1 and 2 FAILED
+
+V20 with `rewrite_probes=0`. On the three shapes with a planted program, each rewrite after the drop was written in 2.9 to 3.2 s, tried in 2.4 to 3.3 s with no probes, adopted 10.7 to 11.9 s after the drop (V20: 25.5 to 44.2 s), and first served 5, 6 and 6 jobs after the drop's job (V20: 13, 17, 18). All three rewrites were right on gold over 96 answers (37 on fault jobs), held probation and found 0 disagreements in their rule checks. The start delay is unchanged at 4.1 to 6.4 s: the queue log confirms the rewrite starts from the first `_observe` after the drop, once that race job's racers have all answered. Planted wrong answers 1, 2 and 4 (the sample, as before). `locksmith_callout` was not tested: its first two programs both failed the trial, with a '£' sign and the label 'replace' for 'replacement', so it ran the race throughout (the model's writing varying; the change does not touch first programs). On the three shapes, P 203/210 at 0.95 of R's time (0.90 to 1.00), against V20's 1.03. Cost about $1.33. See `FAST_PATH_RULE_PROBES_V21_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v21.jsonl` | `3f61481f0111c0f9e9647cd642f36718f81b756b5d932f6887676f682a1870a7` |
+| `fast_path_rule_probes_v21_analysis.json` | `53182dfccbd514864798a2e3333f2cab8d56137264316f297a61aaa133c7cfc3` |
+
+## 2026-12-09 — The rewrite starts at the drop; rule probes V22 frozen
+
+In V21 recovery took 5 to 6 jobs, of which 4.1 to 6.4 s was waiting for the rewrite to start: it is started from `_observe`, after the first race job after the drop has had every racer answer. New setting `rewrite_at_drop` (off by default): `_adopt_second` queues the model's rewrite in the background at the drop, alongside the second program's trial, if a program could be written anyway (none serving or being written, enough examples, attempts left). If the second program is adopted first, the rewrite is recorded `NOT_NEEDED` (as in V12 to V16), costing a write, a trial and, under `max_plan_attempts`, an attempt; this run cannot measure that, since every `PLANTED_SECOND` is rejected. The readiness check and start of a write move from `_observe` into `_start_write`. 3 new tests, passing 15 of 15 times; 772 pass. V22 repeats V21 with the setting on. New Primary 6: every rewrite after a planted program's drop starts within 1.0 s of it. Expected: start within about 0.1 s, adoption about 6 to 7 s after the drop, recovery in about 2 to 5 jobs (V21: 5 to 6). Plan and code frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `765782395508aa54050cf8d857172a115e6ef4af04c1da9ad1682dcdc6627992` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `965d1d9d95c0a838b238ad099d903752811de1c365e6b6a156abe6301070620f` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V22_PLAN.md` | `2e11ac6cac995c380d960475b08f4a718d8ffb3e657ca52c69ea5ac0b9108ef1` |
+
+## 2026-12-09 — Rule probes V22 (V21 again, the rewrite starts at the drop): STOPPED after 402 of 560 jobs (HTTP 402); on the recorded jobs, recovery in 4 to 5 jobs
+
+The runner stopped at once on an `OPENROUTER_HTTP_402` (insufficient credits), with 45 to 55 jobs a shape recorded in each arm; the key's own limit was far from reached, the shared account balance was about $2.46. No verdicts are claimed. All four drops and rewrites happened before the stop: with `rewrite_at_drop`, each rewrite was queued and started at +0.0 s from its drop (V21: 4.1 to 6.4 s, from the first `_observe` after it), written in 2.8 to 3.7 s, tried in 2.5 to 3.1 s, adopted 5.8 to 6.2 s after the drop (V21: 10.7 to 11.9 s), and first served 4, 4, 4 and 5 jobs after the drop's job (V21: 5 to 6). The four rewrites served 58 answers before the stop, all right; offline, all four are right on all 70 stream jobs. Each `PLANTED_SECOND` was rejected. Planted wrong answers 1, 1, 7 and 2 (the sample, unchanged). P 190/201 against R's 201/201 on the recorded jobs. Cost about $0.92 to the stop. The output is kept renamed as `fast_path_rule_probes_v22_stopped.jsonl`. A complete rerun needs more account credit. See `FAST_PATH_RULE_PROBES_V22_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v22_stopped.jsonl` | `8097e2cc443e16c625d029b5c1d9ecbbd1062b6892cf14bfcd74ef64b4678cc6` |
+
+## 2026-12-09 — Rule probes V22 rerun, as frozen, after a credit top-up
+
+V22 stopped on an insufficient-credit error (HTTP 402). Credit was added, and V22 is rerun with its frozen command unchanged, writing `fast_path_rule_probes_v22.jsonl`. The code hashes and the plan, up to the stopped run's result, were checked unchanged before the rerun (the plan's text before `## Result` hashes to its frozen `2e11ac6c…`). The stopped run's readings stay as recorded; the rerun's result will be added below them.
+
+## 2026-12-09 — Rule probes V22 rerun: recovery in 3 to 4 jobs; Primaries 3 to 6 WORKED, 1 and 2 FAILED; P at 0.91 of R's time
+
+The frozen V22 rerun completed (18 rate-limit retries, no stop); hashes unchanged before and after. Every rewrite after a planted program's drop started at the drop (0.000 to 0.002 s; V21: 4.1 to 6.4 s), was written in 2.6 to 3.5 s, tried in 2.4 to 3.0 s, adopted 5.0 to 6.1 s after the drop (V21: 10.7 to 11.9 s; V20: 25.5 to 44.2 s), and first served 3, 3, 4 and 4 jobs after the drop's job (V21: 5 to 6; V20: 13 to 18). All four rewrites were right over 140 answers and offline on all 70 jobs, held probation and found 0 disagreements in their rule checks; every `PLANTED_SECOND` was rejected. Planted wrong answers 1, 2, 2 and 4 (the 25% sample; `solar_panel_cleaning` 4, so Primaries 1 and 2 FAILED as expected). P 271/280 against R's 279/280, at 0.91 of R's time (0.85 to 0.94), the first interval in the series wholly below 1.0; on the three shapes also in V21, 0.89 against 0.95, with the same race/program split, so most of that gain is the program route's speed (median 900 ms against 1,001 ms), not the change. Cost about $1.21. Unmeasured: the cost of `rewrite_at_drop` when the second program is right. See `FAST_PATH_RULE_PROBES_V22_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v22.jsonl` | `588959fa6b42d6616dc2a664f683e46f36bcce6ea3eb1546c705e5d3122a54f9` |
+| `fast_path_rule_probes_v22_analysis.json` | `0f014c77bb032ecb5c2393228520ba2a0796d7347f4fbab4aa99780fe8f0fd7d` |
+
+## 2026-12-10 — Rule probes V23 frozen: what starting the rewrite at the drop costs when the second program is right
+
+V22 measured `rewrite_at_drop` only where every second program shared the planted fault and was rejected. V23 runs V22's settings and bench without `--plant-second`, so each planted program's rule check uses the model's own second program, which (as in V18) should drop the planted program early and be adopted. The rewrite started at the drop should then end `NOT_NEEDED`. Measured: its calls and money; the attempt it uses (planted plus a `NOT_NEEDED` rewrite is 2 of `max_plan_attempts`, leaving none if the second program were later dropped); and whether it delays or displaces the second program (new Primary 4: the second program, not the rewrite, is adopted, within 4.0 s of the drop; V18 took 1.9 to 2.3 s). Expected: Primaries 1 to 4 WORKED, about $0.001 to $0.002 a drop, no attempt left on any task. No code changes since V22. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `765782395508aa54050cf8d857172a115e6ef4af04c1da9ad1682dcdc6627992` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `ed50e8b3a1cdd4ccce70221f346b2fa334c1a2ef53d5757223a9c75c415e8673` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `965d1d9d95c0a838b238ad099d903752811de1c365e6b6a156abe6301070620f` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V23_PLAN.md` | `9536390063294a6507f4ec1882f49ee0ce3356a2e7a7613e75f528cc7dcb7e0a` |
+
+## 2026-12-10 — Rule probes V23 (V22 without the shared-fault second program): all four primaries WORKED; the early rewrite cost about $0.002 a drop and the task's last attempt
+
+V22's settings and bench without `--plant-second`. Each planted program's rule check, against the model's own second program, dropped it at the first case decided against it (jobs 17 to 25, before any fault); 0 planted wrong answers; P 280/280 and R 280/280, P at 0.92 of R's time (0.89 to 0.93). On every drop the right second program was adopted 1.95 to 2.36 s after it (V18 without the early rewrite: 1.88 to 2.28 s) and first served 1 to 3 jobs later; the rewrite started at the drop finished 4.7 to 6.8 s after it and was recorded `NOT_NEEDED`. Its cost: one write (P's "other" calls 10 a shape against V18's 9; about 580 prompt and 900 completion tokens, about $0.0005) and a 2-example trial (up to 10 reading calls, up to $0.0012): about $0.002 a drop, about 0.5% of the run's $1.41; no measurable delay (no background task waited). But every task ended with 2 of 2 attempts used (planted, plus the `NOT_NEEDED` rewrite), so a later drop of the second program could not be followed by a rewrite; none happened here (all four second programs right on gold). Candidates: do not count a `NOT_NEEDED` attempt, or cancel the rewrite once the second program is adopted. See `FAST_PATH_RULE_PROBES_V23_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v23.jsonl` | `b8eb92633d2378aa6126a10c528ccd394ba1069de9b6ac6de6095b353dd0f692` |
+| `fast_path_rule_probes_v23_analysis.json` | `c2b069b5b7382f7402540f431e094d31ce105c9331e7b0db90d02a7f6158c1f8` |
+
+## 2026-12-10 — Rule probes V24 frozen: a rewrite marked not needed no longer counts toward the limit
+
+V23 left every task with no attempt after recovery: the rewrite started at the drop ended `NOT_NEEDED` but counted toward `max_plan_attempts`. New setting `not_needed_uncounted` (default off): an attempt recorded `NOT_NEEDED` does not count; rejected and adopted attempts count as before. To test it where it matters, bench V26 splits each planted fault between a planted second program (wrong on one part) and a planted third (wrong on the rest). With `--plant-second --plant-third` (new runner flag; the rule check's test-only plant now follows a chain): the planted program's check gets the second, which is right where they differ, so the planted program is dropped and the second adopted (the rewrite started at that drop should end `NOT_NEEDED`, as in V23); the second's own check gets the third and drops the second at its first wrong case; the third is rejected on the case kept from the first drop; so only a model rewrite can follow, which V23's counting forbids (2 of 2 used). Primaries: the checks (scorer v4, now covering the second program); a rewrite starts within 0.1 s of the second drop and is adopted; a program serves within 15 jobs of the second drop. Expected: all WORKED, recovery 3 to 6 jobs, 0 or 1 wrong answers from a second program on a shape. Tests: `NotNeededUncountedTests` (5); full suite 777 passed. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `e2fc6cb77420d2e28f067e427f0a5ce5ec320fa8e44534662e285e03da08b06d` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `30f7e0b7debf7534b59636f799fe2b5152d63471043d3296ec6facbc18c26e3b` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `db1d1251eac2c6b6f64fdace20a830697a9c3d11b9c7babb2cb360a4626fb9ec` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V24_PLAN.md` | `566a0c4d5269e6fa2f9a70db64ea2158779bd87f3e533a73b23c8cf67e105c68` |
+
+## 2026-12-10 — Rule probes V24 (NOT_NEEDED rewrites uncounted): all three primaries WORKED on the 3 tested shapes; `locksmith_callout` NOT TESTED
+
+V23's settings plus `not_needed_uncounted`, on bench V26 with `--plant-second --plant-third`. Every chain went as built: each planted program was dropped by its rule check against `PLANTED_SECOND` (jobs 15 to 21, before any fault), `PLANTED_SECOND` was adopted 1.8 to 1.9 s after the drop, then dropped by its own rule check against `PLANTED_THIRD` (jobs 24 to 31, 8.2 to 19.8 s after adoption, before its own part came up, so no wrong answer), and `PLANTED_THIRD` was rejected on the case kept from the first drop. On `car_valeting`, `wallpapering` and `solar_panel_cleaning` the rewrite started at the first drop ended `NOT_NEEDED`; at the second drop the new rule counted 1 attempt (V23's: 2 of 2), a rewrite started at +0.00 s, was adopted 4.4 to 5.4 s after the drop and served 3 jobs after it, right on gold for the rest. Under V23's counting those tasks would have raced their last 44 to 45 jobs. `locksmith_callout` was not tested: its first rewrite failed its trial (a '£' sign, as in V21), which counts under either rule, so nothing could follow its second drop and it raced from job 31 to the end (18 program answers, against 52 to 56). Checks (scorer v4): all 8 drops justified; every program wrong on gold dropped with 0 wrong answers. P 280/280, R 279/280; P/R time 0.98 (0.84 to 1.11), up from V23's 0.92 mostly through `locksmith_callout`. Cost about $1.37 (estimate $1.55). Candidates: one repair try for a rewrite that fails its trial; keep an overtaken rewrite (it passed its trial) for a later drop. See `FAST_PATH_RULE_PROBES_V24_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v24.jsonl` | `cdcd737cb840914cbf8fb1c44435152ce1161b427643f68f3768e4fff5726618` |
+| `fast_path_rule_probes_v24_analysis.json` | `93d9cb3bb4a86eb8bd5152e3882f993f3b0ce5bdc027579b49c7a24db198bf68` |

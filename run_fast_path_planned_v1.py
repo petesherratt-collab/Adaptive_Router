@@ -224,6 +224,7 @@ def run_shape(shape, instances, golds, remote_config, settings, remote_fn, api_k
         order = list(arms)
         order_rng.shuffle(order)
         for position, arm in enumerate(order):
+            started_at = round(time.time(), 3)
             started = time.perf_counter()
             error, model, route, steps = None, None, None, None
             reading_correct = None
@@ -278,7 +279,7 @@ def run_shape(shape, instances, golds, remote_config, settings, remote_fn, api_k
                 "correct": answered and same(value, expected),
                 "value": value if answered else None, "steps": steps,
                 "reading_correct": reading_correct, "uncertain": uncertain,
-                "program_correct": program_correct,
+                "program_correct": program_correct, "started_at": started_at,
             })
     template = planner.template_key(shape["description"], instances[0][0])
     planning.close()
@@ -406,6 +407,14 @@ def main():
                         help="add arm G (whole-task race; serve the first answer two models agree on; no program)")
     parser.add_argument("--fast-adoption", action="store_true",
                         help="add arm L (as P, with fast_adoption: more learning workers, programs written on their own pool)")
+    parser.add_argument("--plant", action="store_true",
+                        help="test only: swap each shape's first adopted program for the bench's PLANTED one")
+    parser.add_argument("--plant-second", action="store_true",
+                        help="test only (with --plant): the rule check on the planted program gets the bench's "
+                             "PLANTED_SECOND as its second program, sharing the planted fault")
+    parser.add_argument("--plant-third", action="store_true",
+                        help="test only (with --plant-second): the rule check on the planted second program, "
+                             "once adopted, gets the bench's PLANTED_THIRD as its second program")
     parser.add_argument("--arms", help="comma-separated arms to run, e.g. R,D,E,W (default: all)")
     parser.add_argument("--shapes", help="comma-separated shape names to run (default: all)")
     parser.add_argument("--limit-shapes", type=int)
@@ -431,6 +440,16 @@ def main():
         settings[name] = value
     override = override or None
     bench = load_bench(args.bench)
+    if args.plant:
+        settings["plant_faults"] = {s["description"]: bench.PLANTED[s["name"]] for s in bench.SHAPES}
+    if args.plant_second:
+        if not args.plant:
+            parser.error("--plant-second needs --plant")
+        settings["plant_second_faults"] = {s["description"]: bench.PLANTED_SECOND[s["name"]] for s in bench.SHAPES}
+    if args.plant_third:
+        if not args.plant_second:
+            parser.error("--plant-third needs --plant-second")
+        settings["plant_third_faults"] = {s["description"]: bench.PLANTED_THIRD[s["name"]] for s in bench.SHAPES}
     ceiling = load_bench(args.ceiling).READING if args.ceiling else None
     code_only = load_bench(args.code_only).RULES if args.code_only else None
     shapes = bench.SHAPES[: args.limit_shapes] if args.limit_shapes else bench.SHAPES

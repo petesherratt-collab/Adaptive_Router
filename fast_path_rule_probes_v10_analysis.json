@@ -1,0 +1,229 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v10",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 196,
+   "unanswered": 0,
+   "median_ms": 1261.9734004999827,
+   "p90_ms": 1514.993274199969,
+   "last_five_median_ms": 1274.2650245002096
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 191,
+   "unanswered": 0,
+   "median_ms": 1399.203767500012,
+   "p90_ms": 2170.758194299833,
+   "last_five_median_ms": 854.0562074997524
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 1.1087426778929412,
+  "time_ratio_interval_95": [
+   0.9937259966693593,
+   1.241712864453451
+  ],
+  "correctness_difference": -0.025000000000000022,
+  "correctness_interval_95": [
+   -0.040000000000000036,
+   -0.009999999999999898
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 3,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 4,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 5,
+    "correct": 2
+   },
+   "unflagged": {
+    "jobs": 195,
+    "correct": 189
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "pressure_washing": 13,
+   "tree_surgery": 22,
+   "boiler_service": 14,
+   "roof_repair": 16
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "pressure_washing": 13,
+  "boiler_service": 14,
+  "roof_repair": 16,
+  "tree_surgery": 22
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 128,
+   "correct": 125,
+   "median_ms": 1628.539374499951
+  },
+  "program": {
+   "jobs": 72,
+   "correct": 66,
+   "median_ms": 881.8399899998894
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 8
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 1104.4353520001096,
+  "R": 1291.780732999996
+ },
+ "per_shape": {
+  "pressure_washing": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1224.2932530000417
+   },
+   "P": {
+    "correct": 49,
+    "median_ms": 1228.079737499911
+   }
+  },
+  "tree_surgery": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1225.0392064997868
+   },
+   "P": {
+    "correct": 48,
+    "median_ms": 1748.300342499988
+   }
+  },
+  "boiler_service": {
+   "R": {
+    "correct": 46,
+    "median_ms": 1299.9004274997787
+   },
+   "P": {
+    "correct": 46,
+    "median_ms": 1302.9573910000636
+   }
+  },
+  "roof_repair": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1354.145688999779
+   },
+   "P": {
+    "correct": 48,
+    "median_ms": 1409.3405819999134
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1879,
+   "prompt_tokens": 561898,
+   "completion_tokens": 315490
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 350145,
+   "completion_tokens": 211333
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": false,
+ "decision": "NOT_SUPPORTED"
+}

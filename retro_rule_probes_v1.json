@@ -1,0 +1,419 @@
+{
+ "settings": {
+  "rule_probes": 12,
+  "second_program_model": "google/gemini-3.8-flash",
+  "repeats": 3
+ },
+ "programs": [
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "bike_hire",
+   "sha256": "ab6be6d5713073d906a65676350f834074d00004628fd199f04835f8f0fe6ba3",
+   "gold_wrong_jobs": [
+    11,
+    30,
+    31,
+    33,
+    37
+   ],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 9,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "6be2fcbf0c818cc45ec4613d436527381edeba2ef220643b19902f77f422b44c"
+    },
+    {
+     "known": 0,
+     "proposed": 10,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "613c5800f4993eaccbedfc08580f5a861e43b461319979d2fdab5099301e9364"
+    },
+    {
+     "known": 0,
+     "proposed": 9,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "d886cf16a00641806add942609e0d212f56720cb18dc6544ae6a825e880c2475"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "energy_bill",
+   "sha256": "dba763cebf1fc753cad63136a335a7ad8a2165286934a89508057fa8e895fb72",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "1e3d32284af10b26220de6b35cf711b9e7615af0c932460d49ff4eeb5be3919c"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": "OPENROUTER_EMPTY_CONTENT",
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "264a93078efd2dcad74287ec08a6ea3ac542529fd7ce23c8dbdd5d9cd3bac615"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": "SECOND_PROGRAM_INVALID_PROGRAM",
+     "failures": [],
+     "rule_cases": []
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "event_tickets",
+   "sha256": "5fcf18713f1a8ed479da47f8288b3bd79c9a71ebf45e78544a75c43133ca7710",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 8,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "9495a590f944f286fd35398527f76b0ca77e4423817a187e944c74656ee246ca"
+    },
+    {
+     "known": 0,
+     "proposed": 8,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "9fe3bb84c3c4727723b908d916de192572d7df7034ddfc9298f478c109e2f544"
+    },
+    {
+     "known": 0,
+     "proposed": 8,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "f86e1c41f2410c0e90a42cae776e84882c9af9a3a19552a514342c7b0d4671a6"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "parcel_courier",
+   "sha256": "64c08ba93dcbaa7382f1cb6ba6ad66d6664f516fdd21e7f35e75e858d007d639",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "4516a48ddaa73fcfca9d3f7eb89ecd4465eb222de5928fd80f0e72c0625e598f"
+    },
+    {
+     "known": 0,
+     "proposed": 6,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "a4da4416a82cc13cd76b11faf20e353ce3d471c6a7c69f31a0cdcddaf8b262ab"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "6e2972927eca241283c0a0add740c52ef66e3f2445da9b5d51057d84dcd3d45b"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "taxi_fare",
+   "sha256": "75e4ea893af1d9a9fefdf29a4b8b811dc10ce8d481b3704406dca3dac24b624b",
+   "gold_wrong_jobs": [
+    2,
+    13,
+    22,
+    44
+   ],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "65c7f87d38b5f0ca55527cd4eeb40ee0c5eb262ac7fe01b9656a54920d1edd37"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "22f5be7938c21d182e4bcfe0a54333a806f2665d3f3127ae1f92f67e3909c559"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "907ece0a7bf98cbe04df2dacbbd16d29f51682de2dd5b5e22e316e016a639117"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "shift_pay",
+   "sha256": "e489ef2d2713990e14f4182e1970dc5457e077104a7baf58bd31b29fb7ad887d",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 9,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "31427dd058a0bbe811436e7465df05908baef1d9f0126736de24d0221963336e"
+    },
+    {
+     "known": 0,
+     "proposed": 7,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "5b15823bde55b77c63ff7d81b56b67edd12e54af666a755cc0eea04074e7cbc7"
+    },
+    {
+     "known": 0,
+     "proposed": 9,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "563f2247c17cd24e4eb60446c921f4bebdaf745085507ca48bd1ca2a5cc24402"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "phone_bill",
+   "sha256": "d19de37d1256581f5728cb9322d962e574f199c72a504ea31e7fbf6073b7599a",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 10,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "a160962f4f28bbb1f4e2de7603081d4cdfbc9d1899ef6ad73e8892be46b3a657"
+    },
+    {
+     "known": 0,
+     "proposed": 10,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "93e6f0e58dc2e93887d18bb20d24ace91be926f57585508534acfd9752f3ab14"
+    },
+    {
+     "known": 0,
+     "proposed": 10,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "e900168b524d5f52290a3fafc43f94361caf2c3fe886a3435c2d523cb6e90f3a"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "laundry_order",
+   "sha256": "3d29b33c05fd3050db6e63d830dcd96d5688a83da066b7e4546d3b85fbd67935",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "244deedb74bfb5f51f17bceb16e68a1e2ea2ef9a4328dbb6886828d9e622fe64"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "07df380069b2b1c3548100e828184f70c2d71163bbe230883c376b2bf7abe804"
+    },
+    {
+     "known": 0,
+     "proposed": 0,
+     "contested": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "unrunnable": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "50509e3b6b626411f28cf46e7dbdc8ca90b7152b2c1ba62206329888aa371ff5"
+    }
+   ]
+  }
+ ]
+}

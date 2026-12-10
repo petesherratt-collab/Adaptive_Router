@@ -1,0 +1,190 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "pet_boarding": "Write short messages for a test set. The messages are short messages from a pet owner booking a stay at a pet hotel, saying what care they want.\n\nWrite 12 different messages for each of these labels:\n- basic: the ordinary standard care, nothing extra\n- premium: the premium or luxury package with extras\n- vet: care that includes a vet check or vet supervision\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"basic\", \"premium\", \"vet\", each mapping to an array of 12 strings.",
+  "print_shop": "Write short messages for a test set. The messages are short messages from a customer placing a print order.\n\nWrite 12 different messages for each of these labels:\n- standard: an ordinary order with the normal turnaround\n- rush: an urgent order needed very quickly\n- student: the customer is a student using the student discount\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"standard\", \"rush\", \"student\", each mapping to an array of 12 strings.",
+  "ferry_fare": "Write short messages for a test set. The messages are short messages from a traveller booking a ferry, saying what kind of ticket they want.\n\nWrite 12 different messages for each of these labels:\n- single: a one-way trip, not coming back\n- return: going and coming back on a later day\n- day_return: going and coming back on the same day\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"single\", \"return\", \"day_return\", each mapping to an array of 12 strings.",
+  "water_bill": "Write short messages for a test set. The messages are short messages from a water customer saying how they are charged for water.\n\nWrite 12 different messages for each of these labels:\n- metered: they have a water meter and pay for what they use\n- unmetered: they have no meter and pay a fixed amount\n- social: they are on a social or reduced tariff for low-income households\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"metered\", \"unmetered\", \"social\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "pet_boarding": {
+   "basic": [
+    "Just the standard boarding is fine for Max. He eats twice a day and needs a couple of walks.",
+    "Please book the basic package. Regular meals and morning and evening walks will do just fine.",
+    "Nothing special needed—just the ordinary care with his kibble and potty breaks.",
+    "Standard care please. He's easygoing and just needs food, water, and a place to sleep.",
+    "I'll take the basic option. Two walks a day and his usual food is all he requires.",
+    "Just the usual routine, thanks. Feed him breakfast and dinner and let him out a few times.",
+    "Basic boarding works perfectly. No extras required, just the standard feeding and walks.",
+    "Go with the standard stay. He doesn't need anything fancy, just his regular meals and exercise.",
+    "Ordinary care will be great. Just make sure he's fed and has fresh water each day.",
+    "The basic package is what we want. Regular walks and meals, nothing more.",
+    "Please book the standard tier. He just needs his daily food and a couple of bathroom breaks.",
+    "No frills needed—just the basic care with feeding and walks."
+   ],
+   "premium": [
+    "We'd love the luxury package for Bella—please include the spa grooming, gourmet meals, and a private suite with webcam access.",
+    "Book us the premium stay with all the extras: daily cuddle sessions, premium bedding, and treat-filled Kongs.",
+    "Go for the full luxury experience. She deserves the deluxe suite, organic treats, and extra playtime in the agility yard.",
+    "Please upgrade us to premium. We want the works—gourmet dinner, an evening massage, and a plush memory-foam bed.",
+    "The premium package sounds perfect. Include the daily brush-out, special diet meals, and access to the swimming pool.",
+    "We want the VIP treatment for Rocky: luxury suite, hand-fed meals, and a daily photo update.",
+    "Book the top-tier luxury option. Extra-long walks, premium toys, and a bedtime story every night would be lovely.",
+    "Please reserve the premium suite with all amenities—spa bath, gourmet kibble, and private play sessions.",
+    "We'd like the deluxe package. Include the luxury bedding, homemade treats, and a midday nap in the sunroom.",
+    "Go all out with the luxury boarding: daily grooming, premium food, and a personal cuddle buddy.",
+    "The premium experience please—think five-star hotel for dogs with premium broth and a super soft bed.",
+    "Book the luxury tier with extras like the live webcam, gourmet meals, and a daily spa treatment."
+   ],
+   "vet": [
+    "Please book a stay with vet supervision—Luna needs her insulin checked twice daily by a veterinarian.",
+    "We need a room with veterinary oversight. Max is recovering from surgery and needs a vet check each morning.",
+    "Can you arrange care with a vet on site? Bella has a heart condition and requires daily vet monitoring.",
+    "Book the vet-care package. He needs his medication administered under veterinary supervision.",
+    "We require a stay that includes a vet check-up on arrival and departure, plus daily health monitoring by a vet.",
+    "Please ensure a veterinarian is available 24/7. Our senior dog needs blood pressure checks and medication management.",
+    "I'd like the medical care option with vet supervision. She's diabetic and needs insulin injections overseen by a vet.",
+    "Book a room with vet care included—he just had an operation and needs a vet to check his stitches daily.",
+    "We need veterinary supervision during the stay. Please have a vet examine him every day and manage his meds.",
+    "The vet package please. Our puppy needs a post-vaccine check and any issues handled by a vet immediately.",
+    "Can you guarantee a vet will be on-site? He has epilepsy and we need medical supervision around the clock.",
+    "Please book the medical supervision tier. She needs a vet to administer her thyroid medication and monitor her closely."
+   ]
+  },
+  "print_shop": {
+   "standard": [
+    "Hi, I need 50 copies of my essay printed double-sided. Standard turnaround is fine, thanks!",
+    "Could you print this PDF for me? I'll pick it up next week sometime.",
+    "Hello, I'd like to order 10 posters for my presentation on Friday. Normal delivery works.",
+    "Please print 3 copies of the attached document in color. No rush, just whenever you can.",
+    "I need a bound copy of my thesis. Standard printing time is okay.",
+    "Hey, can you print 20 flyers for me? I can wait a few days.",
+    "Ordering 100 business cards, standard weight. Thanks!",
+    "I'd like to print this photo album, about 30 pages. Regular turnaround please.",
+    "Please make 2 copies of these notes. I'll come by Thursday.",
+    "Hi there, I need a poster printed for my room. Normal time is fine.",
+    "Can you print my resume, 5 copies? No hurry.",
+    "I'd like to order some brochures, standard paper. Pick up next week."
+   ],
+   "rush": [
+    "I need these 20 pages printed ASAP, like within the next hour if possible!",
+    "Urgent: can you rush my poster order? I have a presentation in 2 hours.",
+    "Please print this immediately, I'm in a huge rush. Need it today!",
+    "Emergency print job - 10 copies needed by 3pm today. Can you do it?",
+    "I need this document printed right now, fastest turnaround you have.",
+    "Rush order please: 5 copies of my slides, need them in the next 30 minutes.",
+    "Can you expedite this? I forgot to print my boarding pass and flight is in 1 hour.",
+    "Super urgent - need 50 flyers printed in the next 2 hours for an event.",
+    "Please prioritize my order, I need it within the hour. Thanks!",
+    "I need this printed ASAP, today is fine but sooner is better. It's critical.",
+    "Rush please: 3 bound copies needed by end of day today.",
+    "Can you do a same-day rush on these 15 pages? Need them by 5pm."
+   ],
+   "student": [
+    "Hi, I'm a student at State University - can I get the student discount on these 30 pages?",
+    "Do you offer student pricing? I need to print my lab report, about 20 pages.",
+    "Hey, I'm a college student with my ID - 10% off would be great on this order.",
+    "Student discount please! Printing 50 pages for my thesis with my student ID.",
+    "I'm a student at the local college, can you apply the student rate to my 15 copies?",
+    "Using my student discount for this print job - 25 pages double-sided.",
+    "Hi, I have a valid student ID. Can I get the discounted rate on these posters?",
+    "Student here! Need 40 pages printed, hoping for that student price.",
+    "Can I use my student discount? I'm printing my notes, about 12 pages.",
+    "I'm a grad student - do you have a student discount for 20 copies of this?",
+    "Student ID ready! Please apply the student rate to my 35-page document.",
+    "Hey, I'm a student at NYU, can I get the discount on this 10-page print order?"
+   ]
+  },
+  "ferry_fare": {
+   "single": [
+    "Hi, I just need a one-way ticket to Holyhead for tomorrow morning. I'm not coming back.",
+    "Booking a single to Rosslare please. One way only, no return needed.",
+    "Can I get a single fare for the 8am sailing? I'm moving over permanently so no return.",
+    "Just a one-way crossing to Calais on Friday, thanks.",
+    "I'd like to book a single ticket to Dublin. I won't be returning.",
+    "One-way to Belfast for me, thanks. No return leg.",
+    "Hi there. I'm looking for a single passage to Cherbourg next week. One way only.",
+    "Please book me a one-way ticket on the 3pm ferry. I'm not planning to come back.",
+    "Single ticket to Santander, please. Just the outbound journey.",
+    "I need to get to the Isle of Man one way. No return journey required.",
+    "Can I have a single fare for tomorrow's crossing? I'm emigrating so no need to return.",
+    "I only need a one-way to St Malo, thanks. Not coming back at all."
+   ],
+   "return": [
+    "Hi, I need a return ticket to Amsterdam. Leaving next Tuesday and coming back the following Sunday.",
+    "Can I book a return crossing to France? Outbound on the 5th, returning on the 12th.",
+    "I'd like a return fare to Rotterdam please. Going on Monday, back on Thursday.",
+    "Return ticket to Dublin, leaving this Friday and coming back next Wednesday.",
+    "Hi, booking a return to Belfast. Out on the 10th, back on the 20th.",
+    "I need a return journey to Holyhead. Departing Saturday, returning the following Tuesday.",
+    "Can I get a return ticket for the crossing to Calais? Leaving June 1st, back June 8th.",
+    "Return fare to Rosslare please. Outbound next month on the 3rd, inbound on the 15th.",
+    "I'm looking for a return to Santander. Going on the 2nd, coming back on the 9th.",
+    "Book me a return to Cherbourg. Out on Friday the 14th, back on Monday the 17th.",
+    "I need a return to the Isle of Wight, out tomorrow and back next week.",
+    "Hello. I'd like a return crossing to St Malo. Outbound on the 7th, return on the 14th."
+   ],
+   "day_return": [
+    "Hi, can I book a day return to Calais? Leaving this morning and coming back this evening.",
+    "I need a day return ticket to Dublin. Out on the 9am, back on the 6pm the same day.",
+    "Day return to Belfast please. Same day trip, leaving at 8 and returning at 8pm.",
+    "Can I get a day return fare to Holyhead? Going and coming back today.",
+    "I'd like a day return to Rosslare. Outbound tomorrow morning, return tomorrow night.",
+    "Hi, booking a day trip to Amsterdam. Same day return, leaving 7am and back by 10pm.",
+    "Day return ticket to Cherbourg, please. Leaving this Friday and returning that same Friday evening.",
+    "I need a day return to Santander, out at 6am and back at 11pm the same day.",
+    "Can I have a day return to the Isle of Man? Going out Saturday morning and returning Saturday evening.",
+    "Day return to St Malo, thanks. Outbound on Sunday morning, inbound Sunday night.",
+    "Hi, just a day return to Rotterdam please. Same day there and back on the 15th.",
+    "Hello. I'd like a day return crossing to Dublin. Leaving at 8am and coming back at 9pm today."
+   ]
+  },
+  "water_bill": {
+   "metered": [
+    "I have a water meter in the kitchen cupboard, so my bill goes up and down depending on how much water we actually use.",
+    "They read my meter every six months. Then they charge me for every cubic metre I've used.",
+    "It's pay-as-you-go for us — the more showers and washing we do, the higher the bill.",
+    "My bill is based on my meter readings, so I try to keep usage low to save money.",
+    "I submitted a meter reading online. They billed me exactly for the units I consumed.",
+    "We're on a metered supply, so we pay per litre rather than a flat fee.",
+    "The water company took a reading last month and charged me only for what I used.",
+    "Since the meter was installed, our charges vary each quarter with our actual consumption.",
+    "I get a bill every three months calculated from my meter reading — no fixed charge.",
+    "They charge me by the unit, so a leak would send my bill through the roof.",
+    "My standing charge is small, but most of my bill is the volume of water recorded on my meter.",
+    "I pay for the water I use, measured by the meter, not a set amount each year."
+   ],
+   "unmetered": [
+    "There's no meter at my property, so I pay a fixed annual charge regardless of how much water I use.",
+    "My bill is the same every year because it's based on the rateable value of the house. It doesn't depend on usage.",
+    "We don't have a meter installed, so the water company charges us a flat rate each quarter.",
+    "I pay an assessed charge — a set amount — because the property isn't metered.",
+    "No meter here, so my bill doesn't change even if I leave the tap running.",
+    "They charge me a fixed amount based on the size of the house, not how much water we drink.",
+    "Since we're unmetered, the bill is identical every time no matter our usage.",
+    "I don't have a meter, so I pay the standard fixed charge for the property.",
+    "My water bill is a flat fee set by the council tax band, not by a meter reading.",
+    "We're on an unmetered supply, so we pay the same fixed sum whether we use a little or a lot.",
+    "There's no meter, so the company just sends the same bill every six months.",
+    "I pay a fixed charge for water because the house has no meter — usage doesn't affect it."
+   ],
+   "social": [
+    "I'm on a low income so the water company put me on their social tariff, which cuts my bill by a third.",
+    "Because I receive Universal Credit, I qualify for a reduced water bill under the affordability scheme.",
+    "My household is on the WaterHelp social tariff, so we pay a discounted rate set by our income.",
+    "I applied for the low-income discount and now my water charges are capped at an affordable amount.",
+    "As a pensioner on a low income, I'm on the social tariff. I pay less than the standard rate.",
+    "The water company assessed my income and moved me to a reduced tariff for vulnerable customers.",
+    "I'm on a means-tested social scheme, so my bill is based on what I can afford, not standard charges.",
+    "Since I'm on benefits, I get a reduced water charge through the company's social tariff programme.",
+    "My low income qualifies me for a discounted water bill, so I pay a reduced amount each month.",
+    "I'm registered on the water company's affordability tariff because my earnings are low, so my charges are subsidised.",
+    "They put me on a social tariff after I sent proof of my low income, and my bill dropped significantly.",
+    "I get help with my water costs through the low-income scheme, paying a reduced rate instead of the full charge."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": null
+}

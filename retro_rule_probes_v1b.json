@@ -1,0 +1,1543 @@
+{
+ "settings": {
+  "rule_probes": 200,
+  "second_program_model": "google/gemini-3.8-flash",
+  "repeats": 3
+ },
+ "programs": [
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "bike_hire",
+   "sha256": "ab6be6d5713073d906a65676350f834074d00004628fd199f04835f8f0fe6ba3",
+   "gold_wrong_jobs": [
+    11,
+    30,
+    31,
+    33,
+    37
+   ],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 597,
+     "disagreements": 337,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "program": "casual: total 15.00 | longest R5 | free rides 4",
+       "second": "casual: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 5
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "program": "member: total 10.00 | longest R5 | free rides 7",
+       "second": "member: total 10.00 | longest R5 | free rides 6",
+       "votes": {
+        "B": 5
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "program": "student: total 15.00 | longest R5 | free rides 4",
+       "second": "student: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 5
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "expected": "casual: total 15.00 | longest R5 | free rides 0"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "expected": "member: total 10.00 | longest R5 | free rides 6"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "expected": "student: total 15.00 | longest R5 | free rides 0"
+      }
+     ],
+     "second_sha256": "8ca9dddcd1a1232bfcf1fc217831e7b2031a95e4385bf85fd4fb8f535db85c22",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    rides = inputs['rides']\n    plan = readings['plan']\n    \n    longest_ride = max(rides, key=lambda r: r['minutes'])\n    longest_id = longest_ride['id']\n    \n    free_count = 0\n    total_cents = 0\n    \n    for r in rides:\n        m = r['minutes']\n        if plan == 'casual':\n            units = math.ceil(m / 30) if m > 0 else 0\n            cost_cents = units * 185\n        elif plan == 'student':\n            units = math.ceil(m / 30) if m > 0 else 0\n            casual_cents = units * 185\n            cost_cents = (casual_cents + 1) // 2\n        elif plan == 'member':\n            if m <= 45:\n                cost_cents = 0\n            else:\n                units = math.ceil((m - 45) / 30)\n                cost_cents = units * 100\n        \n        if cost_cents == 0:\n            free_count += 1\n        total_cents += cost_cents\n        \n    cap_cents = 1000 if plan == 'member' else 1500\n    final_cents = min(total_cents, cap_cents)\n    total_str = f\"{final_cents / 100:.2f}\"\n    \n    return f\"{plan}: total {total_str} | longest {longest_id} | free rides {free_count}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 597,
+     "disagreements": 337,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "program": "casual: total 15.00 | longest R5 | free rides 4",
+       "second": "casual: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 5
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "program": "member: total 10.00 | longest R5 | free rides 7",
+       "second": "member: total 10.00 | longest R5 | free rides 6",
+       "votes": {
+        "B": 5
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "program": "student: total 15.00 | longest R5 | free rides 4",
+       "second": "student: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 3,
+        "B": 1
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "expected": "casual: total 15.00 | longest R5 | free rides 0"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "expected": "member: total 10.00 | longest R5 | free rides 6"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "expected": "student: total 15.00 | longest R5 | free rides 0"
+      }
+     ],
+     "second_sha256": "cf7a45a0d404a087a23abf634f4298db76e3c09b40f82f903d7aad2de09a44c8",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    plan = readings['plan']\n    rides = inputs['rides']\n    \n    ride_costs = []\n    longest_ride = max(rides, key=lambda r: r['minutes']) if rides else None\n    longest_id = longest_ride['id'] if longest_ride else ''\n    \n    for r in rides:\n        m = r['minutes']\n        if plan == 'casual':\n            periods = math.ceil(m / 30) if m > 0 else 0\n            cost_pence = periods * 185\n        elif plan == 'student':\n            periods = math.ceil(m / 30) if m > 0 else 0\n            casual_pence = periods * 185\n            cost_pence = (casual_pence + 1) // 2\n        elif plan == 'member':\n            if m <= 45:\n                cost_pence = 0\n            else:\n                periods = math.ceil((m - 45) / 30)\n                cost_pence = periods * 100\n        else:\n            cost_pence = 0\n        ride_costs.append(cost_pence)\n    \n    free_rides = sum(1 for c in ride_costs if c == 0)\n    total_pence = sum(ride_costs)\n    \n    cap_pence = 1000 if plan == 'member' else 1500\n    final_pence = min(total_pence, cap_pence)\n    total_str = f\"{final_pence / 100:.2f}\"\n    \n    return f\"{plan}: total {total_str} | longest {longest_id} | free rides {free_rides}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 597,
+     "disagreements": 337,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "program": "casual: total 15.00 | longest R5 | free rides 4",
+       "second": "casual: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 4
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "program": "member: total 10.00 | longest R5 | free rides 7",
+       "second": "member: total 10.00 | longest R5 | free rides 6",
+       "votes": {
+        "B": 5
+       }
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "program": "student: total 15.00 | longest R5 | free rides 4",
+       "second": "student: total 15.00 | longest R5 | free rides 0",
+       "votes": {
+        "A": 5
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "casual"
+       },
+       "expected": "casual: total 15.00 | longest R5 | free rides 0"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "member"
+       },
+       "expected": "member: total 10.00 | longest R5 | free rides 6"
+      },
+      {
+       "inputs": {
+        "rides": [
+         {
+          "id": "R4",
+          "minutes": 1
+         },
+         {
+          "id": "R7",
+          "minutes": 10
+         },
+         {
+          "id": "R1",
+          "minutes": 31
+         },
+         {
+          "id": "R1",
+          "minutes": 931
+         },
+         {
+          "id": "R5",
+          "minutes": 1000
+         },
+         {
+          "id": "R7",
+          "minutes": 31
+         },
+         {
+          "id": "R3",
+          "minutes": 3
+         },
+         {
+          "id": "R3",
+          "minutes": 31
+         }
+        ],
+        "rider_note": "My full-price membership includes 60 minutes free per ride, right? The app charged me after 30."
+       },
+       "labels": {
+        "rider_note": "student"
+       },
+       "expected": "student: total 15.00 | longest R5 | free rides 0"
+      }
+     ],
+     "second_sha256": "3ad9190d713494f46872f2adb8160535f2260bfd6ff15601253c5a7094690fe9",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    plan = readings['rider_plan']\n    rides = inputs['rides']\n    \n    ride_costs = []\n    for r in rides:\n        m = r['minutes']\n        if plan == 'casual':\n            intervals = math.ceil(m / 30) if m > 0 else 0\n            cost_pence = intervals * 185\n        elif plan == 'student':\n            intervals = math.ceil(m / 30) if m > 0 else 0\n            casual_pence = intervals * 185\n            cost_pence = (casual_pence + 1) // 2\n        elif plan == 'member':\n            if m <= 45:\n                cost_pence = 0\n            else:\n                intervals = math.ceil((m - 45) / 30)\n                cost_pence = intervals * 100\n        ride_costs.append(cost_pence)\n    \n    total_pence = sum(ride_costs)\n    cap_pence = 1000 if plan == 'member' else 1500\n    total_pence = min(total_pence, cap_pence)\n    \n    free_rides = sum(1 for c in ride_costs if c == 0)\n    \n    longest = max(rides, key=lambda r: r['minutes'])\n    longest_id = longest['id']\n    \n    total_str = f\"{total_pence / 100:.2f}\"\n    return f\"{plan}: total {total_str} | longest {longest_id} | free rides {free_rides}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "energy_bill",
+   "sha256": "dba763cebf1fc753cad63136a335a7ad8a2165286934a89508057fa8e895fb72",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "1cca5326325784c41694a95814e4d3f11bcc144463ab6e91ddd790291c3bf8a7",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    tariff = readings[\"tariff\"]\n    start = inputs[\"start_reading\"]\n    end = inputs[\"end_reading\"]\n    days = inputs[\"days\"]\n    \n    units = end - start\n    if units < 0:\n        units += 100000\n        \n    rates = {\n        \"standard\": (24.50, 48.00),\n        \"economy\": (21.80, 60.00),\n        \"green\": (26.10, 45.00)\n    }\n    \n    unit_rate, standing_rate = rates[tariff]\n    charge_pence = math.floor(units * unit_rate + days * standing_rate + 0.5)\n    bill_pence = math.floor(charge_pence * 1.05 + 0.5)\n    bill_str = f\"{bill_pence / 100:.2f}\"\n    \n    return f\"{tariff}: {units} units | bill {bill_str}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 0,
+     "compared": 0,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": "SECOND_PROGRAM_INVALID_PROGRAM",
+     "failures": [],
+     "rule_cases": []
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "9f50e5d66ce36123b95adb4db24aa3ac9b7536d9bd0a6c4129fb95eec13c8902",
+     "second_code": "def solve(inputs, readings):\n    start = inputs[\"start_reading\"]\n    end = inputs[\"end_reading\"]\n    days = inputs[\"days\"]\n    tariff = readings[\"tariff\"]\n\n    units = end - start\n    if units < 0:\n        units += 100000\n\n    rates = {\n        \"standard\": (245, 480),\n        \"economy\": (218, 600),\n        \"green\": (261, 450),\n    }\n\n    unit_rate_tenths, standing_tenths = rates[tariff]\n    total_tenths = units * unit_rate_tenths + days * standing_tenths\n    charge_pence = (total_tenths + 5) // 10\n\n    vat_pence = (charge_pence + 10) // 20\n    bill_pence = charge_pence + vat_pence\n\n    bill_str = f\"{bill_pence / 100:.2f}\"\n    return f\"{tariff}: {units} units | bill {bill_str}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "event_tickets",
+   "sha256": "5fcf18713f1a8ed479da47f8288b3bd79c9a71ebf45e78544a75c43133ca7710",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "c62b2dad5551de28b1223825337f4b7350fcc7719a1c629f1623ba6054d7c618",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    people = inputs['people']\n    b_type = readings['booking_type']\n\n    under5 = 0\n    children = 0\n    adults = 0\n    seniors = 0\n\n    for p in people:\n        age = p['age']\n        if age < 5:\n            under5 += 1\n        elif 5 <= age <= 15:\n            children += 1\n        elif 16 <= age <= 64:\n            adults += 1\n        else:\n            seniors += 1\n\n    free_adults = 0\n    if b_type == 'school':\n        free_adults = min(adults, children // 10)\n\n    paying_adults = adults - free_adults\n    paying_count = children + paying_adults + seniors\n    free_count = under5 + free_adults\n\n    ticket_total_pence = children * 800 + paying_adults * 1500 + seniors * 1100\n\n    discount_rate = 0.0\n    if b_type == 'family' and adults >= 2 and children >= 1:\n        discount_rate = 0.10\n    elif b_type == 'group' and paying_count >= 10:\n        discount_rate = 0.15\n\n    disc_pence = math.floor(ticket_total_pence * discount_rate + 0.5)\n    total_pence = ticket_total_pence - disc_pence\n\n    if b_type in ('family', 'group'):\n        total_pence += 150\n\n    total_str = f\"{total_pence / 100:.2f}\"\n    return f\"{b_type}: total {total_str} | paying {paying_count} | free {free_count}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "7fbfd567e22f46ba43eb70f973f68e2d7f9ce28377891d39b0c964106460ae26",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    people = inputs['people']\n    booking = readings['booking_type']\n\n    under_5 = 0\n    children = 0\n    adults = 0\n    seniors = 0\n\n    for person in people:\n        age = person['age']\n        if age < 5:\n            under_5 += 1\n        elif 5 <= age <= 15:\n            children += 1\n        elif 16 <= age <= 64:\n            adults += 1\n        else:\n            seniors += 1\n\n    free_adults = 0\n    if booking == 'school':\n        free_adults = min(adults, children // 10)\n\n    paying_adults = adults - free_adults\n    paying_children = children\n    paying_seniors = seniors\n\n    p = paying_children + paying_adults + paying_seniors\n    f = under_5 + free_adults\n\n    ticket_total = paying_children * 8.0 + paying_adults * 15.0 + paying_seniors * 11.0\n\n    discount = 0.0\n    if booking == 'family' and adults >= 2 and children >= 1:\n        raw_discount = ticket_total * 0.10\n        discount = math.floor(raw_discount * 100 + 0.5) / 100.0\n    elif booking == 'group' and p >= 10:\n        raw_discount = ticket_total * 0.15\n        discount = math.floor(raw_discount * 100 + 0.5) / 100.0\n\n    fee = 1.50 if booking in ('family', 'group') else 0.0\n    total = ticket_total - discount + fee\n\n    return f\"{booking}: total {total:.2f} | paying {p} | free {f}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "22e176428b296a6053723404c7ca74907ac2542d545789c945cf17e126c7a416",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    b_type = readings['booking_type']\n    people = inputs['people']\n    \n    under_5 = 0\n    children = 0\n    adults = 0\n    seniors = 0\n    \n    for p in people:\n        age = p['age']\n        if age < 5:\n            under_5 += 1\n        elif age <= 15:\n            children += 1\n        elif age <= 64:\n            adults += 1\n        else:\n            seniors += 1\n            \n    free_adults = 0\n    if b_type == 'school':\n        free_adults = min(adults, children // 10)\n        \n    paying_adults = adults - free_adults\n    paying_children = children\n    paying_seniors = seniors\n    \n    paying_count = paying_children + paying_adults + paying_seniors\n    free_count = under_5 + free_adults\n    \n    ticket_cents = paying_children * 800 + paying_adults * 1500 + paying_seniors * 1100\n    \n    discount_cents = 0\n    if b_type == 'family':\n        if adults >= 2 and children >= 1:\n            discount_cents = (ticket_cents * 10 + 50) // 100\n    elif b_type == 'group':\n        if paying_count >= 10:\n            discount_cents = (ticket_cents * 15 + 50) // 100\n            \n    total_cents = ticket_cents - discount_cents\n    if b_type in ('family', 'group'):\n        total_cents += 150\n        \n    total_str = f\"{total_cents / 100:.2f}\"\n    return f\"{b_type}: total {total_str} | paying {paying_count} | free {free_count}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v8",
+   "shape": "parcel_courier",
+   "sha256": "64c08ba93dcbaa7382f1cb6ba6ad66d6664f516fdd21e7f35e75e858d007d639",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "f928b05b660590ceaea9e479958de5185fadcd8becc4e8f612783a28197b2153",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    speed = readings['delivery_speed']\n    total_weight = sum(inputs['items'])\n    distance = inputs['distance_km']\n    \n    weight_over = max(0, total_weight - 2000)\n    weight_units = math.ceil(weight_over / 500)\n    km_over = max(0, distance - 50)\n    \n    std_pence = 399 + weight_units * 50 + km_over * 2\n    \n    if speed == 'standard':\n        price = f\"{std_pence / 100:.2f}\"\n        return f\"standard: {price}\"\n    elif speed == 'next_day':\n        nd_pence = math.floor(std_pence * 1.5 + 0.5)\n        price = f\"{nd_pence / 100:.2f}\"\n        return f\"next_day: {price}\"\n    elif speed == 'same_day':\n        if distance > 30:\n            return \"same_day: unavailable\"\n        sd_pence = std_pence * 2\n        price = f\"{sd_pence / 100:.2f}\"\n        return f\"same_day: {price}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "cf0812b97ed27e8f84feb19095819a61ef1f00dc1a8edbf2886a5f9f78087d6d",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    speed = readings['speed']\n    items = inputs['items']\n    distance_km = inputs['distance_km']\n    \n    if speed == 'same_day' and distance_km > 30:\n        return 'same_day: unavailable'\n    \n    total_weight = sum(items)\n    weight_over = max(0, total_weight - 2000)\n    started_500g = math.ceil(weight_over / 500) if weight_over > 0 else 0\n    \n    km_over = max(0, distance_km - 50)\n    \n    std_pence = 399 + started_500g * 50 + km_over * 2\n    \n    if speed == 'standard':\n        pence = std_pence\n    elif speed == 'next_day':\n        pence = (std_pence * 3 + 1) // 2\n    elif speed == 'same_day':\n        pence = std_pence * 2\n    else:\n        pence = std_pence\n    \n    pounds = pence / 100.0\n    return f\"{speed}: {pounds:.2f}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "18569ce03a1d5b8f6b2f9f82c8a81b6db0495db19a07ae6793b4f3353d953b3f",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    speed = readings['delivery_speed']\n    items = inputs['items']\n    distance_km = inputs['distance_km']\n    \n    total_weight = sum(items)\n    weight_excess = max(0, total_weight - 2000)\n    weight_steps = math.ceil(weight_excess / 500)\n    km_excess = max(0, distance_km - 50)\n    \n    standard_cents = 399 + weight_steps * 50 + km_excess * 2\n    \n    if speed == 'standard':\n        cents = standard_cents\n    elif speed == 'next_day':\n        cents = (standard_cents * 3 + 1) // 2\n    elif speed == 'same_day':\n        if distance_km > 30:\n            return 'same_day: unavailable'\n        cents = standard_cents * 2\n    \n    return f\"{speed}: {cents / 100:.2f}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "taxi_fare",
+   "sha256": "75e4ea893af1d9a9fefdf29a4b8b811dc10ce8d481b3704406dca3dac24b624b",
+   "gold_wrong_jobs": [
+    2,
+    13,
+    22,
+    44
+   ],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 49,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 199.50",
+       "second": "day: 199.45",
+       "votes": {
+        "B": 5
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 12.50",
+       "second": "day: 12.45",
+       "votes": {
+        "A": 5
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 999.50",
+       "second": "day: 999.45",
+       "votes": {
+        "B": 5
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 199.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 12.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 999.45"
+      }
+     ],
+     "second_sha256": "cbe637735582ceb212ea665a8ed2d1f24b2b11404ed7ec93e1d78a8787b77d93",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    tariff = readings[\"tariff\"]\n    distance_m = inputs[\"distance_m\"]\n    waiting_seconds = inputs[\"waiting_seconds\"]\n    passengers = inputs[\"passengers\"]\n\n    metered = 3.20\n    if distance_m > 1000:\n        extra_dist = distance_m - 1000\n        started_200 = math.ceil(extra_dist / 200)\n        metered += started_200 * 0.30\n\n    full_minutes = waiting_seconds // 60\n    metered += full_minutes * 0.25\n\n    if tariff == \"night\":\n        metered = metered * 1.5\n        metered = math.floor(metered * 10 + 0.500000001) / 10.0\n    elif tariff == \"holiday\":\n        metered = metered * 2.0\n        metered = math.floor(metered * 10 + 0.500000001) / 10.0\n\n    extra_passengers = max(0, passengers - 4)\n    fare = metered + extra_passengers * 1.00\n    fare = max(6.00, fare)\n\n    return f\"{tariff}: {fare:.2f}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 49,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 199.50",
+       "second": "day: 199.45",
+       "votes": {
+        "B": 4,
+        "A": 1
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 12.50",
+       "second": "day: 12.45",
+       "votes": {
+        "A": 5
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 999.50",
+       "second": "day: 999.45",
+       "votes": {
+        "B": 5
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 199.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 12.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 999.45"
+      }
+     ],
+     "second_sha256": "fc31b7258c3fc96ba39bc5b654957853e5af81327a691798c1ca43ce850835ad",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    dist = inputs['distance_m']\n    waiting = inputs['waiting_seconds']\n    passengers = inputs['passengers']\n    tariff = readings['tariff']\n    \n    extra_dist = max(0, dist - 1000)\n    dist_chunks = math.ceil(extra_dist / 200)\n    waiting_mins = waiting // 60\n    \n    metered = 3.20 + dist_chunks * 0.30 + waiting_mins * 0.25\n    \n    if tariff == 'night':\n        metered = math.floor(metered * 1.5 * 10 + 0.5) / 10\n    elif tariff == 'holiday':\n        metered = math.floor(metered * 2.0 * 10 + 0.5) / 10\n        \n    extra_passengers = max(0, passengers - 4)\n    total = metered + extra_passengers * 1.00\n    total = max(6.00, total)\n    \n    return f\"{tariff}: {total:.2f}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 49,
+     "adjudicated": 3,
+     "program_won": 0,
+     "second_won": 3,
+     "undecided": 0,
+     "failed": 3,
+     "error": null,
+     "failures": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 199.50",
+       "second": "day: 199.45",
+       "votes": {
+        "B": 4
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 12.50",
+       "second": "day: 12.45",
+       "votes": {
+        "A": 3,
+        "B": 1
+       }
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "program": "day: 999.50",
+       "second": "day: 999.45",
+       "votes": {
+        "B": 5
+       }
+      }
+     ],
+     "rule_cases": [
+      {
+       "inputs": {
+        "distance_m": 2,
+        "waiting_seconds": 119,
+        "passengers": 200,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 199.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 878,
+        "waiting_seconds": 558,
+        "passengers": 11,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 12.45"
+      },
+      {
+       "inputs": {
+        "distance_m": 1000,
+        "waiting_seconds": 119,
+        "passengers": 1000,
+        "fare_note": "The party's over, it's 3:30am and I just want to sleep."
+       },
+       "labels": {
+        "fare_note": "day"
+       },
+       "expected": "day: 999.45"
+      }
+     ],
+     "second_sha256": "f13660fbfa437f56c53885d37611fb2d64508fb905277bfe17b564ea2d49033f",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    dist = inputs['distance_m']\n    wait_sec = inputs['waiting_seconds']\n    passengers = inputs['passengers']\n    tariff = readings['tariff']\n\n    excess_dist = max(0, dist - 1000)\n    started_200m = math.ceil(excess_dist / 200)\n    full_mins = wait_sec // 60\n\n    base_fare = 3.20 + started_200m * 0.30 + full_mins * 0.25\n\n    if tariff == 'night':\n        metered = math.floor(base_fare * 1.5 * 10 + 0.5 + 1e-9) / 10\n    elif tariff == 'holiday':\n        metered = math.floor(base_fare * 2.0 * 10 + 0.5 + 1e-9) / 10\n    else:\n        metered = base_fare\n\n    extra_passengers = max(0, passengers - 4)\n    total_fare = metered + extra_passengers * 1.00\n    final_fare = max(6.00, total_fare)\n\n    return f\"{tariff}: {final_fare:.2f}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "shift_pay",
+   "sha256": "e489ef2d2713990e14f4182e1970dc5457e077104a7baf58bd31b29fb7ad887d",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "ef3ab65d0db368729515c31de319ba87436b207dd1517de6a80231cef034b984",
+     "second_code": "def solve(inputs, readings):\n    contract = readings['contract']\n    shifts = inputs['shifts']\n    base_rate = 7.50 if contract == 'apprentice' else 12.00\n    \n    total_pay = 0.0\n    total_ot = 0.0\n    breaches = 0\n    \n    for s in shifts:\n        raw_h = float(s['hours'])\n        day = s['day']\n        \n        if raw_h > 12.0:\n            breaches += 1\n        paid_h = min(raw_h, 12.0)\n        \n        if day == 'Sun':\n            total_pay += paid_h * (2.0 * base_rate)\n        else:\n            if contract == 'apprentice':\n                total_pay += paid_h * base_rate\n            else:\n                reg_h = min(paid_h, 8.0)\n                ot_h = max(0.0, paid_h - 8.0)\n                total_pay += reg_h * base_rate + ot_h * (1.5 * base_rate)\n                total_ot += ot_h\n                \n        if contract == 'night':\n            total_pay += paid_h * 1.80\n            \n    return f\"{contract}: pay {total_pay:.2f} | overtime hours {total_ot:.1f} | breaches {breaches}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "5ee922525e1ce8b24c6b4f072e49215f065ea984a61e4a72333704fa511f80e0",
+     "second_code": "def solve(inputs, readings):\n    contract = readings['contract_type']\n    shifts = inputs['shifts']\n    \n    base_rate = 7.50 if contract == 'apprentice' else 12.00\n    night_premium = 1.80 if contract == 'night' else 0.00\n    \n    total_pay = 0.0\n    overtime_hours = 0.0\n    breaches = 0\n    \n    for shift in shifts:\n        hrs = shift['hours']\n        day = shift['day']\n        \n        if hrs > 12:\n            breaches += 1\n        paid_hrs = min(hrs, 12)\n        \n        if day == 'Sun':\n            total_pay += paid_hrs * (base_rate * 2.0)\n        else:\n            if contract == 'apprentice':\n                total_pay += paid_hrs * base_rate\n            else:\n                reg_hrs = min(paid_hrs, 8)\n                ot_hrs = max(0.0, paid_hrs - 8)\n                overtime_hours += ot_hrs\n                total_pay += reg_hrs * base_rate + ot_hrs * (base_rate * 1.5)\n        \n        total_pay += paid_hrs * night_premium\n        \n    return f\"{contract}: pay {total_pay:.2f} | overtime hours {overtime_hours:.1f} | breaches {breaches}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "f610c2d4048b1c2dade1d657a2e743fab5142953f785720963f3008e9681db03",
+     "second_code": "def solve(inputs, readings):\n    contract = readings['contract_type']\n    shifts = inputs['shifts']\n    \n    base_rate = 7.50 if contract == 'apprentice' else 12.00\n    \n    total_pay = 0.0\n    total_ot = 0.0\n    breaches = 0\n    \n    for shift in shifts:\n        day = shift['day']\n        hours = shift['hours']\n        \n        if hours > 12:\n            breaches += 1\n        paid_hours = min(hours, 12.0)\n        \n        if day == 'Sun':\n            total_pay += paid_hours * base_rate * 2.0\n        else:\n            if contract == 'apprentice':\n                total_pay += paid_hours * base_rate\n            else:\n                reg_hours = min(paid_hours, 8.0)\n                ot_hours = max(0.0, paid_hours - 8.0)\n                total_pay += reg_hours * base_rate + ot_hours * base_rate * 1.5\n                total_ot += ot_hours\n                \n        if contract == 'night':\n            total_pay += paid_hours * 1.80\n            \n    return f\"{contract}: pay {total_pay:.2f} | overtime hours {total_ot:.1f} | breaches {breaches}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "phone_bill",
+   "sha256": "d19de37d1256581f5728cb9322d962e574f199c72a504ea31e7fbf6073b7599a",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "aeac47ff5c224ac8d468674ac1b218bcc28859b9f8faba88779ae01f99e9f523",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    plan = readings['plan']\n    calls = inputs['calls']\n    texts = inputs['texts']\n    data_mb = inputs['data_mb']\n    \n    m = sum(math.ceil(c / 60) for c in calls if c >= 3)\n    \n    if plan == 'pay_as_you_go':\n        raw_bill = m * 0.10 + texts * 0.05 + data_mb * 0.01\n        bill = min(25.00, raw_bill)\n    elif plan == 'bundle':\n        bill = 12.00\n        if m > 300:\n            bill += (m - 300) * 0.08\n        if texts > 500:\n            bill += (texts - 500) * 0.04\n        if data_mb > 5000:\n            bill += math.ceil((data_mb - 5000) / 500) * 1.00\n    elif plan == 'unlimited':\n        bill = 30.00\n        if data_mb > 100000:\n            bill += math.ceil((data_mb - 100000) / 10000) * 2.00\n    else:\n        bill = 0.00\n        \n    return f'{plan}: bill {bill:.2f} | minutes {m}'\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "151e91e9d48e18d4b88cc5f17483fda34ab482a3cf68ee0686884b1f06710c0c",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    calls = inputs['calls']\n    texts = inputs['texts']\n    data_mb = inputs['data_mb']\n    plan = readings['plan']\n\n    m = sum(math.ceil(c / 60) for c in calls if c >= 3)\n\n    if plan == 'pay_as_you_go':\n        cost = m * 0.10 + texts * 0.05 + data_mb * 0.01\n        bill = min(25.00, cost)\n    elif plan == 'bundle':\n        bill = 12.00\n        if m > 300:\n            bill += (m - 300) * 0.08\n        if texts > 500:\n            bill += (texts - 500) * 0.04\n        if data_mb > 5000:\n            bill += math.ceil((data_mb - 5000) / 500) * 1.00\n    elif plan == 'unlimited':\n        bill = 30.00\n        if data_mb > 100000:\n            bill += math.ceil((data_mb - 100000) / 10000) * 2.00\n    else:\n        bill = 0.0\n\n    return f\"{plan}: bill {bill:.2f} | minutes {m}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "dd5ec68b6e68b0ff2d60b560f27ad31add19c5247d0be8f537970494de69f292",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    calls = inputs['calls']\n    texts = inputs['texts']\n    data_mb = inputs['data_mb']\n    plan = readings['plan']\n\n    m = sum(math.ceil(c / 60) for c in calls if c >= 3)\n\n    if plan == 'pay_as_you_go':\n        raw_bill = m * 0.10 + texts * 0.05 + data_mb * 0.01\n        bill = min(25.0, raw_bill)\n    elif plan == 'bundle':\n        extra_m = max(0, m - 300)\n        extra_texts = max(0, texts - 500)\n        extra_data = max(0, data_mb - 5000)\n        data_charge = math.ceil(extra_data / 500) * 1.00 if extra_data > 0 else 0.0\n        bill = 12.00 + extra_m * 0.08 + extra_texts * 0.04 + data_charge\n    elif plan == 'unlimited':\n        extra_data = max(0, data_mb - 100000)\n        data_charge = math.ceil(extra_data / 10000) * 2.00 if extra_data > 0 else 0.0\n        bill = 30.00 + data_charge\n    else:\n        bill = 0.0\n\n    return f\"{plan}: bill {bill:.2f} | minutes {m}\"\n"
+    }
+   ]
+  },
+  {
+   "bench": "fast_path_planned_bench_v9",
+   "shape": "laundry_order",
+   "sha256": "3d29b33c05fd3050db6e63d830dcd96d5688a83da066b7e4546d3b85fbd67935",
+   "gold_wrong_jobs": [],
+   "runs": [
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 1,
+     "adjudicated": 1,
+     "program_won": 1,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "1453e6ac1d82d342b748618c4983e4cd133a6ef298ac2cd4d58eef99c9068377",
+     "second_code": "def solve(inputs, readings):\n    service = readings['service']\n    items = inputs['items']\n    \n    counts = {'shirt': 0, 'trousers': 0, 'duvet': 0}\n    total_items = 0\n    for item in items:\n        t = item['type']\n        c = item['count']\n        counts[t] = counts.get(t, 0) + c\n        total_items += c\n    \n    payable_shirts = counts['shirt'] - (counts['shirt'] // 5)\n    base_cents = payable_shirts * 250 + counts['trousers'] * 320 + counts['duvet'] * 1200\n    \n    if service == 'express':\n        adj_cents = (base_cents * 3 + 1) // 2\n        if total_items > 0 and adj_cents < 1000:\n            adj_cents = 1000\n    elif service == 'eco':\n        adj_cents = (base_cents * 9 + 5) // 10\n    else:\n        adj_cents = base_cents\n    \n    if adj_cents < 3000:\n        adj_cents += 300\n    \n    total_str = f\"{adj_cents / 100:.2f}\"\n    return f\"{service}: total {total_str} | items {total_items}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "7dde265162f374e5bce609cfbdaa7c3477e29652bc54aa1a86c55e74fea5db6e",
+     "second_code": "import math\n\ndef solve(inputs, readings):\n    service = readings['service_choice']\n    items = inputs['items']\n    \n    counts = {'shirt': 0, 'trousers': 0, 'duvet': 0}\n    total_items = 0\n    for item in items:\n        c = item['count']\n        counts[item['type']] += c\n        total_items += c\n        \n    paid_shirts = counts['shirt'] - (counts['shirt'] // 5)\n    base_cents = paid_shirts * 250 + counts['trousers'] * 320 + counts['duvet'] * 1200\n    \n    if service == 'express':\n        cost_cents = math.floor(base_cents * 1.5 + 0.5)\n        if cost_cents < 1000:\n            cost_cents = 1000\n    elif service == 'eco':\n        cost_cents = math.floor(base_cents * 0.9 + 0.5)\n    else:\n        cost_cents = base_cents\n        \n    if cost_cents < 3000:\n        cost_cents += 300\n        \n    total_str = f\"{cost_cents / 100:.2f}\"\n    return f\"{service}: total {total_str} | items {total_items}\"\n"
+    },
+    {
+     "known": 0,
+     "generated": 600,
+     "compared": 600,
+     "disagreements": 0,
+     "adjudicated": 0,
+     "program_won": 0,
+     "second_won": 0,
+     "undecided": 0,
+     "failed": 0,
+     "error": null,
+     "failures": [],
+     "rule_cases": [],
+     "second_sha256": "9d706ff2b455d672b3a27230399c82cdacf686a744fa10bb8fda787c0f5ddf39",
+     "second_code": "def solve(inputs, readings):\n    service = readings['service']\n    items = inputs['items']\n    \n    counts = {'shirt': 0, 'trousers': 0, 'duvet': 0}\n    total_items = 0\n    for item in items:\n        t = item['type']\n        c = item['count']\n        counts[t] = counts.get(t, 0) + c\n        total_items += c\n    \n    paid_shirts = counts['shirt'] - (counts['shirt'] // 5)\n    base_cents = paid_shirts * 250 + counts['trousers'] * 320 + counts['duvet'] * 1200\n    \n    if service == 'express':\n        cents = int(round(base_cents * 1.5 + 1e-9))\n        cents = max(cents, 1000)\n    elif service == 'eco':\n        cents = int(round(base_cents * 0.9 + 1e-9))\n    else:\n        cents = base_cents\n        \n    if cents < 3000:\n        cents += 300\n        \n    total_str = f\"{cents / 100:.2f}\"\n    return f\"{service}: total {total_str} | items {total_items}\"\n"
+    }
+   ]
+  }
+ ]
+}

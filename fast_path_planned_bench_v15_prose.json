@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "kayak_tour": "Write short messages for a test set. The messages are short messages from someone booking a guided kayak tour, saying how experienced they are.\n\nWrite 12 different messages for each of these labels:\n- beginner: they have never or hardly ever paddled before\n- intermediate: they have paddled a few times and are fairly comfortable, but are not experts\n- expert: they are very experienced paddlers wanting a demanding tour\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"beginner\", \"intermediate\", \"expert\", each mapping to an array of 12 strings.",
+  "laptop_repair": "Write short messages for a test set. The messages are short messages from a customer bringing a laptop in for repair, describing what is wrong.\n\nWrite 12 different messages for each of these labels:\n- screen: the screen is cracked, broken, flickering or blank\n- battery: the battery will not hold a charge, drains fast or is swollen\n- water: liquid was spilled on it or it got wet\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"screen\", \"battery\", \"water\", each mapping to an array of 12 strings.",
+  "bouncy_castle": "Write short messages for a test set. The messages are short messages from someone hiring a bouncy castle, saying what the event is.\n\nWrite 12 different messages for each of these labels:\n- birthday: a child's birthday party at home or in a hall\n- school: a school fete, sports day or other school event\n- corporate: a company event, staff fun day or corporate party\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"birthday\", \"school\", \"corporate\", each mapping to an array of 12 strings.",
+  "photo_session": "Write short messages for a test set. The messages are short messages from a client booking a photographer, saying what the photos are for.\n\nWrite 12 different messages for each of these labels:\n- family: a family portrait session with parents, children or relatives\n- newborn: photos of a newborn baby a few days or weeks old\n- headshot: professional headshots for work, for example for LinkedIn or a company website\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"family\", \"newborn\", \"headshot\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "kayak_tour": {
+   "beginner": [
+    "Hi! I'm a complete beginner – I've never actually been in a kayak before. Is your tour suitable for first-timers?",
+    "Hey, just wondering if this works for someone who's never paddled? I tried once as a kid but basically don't remember anything.",
+    "Hello, I'd love to join but I have zero kayaking experience. Do you provide all the basics?",
+    "Hi there – total novice here. I've only ever sat in a canoe once, years ago. Will I be able to keep up?",
+    "Hey! I've never kayaked in my life and I'm a bit nervous. Is this tour okay for absolute beginners?",
+    "Hi, I'm interested but I've hardly ever paddled – maybe twice on a lake holiday. Should I book the beginner option?",
+    "Hello! I don't know how to paddle at all. Is it safe for me to come along, or should I practice first?",
+    "Hey, complete first-timer here. I can swim but have never held a kayak paddle. What should I expect?",
+    "Hi, I've only been kayaking once before and that was a long time ago. I'm basically starting from scratch – is that okay?",
+    "Hello! I'm a total beginner with no experience on the water. Do you teach complete newbies?",
+    "Hey there, never done this before – is the tour beginner-friendly? I don't want to hold anyone back.",
+    "Hi! I've never paddled a kayak in my life, though I've done some canoeing as a teenager. Will I manage?"
+   ],
+   "intermediate": [
+    "Hi! I've kayaked a few times on calm lakes and I'm pretty comfortable with the basics, but I'm definitely not an expert. Which tour would you recommend?",
+    "Hey, I've done a handful of day trips over the past couple of years and can handle flat water easily. I'm looking for something a bit more interesting but not extreme.",
+    "Hello – I've paddled maybe five or six times and feel fairly confident, though I'm still learning. Do you have a mid-level tour?",
+    "Hi there! I'm comfortable in a kayak after a few recreational paddles, but I wouldn't call myself advanced. What's a good next step for me?",
+    "Hey, I've been out a few times with friends and can do basic strokes without thinking. I'm not looking for anything too intense, just a nice paddle.",
+    "Hi! I've kayaked on a few holidays and I'm happy on gentle rivers, but I've never tried sea kayaking. Is there a tour that bridges the gap?",
+    "Hello, I'd say I'm intermediate – I've paddled several times and I'm confident on calm water, but I still make mistakes in wind. Which trip suits me?",
+    "Hey, I've done a couple of guided tours before and felt comfortable, but I'm far from an expert. Looking for something a bit more challenging than the beginner route.",
+    "Hi! I've paddled a few times and I'm okay with the basics, though I'm still working on my turning. Do you have a tour for people like me?",
+    "Hello – I've been kayaking a handful of times over the last year and I'm fairly at ease, but I've never done anything demanding. What do you suggest?",
+    "Hey there, I've paddled on a few occasions and I'm comfortable in a kayak, but I'm no pro. I'd like a tour that's a step up from beginner but not expert-level.",
+    "Hi! I've done some recreational paddling and can handle myself on flat water, but I'm still learning the finer points. Which of your tours is right for my level?"
+   ],
+   "expert": [
+    "Hi! I've been sea kayaking for over ten years and I'm looking for a demanding, full-day tour with challenging conditions. What do you offer for advanced paddlers?",
+    "Hey, I'm an experienced paddler with years of expedition experience – I want something physically tough, not a leisurely float. Do you have any advanced routes?",
+    "Hello! I paddle regularly in rough coastal waters and I'm comfortable in high winds and swell. I'd like to book your most challenging tour.",
+    "Hi there – I've done multi-day kayak expeditions and I'm looking for a serious paddle with strong currents if possible. What's your hardest option?",
+    "Hey, expert kayaker here with advanced certifications. I'm after a demanding tour that pushes my skills – any long-distance or technical trips available?",
+    "Hi! I've been paddling for fifteen years, including big-water sea kayaking, and I want a tour that's actually challenging. Which one would you recommend for someone like me?",
+    "Hello, I'm very experienced in kayaks and I'm specifically looking for a tour with rough water or strong tides. Do you run anything like that?",
+    "Hey, I do a lot of advanced kayaking and I'm bored of easy tours – I want something demanding with technical sections. What can you offer?",
+    "Hi! I'm a seasoned paddler with experience in whitewater and sea kayaking. I'd like to join a tour that's aimed at experts, not beginners.",
+    "Hello there – I've kayaked for decades and I'm comfortable in any conditions. I'm looking for the most physically demanding trip you run.",
+    "Hey, I'm an advanced kayaker looking for a challenging paddle with waves and wind exposure. Do you have a tour that won't bore me?",
+    "Hi! I've done numerous long-distance kayak journeys and I'm very confident in rough seas. I want to book your toughest, most demanding tour – what's available?"
+   ]
+  },
+  "laptop_repair": {
+   "screen": [
+    "I dropped my laptop and now there's a huge crack across the display—half of it is black.",
+    "The screen keeps flickering every few minutes, like a loose connection.",
+    "The display went completely blank yesterday and won't show anything now, even though the laptop itself is running.",
+    "There's a spiderweb of cracks in the top corner after my bag fell off the chair.",
+    "Weird vertical lines are running down the screen and the colors look off.",
+    "When I open the lid past about 90 degrees, the screen cuts out completely.",
+    "The backlight seems dead—I can barely see anything unless I shine a flashlight at it.",
+    "There's a big black blot spreading across the LCD, probably from pressure damage.",
+    "The glass is shattered and pulling away at the edge—is it safe to bring in like this?",
+    "It flickers when I wiggle the lid, then goes black for a few seconds at a time.",
+    "The right half of the screen is just solid white now.",
+    "I cracked the panel by closing something in the lid—can you replace just the screen?"
+   ],
+   "battery": [
+    "The battery drains from 100% to 20% in under an hour now, even just browsing the web.",
+    "It won't charge at all—the charging light stays orange and it dies the second I unplug.",
+    "The battery is swollen; the trackpad is popping up and the bottom case won't sit flat anymore.",
+    "It only works while plugged in and shuts off immediately when I unplug the charger.",
+    "I keep getting a warning that the battery can't hold a charge and needs to be replaced.",
+    "Charging takes all night now—it used to be full in an hour.",
+    "The bottom of the laptop is bulging and I'm pretty sure the battery is puffed up inside.",
+    "It was fine last week but now the battery lasts about ten minutes on a full charge.",
+    "The laptop randomly shuts down at 40% every time, like the percentage is wrong.",
+    "The battery percentage jumps around wildly, from 80% down to 5% in seconds.",
+    "It won't power on unless the charger is connected, even after charging all night.",
+    "The battery is swollen and it's pushing the keyboard up from underneath."
+   ],
+   "water": [
+    "I spilled a full cup of coffee on the keyboard last night and now it won't turn on at all.",
+    "My laptop got soaked in a rainstorm yesterday and now it won't power up.",
+    "I knocked a glass of water onto the keyboard and half the keys stopped working right away.",
+    "My water bottle leaked inside my backpack and soaked the laptop—now it won't boot.",
+    "Spilled tea across the left side of the keyboard this morning and now it's sticky and some keys are dead.",
+    "My kid poured juice into the side vents and now there's no response when I press the power button.",
+    "The laptop fell into the sink while I was washing dishes—is it even worth fixing?",
+    "I got caught in a downpour on my bike and the laptop got wet; now it won't start at all.",
+    "Coffee spilled across the keyboard and the trackpad is now sticky and unresponsive.",
+    "I left it on the patio overnight and it got rained on; now it makes a faint clicking sound and won't start.",
+    "A leaky bottle in my bag dripped onto the laptop and now several keys don't work.",
+    "A vase of water got knocked onto my desk and splashed right onto the laptop—it shut off instantly."
+   ]
+  },
+  "bouncy_castle": {
+   "birthday": [
+    "Hi, we're having my daughter's 7th birthday party at home on Saturday and would love to hire a castle for the kids. Thanks!",
+    "Hello! Booking a bouncy castle for my son's birthday bash in the village hall next weekend. Cheers.",
+    "Hi there, looking to hire a castle for a kids' birthday party at our house on Sunday afternoon.",
+    "Hey, it's Jake's 5th birthday on Friday and we're having a party at the community centre – can we book one?",
+    "Good morning! We're organising a birthday party for my niece in our garden on the 12th and need a bouncy castle.",
+    "Hi, do you have availability for a child's birthday party at home this Saturday? It's for about 15 kids.",
+    "Hello, we're throwing a surprise birthday party for our daughter in the church hall next month and want a castle.",
+    "Hey! My little one turns 6 next week and we're having a party at home – could we hire one for the afternoon?",
+    "Hi, booking for a kids' birthday do at the scout hut on Sunday. Thanks!",
+    "Good afternoon, we'd like to hire a bouncy castle for my grandson's birthday party in our back garden on the 20th.",
+    "Hello! It's my daughter's 8th birthday and we're hiring the village hall – need a castle for the kids.",
+    "Hi there, looking to book a castle for a birthday party at home for my son's class on Saturday. Cheers!"
+   ],
+   "school": [
+    "Hi, we're organising the school summer fete next Friday and need a bouncy castle for the pupils. Thanks!",
+    "Hello! Booking a castle for our primary school's sports day on the 15th – can you deliver to the field?",
+    "Hi there, the PTA is running a school fair at the end of term and we'd like to hire a bouncy castle.",
+    "Good morning, we're having our annual school fête on Saturday and need a castle for the children.",
+    "Hey, it's sports day at St Mary's next week – do you have a castle available for the school field?",
+    "Hi, we're organising a school fun day for the whole school on Friday and want to book a bouncy castle.",
+    "Hello! The school is holding a fundraising fête in June and we need a castle for the kids.",
+    "Hi there, looking to hire a bouncy castle for our school's end-of-year celebration on the playground.",
+    "Good afternoon, we're running a school sports day next month and need a castle for the students.",
+    "Hi, the school council is organising a fête for parents and pupils – can we book a castle for that day?",
+    "Hello! We need a bouncy castle for the school's summer fair at the local park. Cheers.",
+    "Hi, booking for our school's annual sports day – the kids are really looking forward to it!"
+   ],
+   "corporate": [
+    "Hi, we're organising a staff fun day for the office next Friday and need a bouncy castle for the team. Thanks!",
+    "Hello! Booking a castle for our company summer party in the car park on Saturday.",
+    "Hi there, we're having a corporate event at the conference centre and want to hire a bouncy castle for the staff.",
+    "Good morning, our company is holding a family fun day for employees and their kids – can we book a castle?",
+    "Hey, it's our annual staff party next month and we'd like a bouncy castle for the team building day.",
+    "Hi, we're organising a corporate away day for the office on the 20th and need a castle for the staff.",
+    "Hello! We need a bouncy castle for our company Christmas party – it's for the whole team.",
+    "Hi there, looking to hire a castle for a staff appreciation day at the office next weekend.",
+    "Good afternoon, we're running a corporate family day for employees and want a bouncy castle.",
+    "Hi, booking for our company's annual fun day – the staff are bringing their families.",
+    "Hello! We're having a team celebration at the office on Friday and need a bouncy castle for the corporate event.",
+    "Hi, we'd like to book a castle for our staff summer party at the company HQ. Cheers!"
+   ]
+  },
+  "photo_session": {
+   "family": [
+    "Hi! We'd love to book a family portrait session for our household of five. We're hoping for something outdoors in the park with everyone together.",
+    "Looking to schedule photos with my wife, our two kids, and the grandparents if they're free. Any weekend in October works for us.",
+    "We're hoping to get some updated family pictures before the holidays. It's just me, my husband, and our three children.",
+    "Can we book a session for an extended family reunion photo? There will be about twelve of us, including cousins and aunts.",
+    "Hi there, I'd like to arrange a portrait session with my parents and siblings. We haven't had a proper family photo in years.",
+    "We want photos of our blended family with the kids from both sides all in one shot. The children are 6, 9, and 12.",
+    "Booking a family session for my daughter's birthday — we'd love pictures with her, her dad, and grandma.",
+    "Do you have availability for a family portrait in early November? We have two kids and a dog we'd love to include.",
+    "We're a family of four and would like some relaxed photos at home or in a nearby field. The kids are 4 and 7.",
+    "Hi! We'd like to book a session to capture our family together before my son leaves for college in the fall.",
+    "Can we schedule a multi-generational family photo? My parents, us, and the three grandkids.",
+    "Looking for a photographer for our annual family Christmas card photo. Five of us total, and we'd like something festive."
+   ],
+   "newborn": [
+    "Hi! Our baby was born last week and we'd love newborn photos while she's still tiny. Are you available this weekend?",
+    "We're looking for a newborn session for our son — he's just 10 days old. We'd love those curled-up poses in your studio.",
+    "Our little girl arrived safely on Tuesday and we'd like to book newborn pictures soon. Any weekday next week?",
+    "Do you do lifestyle newborn sessions at home? Our baby is two weeks old and we'd rather not travel with her yet.",
+    "We'd love to capture our newborn daughter before she outgrows this stage. She's 5 days old today.",
+    "Booking a newborn photo shoot for our first baby, born 8 days ago. We're flexible on timing this week.",
+    "Hi, we just had a baby boy and want professional newborn photos. He's 3 weeks old — is that still okay?",
+    "Looking for a photographer for our newborn's first photos. She was born last Friday and we're hoping to do this week.",
+    "We want a mix of posed and candid shots of our sleeping newborn. He's just over a week old.",
+    "Can we book a session for our baby girl? She's 12 days old and we'd love the wrapped and basket-style photos.",
+    "Our son is 2 weeks old and we'd like mostly close-ups of him sleeping, plus one shot with each parent holding him.",
+    "Hi! We're first-time parents and want photos of our newborn daughter while she's still so small. She's 9 days old."
+   ],
+   "headshot": [
+    "Hi, I need a professional headshot for my LinkedIn profile. Can we book a 30-minute session sometime next week?",
+    "I'm starting a new job and need corporate headshots for the company website. Do you offer a quick turnaround?",
+    "Looking to book headshots for me and my team — about six people. We need them for our About page.",
+    "I need an updated professional photo for work, something clean and friendly against a neutral background.",
+    "Can we schedule a headshot session? I'm a consultant and need photos for my website and speaker bio.",
+    "Hi! I'd like to book a professional headshot for my acting profile — something with a bit of personality.",
+    "We need headshots for our entire sales team, ten people, for the new company site. Do you do group bookings?",
+    "I'm a real estate agent and need fresh headshots for my listings and business cards.",
+    "Booking a headshot for my new role as a therapist — I want something warm but professional.",
+    "Do you offer express headshot sessions? I need a photo for a conference speaker page by Friday.",
+    "I need a few professional headshots — one smiling, one more serious — for my corporate bio and LinkedIn.",
+    "Hi, I'm a lawyer updating my firm's website and need a polished headshot. Neutral background preferred."
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some texts give a group size or session length ('about six people', 'a 30-minute session') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

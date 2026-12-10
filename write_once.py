@@ -48,12 +48,14 @@ import uuid
 
 import fast_path
 import planner
+import rule_probes
 import sandbox
 from shadow import should_shadow
 
 PROGRAM_ROUTE = "program"
 FALLBACK_ROUTE = "fallback"   # program answer was flagged; served from a decided race (flag_fallback)
 REVIEW_ROUTE = "needs_review"  # program answer was flagged; returned as provisional (flag_fallback: "review")
+HELD_ROUTE = "held_audit"  # probation_hold: the audit found the held program answer wrong; its answer was served
 READING_KEYS = {"id", "input", "spec", "labels"}
 READING_OPTIONAL = {"each", "field"}
 
@@ -200,6 +202,30 @@ def _with_counterexamples(examples, counterexamples):
             seen.add(sandbox.canonical(case["inputs"]))
     return out
 
+def _now():
+    """Wall-clock seconds, to the millisecond, for timing records (rule probes V11)."""
+    return round(time.time(), 3)
+
+
+def _when_all_done(futures, fn):
+    """Call ``fn()`` once every future in ``futures`` is done, without waiting here.
+    It runs in the thread that finishes the last future (or here, if all are done)."""
+    lock = threading.Lock()
+    left = [len(futures)]
+
+    def done(_):
+        with lock:
+            left[0] -= 1
+            last = left[0] == 0
+        if last:
+            fn()
+
+    if not futures:
+        fn()
+    for future in futures:
+        future.add_done_callback(done)
+
+
 class WriteOnceRouter:
     def __init__(self, router, store_dir=None):
         self.router = router
@@ -220,6 +246,7 @@ class WriteOnceRouter:
         self._items = ThreadPoolExecutor(max_workers=32)
         self._parallel = ThreadPoolExecutor(max_workers=8)  # programs run alongside a race (race_alongside)
         self._pending = []
+        self._queue_log = []  # background tasks: kind, template, submitted, started, finished
 
     # ---- store ----------------------------------------------------------
 
@@ -257,6 +284,7 @@ class WriteOnceRouter:
             request = planner.TaskRequest.from_mapping(request)
         started = time.perf_counter()
         record, created = self._record(request)
+        early = None
         with self._lock:
             program = record["program"]
         if created and program is None and self.settings.get("write_early"):
@@ -268,7 +296,14 @@ class WriteOnceRouter:
             if served is not None:
                 return served
             program = None  # neither side produced an answer: fall through to a plain race
+        hold = False
         if program is not None:
+            with self._lock:
+                hold = self._holds(program)
+            if hold:
+                # the answer will wait for the audit, so its race starts with the program
+                early = self.router.start_prompt_race(
+                    planner.build_task_prompt(request.description, request.inputs))
             ok, value, readings, uncertain = self.run_program_flagged(program, request.inputs)
             if ok:
                 with self._lock:
@@ -280,8 +315,11 @@ class WriteOnceRouter:
                 request_id = str(uuid.uuid4())
                 if on_probation or should_shadow(request_id, self.settings.get("plan_audit_rate", 0.0),
                                                  self.settings.get("audit_salt", "")):
-                    futures = self.router.start_prompt_race(
+                    futures = early if early is not None else self.router.start_prompt_race(
                         planner.build_task_prompt(request.description, request.inputs))
+                    if on_probation and hold:
+                        return self._held(request, started, futures, value, program["sha256"], readings,
+                                          uncertain)
                     self._submit(self._audit, request, futures, value, program["sha256"])
                 rule = self.settings.get("flag_fallback")
                 if uncertain and rule == "review":
@@ -297,7 +335,8 @@ class WriteOnceRouter:
                         result["program_value"] = value
                         return result
                 return self._finish(started, value, PROGRAM_ROUTE, None, readings, uncertain)
-        futures = self.router.start_prompt_race(planner.build_task_prompt(request.description, request.inputs))
+        futures = early if early is not None else self.router.start_prompt_race(
+            planner.build_task_prompt(request.description, request.inputs))
         model, value, uncertain = self._race_answer(futures)
         self._submit(self._observe, request, futures)
         if model is None:
@@ -503,7 +542,17 @@ class WriteOnceRouter:
     # ---- background -----------------------------------------------------
 
     def _submit(self, fn, *args):
-        self._pending.append(self._background.submit(self.router._in_background, fn, *args))
+        entry = {"kind": fn.__name__, "submitted": _now(),
+                 "template": getattr(args[0], "template", None) if args else None}
+        self._queue_log.append(entry)
+
+        def timed(*inner):
+            entry["started"] = _now()
+            try:
+                return fn(*inner)
+            finally:
+                entry["finished"] = _now()
+        self._pending.append(self._background.submit(self.router._in_background, timed, *args))
 
     def drain(self):
         while self._pending:
@@ -520,7 +569,21 @@ class WriteOnceRouter:
             self._writer.shutdown(wait=True)
 
     def _attempts_left(self, record):
-        used = sum(a["outcome"] != "REMOTE_ERROR" for a in record["attempts"])
+        """Whether another program may be written. With ``second_programs_uncounted`` on,
+        a rule check's second program tried on a drop does not count: it costs no
+        program-writing call of its own (rule probes V19: a rejected second program,
+        recorded at the drop, used the last of 2 attempts, and no rewrite followed).
+
+        With ``not_needed_uncounted`` on, an attempt recorded ``NOT_NEEDED`` does not
+        count either: it was overtaken by another program, not tried and failed (rule
+        probes V23: the rewrite started at a drop ended ``NOT_NEEDED`` on every task and
+        left none with an attempt for a later drop)."""
+        free = self.settings.get("second_programs_uncounted", False)
+        unneeded = self.settings.get("not_needed_uncounted", False)
+        used = sum(a["outcome"] != "REMOTE_ERROR"
+                   and not (free and a.get("source") == "second_program")
+                   and not (unneeded and a["outcome"] == "NOT_NEEDED")
+                   for a in record["attempts"])
         return used < self.settings["max_plan_attempts"]
 
     def _observe(self, request, futures):
@@ -535,6 +598,15 @@ class WriteOnceRouter:
             elif distinct > 1:
                 record["disagreements"] += 1
             self._save(request.template)
+        self._start_write(request)
+
+    def _start_write(self, request, inline=True):
+        """Write a program for the task if none serves, none is being written, enough
+        examples exist and attempts are left. ``inline``: when there is no writer pool,
+        write on this thread (from ``_observe``); otherwise queue it in the background
+        (from a drop, so the second program's trial is not kept waiting)."""
+        with self._lock:
+            record = self._records[request.template]
             ready = (record["program"] is None and request.template not in self._busy
                      and len(record["examples"]) >= self.settings["plan_examples"]
                      and self._attempts_left(record))
@@ -549,26 +621,191 @@ class WriteOnceRouter:
             self._pending.append(self._writer.submit(
                 self.router._in_background, self._attempt, request, candidate, examples))
             return
-        self._attempt(request, candidate, examples)
+        if inline:
+            self._attempt(request, candidate, examples)
+        else:
+            self._submit(self._attempt, request, candidate, examples)
 
     def _attempt(self, request, candidate, examples):
+        check = False
+        started = _now()
         try:
             if candidate is not None:
                 attempt = self._judge_candidate(candidate, examples)
             else:
-                attempt = self._write(request.description, examples)
-            self._record_attempt(request.template, attempt)
+                with self._lock:
+                    record = self._records[request.template]
+                    rule_cases = list(record.get("rule_cases", []))
+                    rewrite = bool(record["demotions"])  # a program for this task was dropped
+                attempt = self._write(request.description, examples, rule_cases, rewrite=rewrite)
+                attempt = self._plant(request, attempt, examples)
+            attempt["times"] = {"started": started, **attempt.get("times", {})}
+            # the recorded outcome: NOT_NEEDED if a second program was adopted meanwhile
+            outcome = self._record_attempt(request.template, attempt)
+            check = (outcome == "ADOPTED" and self.settings.get("rule_probes", 0)
+                     and self.settings.get("rule_probes_after", False))
         finally:
             with self._lock:
                 self._busy.pop(request.template, None)
+        if check:
+            # already off the answer path: the program serves while this runs. It runs
+            # after the busy flag is cleared, so if an audit drops the program meanwhile,
+            # a rewrite can start at once (rule probes V9: the rewrite waited for the
+            # dropped program's check and served almost nothing).
+            self._rule_check(request, attempt["program"], examples[0]["inputs"])
+
+    def _plant(self, request, attempt, examples):
+        """Test only (``plant_faults``, keyed by task description): the first program
+        adopted for the task is swapped for a known-wrong one before it serves. The
+        model's readings are kept, so only the calculation is planted. The swap is
+        recorded on the attempt, with how the planted code does on the trial examples."""
+        code = (self.settings.get("plant_faults") or {}).get(request.description)
+        if code is None or attempt.get("outcome") != "ADOPTED":
+            return attempt
+        with self._lock:
+            record = self._records[request.template]
+            if record.get("planted"):
+                return attempt
+            record["planted"] = True
+        written = attempt["program"]
+        program = {**written, "code": code, "sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
+        return {**attempt, "program": program, "sha256": program["sha256"],
+                "planted": {"over": written["sha256"],
+                            "trial_passed": self._trial(program, examples), "trial_examples": len(examples)}}
+
+    def _adopt_second(self, request, dropped_sha):
+        """``adopt_second_on_drop``: when a program is dropped, adopt at once the second
+        program its rule check wrote, if it reproduces the audit's answer on the dropped
+        job (for an audit drop), every trial example and counterexample, and every known
+        rule case. It is then on probation and rule-checked like any adopted program.
+        Rule probes V10: a rewrite after a drop took 14 to 24 jobs to serve.
+
+        ``rewrite_at_drop``: the model's rewrite is queued here, at the drop, alongside
+        this trial, instead of from the first race job after the drop once all its racers
+        have answered (rule probes V21: the rewrite started 4.1 to 6.4 s after the drop).
+        If the second program is adopted first, the rewrite is recorded ``NOT_NEEDED``."""
+        if self.settings.get("rewrite_at_drop", False):
+            self._start_write(request, inline=False)
+        if not self.settings.get("adopt_second_on_drop"):
+            return
+        started = _now()
+        with self._lock:
+            record = self._records[request.template]
+            second = record.get("seconds", {}).get(dropped_sha)
+            drop = next((d for d in reversed(record["demotions"]) if d["sha256"] == dropped_sha), None)
+            if (second is None or drop is None or record["program"] is not None
+                    or record.get("second_tried", {}).get(dropped_sha)):
+                return
+            record.setdefault("second_tried", {})[dropped_sha] = True
+            examples = _with_counterexamples(record["examples"][: self.settings["plan_examples"]],
+                                             record.get("counterexamples", []))
+            rule_cases = list(record.get("rule_cases", []))
+        checks = list(examples)
+        if drop["reason"] == "AUDIT_MISMATCH" and all(
+                sandbox.canonical(e["inputs"]) != sandbox.canonical(drop["inputs"]) for e in checks):
+            checks.append({"inputs": drop["inputs"], "expected": drop["audit"]})
+        passed = self._trial(second, checks)
+        known = rule_probes.check(self, request.description, checks[0]["inputs"], second, rule_cases,
+                                  known_only=True)
+        outcome = "ADOPTED" if passed == len(checks) and not known["failed"] else "REJECTED"
+        attempt = {"outcome": outcome, "source": "second_program", "replaces": dropped_sha,
+                   "sha256": second["sha256"], "readings": len(second["readings"]),
+                   "code_lines": second["code"].count("\n"), "probes": None, "rule_probes": known,
+                   "trial": {"examples": len(checks), "passed": passed},
+                   "program": {**second, "source": "second_program"},
+                   "times": {"started": started, "checked": _now()}}
+        if outcome == "REJECTED":
+            attempt["rejected_program"] = second
+        self._record_attempt(request.template, attempt)
+        with self._lock:
+            adopted = (self._records[request.template]["program"] or {}).get("sha256") == second["sha256"]
+        if adopted and self.settings.get("rule_probes", 0) and self.settings.get("rule_probes_after", False):
+            self._rule_check(request, second, checks[0]["inputs"])
 
     def _record_attempt(self, template, attempt):
         with self._lock:
             record = self._records[template]
+            if attempt["outcome"] == "ADOPTED" and record["program"] is not None:
+                # another program was adopted while this one was written (adopt_second_on_drop):
+                # the serving program is kept
+                attempt = {**attempt, "outcome": "NOT_NEEDED"}
+            attempt["times"] = {**attempt.get("times", {}), "recorded": _now()}
             record["attempts"].append({k: v for k, v in attempt.items() if k != "program"})
+            if attempt["outcome"] == "ADOPTED":
+                # kept so every adopted program can be scored against gold afterwards
+                record["attempts"][-1]["adopted_program"] = attempt["program"]
+            # cases rule probes decided against a program bar any rewrite that repeats them
+            known = record.setdefault("rule_cases", [])
+            seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
+            for case in (attempt.get("rule_probes") or {}).get("rule_cases", []):
+                if sandbox.canonical([case["inputs"], case["labels"]]) not in seen:
+                    known.append(case)
+                    seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
             if attempt["outcome"] == "ADOPTED":
                 record["program"] = attempt["program"]
             self._save(template)
+        return attempt["outcome"]
+
+    def _rule_check(self, request, program, inputs):
+        """``rule_probes_after``: the full rule-probe check of an adopted program. On a
+        decided disagreement the program is dropped, as on an audit mismatch, and the
+        case is kept so no rewrite repeats it. If no second program could be written,
+        the check could not run: the program keeps serving, and the check is logged as
+        not run (rule probes V5 dropped a right program that way). If the program stops
+        serving (an audit dropped it) the check stops at its next step, logged as
+        ``abandoned``; cases already decided are still kept."""
+        def serving():
+            with self._lock:
+                current = self._records[request.template]["program"]
+            return current is not None and current["sha256"] == program["sha256"]
+
+        started = _now()
+        times = {"started": started}
+
+        def on_second(second):
+            times["second_written"] = _now()
+            with self._lock:
+                self._records[request.template].setdefault("seconds", {})[program["sha256"]] = second
+            if not serving():
+                self._adopt_second(request, program["sha256"])  # dropped while it was written
+
+        # test only: the check on a planted program gets the next planted program as its
+        # second program. plant_faults -> plant_second_faults (rule probes V19: one that
+        # shares the fault, so the check finds nothing to judge); plant_second_faults ->
+        # plant_third_faults (rule probes V24: the planted second program, once adopted,
+        # is checked against a planted third)
+        chain = [self.settings.get(k) or {} for k in ("plant_faults", "plant_second_faults", "plant_third_faults")]
+        second_code = None
+        for this, after in zip(chain, chain[1:]):
+            planted = this.get(request.description)
+            if planted is not None and program["code"] == planted:
+                second_code = after.get(request.description)
+                break
+        summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
+                                    on_second=on_second, second_code=second_code)
+        times["finished"] = _now()
+        summary = {**summary, "times": times}
+        unchecked = summary.get("error") == "NO_SECOND_PROGRAM"
+        if unchecked:
+            summary = {**summary, "failed": 0, "not_run": True}
+        with self._lock:
+            record = self._records[request.template]
+            record.setdefault("rule_checks", []).append(
+                {"sha256": program["sha256"], **summary})
+            known = record.setdefault("rule_cases", [])
+            seen = {sandbox.canonical([c["inputs"], c["labels"]]) for c in known}
+            for case in summary["rule_cases"]:
+                if sandbox.canonical([case["inputs"], case["labels"]]) not in seen:
+                    known.append(case)
+                    seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
+            dropped = (summary["failed"] and record["program"] is not None
+                       and record["program"]["sha256"] == program["sha256"])
+            if dropped:
+                record["demotions"].append({"sha256": program["sha256"], "reason": "RULE_PROBE", "at": _now()})
+                record["program"] = None
+            self._save(request.template)
+        if dropped:
+            self._adopt_second(request, program["sha256"])
 
     def _early(self, request):
         """Write and probe the first program at once, without examples. It is
@@ -617,10 +854,10 @@ class WriteOnceRouter:
         return {**candidate, "outcome": outcome, "trial": {"examples": len(examples), "passed": passed},
                 **({"rejected_program": candidate["program"]} if outcome == "REJECTED" else {})}
 
-    def _compose(self, description, inputs):
-        """One model call for a program. Returns an attempt dict with a
-        ``program`` or a failure outcome."""
-        config = {**self.router.remote_config, "model": self.settings["planner_model"],
+    def _compose(self, description, inputs, model=None):
+        """One model call for a program (by ``planner_model`` unless ``model`` is
+        given). Returns an attempt dict with a ``program`` or a failure outcome."""
+        config = {**self.router.remote_config, "model": model or self.settings["planner_model"],
                   "max_tokens": self.settings["planner_max_tokens"]}
         started = time.perf_counter()
         try:
@@ -647,28 +884,51 @@ class WriteOnceRouter:
             passed += ok and sandbox.canonical(value) == sandbox.canonical(example["expected"])
         return passed
 
-    def _write(self, description, examples):
+    def _write(self, description, examples, rule_cases=(), rewrite=False):
+        """Write, try and check one program. ``rewrite``: a program for the task was
+        dropped. With ``rewrite_probes`` set (not null), a rewrite is probed with that
+        many edge-case jobs instead of ``program_probes`` (rule probes V20: the 6 probes
+        and the trial took 18 to 35 s of a 25 to 44 s recovery; a rewrite must already
+        reproduce the audit-caught case and is held on probation)."""
         attempt = self._compose(description, examples[0]["inputs"])
+        attempt["times"] = {"written": _now()}
         program = attempt.get("program")
         if program is None:
             return attempt
+        probes = self.settings.get("program_probes", 0)
+        if rewrite:
+            attempt["rewrite"] = True
+            if self.settings.get("rewrite_probes") is not None:
+                probes = self.settings["rewrite_probes"]
         passed = self._trial(program, examples)
+        attempt["times"]["tried"] = _now()
         outcome = "ADOPTED" if passed == len(examples) else "REJECTED"
-        if outcome == "ADOPTED" and self.settings.get("program_probes", 0):
-            attempt["probes"] = self._probe(description, examples[0]["inputs"], program)
+        if outcome == "ADOPTED" and probes:
+            attempt["probes"] = self._probe(description, examples[0]["inputs"], program, probes)
+            attempt["times"]["probed"] = _now()
             if attempt["probes"]["failed"]:
                 outcome = "REJECTED"
+        if outcome == "ADOPTED" and self.settings.get("rule_probes", 0):
+            # a second program and contrastive adjudication: see rule_probes.py. With
+            # rule_probes_after, only the known cases (no call) are checked here, and the
+            # full check runs after adoption (_rule_check).
+            after = self.settings.get("rule_probes_after", False)
+            attempt["rule_probes"] = rule_probes.check(self, description, examples[0]["inputs"], program,
+                                                       rule_cases, known_only=after)
+            if attempt["rule_probes"]["failed"]:
+                outcome = "REJECTED"
         attempt.update({"outcome": outcome, "trial": {"examples": len(examples), "passed": passed}})
+        attempt["times"]["checked"] = _now()
         if outcome == "REJECTED":
             attempt["rejected_program"] = program
         return attempt
 
-    def _probe(self, description, inputs, program):
-        """Edge-case jobs: the probe model proposes inputs (prose inputs held
-        at the example's values), the whole-task race answers them, and the
-        program must reproduce every agreed answer. No model judges the
-        program; the probes only add agreed examples."""
-        limit = self.settings["program_probes"]
+    def _probe(self, description, inputs, program, limit=None):
+        """Edge-case jobs: the probe model proposes up to ``limit`` inputs (by default
+        ``program_probes``; prose inputs held at the example's values), the whole-task
+        race answers them, and the program must reproduce every agreed answer. No model
+        judges the program; the probes only add agreed examples."""
+        limit = limit or self.settings["program_probes"]
         fixed = sorted({r["input"] for r in program["readings"]})
         summary = {"proposed": 0, "agreed": 0, "failed": 0, "error": None, "failures": []}
         if not [n for n in inputs if n not in fixed]:
@@ -701,26 +961,168 @@ class WriteOnceRouter:
         return summary
 
     def _audit(self, request, futures, served, sha):
+        agreed, value = self._audit_verdict(request, futures, served, sha)
+        if self._audit_act(request, served, sha, agreed, value) == "dropped":
+            self._adopt_second(request, sha)
+
+    def _holds(self, program):
+        """``probation_hold``: whether this program's next answer waits for its audit. With
+        ``hold_second_programs`` off, a second program adopted on a drop is audited on
+        probation in the background but not held (rule probes V14: second programs were
+        36 of 59 held jobs, and all 15 adopted in V11 to V14 were right on gold). Caller
+        holds the lock."""
+        if not self.settings.get("probation_hold", False):
+            return False
+        if program.get("source") == "second_program" and not self.settings.get("hold_second_programs", True):
+            return False
+        return program.get("served", 0) < self.settings.get("probation_jobs", 0)
+
+    def _held(self, request, started, futures, served, sha, readings, uncertain):
+        """``probation_hold``: a program answer on probation waits for its audit. If the
+        audit finds it wrong, the audit's answer is served instead, the program is
+        dropped, and the second program is tried in the background (rule probes V13: with
+        a drop 2.4 to 3.6 s after the job, two consecutive fault jobs still served 2
+        wrong answers). Otherwise the program's answer is served. Takes precedence over
+        ``flag_fallback`` on probation."""
+        waited = time.perf_counter()
+        agreed, value = self._audit_verdict(request, futures, served, sha, held=True)
+        outcome = self._audit_act(request, served, sha, agreed, value)
+        held_ms = (time.perf_counter() - waited) * 1000
+        if outcome == "dropped":
+            self._submit(self._adopt_second, request, sha)
+        if outcome in ("dropped", "found"):
+            result = self._finish(started, value, HELD_ROUTE, None, readings)
+            result["program_value"] = served
+        else:
+            result = self._finish(started, served, PROGRAM_ROUTE, None, readings, uncertain)
+        result["held_ms"] = held_ms
+        return result
+
+    def _audit_verdict(self, request, futures, served, sha, held=False):
+        """``(agreed, value)``: whether the racers agreed, and on what."""
+        if self.settings.get("audit_decide_at_quorum", False):
+            return self._audit_at_quorum(request, futures, served, sha, held)
         agreed, value, _ = planner.PlanningRouter._agreement(
             futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
-        with self._lock:
-            audits = self._records[request.template].setdefault(
-                "audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
-            audits["checked"] += 1
-            audits["inconclusive"] += not agreed
-            audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
+        self._count_audit(request.template, agreed, value, served)
+        return agreed, value
+
+    def _audit_act(self, request, served, sha, agreed, value):
+        """Act on an audit's verdict, short of the second program. Returns "none" (no
+        mismatch), "excused" (the reading check explains it), "dropped" (the program with
+        ``sha`` was dropped) or "found" (a mismatch, but that program no longer serves)."""
         if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
-            return
+            return "none"
+        if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
+            # the program gives the audit's answer under another reading: the reading
+            # step disagreed with the audit, not the program, so the program stays
+            with self._lock:
+                record = self._records[request.template]
+                # with audit_decide_at_quorum the counts may not exist yet (set once all racers answer)
+                audits = record.setdefault("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
+                audits["reading_mismatches"] = audits.get("reading_mismatches", 0) + 1
+                record.setdefault("reading_mismatch_cases", []).append(
+                    {"sha256": sha, "inputs": request.inputs, "audit": value, "served": served})
+            return "excused"
         with self._lock:
             record = self._records[request.template]
             # keep the case the program got wrong, so no rewrite that repeats it is adopted
             known = {sandbox.canonical(c["inputs"]) for c in record.setdefault("counterexamples", [])}
             if sandbox.canonical(request.inputs) not in known:
                 record["counterexamples"].append({"inputs": request.inputs, "expected": value})
-            if record["program"] is not None and record["program"]["sha256"] == sha:
-                record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH"})
+            dropped = record["program"] is not None and record["program"]["sha256"] == sha
+            if dropped:
+                record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH",
+                                            "inputs": request.inputs, "audit": value, "served": served,
+                                            "at": _now()})
                 record["program"] = None
             self._save(request.template)
+        return "dropped" if dropped else "found"
+
+    def _count_audit(self, template, agreed, value, served):
+        with self._lock:
+            audits = self._records[template].setdefault(
+                "audits", {"checked": 0, "inconclusive": 0, "mismatches": 0})
+            audits["checked"] += 1
+            audits["inconclusive"] += not agreed
+            audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
+
+    def _audit_at_quorum(self, request, futures, served, sha, held=False):
+        """``audit_decide_at_quorum``: decide an audit as racers answer, not after the
+        slowest (rule probes V11: waiting for all five racers took 5-10 s, in which a
+        wrong program served 2-4 more answers). Mismatch: ``agreement_quorum`` valid
+        answers agree on a value other than the served one, with no valid answer so far
+        disagreeing. Match: any valid answer equals the served value (the all-racer rule
+        could then never find a mismatch). Otherwise the all-racer rule decides. Once
+        every racer has answered, what the all-racer rule would have decided is added to
+        the audit's log entry, and the ``audits`` counts are kept by that rule as before.
+        Returns ``(agreed, value)``: a mismatch, or ``(False, None)``."""
+        started = time.monotonic()
+        quorum = self.settings["agreement_quorum"]
+        served_key = sandbox.canonical(served)
+        counts, answers, decision = {}, 0, None
+        for future in as_completed(futures):
+            answer = future.result()
+            if not answer["valid"]:
+                continue
+            answers += 1
+            key = sandbox.canonical(answer["value"])
+            counts[key] = counts.get(key, 0) + 1
+            if key == served_key:
+                decision = ("match", False, None)
+                break
+            if len(counts) == 1 and counts[key] >= quorum:
+                decision = ("mismatch", True, answer["value"])
+                break
+        if decision is None:
+            agreed, value, _ = planner.PlanningRouter._agreement(
+                futures, quorum, self.settings.get("job_agreement_min"))
+            mismatch = agreed and sandbox.canonical(value) != served_key
+            decision = ("all_racers_mismatch" if mismatch else "all_racers_no_mismatch",
+                        mismatch, value if mismatch else None)
+        kind, agreed, value = decision
+        entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,
+                 "audit": value, "answers": answers, "seconds": round(time.monotonic() - started, 3),
+                 "held": held, "at": _now()}
+        with self._lock:
+            self._records[request.template].setdefault("audit_log", []).append(entry)
+
+        def all_answered():
+            full, full_value, _ = planner.PlanningRouter._agreement(
+                futures, quorum, self.settings.get("job_agreement_min"))
+            self._count_audit(request.template, full, full_value, served)
+            with self._lock:
+                entry["all_racers"] = {
+                    "agreed": full, "value": full_value,
+                    "mismatch": bool(full and sandbox.canonical(full_value) != served_key),
+                    "at": _now()}
+
+        _when_all_done(list(futures), all_answered)
+        return agreed, value
+
+    def _reading_explains(self, request, sha, value):
+        """True if the program with ``sha`` reproduces the audit's ``value`` on this job
+        under some choice of labels for its readings (no model call). Rule probes V2:
+        an audit dropped a right program because the note was read as ``deluxe`` where
+        the racers read ``valet``. Readings over each item of a list are not tried."""
+        with self._lock:
+            program = self._records[request.template]["program"]
+        if program is None or program["sha256"] != sha:
+            return False
+        readings = program["readings"]
+        if not readings or any(r.get("each") for r in readings):
+            return False
+        sets = [{}]
+        for reading in readings:
+            sets = [{**s, reading["id"]: label} for s in sets for label in reading["labels"]]
+            if len(sets) > 64:
+                return False
+        run = sandbox.run_function(program["code"], [[request.inputs, s] for s in sets],
+                                   self.settings["sandbox_timeout_seconds"])
+        if not run.ok:
+            return False
+        return any(r.get("ok") and sandbox.canonical(r.get("value")) == sandbox.canonical(value)
+                   for r in run.results)
 
     def summary(self, template):
         with self._lock:
@@ -731,5 +1133,9 @@ class WriteOnceRouter:
             return {"examples": len(record["examples"]), "disagreements": record["disagreements"],
                     "attempts": record["attempts"], "adopted": program is not None,
                     "program_jobs": record["jobs"], "demotions": record["demotions"],
+                    "rule_checks": record.get("rule_checks", []),
+                    "reading_mismatch_cases": record.get("reading_mismatch_cases", []),
                     "audits": record.get("audits", {"checked": 0, "inconclusive": 0, "mismatches": 0}),
+                    "audit_log": record.get("audit_log", []),
+                    "queue": [q for q in self._queue_log if q.get("template") in (template, None)],
                     "program": program}

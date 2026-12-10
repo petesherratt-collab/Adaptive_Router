@@ -1,0 +1,195 @@
+{
+ "writer_model": "mistralai/mistral-large-4-0",
+ "per_label": 12,
+ "prompts": {
+  "skip_hire": "Write short messages for a test set. The messages are short messages from a customer hiring a skip, saying what they will throw in it.\n\nWrite 12 different messages for each of these labels:\n- garden: garden waste: grass cuttings, branches, hedge trimmings, leaves, soil-free green waste\n- household: general household junk: old furniture, boxes, toys, clutter from a house clear-out\n- rubble: building rubble: bricks, concrete, broken tiles, hardcore from building work\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"garden\", \"household\", \"rubble\", each mapping to an array of 12 strings.",
+  "dog_grooming": "Write short messages for a test set. The messages are short messages from a dog owner booking a groom, describing their dog's coat.\n\nWrite 12 different messages for each of these labels:\n- short: a short, smooth coat, as on a Labrador, Staffie, Beagle or Boxer\n- long: a long, silky or flowing coat, as on a Shih Tzu, Collie, Yorkie or Afghan Hound\n- curly: a curly or wavy coat, as on a Poodle, Cockapoo, Labradoodle or Bichon Frise\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"short\", \"long\", \"curly\", each mapping to an array of 12 strings.",
+  "driving_lessons": "Write short messages for a test set. The messages are short messages from a learner booking driving lessons, saying what they want to learn to drive.\n\nWrite 12 different messages for each of these labels:\n- manual: a manual car with a clutch and gear stick\n- automatic: an automatic car, with no clutch\n- motorbike: a motorbike or motorcycle\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"manual\", \"automatic\", \"motorbike\", each mapping to an array of 12 strings.",
+  "lawn_care": "Write short messages for a test set. The messages are short messages from a customer booking a lawn-care company, saying what they want done to the lawn.\n\nWrite 12 different messages for each of these labels:\n- mowing: cutting or mowing the grass\n- feeding: feeding or fertilising the lawn, for example with lawn feed or weed-and-feed\n- scarifying: scarifying the lawn: raking out moss and thatch\n\nEach message is one to three sentences of natural English, as a real person would write it. Vary the wording, length and style. A careful reader must be able to tell which label a message belongs to, and it must not fit any other label.\n\nReply with JSON only, no code fence: an object with the keys \"mowing\", \"feeding\", \"scarifying\", each mapping to an array of 12 strings."
+ },
+ "texts": {
+  "skip_hire": {
+   "garden": [
+    "Just had the hedges trimmed and the lawn mowed, so it's mostly grass cuttings and some branches.",
+    "Clearing out the back garden — loads of leaves and hedge trimmings, nothing else.",
+    "Got a pile of green waste from tidying the garden: grass, leaves and a few small branches.",
+    "Skip's for the garden clear-out, mainly grass cuttings and hedge clippings.",
+    "We've been weeding and pruning, so it's leaves, twigs and grass cuttings going in.",
+    "Filling it with garden waste from a big tidy-up — branches, leaves and grass.",
+    "Mostly hedge trimmings and a couple of bags of grass cuttings from the front lawn.",
+    "Just green waste really: cut grass, fallen leaves and some pruned branches.",
+    "Clearing the flower beds and lawn — soil-free stuff like leaves, grass and trimmings.",
+    "Garden tidy so it's branches, hedge offcuts and grass cuttings.",
+    "Lots of leaves from the autumn clear-up plus some hedge trimmings and grass.",
+    "It's all green garden waste — mowed grass, trimmed hedges and a few branches."
+   ],
+   "household": [
+    "Doing a house clear-out, so it's old furniture, boxes of stuff and a few kids' toys.",
+    "Mostly clutter from the loft and garage — old chairs, cardboard boxes and random junk.",
+    "Clearing out the house after years of stuff piling up: sofas, boxes, toys, general rubbish.",
+    "Old furniture and boxes from clearing the spare room, plus some broken toys.",
+    "House clear-out — wardrobes, mattresses, boxes of clothes and kids' stuff.",
+    "Just general household junk: an old sofa, some boxes and clutter from every room.",
+    "Emptying the house — furniture, toys, boxes and all sorts of old clutter.",
+    "Clearing my mum's house out, so old furniture, boxes and general household items.",
+    "Spare room clear-out: a broken bed, boxes of books and old toys.",
+    "Old furniture, cardboard boxes and general clutter from a full house clear-out.",
+    "Household clear-out — chairs, a table, boxes and lots of old toys.",
+    "Just junk from around the house: old furniture, boxes, toys and general clutter."
+   ],
+   "rubble": [
+    "Knocked down the old garage, so it's bricks, concrete and hardcore.",
+    "Building work rubble — broken bricks, concrete chunks and old tiles.",
+    "Renovating the bathroom, so mostly broken tiles, bricks and concrete.",
+    "Had some building work done: bricks, hardcore and broken concrete going in.",
+    "Demolished a small wall — loads of bricks, concrete and rubble.",
+    "It's hardcore and bricks from taking out the old patio, plus some broken tiles.",
+    "Kitchen refit rubble: broken tiles, bricks and chunks of concrete.",
+    "Old bricks, concrete and hardcore from the extension work.",
+    "Knocked through a wall so it's bricks, concrete and plaster rubble.",
+    "Building rubble from the garage conversion — bricks, tiles and hardcore.",
+    "Removed the old driveway: concrete, bricks and hardcore.",
+    "Rubble from building work — broken bricks, concrete blocks and old tiles."
+   ]
+  },
+  "dog_grooming": {
+   "short": [
+    "Hi, my Lab has a short smooth coat that just needs a bath and brush out – nothing complicated.",
+    "Booking a groom for my Staffie. Her coat is short and sleek so it should be a quick one.",
+    "My Beagle's got that classic short, fine coat. Just looking for a wash and a tidy up.",
+    "Boxer with a short smooth coat here – he sheds a bit so a good deshed would be great.",
+    "Hi there, my dog has a short close-lying coat with no tangles or mats to worry about.",
+    "Just need a bath and nail trim for my short-haired pup – the coat's very low maintenance.",
+    "My Staffordshire Bull Terrier has a short, glossy coat that doesn't need much work at all.",
+    "Short-haired dog booking – think Labrador type coat, smooth and easy to dry.",
+    "My Beagle's coat is short and dense, just needs a good clean and blow dry.",
+    "Hi, looking to book a groom for my short-coated Boxer. No clipping needed, just a bath.",
+    "My dog's got a short, smooth coat like a Staffie's – quick groom please.",
+    "Short fine coat on my rescue – nothing long or curly, just a simple wash and brush."
+   ],
+   "long": [
+    "Hi, my Afghan Hound's coat is long and silky, reaching right down to the floor – needs careful brushing.",
+    "Booking a groom for my Shih Tzu. Her hair is long and flowing and gets tangled very easily.",
+    "My Collie has a long, thick coat that needs a full brush out and a proper bath.",
+    "Yorkie with long silky hair that drags on the ground – needs a trim but keeping it long.",
+    "Hi, my dog's coat is long and fine like a Yorkshire Terrier's – very prone to matting.",
+    "Long-haired pup here – the coat is flowing and reaches the floor, needs daily maintenance.",
+    "My Afghan has that long, silky coat that needs a proper groom to keep it tangle-free.",
+    "Booking for my long-coated Collie – the hair is thick and flowing, needs a thorough de-matting.",
+    "My Shih Tzu's hair is long and straight, down to her paws – needs a bath and brush out.",
+    "Hi, my dog has a long, silky coat like a Yorkie's – it mats if not brushed regularly.",
+    "Long flowing coat on my rescue Collie – it's heavy and needs a full groom.",
+    "My dog's hair is long and fine, reaching the ground – looking for a bath and careful brushing."
+   ],
+   "curly": [
+    "Hi, my Poodle has a dense curly coat that needs clipping, not just a brush.",
+    "Booking a groom for my Cockapoo – his curls are getting tight and need a proper clip.",
+    "My Labradoodle's coat is curly and woolly, needs a trim to keep the shape.",
+    "Bichon Frise with tight curls all over – needs a scissor trim to keep the round look.",
+    "Hi, my dog has a curly, springy coat like a Poodle's – needs clipping every few weeks.",
+    "My Cockapoo's curls are matting at the ears – needs a full clip and bath.",
+    "Curly-haired pup here – the coat is wavy and dense, needs a clipper cut.",
+    "My Labradoodle has that typical curly poodle coat – looking for a teddy bear trim.",
+    "Hi, my Bichon has ringlets everywhere – needs a groom to keep the curls fluffy.",
+    "My dog's coat is curly and thick, like a Poodle's – needs a clip, not a brush out.",
+    "Booking for my Cockapoo – his wavy curls need shaping and a bath.",
+    "Curly coat on my rescue – tight ringlets that need clipping to maintain."
+   ]
+  },
+  "driving_lessons": {
+   "manual": [
+    "Hi, I'm looking to book lessons for a manual car. I really want to learn how to use the clutch and gear stick properly.",
+    "Hey, do you offer manual transmission lessons? I need to learn to drive stick shift before my test.",
+    "I'd like to learn in a manual vehicle with a clutch pedal. Changing gears is what I'm most nervous about.",
+    "Booking inquiry: I want manual lessons please. I've never driven a car with a gear stick before.",
+    "Hi there, I need to learn to drive a manual car for work. Can we start with clutch control?",
+    "Looking for lessons in a manual. I want to get comfortable with the three pedals and gear changes.",
+    "Hey, I'm after manual driving lessons. I need to master the clutch and stick shift.",
+    "Do you teach manual? I want to learn to drive a car with a clutch and manual gearbox.",
+    "I'd like to book some lessons for a manual car. Gear changes look tricky but I want to learn.",
+    "Hi, I'm a complete beginner and want to learn to drive a manual car. Clutch and gears, please!",
+    "Can I book lessons in a manual transmission car? I need to learn proper gear shifting.",
+    "I want to learn to drive stick. Manual car with clutch, please. Thanks!"
+   ],
+   "automatic": [
+    "Hi, I'd like to book automatic lessons please. I don't want to deal with a clutch, just two pedals.",
+    "Hey, do you have automatic cars available? I want to learn without worrying about gears.",
+    "I'm looking for lessons in an automatic car. No manual gearbox for me, thanks.",
+    "Booking request: automatic car lessons. I prefer not to use a clutch.",
+    "Hi there, I want to learn to drive an automatic. Just brake and accelerator, no gear stick.",
+    "Can I book some automatic driving lessons? I'm nervous about stalling so no clutch please.",
+    "I'd like lessons in an automatic transmission car. Two pedals only.",
+    "Hey, automatic car lessons please. I don't need to learn manual gears.",
+    "Looking to learn in an automatic car. I want the easy option with no clutch pedal.",
+    "Hi, I'm interested in automatic driving lessons. No stick shift, just auto.",
+    "Do you offer lessons in automatic cars? I want to avoid the clutch entirely.",
+    "I want to book automatic car lessons. An automatic gearbox is what I need."
+   ],
+   "motorbike": [
+    "Hi, I want to learn to ride a motorbike. Can I book motorcycle lessons with you?",
+    "Hey, do you offer lessons for motorcycles? I want to get my bike licence sorted.",
+    "I'm looking to learn how to ride a motorbike. Two wheels is what I'm after, not a car.",
+    "Booking inquiry: I want motorcycle training. I've never ridden a bike before.",
+    "Hi there, I'd like to learn to ride a motorbike. Any lessons available for beginners?",
+    "Can I book lessons for a motorcycle? I want to learn to ride on two wheels.",
+    "I want to learn motorbike riding. Do you teach complete beginners on bikes?",
+    "Hey, I'm after lessons on a motorbike. I want to ride a motorcycle, not drive a car.",
+    "Looking for motorcycle lessons. I want to learn to ride a bike.",
+    "Hi, I'd like to book motorcycle lessons. I want to learn to ride a motorbike.",
+    "Do you teach people to ride motorbikes? I'm interested in two-wheeled transport lessons.",
+    "I want to learn to ride a motorcycle. Can we start with balance on a bike?"
+   ]
+  },
+  "lawn_care": {
+   "mowing": [
+    "Hi, could you come and mow the lawn this week? It's getting quite long.",
+    "Please cut the grass in the front and back garden, and trim the edges too.",
+    "Just a regular mow is needed — nothing fancy, maybe set the mower a bit lower than last time.",
+    "The lawn is overgrown after all the rain; can you give it a cut on Friday?",
+    "I'd like the grass mowed and the clippings collected, please.",
+    "Could you mow around the flower beds carefully? The grass there is high.",
+    "Weekly mowing please — front lawn only this time.",
+    "My mower broke down, so I need someone to cut the lawn this weekend.",
+    "Please mow the lawn to about 5cm and edge the path.",
+    "Just a quick cut of the back lawn before the weekend, thanks.",
+    "Can you come mow both lawns? The back one especially needs shortening.",
+    "Please just mow the lawn this visit — the grass is due a cut."
+   ],
+   "feeding": [
+    "Hi, I'd like the lawn fed with some spring fertiliser, please.",
+    "Could you apply a weed-and-feed treatment to the whole garden?",
+    "The grass looks a bit yellow — can you put down some lawn feed?",
+    "Please fertilise the lawn this month, maybe with a slow-release feed.",
+    "I want the lawn fertilised before the summer heat, if possible.",
+    "Can you give the lawn a feed and get rid of the dandelions at the same time?",
+    "Just a lawn feed this visit, nothing else.",
+    "Please apply fertiliser to the front and back lawns, thanks.",
+    "My lawn needs nutrients — could you spread some lawn fertiliser?",
+    "Weed and feed would be great; the lawn is full of weeds and looks hungry.",
+    "Could you spread some granular lawn feed over the grass this week?",
+    "I'd like a fertilising treatment on the grass this week, please."
+   ],
+   "scarifying": [
+    "The lawn is full of moss — could you scarify it this autumn?",
+    "Please rake out the thatch and moss from the back lawn.",
+    "I'd like the lawn scarified to remove the dead grass and moss.",
+    "Can you dethatch the lawn? It feels spongy and mossy.",
+    "Scarifying needed: there's a thick layer of moss in the shaded areas.",
+    "Please scarify both lawns and remove all the moss and thatch.",
+    "The grass is buried under moss — a good scarifying would help.",
+    "Could you rake out the moss and thatch from the front garden?",
+    "I want the lawn scarified before we reseed it.",
+    "Just scarifying this time — the lawn needs a thorough raking out.",
+    "Please remove the moss and thatch by scarifying the whole lawn.",
+    "The lawn is mossy and compacted; can you scarify it next week?"
+   ]
+  }
+ },
+ "excluded": [],
+ "hand_check": {
+  "date": "2026-12-10",
+  "checked": 144,
+  "excluded": 0,
+  "note": "All 144 texts read by hand against their planted labels before any rule or model read them; each fits its label and no other. Some mention extras in passing ('a bath and nail trim', 'trim the edges') that need not match the job's inputs; the task says the inputs decide those, so gold uses them."
+ }
+}

@@ -43,6 +43,23 @@
     "batch_readings": false,
     "adaptive_width": false,
     "probation_jobs": 10,
-    "remote_error_patience": 3
+    "remote_error_patience": 3,
+    "rule_probes": 0,
+    "rule_probes_after": false,
+    "rule_adjudications": 12,
+    "rule_drop_first": false,
+    "rule_inputs_in_range": false,
+    "plant_faults": {},
+    "adopt_second_on_drop": false,
+    "audit_decide_at_quorum": false,
+    "probation_hold": false,
+    "hold_second_programs": true,
+    "second_programs_uncounted": false,
+    "rewrite_probes": null,
+    "rewrite_at_drop": false,
+    "not_needed_uncounted": false,
+    "rule_second_attempts": 3,
+    "second_program_model": "google/gemini-3.8-flash",
+    "audit_reading_check": false
   }
 }

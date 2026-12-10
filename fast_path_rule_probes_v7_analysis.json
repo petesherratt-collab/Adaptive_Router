@@ -1,0 +1,197 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v7",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 200,
+   "correct": 196,
+   "unanswered": 0,
+   "median_ms": 1583.6803335000127,
+   "p90_ms": 2095.6656847999566,
+   "last_five_median_ms": 1637.1434745000215
+  },
+  "P": {
+   "jobs": 200,
+   "correct": 199,
+   "unanswered": 0,
+   "median_ms": 1044.820606500025,
+   "p90_ms": 2607.205705400014,
+   "last_five_median_ms": 939.9443065000241
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 0.6597421110805356,
+  "time_ratio_interval_95": [
+   0.5890681267234515,
+   0.7631168152546305
+  ],
+  "correctness_difference": 0.015000000000000013,
+  "correctness_interval_95": [
+   0.0,
+   0.030000000000000027
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 3,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  }
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 5,
+    "correct": 4
+   },
+   "unflagged": {
+    "jobs": 195,
+    "correct": 195
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "escape_room": 24,
+   "hedge_trimming": 15,
+   "music_lessons": 12,
+   "furniture_delivery": 9
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "furniture_delivery": 9,
+  "music_lessons": 12,
+  "hedge_trimming": 15,
+  "escape_room": 24
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 60,
+   "correct": 59,
+   "median_ms": 2342.883532999991
+  },
+  "program": {
+   "jobs": 140,
+   "correct": 140,
+   "median_ms": 930.6212080000194
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 4
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "P": 930.6212080000194,
+  "R": 1596.4376580000135
+ },
+ "per_shape": {
+  "escape_room": {
+   "P": {
+    "correct": 49,
+    "median_ms": 1363.9262270000359
+   },
+   "R": {
+    "correct": 48,
+    "median_ms": 1577.9373485000292
+   }
+  },
+  "hedge_trimming": {
+   "P": {
+    "correct": 50,
+    "median_ms": 1016.1553369999865
+   },
+   "R": {
+    "correct": 50,
+    "median_ms": 1377.7961790000006
+   }
+  },
+  "music_lessons": {
+   "R": {
+    "correct": 48,
+    "median_ms": 1776.54751700004
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 1033.1788480000341
+   }
+  },
+  "furniture_delivery": {
+   "R": {
+    "correct": 50,
+    "median_ms": 1625.6286960000068
+   },
+   "P": {
+    "correct": 50,
+    "median_ms": 970.2346194999905
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 1653,
+   "prompt_tokens": 468720,
+   "completion_tokens": 369322
+  },
+  "R": {
+   "calls": 1000,
+   "prompt_tokens": 358996,
+   "completion_tokens": 360698
+  }
+ },
+ "time_criterion_met": true,
+ "correctness_criterion_met": true,
+ "decision": "SUPPORTED"
+}
