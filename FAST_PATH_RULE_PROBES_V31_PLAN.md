@@ -295,3 +295,33 @@ drops.**
    - **`hold_unchecked`, which never arose here.** It is covered by tests only.
    - **Scorer v4 needs changing** to score drops by checks that were run again.
    - **The outage is planted, and this is one run.**
+
+## Rescore with scorer v5 (2026-12-10, post hoc)
+
+Scorer v5 (`score_rule_probe_drops_v5.py`) was written after this run, to fix the fault
+in v4 found above. It does not change the frozen reading: **primary 1, as frozen, still
+reads FAILED.**
+
+**What changed from v4:**
+- **A `RULE_PROBE` drop is judged on the cases of the check that dropped the program.**
+  That is the logged check on it that ran and failed, the last to finish before the drop.
+  v4 took the first check logged for the program.
+- **Each shape now reports the four conditions,** as worded in the V18 plan: true, false,
+  or null where a condition has no case. The overall reading goes to stderr.
+
+**Checked on every earlier run scored by v3 or v4 (V9 to V30, 22 runs):**
+- Its report is identical to v4's, apart from the new `conditions` field.
+- Its overall reading matches the reading recorded for each run:
+  - **WORKED:** V9, V10, V12 to V16, V18, V23 to V30;
+  - **FAILED:** V11, V17, and V19 to V22, each on condition 3.
+
+**On this run it differs from v4 in two places only:** the drops of `PLANTED_SECOND` on
+`wallpapering` and `solar_panel_cleaning`.
+- Each is now judged on the one case decided by the check's second run.
+- Each is justified.
+
+**By v5, the checks read WORKED:**
+- conditions 1, 2 and 3 held;
+- condition 4 had no case.
+
+This is a post hoc reading. **From V32 on, plans name v5.**

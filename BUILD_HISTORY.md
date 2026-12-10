@@ -6445,3 +6445,11 @@ V30's command with one retry of a check that could not run (after 10 s), `hold_u
 |---|---|
 | `fast_path_rule_probes_v31.jsonl` | `51c5b435b59d49456fc5b4df16babf2ec358b85d24037fcc2c5abf3abba0fb56` |
 | `fast_path_rule_probes_v31_analysis.json` | `f3e5388c7c63a35be0903796bd4648c74c67c4722b263adf817ac8040f61daec` |
+
+## 2026-12-10 — Scorer v5: a rule-check drop judged by the check that dropped the program
+
+Scorer v4 judged a `RULE_PROBE` drop on the first check logged for the program. In V31 a check that could not run was run again, so the first logged check was the one that could not run and decided nothing, and v4 scored two justified drops as not justified. Scorer v5 judges each `RULE_PROBE` drop on the logged check on that program that ran and failed, the last to finish before the drop, and reports each shape's four conditions (V18 wording: true, false, or null where there is no case; the overall reading to stderr). On all 22 earlier runs scored by v3 or v4 (V9 to V30) its report is identical to v4's, apart from the new field, and its overall reading matches the one recorded (FAILED on V11, V17, V19 to V22; WORKED on the rest). On V31 it differs from v4 only on those two drops, each now justified by one case, and reads the checks WORKED (conditions 1 to 3 held, 4 had no case). A post hoc reading: V31's frozen reading stays FAILED. Plans from V32 name v5. No API calls.
+
+| File | SHA-256 |
+|---|---|
+| `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
