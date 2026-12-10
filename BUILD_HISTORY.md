@@ -6288,3 +6288,12 @@ V26 repaired 8 of 8 calculation slips, every repaired program right on gold, but
 | `config_fast_path.json` | `b13a2493a719592b3422127338021ea6db49cfc875aa9595a69be4688c45fb5a` |
 | `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
 | `FAST_PATH_RULE_PROBES_V27_PLAN.md` | `b98d6be9a94fb0b15cc3e1eea177228213ab1fd8d53aeecb23d3b445c91436e8` |
+
+## 2026-12-10 — Rule probes V27 (a second slip the repair is not shown): all four primaries WORKED; 8 of 8 repairs fixed the hidden slip too
+
+V26's settings with bench V29, where each planted rewrite also has a second slip, in a different rule, on inputs neither trial job has (`car_valeting` hatchback interior 14.00, `wallpapering` mural 35.00 a roll, `solar_panel_cleaning` flat and ground prices swapped, `locksmith_callout` callout fee per lock). Every planted rewrite failed its trial on the same examples as in V26, got one repair (2.3 to 4.1 s), and passed 2 of 2. All 8 repaired programs, the four `NOT_NEEDED` included, are right on gold on all 70 jobs: both slips fixed, against a guess of 2 to 5 of 8. Three are byte for byte V26's repairs (both of `wallpapering`'s, `locksmith_callout`'s R2), though V26's were shown a program without the hidden slip, so the repair is in effect a fresh write from the description with the failing examples as hints. R2 was adopted 9.6 to 11.7 s after the second drop and served 4 to 5 jobs after it; its rule check found no disagreement in 600 probes. Checks (scorer v4): all 8 drops justified; every program wrong on gold dropped with 0 wrong answers. The net for a repaired program that keeps a slip was not exercised (none did). P 280/280, R 280/280; P/R time 0.93 (0.86 to 0.95). About $1.36 by the credit counter. See `FAST_PATH_RULE_PROBES_V27_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v27.jsonl` | `53a510306bd5f8d4b2e7110cb7245b30a87b3dd1d6a197cbdb1980c8491e1333` |
+| `fast_path_rule_probes_v27_analysis.json` | `db2c9450d445f1dd4e4a55cd764ee876802b60a2ce9bf20583533b5c345053f1` |
