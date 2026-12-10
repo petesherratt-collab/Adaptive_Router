@@ -6261,3 +6261,30 @@ V25's chain and settings with bench V28, where every rewrite after a drop is swa
 |---|---|
 | `fast_path_rule_probes_v26.jsonl` | `120d3bedb9ff6cb56a63ede52c6480ef8cab9034beff3d38f9fc324271cdb01a` |
 | `fast_path_rule_probes_v26_analysis.json` | `f98eef454aadfd751b562d989340233ded8c5d6007025e361f9843e6137454fd` |
+
+## 2026-12-10 — Rule probes V27 frozen: a second slip the repair is not shown
+
+V26 repaired 8 of 8 calculation slips, every repaired program right on gold, but each planted rewrite had one slip and a trial example showed it. Bench V29 adds to each V28 rewrite a second slip, in a different rule of the description, on inputs neither trial job has (`HIDDEN`): `car_valeting` a hatchback's interior priced 14.00 not 10.00, `wallpapering` a mural priced 35.00 a roll not 40.00, `solar_panel_cleaning` flat-roof and ground block prices swapped, `locksmith_callout` the callout fee charged per lock. On trial jobs 0 and 1 each V29 rewrite answers as V28's did, so the repair is shown exactly what V26's was. Self-verified on all 70 jobs and the grid, with `KEEPS_HIDDEN` (first slip fixed, hidden kept) wrong exactly on `HIDDEN`, so each repaired program can be classed on gold as right, keeping the hidden slip, or other. No code change since V26. Primaries: the checks (scorer v4; condition 3 now covers a repaired program that keeps a slip); every written repair passes its trial; every repaired program right on gold (the repair fixes the slip it was not shown); recovery within 15 jobs where R2 is right. Guess: 2 to 5 of 8 right on gold, the rest keeping the hidden slip and stopped before serving a wrong answer. Full suite 784 passed. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `2fd03894c85e10721be087450f8ea905b02b8885cfe2ca177f42affb5a04b613` |
+| `rule_probes.py` | `e53841f2bb79d0ef9ffdfd0d2cbdc8cd24e0720cbecbb27ea5247bad411cecc7` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `60cc00f8f9a356eb596f894b46a460a093eaa20192b036b146871b2491aeb092` |
+| `analyze_write_once_v1.py` | `217466c60fafbe552bd069029633ae159d4fef550b291472a33a83741aaddd99` |
+| `config_fast_path.json` | `b13a2493a719592b3422127338021ea6db49cfc875aa9595a69be4688c45fb5a` |
+| `score_rule_probe_drops_v4.py` | `176e48a6ffaf09b226714743081814506b9a57719ea37758556e63e8d90b5b4c` |
+| `FAST_PATH_RULE_PROBES_V27_PLAN.md` | `b98d6be9a94fb0b15cc3e1eea177228213ab1fd8d53aeecb23d3b445c91436e8` |
