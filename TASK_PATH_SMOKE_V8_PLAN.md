@@ -186,8 +186,9 @@ was written by the rule check), as planned.
   with 5 adjudication calls, the second program's trial, the rewrite, and the second
   program's rule check.
 
-**Cost:** not yet read. The credit counter had not moved by the run's end; it is read
-again as it catches up.
+**Cost:** the credit counter had not moved by the run's end. It rose from $598.979 to
+$599.111 within 3 minutes, and did not move again in the next half hour. So about 13
+cents, under the estimate of 15 to 25. About $20.89 is left.
 
 **Expectation:**
 - **Right:** CAUGHT by the rule check, LOST NOTHING, ONE AT A TIME, runs cleanly, 30 of 30,
@@ -197,7 +198,8 @@ again as it catches up.
   - the check took 25 s, not 10 to 15, because the second model wrote slowly;
   - so 11 answers came from the planted program, not 5 to 9, and 3 from the second
     program, not 10 to 14;
-  - 1 job raced in the gap, as allowed, and no process was refused during the rewrite.
+  - 1 job raced in the gap, as allowed, and no process was refused during the rewrite;
+  - the cost, about 13 cents, came in under the estimate.
 
 **What this shows, and what it does not:**
 1. **A drop made in one process holds for all of them.** No process undid it, and the
