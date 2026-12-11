@@ -179,15 +179,16 @@ def load_bench(path):
     return module
 
 
-def build_documents(bench, shape_name, jobs, stream_length):
-    """The first ``jobs`` jobs of the shape's seeded stream as fast_path_task_v1
-    documents, with their gold answers."""
+def build_documents(bench, shape_name, jobs, stream_length, first=0):
+    """``jobs`` jobs of the shape's seeded stream, from job ``first`` (V9; 0 before), as
+    fast_path_task_v1 documents, with their gold answers."""
     shape = next(s for s in bench.SHAPES if s["name"] == shape_name)
     instances = bench.stream(shape, length=stream_length)
     golds = bench.gold(shape, instances)
+    chosen = slice(first, first + jobs)
     documents = [{"schema_version": planner.SCHEMA_VERSION, "description": shape["description"],
-                  "inputs": inputs} for inputs, _labels in instances[:jobs]]
-    return shape, documents, [g[shape["output"]] for g in golds[:jobs]], [l for _i, l in instances[:jobs]]
+                  "inputs": inputs} for inputs, _labels in instances[chosen]]
+    return shape, documents, [g[shape["output"]] for g in golds[chosen]], [l for _i, l in instances[chosen]]
 
 
 def parse_stdout(text):
@@ -295,6 +296,8 @@ def main():
     parser.add_argument("--shape", default="car_valeting")
     parser.add_argument("--jobs", type=int, default=15)
     parser.add_argument("--stream-length", type=int, default=70, help="stream drawn, as V33's --jobs 70")
+    parser.add_argument("--first-job", type=int, default=0,
+                        help="start at this job of the stream (V9); rows keep their place as stream_index")
     parser.add_argument("--output", required=True, help="observations JSONL (must not exist)")
     parser.add_argument("--label", default="task_path_smoke_v1")
     parser.add_argument("--budget", type=float, default=0.25, help="stop once spend passes this, in dollars")
@@ -310,6 +313,8 @@ def main():
     args = parser.parse_args()
     if args.parallel < 1:
         parser.error("--parallel must be at least 1")
+    if args.first_job < 0 or args.first_job + args.jobs > args.stream_length:
+        parser.error("--first-job and --jobs must fit in --stream-length")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
         parser.error("--plant-slow-model and a positive --plant-slow-seconds go together")
     output = Path(args.output)
@@ -323,7 +328,8 @@ def main():
     if not api_key:
         parser.error("OPENROUTER_API_KEY is not set")
     bench = load_bench(args.bench)
-    shape, documents, golds, labels = build_documents(bench, args.shape, args.jobs, args.stream_length)
+    shape, documents, golds, labels = build_documents(bench, args.shape, args.jobs, args.stream_length,
+                                                      args.first_job)
     if args.example:
         Path(args.example).write_text(json.dumps(documents[0], indent=2) + "\n", encoding="utf-8")
     settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
@@ -343,7 +349,7 @@ def main():
             handle.flush()
 
         write({"record_type": "header", "label": args.label, "shape": shape["name"], "jobs": args.jobs,
-               "stream_length": args.stream_length, "stream_seed": bench.STREAM_SEED,
+               "stream_length": args.stream_length, "first_job": args.first_job, "stream_seed": bench.STREAM_SEED,
                "bench": {"name": Path(args.bench).name, "sha256": sha256_file(args.bench)},
                "settings": settings, "files": {n: sha256_file(ROOT / n) for n in HASHED_FILES},
                "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
@@ -374,7 +380,8 @@ def main():
             calls = ([json.loads(line) for line in calls_path.read_text(encoding="utf-8").splitlines() if line]
                      if calls_path.exists() else [])
             returned = result.get("returned")
-            row = {"record_type": "job", "index": index, "inputs": document["inputs"], "labels": label,
+            row = {"record_type": "job", "index": index, "stream_index": args.first_job + index,
+                   "inputs": document["inputs"], "labels": label,
                    "gold": gold, "value": value, "answered": answered,
                    "correct": answered and sandbox.canonical(value) == sandbox.canonical(gold),
                    "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),

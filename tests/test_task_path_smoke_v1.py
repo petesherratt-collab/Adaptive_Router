@@ -46,6 +46,15 @@ class DocumentTests(unittest.TestCase):
             self.assertEqual(request.inputs, inputs)
         self.assertEqual(golds[1], "van: total 46.00 | cars 1")  # 25 + 16 + 5, no travel beyond 10 miles
 
+    def test_documents_can_start_later_in_the_stream(self):
+        bench = smoke.load_bench(str(smoke.ROOT / "fast_path_planned_bench_v30.py"))
+        _shape, every, every_gold, every_labels = smoke.build_documents(bench, "car_valeting", 70, 70)
+        _shape, later, later_gold, later_labels = smoke.build_documents(bench, "car_valeting", 30, 70, first=25)
+        self.assertEqual(later, every[25:55])
+        self.assertEqual(later_gold, every_gold[25:55])
+        self.assertEqual(later_labels, every_labels[25:55])
+        self.assertIn("suv", [l["vehicle"] for l in later_labels])  # V9: SUVs from job 30
+
     def test_shipped_example_is_job_zero(self):
         example = json.loads((Path(smoke.ROOT) / "examples" / "fast_path_task_car_valeting.json").read_text())
         bench = smoke.load_bench(Path(smoke.ROOT) / "fast_path_planned_bench_v30.py")
@@ -230,6 +239,16 @@ class ParallelDriverTests(unittest.TestCase):
         self.assertEqual(planted, {"plant_faults": {shape["description"]: bench.PLANTED["car_valeting"]}})
         self.assertEqual(rows[0]["plant_fault"]["shape"], "car_valeting")
         self.assertEqual(len(rows[0]["plant_fault"]["code_sha256"]), 64)
+
+    def test_rows_keep_their_place_in_the_stream(self):
+        rows, state = self.run_driver(jobs=3, parallel=1, extra=["--first-job", "25"])
+        self.assertEqual(rows[0]["first_job"], 25)
+        jobs = [r for r in rows if r["record_type"] == "job"]
+        self.assertEqual([(r["index"], r["stream_index"]) for r in jobs], [(0, 25), (1, 26), (2, 27)])
+
+    def test_jobs_past_the_stream_are_refused(self):
+        with self.assertRaises(SystemExit):
+            self.run_driver(jobs=30, parallel=1, extra=["--first-job", "45"])
 
     def test_nothing_is_planted_by_default(self):
         rows, state = self.run_driver(jobs=2, parallel=1)

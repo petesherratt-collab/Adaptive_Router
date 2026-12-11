@@ -6942,3 +6942,39 @@ V5 to V7 had nothing wrong, so no check dropped a program while other processes 
 |---|---|
 | `task_path_smoke_v8.jsonl` | `4e2af47bca601e33028eee8e6bd5a84eb60fddbe25ba9330c4ec85ae65661a0d` |
 | `task_path_smoke_v8_record.json` | `dbb8bf8564b8d4f2a51c670dc07490a228fa2725d6d95fbcf11831788f54f204` |
+
+## 2026-12-11 — Task-path smoke test V9 frozen: a wrong program the audits can see, with jobs overlapping
+
+V8's planted program (the van access fee charged to SUVs too) met no SUV in jobs 0 to 29, so only the rule check dropped it. The stream's SUVs are jobs 30, 32, 36, 37, 40, 46, 52 and later. Run: jobs 25 to 54 (SUVs at positions 5, 7, 11, 12, 15, 21, 27), 3 at a time, plant on, budget $0.40. Code change, the smoke driver only: `--first-job N` (rows keep `stream_index`, header `first_job`; refused past the stream); 3 driver tests; the full suite passes (878). Expected across processes, from the code: a drop is decided on the dropping process's own record, so each process still holding the planted program that sees it fail (an audit on an SUV job, the writer's rule check) may log its own drop; the merge keeps the end state right. Primary: CAUGHT BY AN AUDIT if an audit dropped it and it does not serve at the end; CAUGHT BY THE RULE CHECK if only the rule check did; MISSED if it serves at the end; else NOT DROPPED. Also LOST NOTHING (V8's checks, the drop kept but possibly logged more than once), ONE AT A TIME, runs cleanly, 30 of 30 right, overlap MET. Expected: caught by an audit on the first SUV to reach it (position 11, 12 or 15), the audit's answer served, the rewrite claimed by the dropping process and adopted; the rule check may log a second drop and its second program be `NOT_NEEDED`. About 15 to 25 cents. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `f3097dc45d96e79f204928d9fe179abc4545b8bc274b9e63f9030f3f32aed504` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `e70069d2673ffb533ca8511b58cd0feca189a18593a473c5ea4ff93d8b05401c` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `adb8e0e342e970ed13f1523edf779c18d7836b7bd62262888509c3f4710128e7` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `a99f4752076e3f716f84737dc414283e2a82da428589ba4e135e0e6adcdc9a52` |
+| `run_task_path_smoke_v1.py` | `ffc58a6c6ed5efb38e029c508867dc4be59725691fffabc3bdf8c44f11721349` |
+| `tests/test_task_path_smoke_v1.py` | `3608d4b981a911c22e0104e8efd33d6df8cbdfe7f0560adfd4f31dfc6e92cd47` |
+| `tests/test_leave_calls.py` | `4490b6e68f47e62c5b541df10bc072ac5040e83a0ba0ee40803fd0d693dc961d` |
+| `tests/test_config_defaults.py` | `e65b4bbf0f8fbcd40798d905ef2c1e7df8297f05387eab5496cc71c29ac0427f` |
+| `tests/test_parallel_records.py` | `aa0b04a565e5a76d8c885578047422b8289664cb40a75260d2ee8f376bd437bf` |
+| `tests/test_write_claims.py` | `547e243ee55b4c3611a66dc733d52b46a54abf11d85a3b2c4fa862825944d0f5` |
+| `tests/test_rule_probes.py` | `edee2c7a459be59c249d13232db066d301a81bdc314ca68ab69dc7126a1f8d12` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V9_PLAN.md` | `dfeb38b215dc7c06a8be979542e013cc8f32d75004e7983a7e2481a2893def49` |
+| `tests/test_smoke_plant.py` | `af68a3aecd9b31f86cb88a295cb077593e986837f6ecbb4a55f02736173a9123` |
