@@ -585,6 +585,16 @@ class WriteOnceRouter:
         self._parallel.shutdown(wait=True)
         if self._writer is not None:
             self._writer.shutdown(wait=True)
+        # Save every task record once its work has finished. A program's served count
+        # and the audit counts changed without a save of their own, so they were lost when
+        # the process ended. ``main.py --task-json`` runs each job in a new process, so
+        # probation never ended there (task-path smoke test V1: all 13 program answers
+        # held, the last three included). A quorum audit's all-racer count comes later, on
+        # the inner router's race threads, and saves the record itself (``_audit_at_quorum``).
+        with self._lock:
+            templates = list(self._records)
+        for template in templates:
+            self._save(template)
 
     def _attempts_left(self, record):
         """Whether another program may be written. With ``second_programs_uncounted`` on,
@@ -1258,6 +1268,8 @@ class WriteOnceRouter:
                     "agreed": full, "value": full_value,
                     "mismatch": bool(full and sandbox.canonical(full_value) != served_key),
                     "at": _now()}
+            # this can run after ``close`` has saved the record, so it saves its own count
+            self._save(request.template)
 
         _when_all_done(list(futures), all_answered)
         return agreed, value

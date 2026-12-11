@@ -6570,3 +6570,33 @@ The product path starts a new process for every job, so a program, its rule chec
 |---|---|
 | `task_path_smoke_v1.jsonl` | `67b27c0e053a81f9c32859996555faa4cfb9362303ee33f4d8f59d3726b9852f` |
 | `task_path_smoke_v1_record.json` | `387186eb2827efa906865d0ee19a44052496d1afc351e94c6e9710195d24be6b` |
+
+## 2026-12-11 — Task-path smoke test V2 frozen: does probation now end on the product path?
+
+V1 found that on `main.py --task-json` probation never ends: each job runs in a new process and a program's served count was never saved, so all 13 program answers were held, and the audit counts were lost too. Code change in `write_once.py`: `close()` saves every task record once its own background work has finished, and a quorum audit's all-racer count saves the record when it lands (it can come after `close()`, on the inner router's race threads, which `main.py` waits for before exiting). Nothing is added to answer time; with no store, as in the research runner, the saves do nothing. A first version made `close()` wait for those counts and hung a test whose race results never finish; it was replaced before this freeze. Tests: V1's pinned test passes and is no longer an expected failure; a new test checks that the served count, the program-job count, the audit counts and the audit log reach disk; both fail on V1's router. The full suite passes (819). Run: as V1 (same driver, shape, jobs and command, label and output V2). Readings: as V1 for running cleanly, 15 of 15 right, the program carrying over and the rule check; probation CARRIED OVER (the count on disk rises by one per program answer, the first 10 held, every later one unheld) or NOT CARRIED OVER; audit counts on disk equal the audits started. Expected: all WORKED and CARRIED OVER, with jobs 12 to 14 unheld if adoption is in job 1's process. About 7 cents; stops at $0.25 or a failed job. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `b8122588349d3a25a8583bba55f1442c01ac35010fff4dcd440e6cffba573c02` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `489f5ed3b6d81666c22edfdbd6a0ffc641b8515e60fd1b7e97c804a1726bcaf5` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `8b705c069e8eefad2b04dea8091e30e67fd3968aa27dd1f4c5de5981d9738653` |
+| `run_task_path_smoke_v1.py` | `ce21011928a3d2e8f021d80a4d8c3013e8a54767b5ec65e8d5f74407406a8f40` |
+| `tests/test_task_path_smoke_v1.py` | `d51eb4aca544477ea45a19219f0ff5ffa4f1984875e26ec705908ad43fbefb6e` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V2_PLAN.md` | `b6e93b3d07830cd3e79b92a0d4cdf6405b33b42ecee7e4696fc3d6e8acbddb4f` |

@@ -80,10 +80,10 @@ class StateTests(unittest.TestCase):
 
 class ProbationAcrossProcessesTests(unittest.TestCase):
     """``main.py --task-json`` builds a new router for every job. Found before the task-path
-    smoke test V1 (2026-12-11): a program's served count is kept in memory and saved
-    only when something else saves the record, which an agreed audit does not. So with one
-    router per job, probation never ends and every program answer waits for its audit.
-    Expected to fail until the count is saved; remove the decorator then."""
+    smoke test V1 (2026-12-11), and confirmed by it: a program's served count was kept in
+    memory and saved only when something else saved the record, which an agreed audit did
+    not. So with one router per job, probation never ended and every program answer waited
+    for its audit. Since then ``close`` saves every record once its work has finished."""
 
     def _answer_in_new_router(self, store, fake, n):
         fast = FastPathRouter({"remote": {"model": "x"},
@@ -106,6 +106,21 @@ class ProbationAcrossProcessesTests(unittest.TestCase):
         self.assertTrue(all("held_ms" in r for r in program[:3]))  # on probation: held
         self.assertFalse(any("held_ms" in r for r in program[3:]))  # after it: not held
 
+    def test_served_and_audit_counts_reach_disk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            fake = Fake([GOOD])
+            results = [self._answer_in_new_router(store, fake, n) for n in range(1, 7)]
+            record = json.loads(next((store / "programs").glob("*.json")).read_text())
+        served = sum(r["route"] == "program" for r in results)
+        self.assertEqual(record["program"]["served"], served)
+        self.assertEqual(record["jobs"], served)
+        # every probation answer was audited, and each audit counted once all racers answered
+        self.assertEqual(record["audits"]["checked"], 3)
+        self.assertEqual(record["audits"]["mismatches"], 0)
+        self.assertEqual(len(record["audit_log"]), 3)
+        self.assertTrue(all("all_racers" in entry for entry in record["audit_log"]))
+
     def test_one_router_for_all_jobs_ends_probation(self):
         """The control: the research runner's way, one router for the stream."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,10 +139,6 @@ class ProbationAcrossProcessesTests(unittest.TestCase):
         program = [r for r in results if r["route"] == "program"]
         self.assertTrue(all("held_ms" in r for r in program[:3]))
         self.assertFalse(any("held_ms" in r for r in program[3:]))
-
-
-ProbationAcrossProcessesTests.test_one_router_per_job_still_ends_probation = unittest.expectedFailure(
-    ProbationAcrossProcessesTests.test_one_router_per_job_still_ends_probation)
 
 
 if __name__ == "__main__":
