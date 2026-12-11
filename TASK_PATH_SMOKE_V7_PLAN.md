@@ -161,12 +161,13 @@ overlapping, none taken over, no claim left, 7 refusals.
   program job 10 (one left a call behind), and each other program job 5.
 
 **Cost:** the credit counter rose from $598.872 to $598.952 by the run's end, and to
-$598.979 a minute later: about 11 cents so far, against an estimate of 12 to 18. The
-counter lags by up to half an hour, so it is read again and corrected if it rises.
+$598.979 a minute later. It did not move again in the next half hour. So about 11 cents,
+just under the estimate of 12 to 18. About $21.02 is left.
 
 **Expectation:**
 - **Right:** LOST NOTHING, ONE AT A TIME, ENDED, runs cleanly, 30 of 30, overlap MET;
   10 to 12 held; about a quarter of unheld answers audited; held times.
+- **Cost** just under the estimate.
 - **Slightly off:** 11 jobs raced and 19 answered from the program, against 13 to 16 and
   14 to 17, because the write was quicker than in V6. Unheld answers took a median
   1,018 ms, just above the 0.8 to 1.0 s expected.
