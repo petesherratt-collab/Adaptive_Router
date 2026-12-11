@@ -6531,3 +6531,33 @@ Every arm adopted one program of the model's own on each shape (P before jobs 7 
 ## 2026-12-11 — The safety net becomes the default
 
 On V33's result (the holds cost a median 1.7% in time with nothing going wrong, 0.98 to 1.08; P against R 0.78, as right), `config_fast_path.json` now ships the 19 settings V33 ran arm P with: the rule check (`rule_probes` 200, `rule_probes_after`, `rule_drop_first`, `rule_inputs_in_range`, retried once after 5 s, second-program writes 5 s apart); the holds (`probation_hold`, `hold_until_checked`, `hold_unchecked`, second programs not held on probation); the audit settings (`audit_decide_at_quorum`, `audit_reading_check`); and recovery after a drop (`adopt_second_on_drop`, `second_programs_uncounted`, `rewrite_at_drop` with `rewrite_probes` 0 and one repair, `not_needed_uncounted`). `plan_shadow` stays on: it is the planner's setting, turned off in V33 only because no planning arm ran. `main.py --task-json` reads these defaults. New test `tests/test_config_defaults.py`: the shipped settings equal V33's recorded settings except `plan_shadow`; the safety net is on and nothing is planted; the task path reads them. The full suite passes (807). Every earlier run records all its settings in its header, and its freeze entry records the config hash, so an earlier run is reproduced with the config of its freeze commit or with explicit `--set` overrides. A runner command with no `--set` now gives arm P V33's settings. No API calls.
+
+## 2026-12-11 — Task-path smoke test V1 frozen: `main.py --task-json` with the shipped defaults
+
+The product path starts a new process for every job, so a program, its rule check and its probation count must carry over through the saved task record. It has not been run live since the defaults changed. Found offline before the run: the probation count does not carry over. A program's served count is kept in memory and saved only when something else saves the record, which an agreed audit does not, so with one router per job probation never ends and every program answer waits for its audit. `tests/test_task_path_smoke_v1.py` pins it as an expected failure beside a passing control. No change to the router or the config. New: the driver `run_task_path_smoke_v1.py` (each job runs `main.py --task-json` in a fresh process; the child only wraps `remote.generate` and `WriteOnceRouter.handle` to log calls and hold times), `examples/fast_path_task_car_valeting.json`, and 11 tests. The full suite passes (817, 1 expected failure). Run: bench V30, `car_valeting`, jobs 0 to 14 of V33's stream, one at a time. Readings: runs cleanly; 15 of 15 right; the program carries over; the rule check runs and finishes before the next job; probation CARRIED OVER or NOT CARRIED OVER. Expected: the first four WORKED and probation NOT CARRIED OVER. About 5 to 10 cents; stops at $0.25 or a failed job. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `8ada0d41be2893878bb2e89f7a23010aeb77daa0e688f09dd284a45eebe94ab9` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `489f5ed3b6d81666c22edfdbd6a0ffc641b8515e60fd1b7e97c804a1726bcaf5` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `8b705c069e8eefad2b04dea8091e30e67fd3968aa27dd1f4c5de5981d9738653` |
+| `run_task_path_smoke_v1.py` | `ce21011928a3d2e8f021d80a4d8c3013e8a54767b5ec65e8d5f74407406a8f40` |
+| `tests/test_task_path_smoke_v1.py` | `87bf4e3c57ae82e49b110d1dbb5006ef6e610cfb6537466a226a4d5b0f5d8b9c` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V1_PLAN.md` | `4751cc51fb02526d893d995ae601636d074922384049154a180c714852ea57fc` |

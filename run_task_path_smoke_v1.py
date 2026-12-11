@@ -1,0 +1,299 @@
+"""Smoke test of the product path, ``main.py --task-json``, with the shipped defaults.
+Makes provider calls.
+
+The rule-probes runs (V1 to V33) all went through ``run_fast_path_planned_v1.py``, which
+keeps one router in one process for a whole stream. The product path starts a new process
+for every job, so whatever must carry over from one job to the next (the program, its
+probation count, its rule check) has to go through the saved task record.
+
+This driver answers one bench shape's jobs in order, each by running ``main.py
+--task-json`` in a fresh Python process, unchanged, with ``config_fast_path.json`` as
+shipped. To observe without changing the path, the child process wraps two functions
+before ``main`` is imported:
+- ``remote.generate``, to log every provider call (its purpose, model, times, error);
+- ``write_once.WriteOnceRouter.handle``, to keep the result fields ``main.py`` does not
+  print (``held_ms``, ``check_pending``).
+
+Each answer is scored against the bench's gold. The task record is read before every
+job and at the end. Stop rules: a job whose process fails or exceeds the timeout, or
+spend over the budget, read from the provider's credit counter between jobs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+import requests
+
+import planner
+import sandbox
+
+
+ROOT = Path(__file__).resolve().parent
+PRODUCT_STATE = ("fast_path_programs", "fast_path_store", "fast_path_runs.jsonl")
+CREDITS_URL = "https://openrouter.ai/api/v1/credits"
+HASHED_FILES = (
+    "main.py", "write_once.py", "rule_probes.py", "fast_path.py", "planner.py", "sandbox.py",
+    "remote.py", "config.json", "config_fast_path.json", "run_task_path_smoke_v1.py",
+)
+# Provider-call purposes, from the start of the prompt (the child logs its first 60
+# characters). A program write, a rule check's second program and a repair all start
+# "Write a program"; the model tells them apart.
+PURPOSES = (
+    ("Carry out the task below", "whole_task"),
+    ("Work out what the function described below returns", "step_answer"),
+    ("Write a program", "program"),
+    ("List edge-case inputs for testing a program", "job_probe_proposal"),
+    ("Two programs gave different results", "adjudication"),
+    ("Write a Python function", "synthesis"),
+    ("List boundary and edge-case inputs", "probe_proposal"),
+    ("Plan how to compute", "plan"),
+)
+ROUTE_LINE = re.compile(r"^\[route: (?P<route>[A-Z_]+) \| (?P<ms>\d+) ms\]$")
+
+# Run in the child process: wrap, then run main.py's own main() on one task document.
+CHILD = r"""
+import json, sys, time
+doc, calls_path, result_path = sys.argv[1:4]
+import remote
+_generate = remote.generate
+def counted(prompt, config, api_key, *args, **kwargs):
+    started = time.time()
+    result = _generate(prompt, config, api_key, *args, **kwargs)
+    with open(calls_path, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"prefix": prompt[:60], "model": config.get("model"),
+                                 "started": round(started, 3), "finished": round(time.time(), 3),
+                                 "success": result.success, "error": result.error}) + "\n")
+    return result
+remote.generate = counted  # before fast_path is imported, which binds it as the default
+import write_once
+_handle = write_once.WriteOnceRouter.handle
+def handle(self, request):
+    result = _handle(self, request)
+    kept = {k: result.get(k) for k in ("route", "total_ms", "held_ms", "check_pending", "uncertain", "model")}
+    kept["returned"] = round(time.time(), 3)
+    with open(result_path, "w", encoding="utf-8") as out:
+        json.dump(kept, out)
+    return result
+write_once.WriteOnceRouter.handle = handle
+sys.argv = ["main.py", "--task-json", doc]
+import main
+main.main()
+"""
+
+
+def purpose_of(prefix):
+    for start, name in PURPOSES:
+        if prefix.startswith(start):
+            return name
+    return "other"
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_bench(path):
+    spec = importlib.util.spec_from_file_location("smoke_bench", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def build_documents(bench, shape_name, jobs, stream_length):
+    """The first ``jobs`` jobs of the shape's seeded stream as fast_path_task_v1
+    documents, with their gold answers."""
+    shape = next(s for s in bench.SHAPES if s["name"] == shape_name)
+    instances = bench.stream(shape, length=stream_length)
+    golds = bench.gold(shape, instances)
+    documents = [{"schema_version": planner.SCHEMA_VERSION, "description": shape["description"],
+                  "inputs": inputs} for inputs, _labels in instances[:jobs]]
+    return shape, documents, [g[shape["output"]] for g in golds[:jobs]], [l for _i, l in instances[:jobs]]
+
+
+def parse_stdout(text):
+    """``(route, total_ms, value, answered)`` from main.py's two printed lines."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return None, None, None, False
+    match = ROUTE_LINE.match(lines[0].strip())
+    if not match:
+        return None, None, None, False
+    route, ms = match["route"].lower(), int(match["ms"])
+    if route == "none" or len(lines) < 2:
+        return route, ms, None, False
+    try:
+        return route, ms, json.loads(lines[1]), True
+    except ValueError:
+        return route, ms, None, False
+
+
+def product_state_present(root):
+    return [name for name in PRODUCT_STATE if (Path(root) / name).exists()]
+
+
+def read_record(root):
+    paths = sorted((Path(root) / "fast_path_programs").glob("*.json"))
+    if not paths:
+        return None
+    return json.loads(paths[0].read_text(encoding="utf-8"))
+
+
+def record_state(record):
+    """What the next job will see in the saved record."""
+    if record is None:
+        return {"record": False}
+    program = record.get("program")
+    return {"record": True, "examples": len(record.get("examples", [])),
+            "program": program["sha256"][:12] if program else None,
+            "served_on_disk": program.get("served") if program else None,
+            "checks_pending": [s[:12] for s in record.get("checks_pending", [])],
+            "rule_checks": len(record.get("rule_checks", []))}
+
+
+def credit_used(api_key):
+    try:
+        response = requests.get(CREDITS_URL, headers={"Authorization": f"Bearer {api_key}"}, timeout=20)
+        return response.json()["data"]["total_usage"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return None
+
+
+def summarise_calls(calls):
+    by_purpose, errors = {}, {}
+    for call in calls:
+        name = purpose_of(call["prefix"])
+        by_purpose[name] = by_purpose.get(name, 0) + 1
+        if not call["success"]:
+            errors[call["error"]] = errors.get(call["error"], 0) + 1
+    return {"total": len(calls), "by_purpose": by_purpose, "errors": errors}
+
+
+def final_record_summary(record):
+    if record is None:
+        return None
+    program = record.get("program")
+    return {
+        "examples": len(record.get("examples", [])),
+        "disagreements": record.get("disagreements"),
+        "attempts": [{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes")
+                      if k in a} for a in record.get("attempts", [])],
+        "program": ({"sha256": program["sha256"], "source": program.get("source"),
+                     "served_on_disk": program.get("served"), "readings": program.get("readings"),
+                     "code": program.get("code")} if program else None),
+        "program_jobs_on_disk": record.get("jobs"),
+        "demotions": record.get("demotions", []),
+        "checks_pending": record.get("checks_pending", []),
+        "rule_checks": [{k: v for k, v in c.items() if k not in ("cases", "rule_cases", "second_code")}
+                        for c in record.get("rule_checks", [])],
+        "check_holds": record.get("check_holds", []),
+        "audits": record.get("audits"),
+        "counterexamples": record.get("counterexamples", []),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--bench", default=str(ROOT / "fast_path_planned_bench_v30.py"))
+    parser.add_argument("--shape", default="car_valeting")
+    parser.add_argument("--jobs", type=int, default=15)
+    parser.add_argument("--stream-length", type=int, default=70, help="stream drawn, as V33's --jobs 70")
+    parser.add_argument("--output", required=True, help="observations JSONL (must not exist)")
+    parser.add_argument("--label", default="task_path_smoke_v1")
+    parser.add_argument("--budget", type=float, default=0.25, help="stop once spend passes this, in dollars")
+    parser.add_argument("--timeout", type=float, default=600.0, help="seconds allowed for one job's process")
+    parser.add_argument("--example", help="also write job 0's task document here")
+    args = parser.parse_args()
+    output = Path(args.output)
+    partial = output.with_name(output.name + ".partial")
+    if output.exists() or partial.exists():
+        parser.error("output or its .partial already exists; evidence is never overwritten")
+    present = product_state_present(ROOT)
+    if present:
+        parser.error(f"product state already exists, so the path would not start fresh: {present}")
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        parser.error("OPENROUTER_API_KEY is not set")
+    bench = load_bench(args.bench)
+    shape, documents, golds, labels = build_documents(bench, args.shape, args.jobs, args.stream_length)
+    if args.example:
+        Path(args.example).write_text(json.dumps(documents[0], indent=2) + "\n", encoding="utf-8")
+    settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
+    workdir = Path(tempfile.mkdtemp(prefix="task_path_smoke_"))
+    used_start = credit_used(api_key)
+    status, all_calls = "COMPLETED", []
+    with partial.open("x", encoding="utf-8") as handle:
+        def write(row):
+            handle.write(json.dumps(row) + "\n")
+            handle.flush()
+
+        write({"record_type": "header", "label": args.label, "shape": shape["name"], "jobs": args.jobs,
+               "stream_length": args.stream_length, "stream_seed": bench.STREAM_SEED,
+               "bench": {"name": Path(args.bench).name, "sha256": sha256_file(args.bench)},
+               "settings": settings, "files": {n: sha256_file(ROOT / n) for n in HASHED_FILES},
+               "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
+               "python": sys.version.split()[0]})
+        for index, (document, gold, label) in enumerate(zip(documents, golds, labels)):
+            before = record_state(read_record(ROOT))
+            doc_path = workdir / f"job_{index:02d}.json"
+            doc_path.write_text(json.dumps(document), encoding="utf-8")
+            calls_path, result_path = workdir / f"calls_{index:02d}.jsonl", workdir / f"result_{index:02d}.json"
+            started_at = time.time()
+            started = time.perf_counter()
+            try:
+                done = subprocess.run([sys.executable, "-c", CHILD, str(doc_path), str(calls_path), str(result_path)],
+                                      cwd=ROOT, capture_output=True, text=True, timeout=args.timeout)
+                exit_code, stdout, stderr, timed_out = done.returncode, done.stdout, done.stderr, False
+            except subprocess.TimeoutExpired as exc:
+                exit_code, timed_out = None, True
+                stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+                stderr = exc.stderr.decode() if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+            process_ms = (time.perf_counter() - started) * 1000
+            route, total_ms, value, answered = parse_stdout(stdout)
+            result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
+            calls = ([json.loads(line) for line in calls_path.read_text(encoding="utf-8").splitlines() if line]
+                     if calls_path.exists() else [])
+            all_calls += calls
+            returned = result.get("returned")
+            used = credit_used(api_key)
+            write({"record_type": "job", "index": index, "inputs": document["inputs"], "labels": label,
+                   "gold": gold, "value": value, "answered": answered,
+                   "correct": answered and sandbox.canonical(value) == sandbox.canonical(gold),
+                   "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),
+                   "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
+                   "model": result.get("model"), "process_ms": round(process_ms, 1),
+                   "after_answer_ms": round((started_at + process_ms / 1000 - returned) * 1000, 1)
+                   if returned else None,
+                   "exit_code": exit_code, "timed_out": timed_out,
+                   "stderr_tail": stderr[-2000:] if (exit_code or timed_out) else None,
+                   "before": before, "after": record_state(read_record(ROOT)),
+                   "calls": summarise_calls(calls),
+                   "credit_used": used})
+            if exit_code != 0 or timed_out:
+                status = "PROCESS_FAILURE_STOP"
+                break
+            if used is not None and used_start is not None and used - used_start > args.budget:
+                status = "BUDGET_STOP"
+                break
+        used_end = credit_used(api_key)
+        write({"record_type": "footer", "status": status, "jobs_run": index + 1,
+               "calls": summarise_calls(all_calls),
+               "credit_used_start": used_start, "credit_used_end": used_end,
+               "spend": round(used_end - used_start, 4) if used_end is not None and used_start is not None else None,
+               "record": final_record_summary(read_record(ROOT))})
+    os.replace(partial, output)
+    print(f"{status}: {index + 1} jobs; output {output}")
+
+
+if __name__ == "__main__":
+    main()

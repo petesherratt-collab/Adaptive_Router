@@ -1,0 +1,134 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from fast_path import FastPathRouter
+import planner
+import run_task_path_smoke_v1 as smoke
+from tests.test_write_once import Fake, GOOD, SETTINGS, request
+import write_once
+
+
+class ParseStdoutTests(unittest.TestCase):
+    def test_reads_route_time_and_value(self):
+        self.assertEqual(smoke.parse_stdout('[route: PROGRAM | 812 ms]\n"van: total 46.00 | cars 1"\n'),
+                         ("program", 812, "van: total 46.00 | cars 1", True))
+
+    def test_no_answer(self):
+        self.assertEqual(smoke.parse_stdout("[route: NONE | 3 ms]\nNo answer was returned.\n"),
+                         ("none", 3, None, False))
+
+    def test_unexpected_output(self):
+        self.assertEqual(smoke.parse_stdout(""), (None, None, None, False))
+        self.assertEqual(smoke.parse_stdout("Traceback (most recent call last):\n"), (None, None, None, False))
+
+
+class PurposeTests(unittest.TestCase):
+    def test_names_each_prompt_kind(self):
+        self.assertEqual(smoke.purpose_of(planner.build_task_prompt("Do it.", {"n": 1})[:60]), "whole_task")
+        self.assertEqual(smoke.purpose_of("Write a program that carries out the task below."), "program")
+        self.assertEqual(smoke.purpose_of("Two programs gave different results for the task"), "adjudication")
+        self.assertEqual(smoke.purpose_of("List edge-case inputs for testing a program that"),
+                         "job_probe_proposal")
+        self.assertEqual(smoke.purpose_of("Something else"), "other")
+
+
+class DocumentTests(unittest.TestCase):
+    def test_documents_are_valid_task_requests_from_the_seeded_stream(self):
+        bench = smoke.load_bench(Path(smoke.ROOT) / "fast_path_planned_bench_v30.py")
+        shape, documents, golds, labels = smoke.build_documents(bench, "car_valeting", 15, 70)
+        self.assertEqual(len(documents), 15)
+        self.assertEqual(len(golds), 15)
+        stream = bench.stream(shape, length=70)
+        for document, (inputs, _labels) in zip(documents, stream):
+            request = planner.TaskRequest.from_mapping(document)
+            self.assertEqual(request.inputs, inputs)
+        self.assertEqual(golds[1], "van: total 46.00 | cars 1")  # 25 + 16 + 5, no travel beyond 10 miles
+
+    def test_shipped_example_is_job_zero(self):
+        example = json.loads((Path(smoke.ROOT) / "examples" / "fast_path_task_car_valeting.json").read_text())
+        bench = smoke.load_bench(Path(smoke.ROOT) / "fast_path_planned_bench_v30.py")
+        _shape, documents, _golds, _labels = smoke.build_documents(bench, "car_valeting", 1, 70)
+        self.assertEqual(example, documents[0])
+        planner.TaskRequest.from_mapping(example)
+
+
+class StateTests(unittest.TestCase):
+    def test_reports_existing_product_state(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(smoke.product_state_present(root), [])
+            (Path(root) / "fast_path_programs").mkdir()
+            self.assertEqual(smoke.product_state_present(root), ["fast_path_programs"])
+
+    def test_record_state_reads_what_the_next_job_sees(self):
+        self.assertEqual(smoke.record_state(None), {"record": False})
+        record = {"examples": [1, 2], "program": {"sha256": "ab" * 32, "served": 3},
+                  "checks_pending": ["cd" * 32], "rule_checks": []}
+        self.assertEqual(smoke.record_state(record),
+                         {"record": True, "examples": 2, "program": "ab" * 6, "served_on_disk": 3,
+                          "checks_pending": ["cd" * 6], "rule_checks": 0})
+
+    def test_summarise_calls_counts_purposes_and_errors(self):
+        calls = [{"prefix": "Carry out the task below", "success": True, "error": None},
+                 {"prefix": "Carry out the task below", "success": False, "error": "OPENROUTER_HTTP_429"},
+                 {"prefix": "Write a program that", "success": True, "error": None}]
+        self.assertEqual(smoke.summarise_calls(calls),
+                         {"total": 3, "by_purpose": {"whole_task": 2, "program": 1},
+                          "errors": {"OPENROUTER_HTTP_429": 1}})
+
+
+class ProbationAcrossProcessesTests(unittest.TestCase):
+    """``main.py --task-json`` builds a new router for every job. Found before the task-path
+    smoke test V1 (2026-12-11): a program's served count is kept in memory and saved
+    only when something else saves the record, which an agreed audit does not. So with one
+    router per job, probation never ends and every program answer waits for its audit.
+    Expected to fail until the count is saved; remove the decorator then."""
+
+    def _answer_in_new_router(self, store, fake, n):
+        fast = FastPathRouter({"remote": {"model": "x"},
+                               "fast_path": {**SETTINGS, "probation_jobs": 3, "probation_hold": True,
+                                             "audit_decide_at_quorum": True}},
+                              store / "s", store / "r.jsonl", remote_fn=fake, api_key="k")
+        router = write_once.WriteOnceRouter(fast, store / "programs")
+        try:
+            return router.handle(request(n))
+        finally:
+            router.close()
+            fast.close()
+
+    def test_one_router_per_job_still_ends_probation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Fake([GOOD])
+            results = [self._answer_in_new_router(Path(tmp), fake, n) for n in range(1, 9)]
+        program = [r for r in results if r["route"] == "program"]
+        self.assertGreater(len(program), 3)
+        self.assertTrue(all("held_ms" in r for r in program[:3]))  # on probation: held
+        self.assertFalse(any("held_ms" in r for r in program[3:]))  # after it: not held
+
+    def test_one_router_for_all_jobs_ends_probation(self):
+        """The control: the research runner's way, one router for the stream."""
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            fast = FastPathRouter({"remote": {"model": "x"},
+                                   "fast_path": {**SETTINGS, "probation_jobs": 3, "probation_hold": True,
+                                                 "audit_decide_at_quorum": True}},
+                                  store / "s", store / "r.jsonl", remote_fn=Fake([GOOD]), api_key="k")
+            router = write_once.WriteOnceRouter(fast, store / "programs")
+            results = []
+            for n in range(1, 9):
+                results.append(router.handle(request(n)))
+                router.drain()
+            router.close()
+            fast.close()
+        program = [r for r in results if r["route"] == "program"]
+        self.assertTrue(all("held_ms" in r for r in program[:3]))
+        self.assertFalse(any("held_ms" in r for r in program[3:]))
+
+
+ProbationAcrossProcessesTests.test_one_router_per_job_still_ends_probation = unittest.expectedFailure(
+    ProbationAcrossProcessesTests.test_one_router_per_job_still_ends_probation)
+
+
+if __name__ == "__main__":
+    unittest.main()
