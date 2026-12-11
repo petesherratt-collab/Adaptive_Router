@@ -618,7 +618,8 @@ class CheckRetryTests(unittest.TestCase):
         self.assertEqual(second["round"], 1)
         # the outage is counted from the first check's first write, so it is over
         self.assertFalse(second["second_tries"][0]["planted_outage"])
-        self.assertGreaterEqual(second["times"]["started"] - first["times"]["finished"], 0.4)
+        # the wait, less the rounding of both times to the millisecond
+        self.assertGreaterEqual(second["times"]["started"] - first["times"]["finished"], 0.4 - 0.002)
         self.assertEqual(fake.pending_seen, [[first["sha256"]]])  # still held when it ran again
         self.assertEqual(record["checks_pending"], [])
 

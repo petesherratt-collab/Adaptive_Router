@@ -647,6 +647,31 @@ class RunnerFastArmTests(unittest.TestCase):
         self.assertIsNotNone(result["l_vs_p"])
 
 
+class RunnerUnheldArmTests(unittest.TestCase):
+    def test_arm_u_runs_with_every_hold_off_and_is_analysed(self):
+        instances = [({"n": n, "reviews": [{"stars": 3, "text": t} for t in texts]}, {})
+                     for n, texts in enumerate([["great", "bad"], ["great"], ["meh", "great"], ["bad"]], 1)]
+        shape = {"name": "tiny", "description": LIST_DESCRIPTION, "output": "out"}
+        gold = [{"out": i["n"] + sum("great" in r["text"] for r in i["reviews"])} for i, _ in instances]
+        bench = types.SimpleNamespace(SHAPES=[shape], stream=lambda s: instances, gold=lambda s, inst: gold)
+        rows = []
+        held = {"probation_hold": True, "hold_until_checked": True, "hold_unchecked": True}
+        runner.execute([shape], bench, {"model": "x"}, {**SETTINGS, "probe_model": "p", "probe_max_tokens": 64, **held},
+                       BatchFake([LIST_PROGRAM]), "k", 1, rows.append, only=("R", "P", "U"), probes=4, unheld=True)
+        jobs = [r for r in rows if r["record_type"] == "job"]
+        self.assertEqual({r["arm"] for r in jobs}, {"R", "P", "U"})
+        self.assertTrue(all(r["correct"] for r in jobs))
+        summary = next(r for r in rows if r["record_type"] == "shape")
+        self.assertIn("write_once_unheld", summary)
+        self.assertIn("U", summary["usage"])
+        self.assertEqual(runner.UNHELD, {"probation_hold": False, "hold_until_checked": False, "hold_unchecked": False})
+        import analyze_write_once_v1 as analysis
+        result = analysis.analyse({"header": [{"label": "t"}], "footer": [{"status": "COMPLETED"}],
+                                   "job": jobs, "shape": [summary]}, replicates=50, primary_arm="U")
+        self.assertIsNotNone(result["u_vs_r"])
+        self.assertIsNotNone(result["p_vs_u"])
+
+
 class RunnerFixedArmTests(unittest.TestCase):
     def test_arm_b_runs_with_the_reading_fixes(self):
         instances = [({"n": n, "reviews": [{"stars": 3, "text": t} for t in texts]}, {})
