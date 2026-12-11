@@ -5,12 +5,12 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V8_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V9_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
   probation, with jobs overlapping; V8 plants a wrong program and sees it caught and
-  replaced with jobs overlapping.
+  replaced with jobs overlapping; V9 does so later in the stream, where SUVs come along.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -41,13 +41,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V8: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 875 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record task-path smoke test V9: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 878 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.89 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $20.76 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 599.11 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 599.24 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -96,6 +96,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     no audit could see on these jobs. Its rule check dropped it 25 s after adoption; the
     check's second program was adopted 1.8 s later; the rewrite took the claim and was
     `NOT_NEEDED`. The drop held for every process, nothing was lost, 30 of 30 right.
+  - **V9: V8 from stream job 25, so SUVs come along.** The driver's `--first-job` starts
+    later in the stream. The first program took 30 s to write and probe, so the first 16
+    jobs raced, five SUVs among them, and no SUV reached the planted program. The rule
+    check dropped it 11 s after adoption, after 5 held, right answers; the second program
+    was adopted 1.9 s later; the rewrite was `NOT_NEEDED`. Nothing lost. 29 of 30 right:
+    one race answer on an SUV job was 0.80 too high, flagged uncertain but served.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -317,10 +323,15 @@ now that they are the defaults. The command as run is in the V33 plan.
      block an example. That is a decision, not a fix.
    - Only jobs before adoption, and rewrites, are affected. The answer itself is not
      delayed.
-2. **A fault the audits can see, with jobs overlapping.** V8's planted fault was hidden
-   from the audits (no SUV in the 30 jobs), so only the rule check dropped a program. A
-   drop by an audit, with jobs held and served from the audit's answer, is untested
-   live. It needs a planted program wrong on these jobs, or a stream with SUVs.
+2. **A fault the audits can see, with jobs overlapping.** In V8 no SUV came along; in V9
+   the SUVs came, but all before the planted program's adoption or after its drop. Both
+   times only the rule check dropped it. A drop by an audit, with jobs held and served
+   from the audit's answer, is untested live. It needs SUVs while the planted program
+   serves: for example a start in the stream where they follow the adoption, or a
+   planted program wrong on hatchbacks or vans.
+   - From reading the code: a drop is decided on the dropping process's own record, so
+     several processes could each log a drop of one program. The end state stays right.
+     Not seen yet: V8 and V9 each logged one.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
@@ -331,8 +342,8 @@ now that they are the defaults. The command as run is in the V33 plan.
 5. **Probation under overlap:** a process judges probation by the count it loads, so near
    the 10th answer a few more are held than one at a time would hold. V7, 3 at a time:
    12 held instead of 10. Safe; it would grow with more at once.
-6. **The product path on other shapes,** or with a fault planted. The driver takes
-   `--bench` and `--shape`; it has no plant flags.
+6. **The product path on other shapes.** The driver takes `--bench`, `--shape`,
+   `--plant-fault` (V8) and `--first-job` (V9).
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
@@ -343,6 +354,11 @@ now that they are the defaults. The command as run is in the V33 plan.
 10. **A middle way for the check hold,** which stays on by the owner's decision: hold for
     a pending check only up to a limit of answers or seconds. It needs code, and a run
     with a planted fault to show both sides. About $1.60 to $1.80 a run.
+11. **The race serves an answer its racers disagree on** (V9: one wrong answer in 18
+    races). The uncertainty gate serves the first answer and flags it uncertain; it does
+    not wait for a third. `main.py` prints the answer but not the flag, so a caller cannot
+    tell. Printing the flag is small; waiting for a third racer costs time on every
+    disagreement. A decision for the owner.
 
 ## Gotchas
 
