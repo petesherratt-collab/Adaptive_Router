@@ -1,76 +1,253 @@
-# Handoff: Adaptive Router fast-path work (updated 2026-11-18)
+# Handoff: Adaptive Router fast-path work (updated 2026-12-11)
 
-Read this first, then `ROADMAP.md`. Detail: `README.md` (fast-path sections, newest at the end of
-the planned-jobs part) and `BUILD_HISTORY.md` (every freeze, hash and result).
+Read this first. Then:
+- **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
+  run.
+- **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
+- **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest runs.
+- **`ROADMAP.md`:** not updated since 2026-11-25.
 
-## State
+The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
-- Work branch `ccr-23487558-3yzwx4` (this repo and `evolab`); not merged.
-- Full suite: `python -m unittest discover -s tests` (568 tests, passing).
-- OpenRouter credit left: about $11.00.
-- Conventions unchanged: freeze and hash before provider calls; never
-  overwrite evidence; promotion and adoption by execution, never by a model.
+## Standing rules from the owner
 
-## This session (the four open items of the previous handoff)
+- **Branch:**
+  - Work and push only on `ccr-23487558-3yzwx4`, in petesherratt-collab/Adaptive_Router.
+  - No pull request unless asked. Never merge.
+- **Credentials:**
+  - Never ask for API keys in chat.
+  - OpenRouter is reached through the proxy, which injects the key. Run with
+    `OPENROUTER_API_KEY=sk-or-v1-dummy`.
+- **GitHub:** use `gh api` (REST) only; `gh pr` and the like fail.
+- **Private data:** raw financial data never goes into git. `real_tasks/private/` is
+  git-ignored.
+- **Commits:**
+  - No model identifiers in commits, PRs or code comments.
+  - End commit messages with the attribution lines the session's system reminder gives.
+- **During a run:**
+  - Never commit a `.partial` run file while the run is going.
+  - The stop hook will complain about untracked files. Reply that the `.partial` stays
+    uncommitted until the run finishes.
+- **Reporting:**
+  - The owner reads short, plain-English reports.
+  - The usual loop: propose one next step with its cost; on "Next step" or "Go ahead",
+    do it end to end (freeze, run, write up, push); then report.
 
-1. Cheaper learning (follow-up 7, descriptive): `learning_models` setting
-   (two-model roster for background learning) and per-purpose call metering.
-   Learning calls halved; time and money did not improve (the chosen pair
-   includes the dearest model). Run-to-run plan variation dominates.
-2. Code-only arm v1: keyword rules frozen before the texts existed
-   (`fast_path_code_only_v1.py`); 293/324 texts right offline.
-3. EvoLab fifth condition `scripted_code` (amendment 0.1-G, new files only;
-   frozen manifests still verify): Brier 0 on all nine sealed development
-   tasks at minimum cost, no provider calls. No model condition beat it.
-4. Planned jobs V3, prospective, 8 new varied shapes, arms A/R/C/D/E:
-   primary NOT SUPPORTED on time (C/R 1.06, 0.68 to 1.44), correctness
-   +1.9 points (holds). C and D beat code-only on correctness; R did not.
+## State at handoff
 
-## 2026-11-18
+- **Last commit:** `e726d57`, "Make the safety net the default fast-path configuration".
+  Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 807 passed and 415 subtests, in about 90 s.
+- **Credit:** about $5.12 left. This is shared with the owner's other projects.
+  - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
+  - Left = `total_credits` − `total_usage`. That was 600 − 594.88 at handoff.
+- **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
+  arm P in V33, listed below.
+  - The one exception is `plan_shadow`, which stays `true`.
+  - `tests/test_config_defaults.py` guards this.
+  - `main.py --task-json` (the product path) reads these defaults.
 
-5. Write-once arm (`write_once.py`, descriptive on V3 jobs): one model writes
-   the whole job, kept only if it reproduces two agreed answers. All 8
-   programs adopted at the first attempt (jobs 3 to 6); 0.52 of the race's
-   time, 1.1 times the ceiling's, 948 calls against the planner's 8,393.
-   **The most important result so far: step-by-step learning is beaten.**
-6. Repair V1: stuck steps have ample agreed examples but their code mismatches
-   (structured list outputs); an optional repair (`repair_attempts`) did worse.
-7. Shared write-up and spreadsheet updated with everything above.
+## What the fast path is (one paragraph)
 
-8. Write-once on unseen jobs: V4 (prospective) not supported on correctness
-   (a half-cent rounding rule, also missed by the planner); edge-case probes
-   added (`program_probes`); V5 (prospective) **supported**: 0.50 of the
-   race's time, +2.1 points, level with the ceiling; back to back 0.65,
-   programs live after 11 to 22 jobs. Probes have caught nothing yet.
+A repeated task is first answered by racing several models. Once their agreed answers
+are enough, one model writes a program for the whole task. The program is adopted only
+if it reproduces those agreed answers when run, so no model judges it. After that, the
+program answers, and audits sample its answers against a fresh race.
 
-9. Write-once made the multi-step path (`main.py --task-json`, on-disk
-   programs, per-item readings, probes on, `write_early` built but unmeasured;
-   planner marked superseded).
-10. Hard jobs (V6, ~7.4 readings per job, prospective): write-once as accurate
-    as the race but 1.11 of its time (per-item reading races wait on the
-    slowest); the planner was worst (-22 points, 18,178 calls). Run cost $12.90
-    against $6 estimated. Run B (back to back, early writing) dropped.
+The rule-probes line (V1 to V33) added a **rule check**. A second program, written
+independently, is compared with the adopted one on 200 generated inputs. If they
+disagree, the program is dropped.
 
-11. Reading fixes (descriptive, hard jobs): batched readings plus narrow
-    races cut calls to a seventh but did not beat the race on time and lost
-    3.8 points; the uncertainty flag separated answers well (flagged 3/17
-    right, unflagged 135/143). Pull requests: Adaptive_Router #19, evolab #1.
+Around the rule check the line added:
+- **holds:** answers wait for their audit;
+- **recovery** after a drop: a second program, a rewrite, and one repair;
+- **retries** for checks hit by provider errors.
 
-12. Roadmap drafted (`ROADMAP.md`). First real task: the owner's Monzo export
-    (kept out of git; `real_tasks/private/`). Categorisation: hybrid table +
-    race 94.9%, code only 84.6%, models only 63.6%.
+Most runs plant wrong programs from the bench, to see whether the safety net catches
+them.
 
-## Open items
+## The rule-probes line in brief
 
-- Keep the uncertainty gate; test batching and narrow racing separately (the
-  hard-jobs run could not tell which one cost accuracy), or drop them.
-- Use the flag: route flagged answers to a fallback (the full race, or a
-  person) and measure the accuracy of what is served unflagged.
-- Cost estimates have been unreliable (twice about double); price new runs
-  from the last comparable run plus 50%.
-- Jobs a model cannot write whole are where step learning could still matter;
-  none has been found yet.
-- A learning pair chosen for price (`openai/gpt-6-luna` +
-  `deepseek/deepseek-v4.1-flash`) is untested.
-- EvoLab: the next generator version should fail tasks that `scripted_code`
-  already solves.
+| Runs | What was tested | Outcome |
+|---|---|---|
+| V1 to V8 | the rule check on the model's own programs | Speed mixed (V6 to V8 SUPPORTED). The checks were rarely tested, because programs were right. |
+| V9 to V13 | planted wrong programs; a second program adopted on a drop; audits decided at quorum | The checks and recovery WORKED from V12. |
+| V14 to V16 | `probation_hold` (a program's first 10 answers wait for their audit); second programs not held | All WORKED. P at 0.82 and 0.98 of R's time. |
+| V17, V18 | a fault that first bites after probation | It got through in V17. Fixed by `rule_drop_first` and `rule_inputs_in_range` (V18). |
+| V19 to V23 | a second program that shares the fault; rewrites after a drop (`rewrite_at_drop`, `second_programs_uncounted`) | Recovery went from 13 to 18 jobs down to 4 to 5. |
+| V24 to V28 | `not_needed_uncounted`; one repair of a failed rewrite (`rewrite_repairs`); slips; a planted wrong repair | All WORKED. In V28, a check lost to provider errors let one wrong answer through. |
+| V29 | the second-program write retried with a wait (`rule_second_backoff_seconds`) | WORKED. P/R 0.99. |
+| V30 | `hold_until_checked`: answers wait while the check is pending | WORKED. P/R 1.08. |
+| V31 | `rule_check_retries`: a check that could not run runs again | WORKED. Scorer v4 mis-scored it, so scorer v5 was built. |
+| V32 | `hold_unchecked`: a program stays held if its check never runs | WORKED on 4 of 4 shapes. P/R 1.14. |
+| V33 | a control run: nothing planted; P (all holds) against U (no holds) against R | Holds cost a median 1.7% (0.98 to 1.08, UNDECIDED against the frozen 5% line). P/R 0.78, SUPPORTED. The checks were NOT TESTED. |
+
+The rise in P/R from V30 to V32 came from the planted outages, which kept checks pending
+for a long time. It did not come from the holds as such (V33). On that result the
+settings became the default.
+
+## The 19 default settings (V33's arm P)
+
+**The rule check:**
+- `rule_probes` 200;
+- `rule_probes_after` true: the check runs after adoption, in the background;
+- `rule_drop_first` true: drop on the first disagreeing case;
+- `rule_inputs_in_range` true: generated inputs stay within stated ranges;
+- `rule_second_backoff_seconds` 5: wait between second-program write tries (there are
+  `rule_second_attempts` 3);
+- `rule_check_retries` 1, with `rule_check_retry_seconds` 5.
+
+**Holds:**
+- `probation_hold` true: the first `probation_jobs` (10) answers wait for their audit;
+- `hold_second_programs` false;
+- `hold_until_checked` true;
+- `hold_unchecked` true.
+
+**Audits:**
+- `audit_decide_at_quorum` true;
+- `audit_reading_check` true: an audit mismatch explained by a misreading is excused.
+
+**Recovery:**
+- `adopt_second_on_drop` true;
+- `second_programs_uncounted` true;
+- `rewrite_probes` 0;
+- `rewrite_at_drop` true;
+- `not_needed_uncounted` true;
+- `rewrite_repairs` 1.
+
+## Key files
+
+**The router:**
+- `write_once.py`: adoption, audits, holds, rule checks, drops, second programs,
+  rewrites and repairs.
+- `rule_probes.py`: input generation and comparison.
+- `fast_path.py`, `sandbox.py` and `remote.py`.
+- `planner.py` is superseded.
+
+**Runner: `run_fast_path_planned_v1.py`.** The arms:
+- **R:** races every job.
+- **P:** write-once with probes; summary key `write_once_probed`.
+- **U:** P with every hold off; flag `--unheld`, summary key `write_once_unheld`.
+- Older arms: W, Q, B, F, M, S, L, C, D and E.
+
+Plant flags: `--plant`, `--plant-second`, `--plant-third`, `--plant-rewrite`,
+`--plant-repair`, `--plant-second-outage SECONDS`. `--set NAME=VALUE` overrides a setting,
+and the header records it.
+
+**Bench: `fast_path_planned_bench_v30.py`.**
+- Four shapes: `car_valeting`, `wallpapering`, `solar_panel_cleaning` and
+  `locksmith_callout`.
+- The planted programs `PLANTED`, `PLANTED_SECOND`, `PLANTED_THIRD`, `PLANTED_REWRITE`
+  and `PLANTED_REPAIR`.
+- `SPLIT[shape](inputs, label)` marks the jobs where a planted fault bites.
+
+**Analysis: `analyze_write_once_v1.py run.jsonl --primary P --output X_analysis.json`.**
+- It gives `p_vs_r`, `u_vs_r`, `p_vs_u` and so on.
+- Each comparison is the ratio of median answer times, with a 95% interval from a
+  bootstrap that resamples the shapes, plus the correctness difference with its interval.
+- **The decision is SUPPORTED if** the time interval's upper bound is below 1.0 and the
+  correctness interval's lower bound is above −0.02.
+
+**Scorer: `score_rule_probe_drops_v5.py run.jsonl fast_path_planned_bench_v30`.**
+- It writes JSON per shape to stdout, and the overall reading to stderr.
+- The four conditions, per the V18 plan:
+  1. Every `RULE_PROBE` drop is justified by a case.
+  2. Every `AUDIT_MISMATCH` drop is justified.
+  3. Every program wrong on gold is dropped with fewer than 3 wrong answers served.
+  4. No audit was excused for a program wrong on that job.
+- Each is true, false, or null where it has no case.
+- Its summary line says "checks WORKED" whenever no condition fails, even if none had a
+  case. Plans read a condition with no case as NOT TESTED.
+
+**Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py` and
+`tests/test_config_defaults.py`.
+
+## How a run is done (the frozen discipline)
+
+1. **Code and tests first.** The full suite must pass.
+2. **Write `FAST_PATH_RULE_PROBES_VNN_PLAN.md`,** with these sections:
+   - the question;
+   - the code change;
+   - the bench and the exact command;
+   - the readings fixed in advance (primaries worded WORKED, FAILED or NOT TESTED);
+   - the expectation;
+   - cost and stop rules.
+3. **Freeze.** Hash the 21 files (snippet below) into a BUILD_HISTORY entry headed
+   `## YYYY-MM-DD — Rule probes VNN frozen: ...`, followed by the hash table. Commit
+   "Freeze rule probes VNN: ..." and push, **before any provider call**.
+4. **Run in the background** with the dummy key.
+   - The output file must not exist.
+   - The runner writes `X.jsonl.partial` and renames it when finished. The footer
+     records provider errors (429s are normal: 30 to 80 a run).
+   - The stop rule is the runner's provider-failure monitor.
+5. **After the run:**
+   - check the hashes against the freeze table;
+   - score with v5;
+   - analyse;
+   - write a readout of the runs' details: programs, checks, drops, routes and held
+     answers. The readout scripts lived in the scratchpad and may be gone; they are
+     quick to rewrite.
+   - Job rows do not log probation waits. Only check holds are logged, in the shape
+     summary's `check_holds`. Probation-held answers are each non-second program's first
+     10 program answers.
+6. **Cost** is the difference in the credit counter.
+7. **Write up:**
+   - append `## Result (date): ...` to the plan;
+   - add a BUILD_HISTORY result entry, with the sha256 of the run's jsonl and analysis
+     json;
+   - add a FINDINGS entry, inserted just before the line that starts
+     `- **Can programs be adopted sooner`.
+   - Commit "Record rule probes VNN: ..." and push.
+
+Hash snippet, as used for V33:
+
+```bash
+for f in fast_path_planned_bench_v30.py fast_path_planned_bench_v29.py fast_path_planned_bench_v28.py \
+  fast_path_planned_bench_v27.py fast_path_planned_bench_v26.py fast_path_planned_bench_v25.py \
+  fast_path_planned_bench_v24.py fast_path_planned_bench_v23.py fast_path_planned_bench_v23_prose.json \
+  fast_path_planned_bench_v3.py write_once.py rule_probes.py planner.py fast_path.py sandbox.py remote.py \
+  run_fast_path_planned_v1.py analyze_write_once_v1.py config_fast_path.json score_rule_probe_drops_v5.py \
+  FAST_PATH_RULE_PROBES_VNN_PLAN.md; do echo "| \`$f\` | \`$(sha256sum $f | cut -d' ' -f1)\` |"; done
+```
+
+V33's command:
+
+```bash
+OPENROUTER_API_KEY=sk-or-v1-dummy python run_fast_path_planned_v1.py --bench fast_path_planned_bench_v30.py \
+  --output fast_path_rule_probes_v33.jsonl --label rule_probes_v33 --set plan_shadow=false \
+  --probes 6 --arms R,P,U --unheld --jobs 70 --arrival immediate
+```
+
+It is shown shortened. The `--set` flags for the 19 safety settings are no longer needed
+now that they are the defaults. The command as run is in the V33 plan.
+
+- **Cost:** about $1.71 for three arms × 4 shapes × 70 jobs, and about $1.40 to $1.50
+  for two arms.
+- **Time:** about 30 minutes.
+
+## Open items and candidate next steps
+
+1. **Smoke-test the product path with the new defaults.** `main.py --task-json` has not
+   been run live since the defaults changed. One `fast_path_task_v1` document repeated
+   about 15 times would exercise adoption, the rule check and probation. It costs a few
+   cents. There is no example task document in `examples/`; the format is defined by
+   `TaskRequest.from_mapping` in `planner.py`.
+2. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
+   the check, not an outage. That needs a new runner flag. Then compare P with U.
+3. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
+   has never been measured: every program held unchecked so far was wrong. If held for
+   good, each answer would wait for its audit, at about +330 ms each (V33).
+4. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line.
+5. **Credit is about $5.12,** which is about three runs of V33's size.
+6. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
+   (stage 5), real tasks (stage 6). Not reviewed in this stretch.
+
+## Gotchas
+
+- **Run-file times are rounded to the millisecond.** Tests that compare durations should
+  allow about 2 ms (one V31 test was flaky until fixed).
+- **Use scorer v5, not v4.** v4 judged a drop by the first check logged, which can be one
+  that never ran.
+- **Cost estimates have missed both ways:** V22 ran out of credit (HTTP 402), and V33
+  came in under its estimate. Price a run from the last comparable run.
+- **`grep -c` exits 1 when there are no matches.** Allow for it in watch scripts.
