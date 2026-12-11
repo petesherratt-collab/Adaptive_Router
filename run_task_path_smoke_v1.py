@@ -17,9 +17,16 @@ before ``main`` is imported:
 - ``write_once.WriteOnceRouter.close``, to keep how many calls it left behind (V4).
 - ``write_once.WriteOnceRouter._claim_write``, to keep each claim on writing a program
   its process asked for, and whether it got it (V6).
+- ``write_once.WriteOnceRouter.run_program_flagged``, to keep which program its job ran,
+  from the one run in the foreground (V8). The program a process holds after answering
+  can differ, if a save merged in a drop or an adoption meanwhile.
 
 Test only: ``--plant-slow-model MODEL --plant-slow-seconds S`` makes every call to that
 model return S seconds after the provider has answered, as a slow racer would (V4).
+
+Test only: ``--plant-fault`` swaps the first program adopted for the task for the bench's
+``PLANTED`` one for the shape, as the research runner's ``--plant-faults`` does (V8). The
+child adds the ``plant_faults`` setting to what ``main`` loads; nothing else changes.
 
 ``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
 sending jobs at the same time would (V5). Rows are written as jobs finish.
@@ -74,7 +81,7 @@ ROUTE_LINE = re.compile(r"^\[route: (?P<route>[A-Z_]+) \| (?P<ms>\d+) ms\]$")
 
 # Run in the child process: wrap, then run main.py's own main() on one task document.
 CHILD = r"""
-import itertools, json, sys, threading, time
+import itertools, json, os, sys, threading, time
 from pathlib import Path
 doc, calls_path, result_path, slow_model, slow_seconds = sys.argv[1:6]
 slow_seconds = float(slow_seconds)
@@ -106,10 +113,18 @@ def handle(self, request):
     with self._lock:  # the program this process holds as it answers (V5)
         record = next(iter(self._records.values()), None) or {}
         kept["program_sha"] = (record.get("program") or {}).get("sha256")
+    kept["ran_sha"] = _ran[0] if _ran else None  # the program this job ran (V8)
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return result
 write_once.WriteOnceRouter.handle = handle
+_ran = []
+_run_flagged = write_once.WriteOnceRouter.run_program_flagged
+def run_program_flagged(self, program, inputs, background=False):
+    if not background and not _ran:  # the job's own run (V8)
+        _ran.append(program["sha256"])
+    return _run_flagged(self, program, inputs, background)
+write_once.WriteOnceRouter.run_program_flagged = run_program_flagged
 _claim_write = write_once.WriteOnceRouter._claim_write
 _claims = []
 def claim_write(self, template, ready):
@@ -133,6 +148,15 @@ sys.argv = ["main.py", "--task-json", doc]
 import main
 if root:
     main.ROOT = Path(root)
+_plant = os.environ.get("SMOKE_PLANT_SETTINGS")  # test only: --plant-fault (V8)
+if _plant:
+    _load = main.load_fast_path_config
+    def load_fast_path_config(config):
+        loaded = _load(config)
+        with open(_plant, encoding="utf-8") as plant_file:
+            loaded["fast_path"].update(json.load(plant_file))
+        return loaded
+    main.load_fast_path_config = load_fast_path_config
 main.main()
 """
 
@@ -243,7 +267,7 @@ def final_record_summary(record):
         "examples": len(record.get("examples", [])),
         "disagreements": record.get("disagreements"),
         "attempts": [{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes",
-                                            "claim", "times", "sha256")
+                                            "claim", "times", "sha256", "planted", "replaces")
                       if k in a} for a in record.get("attempts", [])],
         "write_claim": record.get("write_claim"),
         "write_claim_skips": record.get("write_claim_skips", []),
@@ -279,6 +303,8 @@ def main():
     parser.add_argument("--plant-slow-model", default="",
                         help="test only: every call to this model returns late (with --plant-slow-seconds)")
     parser.add_argument("--plant-slow-seconds", type=float, default=0.0)
+    parser.add_argument("--plant-fault", action="store_true",
+                        help="test only: swap the first adopted program for the bench's PLANTED one (V8)")
     parser.add_argument("--parallel", type=int, default=1,
                         help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
@@ -302,6 +328,13 @@ def main():
         Path(args.example).write_text(json.dumps(documents[0], indent=2) + "\n", encoding="utf-8")
     settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
     workdir = Path(tempfile.mkdtemp(prefix="task_path_smoke_"))
+    child_env, plant = None, None
+    if args.plant_fault:
+        code = bench.PLANTED[shape["name"]]
+        plant_path = workdir / "plant_settings.json"
+        plant_path.write_text(json.dumps({"plant_faults": {shape["description"]: code}}), encoding="utf-8")
+        child_env = {**os.environ, "SMOKE_PLANT_SETTINGS": str(plant_path)}
+        plant = {"shape": shape["name"], "code_sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
     used_start = credit_used(api_key)
     status, all_calls = "COMPLETED", []
     with partial.open("x", encoding="utf-8") as handle:
@@ -316,7 +349,7 @@ def main():
                "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
                "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
                               if args.plant_slow_model else None),
-               "parallel": args.parallel,
+               "parallel": args.parallel, "plant_fault": plant,
                "python": sys.version.split()[0]})
         def run_job(index, document, gold, label):
             """Run one job's process. Returns its row and its call log."""
@@ -329,7 +362,7 @@ def main():
             try:
                 done = subprocess.run([sys.executable, "-c", CHILD, str(doc_path), str(calls_path), str(result_path),
                                        args.plant_slow_model, str(args.plant_slow_seconds)],
-                                      cwd=ROOT, capture_output=True, text=True, timeout=args.timeout)
+                                      cwd=ROOT, capture_output=True, text=True, timeout=args.timeout, env=child_env)
                 exit_code, stdout, stderr, timed_out = done.returncode, done.stdout, done.stderr, False
             except subprocess.TimeoutExpired as exc:
                 exit_code, timed_out = None, True
@@ -347,6 +380,7 @@ def main():
                    "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),
                    "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
                    "model": result.get("model"), "program_sha": result.get("program_sha"),
+                   "ran_sha": result.get("ran_sha"),
                    "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),
                    "after_answer_ms": round((started_at + process_ms / 1000 - returned) * 1000, 1)
                    if returned else None,

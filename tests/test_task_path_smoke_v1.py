@@ -169,13 +169,13 @@ class ProbationAcrossProcessesTests(unittest.TestCase):
 class ParallelDriverTests(unittest.TestCase):
     """``--parallel N`` (smoke test V5), with the child process faked."""
 
-    def run_driver(self, jobs, parallel, fail_index=None):
+    def run_driver(self, jobs, parallel, fail_index=None, extra=()):
         import subprocess
         import sys
         import threading
         import time
         from unittest import mock
-        state = {"now": 0, "most": 0, "started": []}
+        state = {"now": 0, "most": 0, "started": [], "envs": []}
         lock = threading.Lock()
 
         def fake_run(command, **kwargs):
@@ -185,6 +185,7 @@ class ParallelDriverTests(unittest.TestCase):
                 state["now"] += 1
                 state["most"] = max(state["most"], state["now"])
                 state["started"].append(index)
+                state["envs"].append(kwargs.get("env"))
             time.sleep(0.05)
             Path(result_path).write_text(json.dumps({"route": "race", "total_ms": 5.0, "returned": time.time()}))
             with lock:
@@ -194,7 +195,7 @@ class ParallelDriverTests(unittest.TestCase):
 
         tmp = Path(tempfile.mkdtemp())
         output = tmp / "out.jsonl"
-        argv = ["driver", "--output", str(output), "--jobs", str(jobs), "--parallel", str(parallel)]
+        argv = ["driver", "--output", str(output), "--jobs", str(jobs), "--parallel", str(parallel), *extra]
         with mock.patch.object(smoke.subprocess, "run", fake_run), \
                 mock.patch.object(smoke, "credit_used", lambda key: 0.0), \
                 mock.patch.object(smoke, "product_state_present", lambda root: []), \
@@ -218,6 +219,22 @@ class ParallelDriverTests(unittest.TestCase):
         rows, state = self.run_driver(jobs=3, parallel=1)
         self.assertEqual(state["most"], 1)
         self.assertEqual(state["started"], [0, 1, 2])
+
+    def test_a_planted_fault_reaches_every_child_and_the_header(self):
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--plant-fault"])
+        bench = smoke.load_bench(str(smoke.ROOT / "fast_path_planned_bench_v30.py"))
+        shape = next(s for s in bench.SHAPES if s["name"] == "car_valeting")
+        paths = {env["SMOKE_PLANT_SETTINGS"] for env in state["envs"]}
+        self.assertEqual(len(paths), 1)
+        planted = json.loads(Path(paths.pop()).read_text(encoding="utf-8"))
+        self.assertEqual(planted, {"plant_faults": {shape["description"]: bench.PLANTED["car_valeting"]}})
+        self.assertEqual(rows[0]["plant_fault"]["shape"], "car_valeting")
+        self.assertEqual(len(rows[0]["plant_fault"]["code_sha256"]), 64)
+
+    def test_nothing_is_planted_by_default(self):
+        rows, state = self.run_driver(jobs=2, parallel=1)
+        self.assertEqual(state["envs"], [None, None])  # the child inherits the environment
+        self.assertIsNone(rows[0]["plant_fault"])
 
     def test_a_failed_process_stops_new_jobs(self):
         rows, state = self.run_driver(jobs=9, parallel=2, fail_index=1)
