@@ -672,6 +672,46 @@ class RunnerUnheldArmTests(unittest.TestCase):
         self.assertIsNotNone(result["p_vs_u"])
 
 
+class RunnerCheckDelayFlagTests(unittest.TestCase):
+    """Rule probes V34: ``--plant-check-delay`` delays every shape's rule checks, and the
+    header records it in the settings."""
+
+    def run_main(self, *flags):
+        import sys
+        from unittest import mock
+        seen = {}
+
+        def execute(shapes, bench, remote_config, settings, *rest):
+            seen["settings"] = settings
+            seen["descriptions"] = [s["description"] for s in shapes]
+            return "COMPLETED"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "run.jsonl"
+            argv = ["run", "--bench", str(Path(runner.ROOT) / "fast_path_planned_bench_v30.py"),
+                    "--output", str(output), *flags]
+            with mock.patch.object(runner, "execute", execute), mock.patch.object(sys, "argv", argv), \
+                    mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "sk-or-v1-dummy"}), \
+                    mock.patch("builtins.print"):
+                runner.main()
+            header = json.loads(output.read_text().splitlines()[0])
+        return seen, header
+
+    def test_the_flag_delays_every_shape_and_is_recorded(self):
+        seen, header = self.run_main("--plant-check-delay", "60")
+        self.assertEqual(seen["settings"]["plant_check_delay"], {d: 60.0 for d in seen["descriptions"]})
+        self.assertEqual(len(seen["descriptions"]), 4)
+        self.assertEqual(header["settings"]["plant_check_delay"], seen["settings"]["plant_check_delay"])
+
+    def test_without_the_flag_nothing_is_delayed(self):
+        seen, header = self.run_main()
+        self.assertNotIn("plant_check_delay", seen["settings"])
+
+    def test_the_delay_must_be_positive(self):
+        with self.assertRaises(SystemExit):
+            self.run_main("--plant-check-delay", "0")
+
+
 class RunnerFixedArmTests(unittest.TestCase):
     def test_arm_b_runs_with_the_reading_fixes(self):
         instances = [({"n": n, "reviews": [{"stars": 3, "text": t} for t in texts]}, {})

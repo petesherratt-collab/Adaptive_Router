@@ -580,6 +580,60 @@ class HoldUntilCheckedTests(unittest.TestCase):
         self.assertNotIn("held_ms", later)  # checked: no longer held
 
 
+class PlantedCheckDelayTests(unittest.TestCase):
+    """Rule probes V34 (test only): ``plant_check_delay`` starts every rule check on a task
+    that many seconds late, as a slow provider would, so the check can outlast probation."""
+
+    build = RuleProbeTests.build
+    SETTINGS = {**HoldUntilCheckedTests.SETTINGS, "hold_until_checked": True}
+
+    def adopt(self, delay, description=DESCRIPTION):
+        fake = HoldUntilCheckedTests.RightRace([RIGHT])
+        router = self.build(fake, **self.SETTINGS, plant_check_delay={description: delay})
+        for n in (1, 2):  # the second agreed example: the program is written and adopted
+            router.handle(request(n))
+            if n == 1:
+                router.drain()
+        template = next(iter(router._records))
+        deadline = time.time() + 5
+        while router._records[template]["program"] is None and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertIsNotNone(router._records[template]["program"])
+        return router, template
+
+    def test_the_check_starts_late_and_answers_are_held_meanwhile(self):
+        router, template = self.adopt(0.6)
+        held = router.handle(request(3))
+        self.assertTrue(held["check_pending"])  # the delayed check has not finished
+        router.drain()
+        check = router._records[template]["rule_checks"][0]
+        delayed = check["planted_delay"]
+        self.assertEqual(delayed["seconds"], 0.6)
+        self.assertGreaterEqual(delayed["ended"] - delayed["started"], 0.6 - 0.002)  # times rounded to the ms
+        self.assertGreaterEqual(check["times"]["started"], delayed["ended"] - 0.002)
+        self.assertEqual(router._records[template]["checks_pending"], [])
+        self.assertEqual(check["failed"], 0)
+        later = router.handle(request(5))
+        self.assertNotIn("check_pending", later)  # checked: no longer held for the check
+
+    def test_only_the_named_task_is_delayed(self):
+        router, template = self.adopt(5, description="another task")
+        router.drain()
+        check = router._records[template]["rule_checks"][0]
+        self.assertNotIn("planted_delay", check)
+        self.assertLess(check["times"]["finished"] - check["times"]["started"], 5)
+
+    def test_a_program_that_stops_serving_is_not_waited_for(self):
+        router, template = self.adopt(30)
+        time.sleep(0.1)
+        with router._lock:
+            router._records[template]["program"] = None  # dropped, as by an audit
+        started = time.monotonic()
+        router.drain()
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(router._records[template]["checks_pending"], [])
+
+
 class CheckRetryTests(unittest.TestCase):
     """Rule probes V31: ``rule_check_retries`` runs a check that could not run again after
     a wait, while its program serves; with ``hold_until_checked`` the program stays held

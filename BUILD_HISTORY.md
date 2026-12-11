@@ -6648,3 +6648,32 @@ V2 confirmed that probation now ends on `main.py --task-json`, but only 3 answer
 |---|---|
 | `task_path_smoke_v3.jsonl` | `d4abc5116b7e5b43a490ec918ea0595bec2d496ac77f90548f824970b86a55c8` |
 | `task_path_smoke_v3_record.json` | `a2168177a37b33da1c2ed2917143ed615c0ce7d976f347ea7b3e94f919e5f43f` |
+
+## 2026-12-11 — Rule probes V34 frozen: what the holds cost when the rule check outlasts probation (a slow provider)
+
+V33 measured the holds with checks finishing in 5 to 10 s, inside probation, so only probation's 10 held answers cost time (a median 1.7%). Behind a slow provider a check can outlast probation, and with `hold_until_checked` every answer then waits for its audit until it finishes. Code change: a test-only setting `plant_check_delay` in `write_once.py` (every rule check on a task starts that many seconds late; the program stays pending; a program that stops serving is not waited for; the check logs `planted_delay`), and the runner flag `--plant-check-delay SECONDS` for every shape and every write-once arm. New `analyze_check_delay_v1.py`: P against U by the ratio of MEAN answer times over the jobs both arms answered from a program (a median hides holds that cover under half of the answers; raced jobs left out), by the same shape-cluster bootstrap; P's held answers on probation and for the check; the check's timing; P minus U on held and unheld jobs. Post hoc on V33's file, as a reference: 1.062 (1.043 to 1.082). 11 new tests; the full suite passes (830). The shipped config is unchanged. Run: V33's command (arms R, P and U, 70 jobs a shape, back to back) with `--plant-check-delay 60`. Primaries: the holds' cost (P/U by means, program jobs: SMALL if the upper bound is under 1.10, LARGE if the lower bound is over 1.10, else UNDECIDED); the delay did its job (MET if on every shape P's first check finished after its program's 11th answer began); P against R by the frozen analysis criterion; correctness (scorer v5 on P, and each arm's wrong answers). Expected: about 80 held answers on P (V33: 40), about 300 ms each, P/U by means about 1.10 to 1.13 (UNDECIDED, possibly LARGE), by medians about 1.02 to 1.05, delay MET, P/R SUPPORTED, all arms right or nearly. About $1.70 to $1.80. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ffd8bbd072a6b38e877537224ea2b3bd0e3a70de46d7f88fb95ebc196bfc7a84` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `1d7424627ca9031874c86eb030162018628072feeb9df36111be9b7ce598bf69` |
+| `analyze_write_once_v1.py` | `d5b791f2662e80bca280052b1656703b6a6b7fa161677446db7a860bdb173915` |
+| `config_fast_path.json` | `8b705c069e8eefad2b04dea8091e30e67fd3968aa27dd1f4c5de5981d9738653` |
+| `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
+| `analyze_check_delay_v1.py` | `62879df8a9d47d11e36968b92609b9f0bdbf9a27868bdd93a51b043847fb7dd0` |
+| `FAST_PATH_RULE_PROBES_V34_PLAN.md` | `61031a941599457980a691a4e2ccb08e909c248f91a2be06dcf8b0f397bd70ed` |

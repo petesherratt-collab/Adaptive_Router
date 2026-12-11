@@ -820,10 +820,21 @@ class WriteOnceRouter:
         outage = None
         if program["code"] == (self.settings.get("plant_second_faults") or {}).get(request.description):
             outage = (self.settings.get("plant_second_write_outage") or {}).get(request.description)
+        # test only: every check on this task starts that many seconds late, as it would
+        # behind a slow provider (rule probes V34: what the holds cost when a check outlasts
+        # probation; in V33 checks finished in 5 to 10 s, inside probation). The program
+        # stays pending meanwhile; a program that stops serving is not waited for.
+        delay = (self.settings.get("plant_check_delay") or {}).get(request.description)
         retries = self.settings.get("rule_check_retries", 0) or 0
         wait = self.settings.get("rule_check_retry_seconds", 0) or 0
         sha, outage_until = program["sha256"], None
         try:
+            if delay:
+                delayed = {"seconds": delay, "started": _now()}
+                deadline = time.monotonic() + delay
+                while serving() and time.monotonic() < deadline:
+                    time.sleep(min(0.25, max(0.0, deadline - time.monotonic())))
+                delayed["ended"] = _now()
             for round_ in range(retries + 1):
                 write_outage = outage
                 if round_ and outage_until is not None:
@@ -833,6 +844,8 @@ class WriteOnceRouter:
                 tries = summary.get("second_tries") or []
                 if not round_ and outage and tries:
                     outage_until = tries[0]["at"] + outage
+                if not round_ and delay:
+                    summary["planted_delay"] = delayed
                 if round_:
                     summary["round"] = round_
                 unchecked = summary.get("not_run", False)
