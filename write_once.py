@@ -38,6 +38,8 @@ write-once experiments of 2026-11-18 (README, "Write the job once").
 from __future__ import annotations
 
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
+import contextlib
+import copy
 import hashlib
 import json
 import os
@@ -45,6 +47,11 @@ from pathlib import Path
 import threading
 import time
 import uuid
+
+try:
+    import fcntl
+except ImportError:  # not on Windows: saves fall back to a lock file
+    fcntl = None
 
 import fast_path
 import planner
@@ -224,6 +231,108 @@ def _now():
     return round(time.time(), 3)
 
 
+# ---- saving a record shared by processes (task-path smoke test V5) ------------
+#
+# ``main.py --task-json`` runs each job in its own process. Each loads the task record
+# when its job starts and saves it as it goes, so a process that started earlier could
+# overwrite what another saved meanwhile: an adoption undone, a dropped program back,
+# counts and examples lost. A save now takes a lock, reads the record on disk and merges
+# in only what this process changed since it last loaded or saved it.
+
+_MISSING = object()
+
+
+def _identity(value):
+    """A dict with a ``sha256`` (a program) is one thing: two different ones are not
+    merged field by field."""
+    return ("dict", value.get("sha256")) if isinstance(value, dict) else ("other", None)
+
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def merge_record(base, mine, theirs):
+    """Three-way merge of a saved task record: ``base`` as this process last loaded or
+    saved it, ``mine`` as it is in memory now, ``theirs`` as it is on disk. Returns the
+    merged value; dicts and lists of ``mine`` are updated in place, so objects this
+    process still holds (the program, an audit's log entry) stay in the record.
+    - A program changed into another (or into none) by one side is taken from that side,
+      so a drop or an adoption is never undone. If both changed it, a program is kept
+      over none, and otherwise this process's.
+    - Numbers changed by both add both changes (counts).
+    - Lists only grow, so each side's new items are kept, the other's first. Lists of
+      strings (``checks_pending``) take each side's additions and removals.
+    - Anything else changed by both is this process's."""
+    if base is _MISSING:
+        base = {} if isinstance(mine, dict) else [] if isinstance(mine, list) else 0 if _is_number(mine) else None
+    if isinstance(mine, dict) or isinstance(theirs, dict):
+        ib, im, it = _identity(base), _identity(mine), _identity(theirs)
+        if im == it and im[0] == "dict":
+            known = base if ib == im else {}
+            for key, value in theirs.items():
+                mine[key] = merge_record(known.get(key, _MISSING), mine[key], value) if key in mine else value
+            return mine
+        if im == ib:
+            return theirs
+        if it == ib:
+            return mine
+        return theirs if mine is None and theirs is not None else mine
+    if isinstance(mine, list) and isinstance(theirs, list):
+        known = base if isinstance(base, list) else []
+        if all(isinstance(x, str) for x in known + mine + theirs):
+            removed = set(known) - set(mine)
+            added = [x for x in mine if x not in known and x not in theirs]
+            mine[:] = [x for x in theirs if x not in removed] + added
+            return mine
+        n = len(known)
+        if len(mine) < n or len(theirs) < n:
+            return mine
+        head = [merge_record(known[i], mine[i], theirs[i]) for i in range(n)]
+        theirs_new = theirs[n:]
+        mine[:] = head + theirs_new + [x for x in mine[n:] if x not in theirs_new]
+        return mine
+    if _is_number(mine) and _is_number(theirs):
+        start = base if _is_number(base) else 0
+        if mine == start:
+            return theirs
+        if theirs == start:
+            return mine
+        return theirs + (mine - start)
+    return theirs if mine == base else mine
+
+
+@contextlib.contextmanager
+def _file_lock(path):
+    """An exclusive lock between processes, held while a record is read, merged and
+    written."""
+    if fcntl is not None:
+        with open(path, "a+") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+        return
+    deadline = time.monotonic() + 10.0
+    while True:
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            if time.monotonic() > deadline:  # a holder that died: go ahead
+                descriptor = None
+                break
+            time.sleep(0.01)
+    try:
+        yield
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+            with contextlib.suppress(OSError):
+                os.remove(path)
+
+
 def _when_all_done(futures, fn):
     """Call ``fn()`` once every future in ``futures`` is done, without waiting here.
     It runs in the thread that finishes the last future (or here, if all are done)."""
@@ -265,6 +374,7 @@ class WriteOnceRouter:
         self._pending = []
         self._queue_log = []  # background tasks: kind, template, submitted, started, finished
         self._unsettled = {}  # quorum audits still waiting for every racer: id -> (futures, settle, settled)
+        self._bases = {}  # template -> the record as last loaded or saved (merging saves)
 
     # ---- store ----------------------------------------------------------
 
@@ -281,6 +391,7 @@ class WriteOnceRouter:
             if created:
                 record = _new_record(request)
             self._records[request.template] = record
+            self._bases.setdefault(request.template, copy.deepcopy(record))
             if created:
                 self._save(request.template)
             return record, created
@@ -291,9 +402,19 @@ class WriteOnceRouter:
         with self._lock:
             self.store_dir.mkdir(parents=True, exist_ok=True)
             path = self.store_dir / f"{template}.json"
-            temporary = path.with_suffix(".tmp")
-            temporary.write_text(json.dumps(self._records[template], indent=1), encoding="utf-8")
-            os.replace(temporary, path)
+            with _file_lock(path.with_suffix(".lock")):
+                try:
+                    disk = json.loads(path.read_text("utf-8"))
+                except (OSError, ValueError):
+                    disk = None
+                record = self._records[template]
+                if disk is not None and template in self._bases:
+                    # another process may have saved since this one loaded or last saved
+                    merge_record(self._bases[template], record, disk)
+                temporary = path.with_name(f"{path.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
+                temporary.write_text(json.dumps(record, indent=1), encoding="utf-8")
+                os.replace(temporary, path)
+                self._bases[template] = copy.deepcopy(record)
 
     # ---- hot path -------------------------------------------------------
 

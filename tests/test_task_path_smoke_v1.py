@@ -152,5 +152,65 @@ class ProbationAcrossProcessesTests(unittest.TestCase):
         self.assertFalse(any("held_ms" in r for r in program[3:]))
 
 
+class ParallelDriverTests(unittest.TestCase):
+    """``--parallel N`` (smoke test V5), with the child process faked."""
+
+    def run_driver(self, jobs, parallel, fail_index=None):
+        import subprocess
+        import sys
+        import threading
+        import time
+        from unittest import mock
+        state = {"now": 0, "most": 0, "started": []}
+        lock = threading.Lock()
+
+        def fake_run(command, **kwargs):
+            doc, calls_path, result_path = command[3:6]
+            index = int(Path(doc).stem.split("_")[1])
+            with lock:
+                state["now"] += 1
+                state["most"] = max(state["most"], state["now"])
+                state["started"].append(index)
+            time.sleep(0.05)
+            Path(result_path).write_text(json.dumps({"route": "race", "total_ms": 5.0, "returned": time.time()}))
+            with lock:
+                state["now"] -= 1
+            code = 1 if index == fail_index else 0
+            return subprocess.CompletedProcess(command, code, stdout='[route: RACE | 5 ms]\n"x"\n', stderr="")
+
+        tmp = Path(tempfile.mkdtemp())
+        output = tmp / "out.jsonl"
+        argv = ["driver", "--output", str(output), "--jobs", str(jobs), "--parallel", str(parallel)]
+        with mock.patch.object(smoke.subprocess, "run", fake_run), \
+                mock.patch.object(smoke, "credit_used", lambda key: 0.0), \
+                mock.patch.object(smoke, "product_state_present", lambda root: []), \
+                mock.patch.object(smoke, "read_record", lambda root: None), \
+                mock.patch.object(sys, "argv", argv), mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "k"}):
+            smoke.main()
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        return rows, state
+
+    def test_up_to_n_jobs_run_at_once_and_every_row_is_written(self):
+        rows, state = self.run_driver(jobs=7, parallel=3)
+        self.assertEqual(state["most"], 3)
+        self.assertEqual(state["started"][:3], [0, 1, 2])
+        jobs = [r for r in rows if r["record_type"] == "job"]
+        self.assertEqual(sorted(r["index"] for r in jobs), list(range(7)))
+        self.assertEqual(rows[0]["parallel"], 3)
+        self.assertEqual(rows[-1]["status"], "COMPLETED")
+        self.assertEqual(rows[-1]["jobs_run"], 7)
+
+    def test_one_at_a_time_by_default(self):
+        rows, state = self.run_driver(jobs=3, parallel=1)
+        self.assertEqual(state["most"], 1)
+        self.assertEqual(state["started"], [0, 1, 2])
+
+    def test_a_failed_process_stops_new_jobs(self):
+        rows, state = self.run_driver(jobs=9, parallel=2, fail_index=1)
+        self.assertEqual(rows[-1]["status"], "PROCESS_FAILURE_STOP")
+        self.assertLess(len(state["started"]), 9)
+        self.assertEqual(rows[-1]["jobs_run"], len(state["started"]))
+
+
 if __name__ == "__main__":
     unittest.main()

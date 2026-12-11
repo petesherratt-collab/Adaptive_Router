@@ -19,6 +19,9 @@ before ``main`` is imported:
 Test only: ``--plant-slow-model MODEL --plant-slow-seconds S`` makes every call to that
 model return S seconds after the provider has answered, as a slow racer would (V4).
 
+``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
+sending jobs at the same time would (V5). Rows are written as jobs finish.
+
 Each answer is scored against the bench's gold. The task record is read before every
 job and at the end. Stop rules: a job whose process fails or exceeds the timeout, or
 spend over the budget, read from the provider's credit counter between jobs.
@@ -27,6 +30,7 @@ spend over the budget, read from the provider's credit counter between jobs.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import hashlib
 import importlib.util
 import json
@@ -97,6 +101,9 @@ def handle(self, request):
     result = _handle(self, request)
     kept = {k: result.get(k) for k in ("route", "total_ms", "held_ms", "check_pending", "uncertain", "model")}
     kept["returned"] = round(time.time(), 3)
+    with self._lock:  # the program this process holds as it answers (V5)
+        record = next(iter(self._records.values()), None) or {}
+        kept["program_sha"] = (record.get("program") or {}).get("sha256")
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return result
@@ -257,7 +264,11 @@ def main():
     parser.add_argument("--plant-slow-model", default="",
                         help="test only: every call to this model returns late (with --plant-slow-seconds)")
     parser.add_argument("--plant-slow-seconds", type=float, default=0.0)
+    parser.add_argument("--parallel", type=int, default=1,
+                        help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
+    if args.parallel < 1:
+        parser.error("--parallel must be at least 1")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
         parser.error("--plant-slow-model and a positive --plant-slow-seconds go together")
     output = Path(args.output)
@@ -290,8 +301,10 @@ def main():
                "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
                "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
                               if args.plant_slow_model else None),
+               "parallel": args.parallel,
                "python": sys.version.split()[0]})
-        for index, (document, gold, label) in enumerate(zip(documents, golds, labels)):
+        def run_job(index, document, gold, label):
+            """Run one job's process. Returns its row and its call log."""
             before = record_state(read_record(ROOT))
             doc_path = workdir / f"job_{index:02d}.json"
             doc_path.write_text(json.dumps(document), encoding="utf-8")
@@ -312,15 +325,14 @@ def main():
             result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
             calls = ([json.loads(line) for line in calls_path.read_text(encoding="utf-8").splitlines() if line]
                      if calls_path.exists() else [])
-            all_calls += calls
             returned = result.get("returned")
-            used = credit_used(api_key)
-            write({"record_type": "job", "index": index, "inputs": document["inputs"], "labels": label,
+            row = {"record_type": "job", "index": index, "inputs": document["inputs"], "labels": label,
                    "gold": gold, "value": value, "answered": answered,
                    "correct": answered and sandbox.canonical(value) == sandbox.canonical(gold),
                    "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),
                    "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
-                   "model": result.get("model"), "process_ms": round(process_ms, 1),
+                   "model": result.get("model"), "program_sha": result.get("program_sha"),
+                   "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),
                    "after_answer_ms": round((started_at + process_ms / 1000 - returned) * 1000, 1)
                    if returned else None,
                    "left_behind": result.get("left_behind"),
@@ -329,22 +341,41 @@ def main():
                    "exit_code": exit_code, "timed_out": timed_out,
                    "stderr_tail": stderr[-2000:] if (exit_code or timed_out) else None,
                    "before": before, "after": record_state(read_record(ROOT)),
-                   "calls": summarise_calls(calls),
-                   "credit_used": used})
-            if exit_code != 0 or timed_out:
-                status = "PROCESS_FAILURE_STOP"
-                break
-            if used is not None and used_start is not None and used - used_start > args.budget:
-                status = "BUDGET_STOP"
-                break
+                   "calls": summarise_calls(calls)}
+            return row, calls
+
+        jobs = list(enumerate(zip(documents, golds, labels)))
+        written = 0
+        # --parallel N: up to N jobs' processes at once, started in order (smoke test V5)
+        with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+            running = set()
+            while jobs or running:
+                while jobs and len(running) < args.parallel and status == "COMPLETED":
+                    index, (document, gold, label) = jobs.pop(0)
+                    running.add(pool.submit(run_job, index, document, gold, label))
+                if not running:
+                    break
+                finished, running = wait(running, return_when=FIRST_COMPLETED)
+                for future in sorted(finished, key=lambda f: f.result()[0]["index"]):
+                    row, calls = future.result()
+                    all_calls += calls
+                    row["credit_used"] = used = credit_used(api_key)
+                    write(row)
+                    written += 1
+                    if row["exit_code"] != 0 or row["timed_out"]:
+                        status = "PROCESS_FAILURE_STOP"
+                    elif used is not None and used_start is not None and used - used_start > args.budget:
+                        status = "BUDGET_STOP" if status == "COMPLETED" else status
+                if status != "COMPLETED":
+                    jobs = []
         used_end = credit_used(api_key)
-        write({"record_type": "footer", "status": status, "jobs_run": index + 1,
+        write({"record_type": "footer", "status": status, "jobs_run": written,
                "calls": summarise_calls(all_calls),
                "credit_used_start": used_start, "credit_used_end": used_end,
                "spend": round(used_end - used_start, 4) if used_end is not None and used_start is not None else None,
                "record": final_record_summary(read_record(ROOT))})
     os.replace(partial, output)
-    print(f"{status}: {index + 1} jobs; output {output}")
+    print(f"{status}: {written} jobs; output {output}")
 
 
 if __name__ == "__main__":

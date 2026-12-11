@@ -6767,3 +6767,36 @@ In smoke test V3 one reading racer took 60.7 s, so job 8's process ran 60.9 s th
 |---|---|
 | `task_path_smoke_v4.jsonl` | `96f7d7a490a7669255caddfb1d72489ee4516b95bab30416360dfe37fbbcacf0` |
 | `task_path_smoke_v4_record.json` | `66f6236f970c361ee1aca7e3184a422d4d65eb61f5b3987f82fd946f55ea5704` |
+
+## 2026-12-11 — Task-path smoke test V5 frozen: do jobs running at the same time lose anything?
+
+`main.py --task-json` runs each job in its own process; each loads the task record when its job starts and saves the whole record as it goes, so a process that started earlier could overwrite what another saved meanwhile. Checked offline on V4's code with two routers sharing one store: an adoption undone, a dropped program back, served and audit counts lost, examples lost, and two saves at the same moment crashing on a shared temporary file; six real processes at once on a fake provider left a served count of 5 where 9 was right. Code change (`write_once.py`): a save takes a lock between processes, reads the record on disk, merges in what this process changed since it last loaded or saved it (`merge_record`: a program changed into another or none by one side is taken from that side, a program kept over none if both changed it; numbers changed by both add both changes; lists keep both sides' new items, lists of strings take additions and removals; else this process's; objects this process holds stay in the record), writes through a temporary file of its own and keeps the result as its new base. No store (the research runner): unchanged. Not changed: processes may each write a program while another is writing one. The driver gains `--parallel N`, and its child keeps which program answered. New `tests/test_parallel_records.py` (18 tests; the 7 process tests fail on V4's code) and 3 driver tests; the full suite passes (862). Run: V2's 15 `car_valeting` jobs, 3 at a time. Primary LOST NOTHING if at the end a program is on disk (unless all were dropped), its served count equals the jobs it answered, the program-job count equals all program answers, every audit is counted once with its all-racer count, and held audit entries equal held answers; else LOST SOMETHING. Also: runs cleanly; 15 of 15 right; overlap MET if 3 processes ran at once. Expected: LOST NOTHING, 1 to 4 programs adopted while jobs overlap, the last saved kept. About 10 to 15 cents. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `d7f89031f0602a0660c2894563c9126ca302d8a47fad595427e75c3da796e12d` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `e70069d2673ffb533ca8511b58cd0feca189a18593a473c5ea4ff93d8b05401c` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `adb8e0e342e970ed13f1523edf779c18d7836b7bd62262888509c3f4710128e7` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `9b1b406bce4efb2645375724687c775925852776de5cf56f059e42e8ff79cf8c` |
+| `run_task_path_smoke_v1.py` | `6cd733ecf46be33f57922235c6be275c065be38cc7b563fc1d20332b692ee4a4` |
+| `tests/test_task_path_smoke_v1.py` | `6f1f2fcd882eed7f4483a4054b1061c4776d4217d8faaabee38e6a63934ca663` |
+| `tests/test_leave_calls.py` | `85162a968fcfdb98f4dc1d2aa2345086f01ed917e74a1fbec8e6739577eabead` |
+| `tests/test_config_defaults.py` | `d288ab0df844f3ec882f698fda537d8f99c76bd48932df28d20ac1dc4157b9b0` |
+| `tests/test_parallel_records.py` | `aa0b04a565e5a76d8c885578047422b8289664cb40a75260d2ee8f376bd437bf` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V5_PLAN.md` | `dab04549ae07756c02e0bac88a8caedf7118d4122284decc174cc47b287c0ee3` |
