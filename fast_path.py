@@ -415,6 +415,32 @@ def gate(source, examples, minimum_examples, timeout_seconds=2.0):
     return passed == len(examples), detail
 
 
+class CallPool(ThreadPoolExecutor):
+    """A thread pool that knows which of its calls have not finished, so that
+    ``main.py`` can leave behind model calls whose answers nothing needs any more
+    (task-path smoke test V3: one racer kept a 2.3 s job's process alive for 61 s)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._unfinished = set()
+        self._unfinished_lock = threading.Lock()
+
+    def submit(self, fn, /, *args, **kwargs):
+        future = super().submit(fn, *args, **kwargs)
+        with self._unfinished_lock:
+            self._unfinished.add(future)
+        future.add_done_callback(self._finished)
+        return future
+
+    def _finished(self, future):
+        with self._unfinished_lock:
+            self._unfinished.discard(future)
+
+    def unfinished(self):
+        with self._unfinished_lock:
+            return set(self._unfinished)
+
+
 class FastPathRouter:
     def __init__(
         self,
@@ -438,11 +464,11 @@ class FastPathRouter:
         # can never queue ahead of a request someone is waiting on. The
         # background pool is smaller, which also caps the provider load that
         # learning adds.
-        self._models = ThreadPoolExecutor(
+        self._models = CallPool(
             max_workers=max(4, 4 * len(self.settings["race_models"])),
             thread_name_prefix="live-model",
         )
-        self._background_models = ThreadPoolExecutor(
+        self._background_models = CallPool(
             max_workers=self.settings.get(
                 "background_model_workers", max(4, 4 * len(self.settings["race_models"]))
             ),
@@ -668,11 +694,28 @@ class FastPathRouter:
         while self._pending:
             self._pending.pop().result()
 
-    def close(self):
-        """Finish background work and release worker threads."""
+    def unfinished_calls(self):
+        """Model calls (racers) submitted and not yet finished."""
+        return self._models.unfinished() | self._background_models.unfinished()
+
+    def wait_for_calls(self, seconds):
+        """Wait up to ``seconds`` for every model call to finish. Returns the calls
+        still running then."""
+        deadline = time.monotonic() + seconds
+        while True:
+            left = self.unfinished_calls()
+            remaining = deadline - time.monotonic()
+            if not left or remaining <= 0:
+                return left
+            wait(left, timeout=remaining)
+
+    def close(self, leave_calls=False):
+        """Finish background work and release worker threads. With ``leave_calls``,
+        model calls still running are not waited for (``main.py``, which then exits
+        without joining their threads)."""
         self.drain()
-        self._models.shutdown(wait=True)
-        self._background_models.shutdown(wait=True)
+        self._models.shutdown(wait=not leave_calls, cancel_futures=leave_calls)
+        self._background_models.shutdown(wait=not leave_calls, cancel_futures=leave_calls)
         self._background.shutdown(wait=True)
 
     def _observe(self, request, futures, request_id):

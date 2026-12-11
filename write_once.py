@@ -264,6 +264,7 @@ class WriteOnceRouter:
         self._parallel = ThreadPoolExecutor(max_workers=8)  # programs run alongside a race (race_alongside)
         self._pending = []
         self._queue_log = []  # background tasks: kind, template, submitted, started, finished
+        self._unsettled = {}  # quorum audits still waiting for every racer: id -> (futures, settle, settled)
 
     # ---- store ----------------------------------------------------------
 
@@ -577,7 +578,17 @@ class WriteOnceRouter:
             self._pending.pop().result()
         self.router.drain()
 
-    def close(self):
+    def close(self, leave_calls_after=None):
+        """Finish background work, save every record, and return how many model calls
+        were left behind.
+
+        With ``leave_calls_after`` (seconds; ``main.py`` passes ``exit_grace_seconds``),
+        model calls still running that long after the background work has finished are
+        not waited for. Nothing uses their answers except a quorum audit's all-racer
+        count, which is then counted from the racers that answered, its log entry noting
+        how many were left behind (task-path smoke test V3: a reading's racer kept a
+        2.3 s job's process alive for 61 s). Without it, every call is waited for, as
+        before."""
         self.drain()
         self._background.shutdown(wait=True)
         self._readers.shutdown(wait=True)
@@ -585,6 +596,14 @@ class WriteOnceRouter:
         self._parallel.shutdown(wait=True)
         if self._writer is not None:
             self._writer.shutdown(wait=True)
+        left = set()
+        if leave_calls_after is not None:
+            left = self.router.wait_for_calls(leave_calls_after)
+            with self._lock:
+                unsettled = list(self._unsettled.values())
+            for futures, settle, settled in unsettled:
+                settle([f for f in futures if f.done()])
+                settled.wait(5.0)  # a settle that began on a racer's thread finishes its save
         # Save every task record once its work has finished. A program's served count
         # and the audit counts changed without a save of their own, so they were lost when
         # the process ended. ``main.py --task-json`` runs each job in a new process, so
@@ -595,6 +614,7 @@ class WriteOnceRouter:
             templates = list(self._records)
         for template in templates:
             self._save(template)
+        return len(left)
 
     def _attempts_left(self, record):
         """Whether another program may be written. With ``second_programs_uncounted`` on,
@@ -1272,18 +1292,36 @@ class WriteOnceRouter:
         with self._lock:
             self._records[request.template].setdefault("audit_log", []).append(entry)
 
-        def all_answered():
-            full, full_value, _ = planner.PlanningRouter._agreement(
-                futures, quorum, self.settings.get("job_agreement_min"))
-            self._count_audit(request.template, full, full_value, served)
-            with self._lock:
-                entry["all_racers"] = {
-                    "agreed": full, "value": full_value,
-                    "mismatch": bool(full and sandbox.canonical(full_value) != served_key),
-                    "at": _now()}
-            # this can run after ``close`` has saved the record, so it saves its own count
-            self._save(request.template)
+        claimed, settled = [], threading.Event()
 
+        def all_answered(answered=None):
+            """Count the audit by the all-racer rule once every racer has answered, or,
+            from ``close`` leaving calls behind, over the racers in ``answered``. Runs
+            once."""
+            with self._lock:
+                if claimed:
+                    return
+                claimed.append(True)
+            try:
+                racers = list(futures) if answered is None else answered
+                full, full_value, _ = planner.PlanningRouter._agreement(
+                    racers, quorum, self.settings.get("job_agreement_min"))
+                self._count_audit(request.template, full, full_value, served)
+                with self._lock:
+                    entry["all_racers"] = {
+                        "agreed": full, "value": full_value,
+                        "mismatch": bool(full and sandbox.canonical(full_value) != served_key),
+                        "at": _now()}
+                    if len(racers) < len(futures):
+                        entry["all_racers"]["left_behind"] = len(futures) - len(racers)
+                    self._unsettled.pop(id(entry), None)
+                # this can run after ``close`` has saved the record, so it saves its own count
+                self._save(request.template)
+            finally:
+                settled.set()
+
+        with self._lock:
+            self._unsettled[id(entry)] = (list(futures), all_answered, settled)
         _when_all_done(list(futures), all_answered)
         return agreed, value
 

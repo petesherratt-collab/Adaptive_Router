@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 
 import requests
 from dotenv import load_dotenv
@@ -201,8 +202,16 @@ def main():
         print(f"[route: {result['route'].upper()} | {result['total_ms']:.0f} ms]")
         print(json.dumps(result["value"]) if result["route"] != "none" else "No answer was returned.")
         # The answer is already printed; learning and program writing happen afterwards.
-        tasks.close()
-        fast_router.close()
+        # Model calls still running ``exit_grace_seconds`` after that work has finished
+        # are not waited for: nothing needs their answers (task-path smoke test V3: one
+        # racer kept a 2.3 s job's process alive for 61 s). Their threads cannot be
+        # stopped, so the process then exits without joining them.
+        left = tasks.close(leave_calls_after=tasks.settings.get("exit_grace_seconds"))
+        fast_router.close(leave_calls=bool(left))
+        if left:
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(0)
         return
     if args.fast_request_json:
         try:

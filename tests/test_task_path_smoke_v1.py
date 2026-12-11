@@ -75,7 +75,18 @@ class StateTests(unittest.TestCase):
                  {"prefix": "Write a program that", "success": True, "error": None}]
         self.assertEqual(smoke.summarise_calls(calls),
                          {"total": 3, "by_purpose": {"whole_task": 2, "program": 1},
-                          "errors": {"OPENROUTER_HTTP_429": 1}})
+                          "errors": {"OPENROUTER_HTTP_429": 1}, "unfinished": 0,
+                          "unfinished_by_purpose_model": {}})
+
+    def test_calls_that_start_and_never_finish_are_counted_as_left_behind(self):
+        calls = [{"event": "start", "id": 0, "prefix": "Carry out the task below", "model": "a"},
+                 {"event": "start", "id": 1, "prefix": "Work out what the function described below returns",
+                  "model": "slow"},
+                 {"id": 0, "prefix": "Carry out the task below", "model": "a", "success": True, "error": None}]
+        summary = smoke.summarise_calls(calls)
+        self.assertEqual(summary["total"], 1)
+        self.assertEqual(summary["unfinished"], 1)
+        self.assertEqual(summary["unfinished_by_purpose_model"], {"step_answer slow": 1})
 
 
 class ProbationAcrossProcessesTests(unittest.TestCase):

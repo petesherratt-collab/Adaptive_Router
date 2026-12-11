@@ -8,11 +8,16 @@ probation count, its rule check) has to go through the saved task record.
 
 This driver answers one bench shape's jobs in order, each by running ``main.py
 --task-json`` in a fresh Python process, unchanged, with ``config_fast_path.json`` as
-shipped. To observe without changing the path, the child process wraps two functions
+shipped. To observe without changing the path, the child process wraps three functions
 before ``main`` is imported:
-- ``remote.generate``, to log every provider call (its purpose, model, times, error);
+- ``remote.generate``, to log every provider call (its purpose, model, times, error) as it
+  starts and as it ends, so calls left unfinished at exit are counted (smoke test V4);
 - ``write_once.WriteOnceRouter.handle``, to keep the result fields ``main.py`` does not
-  print (``held_ms``, ``check_pending``).
+  print (``held_ms``, ``check_pending``);
+- ``write_once.WriteOnceRouter.close``, to keep how many calls it left behind (V4).
+
+Test only: ``--plant-slow-model MODEL --plant-slow-seconds S`` makes every call to that
+model return S seconds after the provider has answered, as a slow racer would (V4).
 
 Each answer is scored against the bench's gold. The task record is read before every
 job and at the end. Stop rules: a job whose process fails or exceeds the timeout, or
@@ -63,17 +68,27 @@ ROUTE_LINE = re.compile(r"^\[route: (?P<route>[A-Z_]+) \| (?P<ms>\d+) ms\]$")
 
 # Run in the child process: wrap, then run main.py's own main() on one task document.
 CHILD = r"""
-import json, sys, time
-doc, calls_path, result_path = sys.argv[1:4]
+import itertools, json, sys, threading, time
+from pathlib import Path
+doc, calls_path, result_path, slow_model, slow_seconds = sys.argv[1:6]
+slow_seconds = float(slow_seconds)
+root = sys.argv[6] if len(sys.argv) > 6 else None  # tests only: product state elsewhere
 import remote
 _generate = remote.generate
+_ids, _log_lock = itertools.count(), threading.Lock()
+def log(row):
+    with _log_lock, open(calls_path, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row) + "\n")
 def counted(prompt, config, api_key, *args, **kwargs):
-    started = time.time()
+    call, started = next(_ids), time.time()
+    log({"event": "start", "id": call, "prefix": prompt[:60], "model": config.get("model"),
+         "started": round(started, 3)})
     result = _generate(prompt, config, api_key, *args, **kwargs)
-    with open(calls_path, "a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"prefix": prompt[:60], "model": config.get("model"),
-                                 "started": round(started, 3), "finished": round(time.time(), 3),
-                                 "success": result.success, "error": result.error}) + "\n")
+    if config.get("model") == slow_model:
+        time.sleep(slow_seconds)  # test only: the provider answered, the racer returns late
+    log({"id": call, "prefix": prompt[:60], "model": config.get("model"),
+         "started": round(started, 3), "finished": round(time.time(), 3),
+         "success": result.success, "error": result.error})
     return result
 remote.generate = counted  # before fast_path is imported, which binds it as the default
 import write_once
@@ -86,8 +101,20 @@ def handle(self, request):
         json.dump(kept, out)
     return result
 write_once.WriteOnceRouter.handle = handle
+_close = write_once.WriteOnceRouter.close
+def close(self, *args, **kwargs):
+    left = _close(self, *args, **kwargs)
+    with open(result_path, encoding="utf-8") as kept_file:
+        kept = json.load(kept_file)
+    kept.update({"left_behind": left, "closed": round(time.time(), 3)})
+    with open(result_path, "w", encoding="utf-8") as out:
+        json.dump(kept, out)
+    return left
+write_once.WriteOnceRouter.close = close
 sys.argv = ["main.py", "--task-json", doc]
 import main
+if root:
+    main.ROOT = Path(root)
 main.main()
 """
 
@@ -170,13 +197,23 @@ def credit_used(api_key):
 
 
 def summarise_calls(calls):
+    """Counts of finished calls by purpose and error, and of calls that started but never
+    finished (left behind when the process exited)."""
+    finished = {call.get("id") for call in calls if call.get("event") != "start"}
+    unfinished = [call for call in calls if call.get("event") == "start" and call["id"] not in finished]
+    calls = [call for call in calls if call.get("event") != "start"]
     by_purpose, errors = {}, {}
     for call in calls:
         name = purpose_of(call["prefix"])
         by_purpose[name] = by_purpose.get(name, 0) + 1
         if not call["success"]:
             errors[call["error"]] = errors.get(call["error"], 0) + 1
-    return {"total": len(calls), "by_purpose": by_purpose, "errors": errors}
+    left = {}
+    for call in unfinished:
+        key = f"{purpose_of(call['prefix'])} {call['model']}"
+        left[key] = left.get(key, 0) + 1
+    return {"total": len(calls), "by_purpose": by_purpose, "errors": errors,
+            "unfinished": len(unfinished), "unfinished_by_purpose_model": left}
 
 
 def final_record_summary(record):
@@ -198,6 +235,10 @@ def final_record_summary(record):
                         for c in record.get("rule_checks", [])],
         "check_holds": record.get("check_holds", []),
         "audits": record.get("audits"),
+        "audit_log": [{"decision": e.get("decision"), "held": e.get("held"),
+                       "left_behind": (e.get("all_racers") or {}).get("left_behind", 0),
+                       "all_racers_counted": e.get("all_racers") is not None}
+                      for e in record.get("audit_log", [])],
         "counterexamples": record.get("counterexamples", []),
     }
 
@@ -213,7 +254,12 @@ def main():
     parser.add_argument("--budget", type=float, default=0.25, help="stop once spend passes this, in dollars")
     parser.add_argument("--timeout", type=float, default=600.0, help="seconds allowed for one job's process")
     parser.add_argument("--example", help="also write job 0's task document here")
+    parser.add_argument("--plant-slow-model", default="",
+                        help="test only: every call to this model returns late (with --plant-slow-seconds)")
+    parser.add_argument("--plant-slow-seconds", type=float, default=0.0)
     args = parser.parse_args()
+    if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
+        parser.error("--plant-slow-model and a positive --plant-slow-seconds go together")
     output = Path(args.output)
     partial = output.with_name(output.name + ".partial")
     if output.exists() or partial.exists():
@@ -242,6 +288,8 @@ def main():
                "bench": {"name": Path(args.bench).name, "sha256": sha256_file(args.bench)},
                "settings": settings, "files": {n: sha256_file(ROOT / n) for n in HASHED_FILES},
                "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
+               "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
+                              if args.plant_slow_model else None),
                "python": sys.version.split()[0]})
         for index, (document, gold, label) in enumerate(zip(documents, golds, labels)):
             before = record_state(read_record(ROOT))
@@ -251,7 +299,8 @@ def main():
             started_at = time.time()
             started = time.perf_counter()
             try:
-                done = subprocess.run([sys.executable, "-c", CHILD, str(doc_path), str(calls_path), str(result_path)],
+                done = subprocess.run([sys.executable, "-c", CHILD, str(doc_path), str(calls_path), str(result_path),
+                                       args.plant_slow_model, str(args.plant_slow_seconds)],
                                       cwd=ROOT, capture_output=True, text=True, timeout=args.timeout)
                 exit_code, stdout, stderr, timed_out = done.returncode, done.stdout, done.stderr, False
             except subprocess.TimeoutExpired as exc:
@@ -274,6 +323,9 @@ def main():
                    "model": result.get("model"), "process_ms": round(process_ms, 1),
                    "after_answer_ms": round((started_at + process_ms / 1000 - returned) * 1000, 1)
                    if returned else None,
+                   "left_behind": result.get("left_behind"),
+                   "close_ms": (round((result["closed"] - returned) * 1000, 1)
+                                if returned and result.get("closed") else None),
                    "exit_code": exit_code, "timed_out": timed_out,
                    "stderr_tail": stderr[-2000:] if (exit_code or timed_out) else None,
                    "before": before, "after": record_state(read_record(ROOT)),

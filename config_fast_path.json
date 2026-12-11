@@ -66,6 +66,7 @@
     "rule_check_retries": 1,
     "rule_check_retry_seconds": 5,
     "second_program_model": "google/gemini-3.8-flash",
-    "audit_reading_check": true
+    "audit_reading_check": true,
+    "exit_grace_seconds": 5
   }
 }
