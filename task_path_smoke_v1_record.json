@@ -1,0 +1,182 @@
+{
+ "template": "0b615e166cddbcc2b549620045d41e7fd82601d90af71bbe32d9c738f90509d3",
+ "description": "Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. Decide from the note what kind of vehicle it is, as exactly one of 'hatchback', 'suv' or 'van'. An outside wash costs per vehicle 15.00 for a hatchback, 20.00 for an SUV and 25.00 for a van. Cleaning the inside costs per vehicle 10.00 for a hatchback, 14.00 for an SUV and 16.00 for a van. Vans only also pay an access charge of 5.00 per vehicle. Travel costs 0.40 for each mile beyond the first 10. Return the text '<vehicle>: total <total> | cars <c>', where vehicle is the kind of vehicle, total the price in pounds with two decimals and c the number of vehicles.",
+ "input_names": [
+  "cars",
+  "interior",
+  "miles",
+  "vehicle_note"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 12,
+    "vehicle_note": "My Fiat Ducato motorhome needs a clean. Camper van, big vehicle."
+   },
+   "expected": "van: total 90.80 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 3,
+    "vehicle_note": "Just my Nissan NV200 to valet. Small van, compact commercial vehicle."
+   },
+   "expected": "van: total 46.00 | cars 1"
+  }
+ ],
+ "program": {
+  "readings": [
+   {
+    "id": "vehicle",
+    "input": "vehicle_note",
+    "spec": "Determine which vehicle kind the customer's note refers to. Return exactly one label: hatchback, suv, or van. Treat camper vans and motorhomes as van.",
+    "labels": [
+     "hatchback",
+     "suv",
+     "van"
+    ]
+   }
+  ],
+  "code": "def solve(inputs, readings):\n    vehicle = readings['vehicle']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n    outside = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    inside = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    per_car = outside[vehicle]\n    if interior == 1:\n        per_car += inside[vehicle]\n    if vehicle == 'van':\n        per_car += 5.00\n    total = cars * per_car + max(0, miles - 10) * 0.40\n    return f'{vehicle}: total {total:.2f} | cars {cars}'\n",
+  "sha256": "f5d8f2322f1afac57918f811ea32843322a7ba8ec744fde7791f0b9d2d160b5e"
+ },
+ "candidate": null,
+ "attempts": [
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2366.0332819999894,
+   "sha256": "f5d8f2322f1afac57918f811ea32843322a7ba8ec744fde7791f0b9d2d160b5e",
+   "readings": 1,
+   "code_lines": 14,
+   "probes": {
+    "proposed": 6,
+    "agreed": 6,
+    "failed": 0,
+    "error": null,
+    "failures": []
+   },
+   "times": {
+    "started": 1796959522.972,
+    "written": 1796959525.339,
+    "tried": 1796959527.123,
+    "probed": 1796959548.883,
+    "checked": 1796959548.883,
+    "recorded": 1796959548.883
+   },
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 2,
+    "passed": 2
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "vehicle",
+      "input": "vehicle_note",
+      "spec": "Determine which vehicle kind the customer's note refers to. Return exactly one label: hatchback, suv, or van. Treat camper vans and motorhomes as van.",
+      "labels": [
+       "hatchback",
+       "suv",
+       "van"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    vehicle = readings['vehicle']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n    outside = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    inside = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    per_car = outside[vehicle]\n    if interior == 1:\n        per_car += inside[vehicle]\n    if vehicle == 'van':\n        per_car += 5.00\n    total = cars * per_car + max(0, miles - 10) * 0.40\n    return f'{vehicle}: total {total:.2f} | cars {cars}'\n",
+    "sha256": "f5d8f2322f1afac57918f811ea32843322a7ba8ec744fde7791f0b9d2d160b5e"
+   }
+  }
+ ],
+ "demotions": [],
+ "disagreements": 0,
+ "jobs": 0,
+ "rule_cases": [],
+ "checks_pending": [],
+ "seconds": {
+  "f5d8f2322f1afac57918f811ea32843322a7ba8ec744fde7791f0b9d2d160b5e": {
+   "readings": [
+    {
+     "id": "vehicle_type",
+     "input": "vehicle_note",
+     "spec": "Decide what kind of vehicle is described in the note: 'hatchback', 'suv', or 'van'.",
+     "labels": [
+      "hatchback",
+      "suv",
+      "van"
+     ]
+    }
+   ],
+   "code": "def solve(inputs, readings):\n    v_type = readings['vehicle_type']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n    \n    wash_rates = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    inside_rates = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    \n    per_car = wash_rates[v_type]\n    if interior:\n        per_car += inside_rates[v_type]\n    if v_type == 'van':\n        per_car += 5.00\n        \n    travel = max(0, miles - 10) * 0.40\n    total = cars * per_car + travel\n    \n    return f\"{v_type}: total {total:.2f} | cars {cars}\"\n",
+   "sha256": "2ba0635d48b3be3fad0584770ddcc20865787f0fa483e5dd5baf88c0bbb3c82f"
+  }
+ },
+ "rule_checks": [
+  {
+   "sha256": "f5d8f2322f1afac57918f811ea32843322a7ba8ec744fde7791f0b9d2d160b5e",
+   "known": 0,
+   "generated": 600,
+   "compared": 600,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "second_failures": [],
+   "second_tries": [
+    {
+     "at": 1796959557.085211,
+     "outcome": "WRITTEN",
+     "planted_outage": false
+    }
+   ],
+   "second_sha256": "2ba0635d48b3be3fad0584770ddcc20865787f0fa483e5dd5baf88c0bbb3c82f",
+   "second_code": "def solve(inputs, readings):\n    v_type = readings['vehicle_type']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n    \n    wash_rates = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    inside_rates = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    \n    per_car = wash_rates[v_type]\n    if interior:\n        per_car += inside_rates[v_type]\n    if v_type == 'van':\n        per_car += 5.00\n        \n    travel = max(0, miles - 10) * 0.40\n    total = cars * per_car + travel\n    \n    return f\"{v_type}: total {total:.2f} | cars {cars}\"\n",
+   "ranges": {
+    "cars": {
+     "low": 1.0,
+     "high": null,
+     "values": null
+    },
+    "interior": {
+     "low": null,
+     "high": null,
+     "values": [
+      0,
+      1
+     ]
+    },
+    "miles": {
+     "low": 0.0,
+     "high": null,
+     "values": null
+    }
+   },
+   "compared_at": 1796959557.143,
+   "disagreement_kinds": 0,
+   "times": {
+    "started": 1796959548.884,
+    "second_written": 1796959557.085,
+    "finished": 1796959557.144
+   }
+  }
+ ]
+}

@@ -4,7 +4,8 @@ Read this first. Then:
 - **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
-- **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest runs.
+- **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest rule-probes runs.
+- **`TASK_PATH_SMOKE_V1_PLAN.md`:** the latest run, a smoke test of the product path.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -35,17 +36,26 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** `e726d57`, "Make the safety net the default fast-path configuration".
-  Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 807 passed and 415 subtests, in about 90 s.
-- **Credit:** about $5.12 left. This is shared with the owner's other projects.
+- **Last commit:** "Record task-path smoke test V1: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 817 passed, 1 expected failure and 415
+  subtests, in about 80 s.
+  - The expected failure is `ProbationAcrossProcessesTests` in
+    `tests/test_task_path_smoke_v1.py`: probation never ends when each job is a new
+    process. Remove its `expectedFailure` once that is fixed.
+  - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
+    missing otherwise, and 7 test modules fail to import).
+- **Credit:** about $5.03 left. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 600 − 594.88 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 600 − 594.97 at handoff.
+  - The counter lags by a few cents for a minute or two after a run.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
+- **The product path works but does not end probation** (task-path smoke test V1).
+  Each job runs in a new process, and a program's served count is not saved, so every
+  program answer is held for an audit race, for good. See open item 1.
 
 ## What the fast path is (one paragraph)
 
@@ -159,8 +169,17 @@ and the header records it.
 - Its summary line says "checks WORKED" whenever no condition fails, even if none had a
   case. Plans read a condition with no case as NOT TESTED.
 
-**Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py` and
-`tests/test_config_defaults.py`.
+**Product-path driver: `run_task_path_smoke_v1.py`.**
+- It answers one bench shape's jobs in order, each by running `main.py --task-json` in a
+  fresh process, unchanged.
+- The child process only wraps `remote.generate` (to log calls) and
+  `WriteOnceRouter.handle` (to keep `held_ms`).
+- It refuses to start if product state exists (`fast_path_programs/`, `fast_path_store/`,
+  `fast_path_runs.jsonl` in the repo root, all git-ignored). Move them out after a run.
+- Example task document: `examples/fast_path_task_car_valeting.json`.
+
+**Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py`,
+`tests/test_config_defaults.py` and `tests/test_task_path_smoke_v1.py`.
 
 ## How a run is done (the frozen discipline)
 
@@ -227,18 +246,22 @@ now that they are the defaults. The command as run is in the V33 plan.
 
 ## Open items and candidate next steps
 
-1. **Smoke-test the product path with the new defaults.** `main.py --task-json` has not
-   been run live since the defaults changed. One `fast_path_task_v1` document repeated
-   about 15 times would exercise adoption, the rule check and probation. It costs a few
-   cents. There is no example task document in `examples/`; the format is defined by
-   `TaskRequest.from_mapping` in `planner.py`.
+1. **Fix probation on the product path.** Found by task-path smoke test V1.
+   - In `write_once.py`, save the task record after a program answer and after an audit,
+     so the served count and the audit counts reach disk.
+   - The expected-failure test should then pass.
+   - Then run the smoke test again (about 8 cents) to confirm that answers after the
+     10th are served unheld.
+   - Jobs in parallel processes could still overwrite each other's counts. Note it;
+     don't fix it unless asked.
 2. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
    the check, not an outage. That needs a new runner flag. Then compare P with U.
 3. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
    has never been measured: every program held unchecked so far was wrong. If held for
-   good, each answer would wait for its audit, at about +330 ms each (V33).
+   good, each answer would wait for its audit, at about +330 ms each (V33). The smoke
+   test saw the same thing for another reason: about +300 ms an answer.
 4. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line.
-5. **Credit is about $5.12,** which is about three runs of V33's size.
+5. **Credit is about $5.03,** which is about three runs of V33's size.
 6. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 

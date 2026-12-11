@@ -6561,3 +6561,12 @@ The product path starts a new process for every job, so a program, its rule chec
 | `tests/test_task_path_smoke_v1.py` | `87bf4e3c57ae82e49b110d1dbb5006ef6e610cfb6537466a226a4d5b0f5d8b9c` |
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V1_PLAN.md` | `4751cc51fb02526d893d995ae601636d074922384049154a180c714852ea57fc` |
+
+## 2026-12-11 — Task-path smoke test V1 (`main.py --task-json`, shipped defaults): works and 15/15 right; probation NOT CARRIED OVER, so every program answer is held
+
+15 `car_valeting` jobs, each in a new process, no stop, 213 calls, no provider errors. Jobs 0 and 1 raced; job 1's process adopted the model's program (trial 2 of 2, 6 of 6 probes agreed) and ran its rule check before exiting (second program written in 8.2 s, 600 inputs compared, no disagreement, finished 8.3 s after starting; none pending at job 2). Job 1's process ran 37.6 s, 36.0 s after its answer. The program answered jobs 2 to 14, nothing dropped. Readings: runs cleanly WORKED; 15 of 15 right WORKED; the program carries over WORKED; the rule check WORKED; probation NOT CARRIED OVER, as found offline: all 13 program answers held for their audit (answers 11 to 13 included), the served count on disk unset throughout, the record's program-job count 0, and no audit counts saved at all. Program answers median 1,246 ms (held wait median 299 ms), race answers 1,441 and 1,837 ms; each program job made 10 calls (a reading race and an audit race). Processes ran a median 3.3 s after their answer. All 23 frozen hashes unchanged. About 8 cents by the credit counter (estimate 5 to 10). The final task record is kept as `task_path_smoke_v1_record.json`. See `TASK_PATH_SMOKE_V1_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v1.jsonl` | `67b27c0e053a81f9c32859996555faa4cfb9362303ee33f4d8f59d3726b9852f` |
+| `task_path_smoke_v1_record.json` | `387186eb2827efa906865d0ee19a44052496d1afc351e94c6e9710195d24be6b` |

@@ -107,3 +107,71 @@ OPENROUTER_API_KEY=sk-or-v1-dummy python run_task_path_smoke_v1.py \
 - **Stop rules,** in the driver:
   - a job whose process fails or runs past 600 s;
   - spend over $0.25, read from the credit counter between jobs.
+
+## Result (2026-12-11): the path works and is right, but probation never ends (NOT CARRIED OVER), so every program answer waits for an audit
+
+The run completed with no stop: 15 jobs, 213 provider calls, no provider errors (not even
+a 429). All 23 frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0 and 1 raced.** Job 1's process adopted the model's program: it passed its
+  2-example trial and agreed on all 6 probe jobs.
+- **Its rule check ran in the same process,** before it exited. The second program was
+  written in 8.2 s, 600 generated inputs were compared, and there was no disagreement.
+  The check finished 8.3 s after it started, and none was pending when job 2 began.
+- **Jobs 2 to 14 were all answered by that program.** Nothing was dropped.
+- **Job 1's process ran 37.6 s,** 36.0 s of it after the answer was printed (the write,
+  the probes and the check).
+
+**Readings:**
+1. **Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+2. **Right answers: WORKED,** 15 of 15. The adopted program is right on the stated rules.
+3. **The program carries over: WORKED.** Adopted in job 1's process, it answered all 13
+   later jobs, each in a new process.
+4. **The rule check: WORKED.** It ran, finished before the next job, and dropped nothing.
+5. **Probation: NOT CARRIED OVER,** as found offline.
+   - All 13 program answers were held for their audit, including the 11th to 13th (jobs
+     12 to 14), which come after a 10-answer probation.
+   - The served count on disk stayed unset throughout, and the record's count of program
+     jobs stayed 0.
+   - **The record also kept no audit counts at all** (no `audits` entry), for the same
+     reason: an agreed audit does not save the record. So the 13 audits left no trace on
+     disk.
+
+**Descriptive:**
+
+| | Answers | Median answer time | Calls a job |
+|---|---|---|---|
+| Race (jobs 0, 1) | 2 | 1,639 ms (1,441 and 1,837) | 5 for the answer |
+| Program, held (jobs 2 to 14) | 13 | 1,246 ms (1,016 to 1,377) | 10: a reading race and an audit race |
+
+- **Held wait:** a median of 299 ms beyond the program's own answer (77 to 531 ms). V33's
+  held probation answers were 1,191 ms, and its unheld answers after probation 876 to
+  891 ms.
+- **After the answer,** each process ran a median of 3.3 s more before it exited,
+  finishing the audit's and the reading's slower racers.
+- **Calls:** 105 whole-task (race answers, probe jobs and audits), 105 reading, 2 program
+  writes (the program and the check's second program) and 1 probe proposal.
+- **Cost:** the credit counter rose from $594.885 to $594.967, about 8 cents, against an
+  estimate of 5 to 10 cents. The driver's own reading at the run's end was 6 cents; the
+  counter lags. About $5.03 is left.
+
+**Expectation:** right on every reading, including adoption after the second job and the
+check finishing inside the adopting process.
+
+**What this shows, and what it does not:**
+1. **The product path works with the new defaults.** It adopts, checks and serves across
+   processes, and every answer was right.
+2. **As shipped, it gives a held answer on every job for good.**
+   - Each program answer costs an audit race on top of its reading race: twice the
+     calls of racing.
+   - Each takes about 300 ms longer than an unheld program answer, so the speed gain of
+     V33 (P/R 0.78) is not what this path delivers.
+   - The cause is in `write_once.py`: the served count and the audit counts are saved
+     only when something else saves the record.
+3. **The fix is small:** save the record after a program answer and after an audit. The
+   expected-failure test in `tests/test_task_path_smoke_v1.py` should then pass.
+4. **Not shown:**
+   - any fault caught on this path (nothing was wrong);
+   - jobs arriving in parallel processes. Two processes saving the same record could
+     overwrite each other's counts; the path does not guard against that.
