@@ -204,8 +204,8 @@ audits, and an empty audit log; `checks_pending` empty.
   - the writer's process 43.0 s.
 
 **Cost:** the credit counter rose from $598.803 to $598.849 by the run's end, and to
-$598.872 a minute later: about 7 cents so far, against an estimate of 6 to 10. The counter
-lags by up to half an hour, so this is read again and corrected if it rises.
+$598.872 a minute later. It did not move again in the next half hour (V7 started at
+$598.872). So about 7 cents, against an estimate of 6 to 10.
 
 **Expectation:**
 - **Right:** ONE AT A TIME, LOST NOTHING, runs cleanly, 15 of 15, overlap MET, and one
@@ -214,6 +214,7 @@ lags by up to half an hour, so this is read again and corrected if it rises.
   10 to 14 and 0 to 5. The write took 29 s, not about 24, so all 15 jobs had started
   before the adoption.
 - **Fewer calls than the 150 to 200 expected:** 148.
+- **Cost** within the estimate.
 
 **What this shows, and what it does not:**
 1. **Jobs running at the same time now write a program once.** The 11 processes that

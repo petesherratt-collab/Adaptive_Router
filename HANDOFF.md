@@ -5,10 +5,11 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V6_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V7_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
-  nothing; V6 confirms they write a program once.
+  nothing; V6 confirms they write a program once; V7 runs both phases, one write then
+  probation, with jobs overlapping.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -39,13 +40,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V6: ...". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V7: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 872 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $21.13 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $21.02 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 598.87 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 598.98 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -86,6 +87,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
       are adopted anyway, the first is kept and the other is `NOT_NEEDED`.
     - 15 jobs 3 at a time: one program written; jobs 2 to 12 stood back; 148 calls
       against V5's 349. All 15 jobs raced, since all started before the adoption.
+  - **V7: both phases with jobs overlapping.** 30 jobs 3 at a time: one program written
+    while 11 jobs raced, then 19 answered from it, 12 held on probation and 7 unheld.
+    30 of 30 right, nothing lost. Overlap held 2 more answers than one at a time would.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -304,10 +308,10 @@ now that they are the defaults. The command as run is in the V33 plan.
      block an example. That is a decision, not a fix.
    - Only jobs before adoption, and rewrites, are affected. The answer itself is not
      delayed.
-2. **Both phases under overlap in one run.** In V6 all 15 jobs started before the one
-   program was adopted, so none answered from it. A longer run, such as 30 jobs 3 at a
-   time, would show one write, then probation and its end, with jobs overlapping. About
-   12 to 18 cents.
+2. **A wrong program caught while jobs overlap.** V5 to V7 had nothing wrong, so no audit
+   or rule check dropped a program with jobs running at the same time (the offline tests
+   cover drops between processes). The driver has no plant flags; the research runner's
+   `plant_faults` setting would need passing through, keyed by the task description.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
@@ -316,8 +320,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    measured: every program held unchecked so far was wrong. V34 and V35 suggest about
    300 to 350 ms an answer.
 5. **Probation under overlap:** a process judges probation by the count it loads, so near
-   the 10th answer a few more may be held than one at a time would hold. Safe, not
-   measured.
+   the 10th answer a few more are held than one at a time would hold. V7, 3 at a time:
+   12 held instead of 10. Safe; it would grow with more at once.
 6. **The product path on other shapes,** or with a fault planted. The driver takes
    `--bench` and `--shape`; it has no plant flags.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
