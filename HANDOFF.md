@@ -5,7 +5,8 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md`:** the latest run, a smoke test of the product path.
+- **`TASK_PATH_SMOKE_V1_PLAN.md` and `V2_PLAN.md`:** the latest runs, smoke tests of the
+  product path (V2 confirms the fix V1 called for).
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -36,26 +37,25 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V1: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 817 passed, 1 expected failure and 415
-  subtests, in about 80 s.
-  - The expected failure is `ProbationAcrossProcessesTests` in
-    `tests/test_task_path_smoke_v1.py`: probation never ends when each job is a new
-    process. Remove its `expectedFailure` once that is fixed.
+- **Last commit:** "Record task-path smoke test V2: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 819 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $5.03 left. This is shared with the owner's other projects.
+- **Credit:** about $4.97 left. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 600 − 594.97 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 600 − 595.03 at handoff.
   - The counter lags by a few cents for a minute or two after a run.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
-- **The product path works but does not end probation** (task-path smoke test V1).
-  Each job runs in a new process, and a program's served count is not saved, so every
-  program answer is held for an audit race, for good. See open item 1.
+- **The product path works, and probation ends on it** (task-path smoke tests V1 and
+  V2).
+  - `main.py --task-json` runs each job in a new process.
+  - V1 found the served count was never saved, so every program answer was held.
+  - `WriteOnceRouter.close()` now saves every task record, and a quorum audit's count
+    saves it when it lands. V2 confirmed it: 10 answers held, then unheld.
 
 ## What the fast path is (one paragraph)
 
@@ -246,23 +246,21 @@ now that they are the defaults. The command as run is in the V33 plan.
 
 ## Open items and candidate next steps
 
-1. **Fix probation on the product path.** Found by task-path smoke test V1.
-   - In `write_once.py`, save the task record after a program answer and after an audit,
-     so the served count and the audit counts reach disk.
-   - The expected-failure test should then pass.
-   - Then run the smoke test again (about 8 cents) to confirm that answers after the
-     10th are served unheld.
-   - Jobs in parallel processes could still overwrite each other's counts. Note it;
-     don't fix it unless asked.
-2. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
+1. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
    the check, not an outage. That needs a new runner flag. Then compare P with U.
-3. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
+2. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
    has never been measured: every program held unchecked so far was wrong. If held for
-   good, each answer would wait for its audit, at about +330 ms each (V33). The smoke
-   test saw the same thing for another reason: about +300 ms an answer.
-4. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line.
-5. **Credit is about $5.03,** which is about three runs of V33's size.
-6. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
+   good, each answer would wait for its audit, at about +330 ms each (V33). Task-path
+   smoke test V1 saw the same thing for another reason: held answers about 1,250 ms,
+   against about 740 ms unheld in V2.
+3. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line.
+4. **The product path over a longer stream.** V2 had only 3 answers after probation.
+   The driver takes `--jobs` (for example 40, at about 12 to 15 cents). Fresh product
+   state is needed (see the driver's notes).
+5. **Jobs in parallel processes** on the product path could overwrite each other's
+   saved counts: each process saves the whole record. Not guarded; untested.
+6. **Credit is about $4.97,** which is about three runs of V33's size.
+7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 
 ## Gotchas

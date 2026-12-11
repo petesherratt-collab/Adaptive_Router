@@ -102,3 +102,64 @@ the answer; calls by purpose; cost. Held and unheld program answers are compared
 - **Credit before the run:** about $5.03, shared with other projects.
 - **Stop rules,** in the driver: a job whose process fails or runs past 600 s, or spend
   over $0.25.
+
+## Result (2026-12-11): probation now ends on the product path (CARRIED OVER); every reading as hoped, 15 of 15 right
+
+The run completed with no stop: 15 jobs, 203 provider calls, no provider errors. All 23
+frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **As in V1, jobs 0 and 1 raced, and job 1's process adopted the model's program.** It
+  passed its trial (2 of 2) and agreed on all 6 probe jobs.
+- **The rule check ran in the same process:** second program written in 7.2 s, 600 inputs
+  compared, no disagreement, finished 7.3 s after it started. None was pending at job 2.
+- **The program answered jobs 2 to 14.** Nothing was dropped.
+
+**Readings:**
+1. **Runs cleanly: WORKED.**
+2. **Right answers: WORKED,** 15 of 15.
+3. **The program carries over: WORKED.**
+4. **The rule check: WORKED.**
+5. **Probation: CARRIED OVER.**
+   - The served count on disk after each program job ran 1, 2, 3 and so on up to 13.
+   - The first 10 program answers (jobs 2 to 11) were held for their audit.
+   - The 11th to 13th (jobs 12 to 14) were served without a hold.
+6. **Audit counts reach disk: WORKED.**
+   - 11 program jobs started an audit race: the 10 on probation, and job 12, picked by
+     the 1-in-4 sample.
+   - The record counts 11 audits checked, with no mismatch and none inconclusive.
+   - All 11 audit-log entries carry their all-racer result, which is saved by the
+     callback after the process's `close()`.
+
+**Descriptive:**
+
+| | Answers | Median answer time | Calls a job |
+|---|---|---|---|
+| Race (jobs 0, 1) | 2 | 2,236 ms (1,429 and 3,043) | 5 for the answer |
+| Program, held (jobs 2 to 11) | 10 | 1,294 ms (1,142 to 1,489) | 10 |
+| Program, unheld (jobs 12 to 14) | 3 | 742 ms (735 to 781) | 5, or 10 with a sampled audit (job 12) |
+
+- **Held wait:** a median of 388 ms beyond the program's own answer (166 to 530 ms).
+- **Processes:**
+  - Unheld jobs with no audit ran 2.2 and 2.7 s in all, 1.3 and 1.9 s after the answer.
+    That time is the reading's slower racers.
+  - Job 1's process ran 38.0 s, 36.4 s after its answer (the write, the probes and the
+    check).
+- **Calls:** 95 whole-task, 105 reading, 2 program writes and 1 probe proposal. That is
+  10 fewer than V1, from the two jobs after probation with no audit.
+- **Cost:** the credit counter rose from $594.967 to $595.033, about 7 cents, against an
+  estimate of about 7. About $4.97 is left.
+
+**Expectation:** right on every reading, including adoption in job 1's process, jobs 12 to
+14 unheld at about 900 ms (they were faster, about 740 ms), and 10 to 13 audits (11).
+
+**What this shows, and what it does not:**
+1. **The fix works on the product path.** Probation ends after 10 answers, as it does in
+   the research runner. The audit counts and log now reach disk.
+2. **After probation, a program answer here took about 740 ms,** against about 1,290 ms
+   held and 1,430 to 3,040 ms raced. On a longer stream nearly every answer would be
+   unheld, as in V33.
+3. **Not shown:**
+   - speed over a long stream: only 3 answers fell after probation;
+   - any fault caught on this path: nothing was wrong;
+   - jobs in parallel processes, which could still overwrite each other's saved counts.

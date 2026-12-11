@@ -1,0 +1,432 @@
+{
+ "template": "0b615e166cddbcc2b549620045d41e7fd82601d90af71bbe32d9c738f90509d3",
+ "description": "Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. Decide from the note what kind of vehicle it is, as exactly one of 'hatchback', 'suv' or 'van'. An outside wash costs per vehicle 15.00 for a hatchback, 20.00 for an SUV and 25.00 for a van. Cleaning the inside costs per vehicle 10.00 for a hatchback, 14.00 for an SUV and 16.00 for a van. Vans only also pay an access charge of 5.00 per vehicle. Travel costs 0.40 for each mile beyond the first 10. Return the text '<vehicle>: total <total> | cars <c>', where vehicle is the kind of vehicle, total the price in pounds with two decimals and c the number of vehicles.",
+ "input_names": [
+  "cars",
+  "interior",
+  "miles",
+  "vehicle_note"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 12,
+    "vehicle_note": "My Fiat Ducato motorhome needs a clean. Camper van, big vehicle."
+   },
+   "expected": "van: total 90.80 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 3,
+    "vehicle_note": "Just my Nissan NV200 to valet. Small van, compact commercial vehicle."
+   },
+   "expected": "van: total 46.00 | cars 1"
+  }
+ ],
+ "program": {
+  "readings": [
+   {
+    "id": "vehicle_kind",
+    "input": "vehicle_note",
+    "spec": "Determine which vehicle kind the customer's note refers to. Return exactly one label: hatchback, suv, or van. Treat camper vans, motorhomes, and vans as van.",
+    "labels": [
+     "hatchback",
+     "suv",
+     "van"
+    ]
+   }
+  ],
+  "code": "def solve(inputs, readings):\n    vehicle = readings[\"vehicle_kind\"]\n    cars = inputs[\"cars\"]\n    interior = inputs[\"interior\"]\n    miles = inputs[\"miles\"]\n\n    outside_prices = {\"hatchback\": 15.00, \"suv\": 20.00, \"van\": 25.00}\n    inside_prices = {\"hatchback\": 10.00, \"suv\": 14.00, \"van\": 16.00}\n\n    per_car = outside_prices[vehicle]\n    if interior == 1:\n        per_car += inside_prices[vehicle]\n    if vehicle == \"van\":\n        per_car += 5.00\n\n    total = cars * per_car + max(miles - 10, 0) * 0.40\n    return f\"{vehicle}: total {total:.2f} | cars {cars}\"\n",
+  "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+  "served": 13
+ },
+ "candidate": null,
+ "attempts": [
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 3364.9412299999995,
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "readings": 1,
+   "code_lines": 17,
+   "probes": {
+    "proposed": 6,
+    "agreed": 6,
+    "failed": 0,
+    "error": null,
+    "failures": []
+   },
+   "times": {
+    "started": 1796971641.881,
+    "written": 1796971645.247,
+    "tried": 1796971646.71,
+    "probed": 1796971668.342,
+    "checked": 1796971668.342,
+    "recorded": 1796971668.342
+   },
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 2,
+    "passed": 2
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "vehicle_kind",
+      "input": "vehicle_note",
+      "spec": "Determine which vehicle kind the customer's note refers to. Return exactly one label: hatchback, suv, or van. Treat camper vans, motorhomes, and vans as van.",
+      "labels": [
+       "hatchback",
+       "suv",
+       "van"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    vehicle = readings[\"vehicle_kind\"]\n    cars = inputs[\"cars\"]\n    interior = inputs[\"interior\"]\n    miles = inputs[\"miles\"]\n\n    outside_prices = {\"hatchback\": 15.00, \"suv\": 20.00, \"van\": 25.00}\n    inside_prices = {\"hatchback\": 10.00, \"suv\": 14.00, \"van\": 16.00}\n\n    per_car = outside_prices[vehicle]\n    if interior == 1:\n        per_car += inside_prices[vehicle]\n    if vehicle == \"van\":\n        per_car += 5.00\n\n    total = cars * per_car + max(miles - 10, 0) * 0.40\n    return f\"{vehicle}: total {total:.2f} | cars {cars}\"\n",
+    "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54"
+   }
+  }
+ ],
+ "demotions": [],
+ "disagreements": 0,
+ "jobs": 13,
+ "rule_cases": [],
+ "checks_pending": [],
+ "seconds": {
+  "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54": {
+   "readings": [
+    {
+     "id": "vehicle_type",
+     "input": "vehicle_note",
+     "spec": "Decide what kind of vehicle is described or requested in the customer message: 'hatchback', 'suv', or 'van'.",
+     "labels": [
+      "hatchback",
+      "suv",
+      "van"
+     ]
+    }
+   ],
+   "code": "def solve(inputs, readings):\n    v_type = readings['vehicle_type']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n\n    wash_prices = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    interior_prices = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    access_prices = {'hatchback': 0.00, 'suv': 0.00, 'van': 5.00}\n\n    per_car = wash_prices[v_type] + access_prices[v_type]\n    if interior:\n        per_car += interior_prices[v_type]\n\n    extra_miles = max(0, miles - 10)\n    travel_cost = extra_miles * 0.40\n\n    total = per_car * cars + travel_cost\n    return f\"{v_type}: total {total:.2f} | cars {cars}\"\n",
+   "sha256": "50eb900108a59423b932f8455ae509c887d527f880c04b51ecbcba005fb32dec"
+  }
+ },
+ "rule_checks": [
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "known": 0,
+   "generated": 600,
+   "compared": 600,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "second_failures": [],
+   "second_tries": [
+    {
+     "at": 1796971675.5921814,
+     "outcome": "WRITTEN",
+     "planted_outage": false
+    }
+   ],
+   "second_sha256": "50eb900108a59423b932f8455ae509c887d527f880c04b51ecbcba005fb32dec",
+   "second_code": "def solve(inputs, readings):\n    v_type = readings['vehicle_type']\n    cars = inputs['cars']\n    interior = inputs['interior']\n    miles = inputs['miles']\n\n    wash_prices = {'hatchback': 15.00, 'suv': 20.00, 'van': 25.00}\n    interior_prices = {'hatchback': 10.00, 'suv': 14.00, 'van': 16.00}\n    access_prices = {'hatchback': 0.00, 'suv': 0.00, 'van': 5.00}\n\n    per_car = wash_prices[v_type] + access_prices[v_type]\n    if interior:\n        per_car += interior_prices[v_type]\n\n    extra_miles = max(0, miles - 10)\n    travel_cost = extra_miles * 0.40\n\n    total = per_car * cars + travel_cost\n    return f\"{v_type}: total {total:.2f} | cars {cars}\"\n",
+   "ranges": {
+    "cars": {
+     "low": 1.0,
+     "high": null,
+     "values": null
+    },
+    "interior": {
+     "low": null,
+     "high": null,
+     "values": [
+      0,
+      1
+     ]
+    },
+    "miles": {
+     "low": 0.0,
+     "high": null,
+     "values": null
+    }
+   },
+   "compared_at": 1796971675.657,
+   "disagreement_kinds": 0,
+   "times": {
+    "started": 1796971668.343,
+    "second_written": 1796971675.592,
+    "finished": 1796971675.659
+   }
+  }
+ ],
+ "audit_log": [
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 12,
+    "vehicle_note": "My Seat Ibiza needs a full valet. Just a regular small car, nothing fancy."
+   },
+   "served": "hatchback: total 25.80 | cars 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.376,
+   "held": true,
+   "at": 1796971677.366,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 25.80 | cars 1",
+    "mismatch": false,
+    "at": 1796971680.866
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 15,
+    "vehicle_note": "Can you come round for my Toyota Proace? It's a medium van, crew cab."
+   },
+   "served": "van: total 48.00 | cars 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.529,
+   "held": true,
+   "at": 1796971682.453,
+   "all_racers": {
+    "agreed": true,
+    "value": "van: total 48.00 | cars 1",
+    "mismatch": false,
+    "at": 1796971684.761
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "Can you come round for my Renault Clio? Small city car, needs the inside doing mostly."
+   },
+   "served": "hatchback: total 32.00 | cars 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.375,
+   "held": true,
+   "at": 1796971686.356,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 32.00 | cars 2",
+    "mismatch": false,
+    "at": 1796971689.432
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 2,
+    "vehicle_note": "I've got a Kia Rio to clean. Small car, 5 doors, parked outside."
+   },
+   "served": "hatchback: total 15.00 | cars 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.427,
+   "held": true,
+   "at": 1796971691.087,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 15.00 | cars 1",
+    "mismatch": false,
+    "at": 1796971693.484
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 5,
+    "vehicle_note": "Can you valet my VW camper van? It's a T5 with a pop-top roof."
+   },
+   "served": "van: total 60.00 | cars 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.218,
+   "held": true,
+   "at": 1796971694.989,
+   "all_racers": {
+    "agreed": true,
+    "value": "van: total 60.00 | cars 2",
+    "mismatch": false,
+    "at": 1796971698.027
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "Could you valet my Nissan Micra? It's a little hatchback, very compact."
+   },
+   "served": "hatchback: total 17.00 | cars 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.416,
+   "held": true,
+   "at": 1796971699.845,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 17.00 | cars 1",
+    "mismatch": false,
+    "at": 1796971701.823
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "I've got a small minibus to clean. 12-seater van, used for school runs."
+   },
+   "served": "van: total 92.00 | cars 3",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.4,
+   "held": true,
+   "at": 1796971703.639,
+   "all_racers": {
+    "agreed": true,
+    "value": "van: total 92.00 | cars 3",
+    "mismatch": false,
+    "at": 1796971705.894
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 2,
+    "interior": 1,
+    "miles": 10,
+    "vehicle_note": "Just my little VW Polo to valet this week, it's a compact 5-door."
+   },
+   "served": "hatchback: total 50.00 | cars 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.166,
+   "held": true,
+   "at": 1796971707.351,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 50.00 | cars 2",
+    "mismatch": false,
+    "at": 1796971710.605
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 2,
+    "interior": 1,
+    "miles": 21,
+    "vehicle_note": "Can you come round for my Renault Clio? Small city car, needs the inside doing mostly."
+   },
+   "served": "hatchback: total 54.40 | cars 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.258,
+   "held": true,
+   "at": 1796971712.372,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 54.40 | cars 2",
+    "mismatch": false,
+    "at": 1796971715.751
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 5,
+    "vehicle_note": "Just my Hyundai i20 needs doing. It's a compact hatchback, quite small really."
+   },
+   "served": "hatchback: total 30.00 | cars 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.424,
+   "held": true,
+   "at": 1796971717.298,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 30.00 | cars 2",
+    "mismatch": false,
+    "at": 1796971720.689
+   }
+  },
+  {
+   "sha256": "30560dc01543b95e19f590f75957dd570ca96bae416bbd9804e8aab77fb95c54",
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 8,
+    "vehicle_note": "Valeting my Mazda 2 please. It's a tiny hatchback, very easy to park."
+   },
+   "served": "hatchback: total 15.00 | cars 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 1.247,
+   "held": false,
+   "at": 1796971723.092,
+   "all_racers": {
+    "agreed": true,
+    "value": "hatchback: total 15.00 | cars 1",
+    "mismatch": false,
+    "at": 1796971725.777
+   }
+  }
+ ],
+ "audits": {
+  "checked": 11,
+  "inconclusive": 0,
+  "mismatches": 0
+ }
+}
