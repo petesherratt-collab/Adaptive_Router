@@ -132,3 +132,110 @@ difference's lower bound above −0.02.
 - **Stop rules:** the runner's provider-failure monitor.
 - **Time:** about 30 minutes, as V33. The delay holds one of each arm's 4 background workers
   for 60 s per check; a real slow call would do the same.
+
+## Result (2026-12-11): with a slow check, the holds cost about 18% on program answers (UNDECIDED against 10%, by a hair); P against R still SUPPORTED (0.88); checks NOT TESTED; every arm right on all 280 jobs
+
+The run completed with no stop. There were 49 rate-limit errors (HTTP 429), below the stop
+rule, and no job errors. All 22 frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Each arm adopted one program on each shape:**
+  - P before jobs 7, 8, 9 and 12;
+  - U before jobs 7, 9, 8 and 9.
+- **Each was the model's own, and none was dropped.**
+- **Every check on both arms waited its 60 s,** then ran with no disagreement (600 inputs
+  compared each).
+  - The check itself took 4.2 to 24.1 s after the delay.
+  - P's checks finished 60 to 83 s after its program's first answer.
+- **No audit found a mismatch** (P 127 audits, U 83).
+- **No second program, rewrite or retry arose.**
+
+**Primary 1: the holds' cost with a slow check is UNDECIDED, at about 18%.**
+- P against U by mean answer times, over the 243 jobs both answered from a program: 1.185,
+  with an interval of 1.0995 to 1.267. The lower bound misses the 1.10 line by 0.0005.
+- **Per shape:**
+
+  | Shape | P/U |
+  |---|---|
+  | `car_valeting` | 1.246 |
+  | `wallpapering` | 1.288 |
+  | `solar_panel_cleaning` | 1.102 |
+  | `locksmith_callout` | 1.097 |
+
+- The reference, V33 post hoc by the same script: 1.062.
+
+**Primary 2: the delay did its job (MET) on all four shapes.** Each P check finished after
+20 to 25 of its program's answers had begun, so answers after probation waited for it.
+
+**Primary 3: P against R is SUPPORTED.**
+- Time 0.882 (0.834 to 0.914) by medians; correctness difference 0.0 (0.0 to 0.0).
+- **U against R (descriptive):** 0.741 (0.688 to 0.782).
+
+**Primary 4: correctness.**
+- **The checks on P are NOT TESTED.** Scorer v5 found no case for any of the four
+  conditions. Its summary line reads "checks WORKED", because none failed.
+- **Right answers:** P 280, U 280 and R 280, each of 280.
+
+**Where the cost is:**
+
+| | V33 (checks inside probation) | V34 (checks 60 s late) |
+|---|---|---|
+| P's held answers | 40 (10 a shape) | 89 (20 to 25 a shape) |
+| held after probation, for the check | 0 | 49 (10 to 15 a shape) |
+| P minus U on a held answer, median | 359 ms | 347 ms |
+| P minus U on an unheld program answer, median | −4 ms | 30 ms |
+| P/U by mean program-answer times | 1.062 (post hoc) | 1.185 |
+| P/U by median answer times | 1.017 | 1.191 |
+
+- **The holds' cost is about the number of answers held times about 350 ms.** The slow
+  check more than doubled the held answers: 10 to 15 more a shape.
+- **P's unheld program answers were also a median 30 ms slower than U's** (856 against
+  815 ms). In V33 they were the same. The cause is not established. P made more audits
+  (127 against 83), and its delayed checks ran while it served.
+- **Every check hold ended with the program's answer served** (outcome "none", 89 of 89).
+- **Median times:**
+
+  | Arm | All jobs | Program answers | Race answers |
+  |---|---|---|---|
+  | R | 1,122 ms | none | 280 at 1,122 ms |
+  | P | 989 ms | 244 at 948 ms | 36 at 1,277 ms |
+  | U | 831 ms | 247 at 815 ms | 33 at 1,330 ms |
+
+  P's held program answers took a median 1,178 ms, its unheld ones 856 ms.
+- **Calls:** 5,829 in all, with R 1,400 of them.
+- **Cost:** the credit counter rose from $595.152 to $596.733, about $1.58, against an
+  estimate of $1.70 to $1.80. About $23.27 is left.
+
+**Expectation:**
+- **Right:**
+  - adoption before jobs 7 to 12;
+  - the delay outlasting probation (MET);
+  - P/R SUPPORTED (0.88, within 0.80 to 0.90);
+  - each held answer about 300 ms (347);
+  - every arm right.
+- **Too low on the cost:**
+  - 89 held answers, not about 80: one check ran 24 s after its delay;
+  - P/U by means 1.185, not 1.10 to 1.13;
+  - unheld P answers 30 ms slower, which was not foreseen.
+- **Wrong on the median:**
+  - P/U by medians was 1.19, not 1.02 to 1.05.
+  - The plan's reasoning, that a median moves only once held answers pass half of an
+    arm's answers, was wrong. Held answers are spread across the range, and each one held
+    from below the median to above it moves it. V33's median measure would read LARGE
+    here (lower bound 1.12 against its 5% line).
+
+**What this shows, and what it does not:**
+1. **When the check outlasts probation, the holds cost much more:** about 18% of program
+   answer time over a 70-job stream, against about 6% when checks finish inside
+   probation.
+   - The cost is held answers times about 350 ms each. It grows with how long the check
+     stays pending.
+   - A 60 s delay held 10 to 15 more answers a shape.
+2. **The safety settings still leave P faster than racing,** at 0.88 of R's time, and as
+   right.
+3. **The cost would shrink on a longer stream** and grow with a slower check. Over 70
+   jobs, 20 to 25 held answers are a third of the program's answers.
+4. **What it does not show:**
+   - whether the checks catch anything here (nothing was wrong);
+   - how the cost splits between probation and the check hold if either were off;
+   - more than one run, or another delay.

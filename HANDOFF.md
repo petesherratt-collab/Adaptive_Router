@@ -4,9 +4,9 @@ Read this first. Then:
 - **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
-- **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V3_PLAN.md`:** the latest runs, smoke tests of the
-  product path. V2 confirms the fix V1 called for; V3 runs it over 40 jobs.
+- **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V34_PLAN.md`:** the latest rule-probes runs.
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V3_PLAN.md`:** smoke tests of the product path. V2
+  confirms the fix V1 called for; V3 runs it over 40 jobs.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -37,13 +37,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V3: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 819 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record rule probes V34: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 830 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $24.85 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $23.27 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 595.15 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 596.73 at handoff.
   - The counter lags by a few cents for a minute or two after a run.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below.
@@ -92,6 +92,7 @@ them.
 | V31 | `rule_check_retries`: a check that could not run runs again | WORKED. Scorer v4 mis-scored it, so scorer v5 was built. |
 | V32 | `hold_unchecked`: a program stays held if its check never runs | WORKED on 4 of 4 shapes. P/R 1.14. |
 | V33 | a control run: nothing planted; P (all holds) against U (no holds) against R | Holds cost a median 1.7% (0.98 to 1.08, UNDECIDED against the frozen 5% line). P/R 0.78, SUPPORTED. The checks were NOT TESTED. |
+| V34 | V33 with every rule check 60 s late (`--plant-check-delay 60`), as behind a slow provider | Checks outlasted probation on every shape. P held 89 answers (V33: 40), about 350 ms each. Holds cost about 18% on program answers by means (1.0995 to 1.267, UNDECIDED against 10%). P/R 0.88, SUPPORTED. Checks NOT TESTED. |
 
 The rise in P/R from V30 to V32 came from the planted outages, which kept checks pending
 for a long time. It did not come from the holds as such (V33). On that result the
@@ -142,7 +143,8 @@ settings became the default.
 - Older arms: W, Q, B, F, M, S, L, C, D and E.
 
 Plant flags: `--plant`, `--plant-second`, `--plant-third`, `--plant-rewrite`,
-`--plant-repair`, `--plant-second-outage SECONDS`. `--set NAME=VALUE` overrides a setting,
+`--plant-repair`, `--plant-second-outage SECONDS`, `--plant-check-delay SECONDS` (every
+rule check starts that many seconds late; V34). `--set NAME=VALUE` overrides a setting,
 and the header records it.
 
 **Bench: `fast_path_planned_bench_v30.py`.**
@@ -158,6 +160,12 @@ and the header records it.
   bootstrap that resamples the shapes, plus the correctness difference with its interval.
 - **The decision is SUPPORTED if** the time interval's upper bound is below 1.0 and the
   correctness interval's lower bound is above −0.02.
+
+**Holds' cost: `analyze_check_delay_v1.py run.jsonl --output X_delay_analysis.json`.**
+- P against U by MEAN answer times over the jobs both answered from a program, by the
+  same shape-cluster bootstrap. P's held answers, on probation and for the check.
+- Medians hide held answers less than expected (V34), but means are the measure for
+  the holds.
 
 **Scorer: `score_rule_probe_drops_v5.py run.jsonl fast_path_planned_bench_v30`.**
 - It writes JSON per shape to stdout, and the overall reading to stderr.
@@ -230,7 +238,7 @@ for f in fast_path_planned_bench_v30.py fast_path_planned_bench_v29.py fast_path
   FAST_PATH_RULE_PROBES_VNN_PLAN.md; do echo "| \`$f\` | \`$(sha256sum $f | cut -d' ' -f1)\` |"; done
 ```
 
-V33's command:
+V33's command (V34 added `--plant-check-delay 60`):
 
 ```bash
 OPENROUTER_API_KEY=sk-or-v1-dummy python run_fast_path_planned_v1.py --bench fast_path_planned_bench_v30.py \
@@ -247,24 +255,29 @@ now that they are the defaults. The command as run is in the V33 plan.
 
 ## Open items and candidate next steps
 
-1. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
-   the check, not an outage. That needs a new runner flag. Then compare P with U. About
-   $1.50.
-2. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
-   has never been measured: every program held unchecked so far was wrong. On the product
-   path (V1 to V3), held answers took about 1,270 ms against about 790 ms unheld.
-3. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line. About
-   $1.70.
-4. **A product-path process waits for its slowest racer before it exits** (V3: 61 s
-   once, for a 2.3 s answer). Racers whose answers nothing uses could be left behind at
-   exit. Check what each waits for before changing it: audits and observations use
-   theirs.
-5. **Jobs in parallel processes** on the product path could overwrite each other's
+1. **Split the holds' cost under a slow check** (V34). Run V34 again with
+   `hold_until_checked` off in P (`--set hold_until_checked=false`; probation still on).
+   That shows how much of V34's 18% is the check hold. About $1.60.
+   - If most of it is, the choice for the owner is safety against speed. Without the
+     check hold, a wrong program could serve unheld after probation until its slow check
+     ends; V29 to V30 showed that.
+   - A middle way to test after it: hold for a pending check only up to a limit of
+     answers or seconds.
+2. **Why P's unheld answers were 30 ms slower than U's in V34** (none in V33). Possibly
+   P's extra audits (127 against 83), or its delayed checks running while it served.
+3. **Replicate V33 or V34.** Each was one run, and both primaries came out UNDECIDED
+   near their lines. About $1.60 to $1.70.
+4. **The cost of holding a right program indefinitely** under `hold_unchecked`. Never
+   measured: every program held unchecked so far was wrong. V34 suggests about 350 ms an
+   answer.
+5. **A product-path process waits for its slowest racer before it exits** (smoke test
+   V3: 61 s once, for a 2.3 s answer). Racers whose answers nothing uses could be left
+   behind at exit. Check what each waits for before changing it.
+6. **Jobs in parallel processes** on the product path could overwrite each other's
    saved counts: each process saves the whole record. Not guarded; untested.
-6. **The product path on other shapes,** or with a fault planted. V1 to V3 used one
-   shape and nothing went wrong. The driver takes `--bench` and `--shape`; it has no
-   plant flags.
-7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
+7. **The product path on other shapes,** or with a fault planted. The driver takes
+   `--bench` and `--shape`; it has no plant flags.
+8. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 
 ## Gotchas

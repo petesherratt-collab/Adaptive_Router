@@ -6677,3 +6677,13 @@ V33 measured the holds with checks finishing in 5 to 10 s, inside probation, so 
 | `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
 | `analyze_check_delay_v1.py` | `62879df8a9d47d11e36968b92609b9f0bdbf9a27868bdd93a51b043847fb7dd0` |
 | `FAST_PATH_RULE_PROBES_V34_PLAN.md` | `61031a941599457980a691a4e2ccb08e909c248f91a2be06dcf8b0f397bd70ed` |
+
+## 2026-12-11 — Rule probes V34 (every rule check 60 s late, nothing planted): the holds cost about 18% on program answers (UNDECIDED against 10%); P against R SUPPORTED at 0.88; checks NOT TESTED
+
+Every arm adopted one program of the model's own on each shape (P before jobs 7, 8, 9 and 12; U before 7, 9, 8 and 9). Every check on both arms waited its 60 s, then ran with no disagreement; P's checks finished 60 to 83 s after its program's first answer, after 20 to 25 program answers had begun. Nothing was dropped and no audit found a mismatch (P 127 audits, U 83). Primary 1, the holds' cost: P/U by mean times over the 243 jobs both answered from a program, 1.185 (1.0995 to 1.267), UNDECIDED (the lower bound misses 1.10 by 0.0005); per shape 1.25, 1.29, 1.10, 1.10; V33 post hoc by the same script 1.062. Primary 2, the delay outlasted probation: MET on all four shapes. Primary 3: P/R 0.882 (0.834 to 0.914) by medians, correctness 0.0 (0.0 to 0.0), SUPPORTED; U/R 0.741. Primary 4: scorer v5 found no case for any condition, so the checks are NOT TESTED; every arm 280/280. P held 89 answers (V33: 40), 49 of them after probation for the check; a held answer cost a median 347 ms more than U's (V33: 359). P's unheld program answers were 30 ms slower than U's (V33: −4); cause not established. By V33's median measure P/U was 1.191 (1.121 to 1.226), against the plan's expectation of 1.02 to 1.05, whose reasoning was wrong: held answers spread through the range move the median well before they pass half. 49 HTTP 429s, no job errors. Calls 5,829. About $1.58 against an estimate of $1.70 to $1.80. All 22 frozen hashes unchanged. See `FAST_PATH_RULE_PROBES_V34_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v34.jsonl` | `7c079a8b4b92750fce55372c8a0bf92c81ce5ff5758b33dbcfda09e67a5b0a75` |
+| `fast_path_rule_probes_v34_analysis.json` | `f3529e6ef274bba4f32a1d9f8a804a21143f413e999243e7f0f6dfbcd19027eb` |
+| `fast_path_rule_probes_v34_delay_analysis.json` | `66374d463a3be22a164448bd24b8448d42a1cd08803e52198716de8b519fb39f` |
