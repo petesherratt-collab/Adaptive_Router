@@ -5,10 +5,10 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V5_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V6_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
-  nothing.
+  nothing; V6 confirms they write a program once.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -39,17 +39,18 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V5: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 862 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record task-path smoke test V6: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 872 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $21.20 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $21.13 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 598.80 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 598.87 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
-  arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads.
+  arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads,
+  and `write_claim_seconds` (120), read only when task records are kept on disk.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
@@ -75,6 +76,16 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
       items from both sides are kept.
     - 15 jobs 3 at a time kept every count. Overlapping jobs adopted the same program 3
       times, which wastes a few cents.
+  - **V6: jobs in parallel processes write a program once.** A process claims the
+    writing in the task record (`write_claim`) under the save lock before it writes. A
+    process that finds a live claim does not write, and is listed in
+    `write_claim_skips`.
+    - The claim is cleared when the write ends (only by its holder). It expires after
+      `write_claim_seconds` (120) in case its process dies, and may then be taken over.
+    - An adoption is decided on the record as merged with the disk, so if two programs
+      are adopted anyway, the first is kept and the other is `NOT_NEEDED`.
+    - 15 jobs 3 at a time: one program written; jobs 2 to 12 stood back; 148 calls
+      against V5's 349. All 15 jobs raced, since all started before the adoption.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -205,8 +216,9 @@ and the header records it.
 - It answers one bench shape's jobs in order, each by running `main.py --task-json` in a
   fresh process, unchanged.
 - The child process only wraps `remote.generate` (to log each call as it starts and ends),
-  `WriteOnceRouter.handle` (to keep `held_ms`) and `WriteOnceRouter.close` (to keep how
-  many calls it left behind).
+  `WriteOnceRouter.handle` (to keep `held_ms`), `WriteOnceRouter.close` (to keep how
+  many calls it left behind) and `WriteOnceRouter._claim_write` (to keep each claim on
+  writing and whether it was given, V6).
 - Test only: `--plant-slow-model MODEL --plant-slow-seconds S` makes every call to that
   model return S s late (V4).
 - `--parallel N` runs up to N jobs' processes at once, started in order (V5).
@@ -216,7 +228,8 @@ and the header records it.
 
 **Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py`,
 `tests/test_config_defaults.py`, `tests/test_task_path_smoke_v1.py`,
-`tests/test_leave_calls.py` and `tests/test_parallel_records.py`.
+`tests/test_leave_calls.py`, `tests/test_parallel_records.py` and
+`tests/test_write_claims.py`.
 
 ## How a run is done (the frozen discipline)
 
@@ -291,12 +304,13 @@ now that they are the defaults. The command as run is in the V33 plan.
      block an example. That is a decision, not a fix.
    - Only jobs before adoption, and rewrites, are affected. The answer itself is not
      delayed.
-2. **Overlapping jobs write the same program more than once** (smoke test V5: 3
-   adoptions within 3.2 s, each with its own probes and rule check).
-   - A write in progress is known only to its own process (`_busy`).
-   - A claim on writing kept in the task record, with an expiry in case its process
-     dies, would stop it. Mostly offline, then a short parallel smoke test, about 10
-     cents.
+2. **Both phases under overlap in one run.** In V6 all 15 jobs started before the one
+   program was adopted, so none answered from it. A longer run, such as 30 jobs 3 at a
+   time, would show one write, then probation and its end, with jobs overlapping. About
+   12 to 18 cents.
+   - Two writes take no claim: a `write_early` candidate (off by default), and a second
+     program tried at a drop (by the process that dropped the program). If either is
+     adopted beside another, the first adopted is still kept.
 3. **Replicate V33 to V35.** Each was one run. About $1.40 to $1.70 each.
 4. **The cost of holding a right program indefinitely** under `hold_unchecked`. Never
    measured: every program held unchecked so far was wrong. V34 and V35 suggest about

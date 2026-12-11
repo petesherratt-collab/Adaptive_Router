@@ -6844,3 +6844,12 @@ In V5, 3 processes whose jobs overlapped each wrote and adopted a program within
 | `tests/test_rule_probes.py` | `edee2c7a459be59c249d13232db066d301a81bdc314ca68ab69dc7126a1f8d12` |
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V6_PLAN.md` | `94e40759b17fa5c5a49bddb7f220cc3c22343fdd48d5612aeadfb731541539c3` |
+
+## 2026-12-11 — Task-path smoke test V6 (15 jobs, 3 at a time, a claim on writing): ONE AT A TIME; every other reading WORKED; 15/15 right; 1 program written
+
+15 `car_valeting` jobs, up to 3 processes at once, no stop, 148 calls (V5: 349), no provider errors, 43 s in all. Job 0's process saved first with 1 example; job 1's saw 2, claimed the writing 5.1 s in and wrote `5243a407` (trial 2 of 2, probes 6 of 6), adopted 34.4 s in (29.3 s from its claim), with its claim cleared as the attempt was recorded; its rule check compared 600 inputs with no disagreement and finished 43.0 s in. The processes of jobs 2 to 12 each found the live claim after their race and did not write (11 refusals, 5.1 s to 31.7 s), each ending a median 4.6 s after it started; jobs 13 and 14 raced and found the program on disk by the time they had their examples. All 15 jobs started before the adoption, so all 15 raced and none answered from the program. Primary ONE AT A TIME: 1 writing attempt, none overlapping, none taken over, no claim left, 11 refusals. LOST NOTHING: the program on disk, 15 examples (one a raced job), 0 program jobs and no served count (none served), no audits, `checks_pending` empty, no demotions; the scoring script first read the absent served count as a mismatch and was corrected to count it as 0, as the code does. Runs cleanly WORKED; 15 of 15 right WORKED; overlap MET (3 at once). Race answers a median 1,850 ms (V5: 2,313). 2 program-writing calls (V5: 6). All 28 frozen hashes unchanged. About 7 cents by the credit counter a minute after the run (estimate 6 to 10), to be read again as it catches up. The final task record is kept as `task_path_smoke_v6_record.json`. See `TASK_PATH_SMOKE_V6_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v6.jsonl` | `b386830952b2298a8bb3f2c526f248beaacff7f3e0042fe833ded886d6a5c8a2` |
+| `task_path_smoke_v6_record.json` | `9425793bd34fb1c9ee1f2c5e8b3fcb9da07f006fcc6139ec573ce97092ba755c` |

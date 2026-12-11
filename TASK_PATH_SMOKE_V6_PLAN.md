@@ -144,3 +144,85 @@ OPENROUTER_API_KEY=sk-or-v1-dummy python run_task_path_smoke_v1.py \
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.25. Jobs
   already running are let finish.
 - **Time:** about 1 to 2 minutes.
+
+## Result (2026-12-11): ONE AT A TIME; every other reading WORKED; 15/15 right; 1 program written, 11 processes stood back
+
+15 `car_valeting` jobs, 3 at a time, no stop, 148 calls, no provider errors. All 28 frozen
+hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0, 1 and 2 started together and raced.** Job 0's process saved first, with 1
+  example. Job 1's process saw 2 examples, took the claim 5.1 s in, and wrote a program.
+- **Job 2's process reached a write within a millisecond, found the claim, and stood back.** So did
+  the processes of jobs 3 to 12, each after its race: 11 refusals in all, from 5.1 s to
+  31.7 s.
+- **Each refused process ended about 4.6 s after it started** (median; 3.4 to 9.8 s), so
+  new jobs started every few seconds while the one program was written.
+- **The program `5243a407` was adopted 34.4 s in.** The claim was cleared as its attempt
+  was recorded.
+  - It passed its trial (2 of 2) and its probes (6 of 6). The probes took 23 s of the
+    29.3 s from claim to adoption.
+  - Its rule check: 600 inputs compared, no disagreement, finished 43.0 s in.
+- **Jobs 13 and 14 started at 30.7 s and 31.9 s,** before the adoption, so they raced. By
+  the time each had its example, the program was on disk, so neither asked for a claim.
+- **No job answered from the program:** all 15 had started before it was adopted.
+- **At most 3 processes ran at once.** The whole run took 43 s, the last 9 s being the
+  writer's rule check.
+
+**Primary: one write at a time: ONE AT A TIME.**
+
+| Check | Result |
+|---|---|
+| writing attempts overlapping | none: 1 attempt, claimed at 5.1 s, recorded at 34.4 s |
+| claims taken over | none |
+| claim left on disk at the end | none (cleared) |
+| processes refused because another was writing | 11 (jobs 2 to 12) |
+
+**Nothing lost: LOST NOTHING.** At the end, on disk: the program adopted, no demotions; 15
+examples, one from each raced job; no program answers, and a program-job count of 0; no
+audits, and an empty audit log; `checks_pending` empty.
+- The scoring script first read this as LOST SOMETHING. It compared the program's served
+  count with 0 jobs, but a program that has served nothing has no served count on disk
+  yet. The code counts a missing one as 0 (`program.get("served", 0)`). The script was
+  corrected to do the same before this write-up. Nothing in the run changed.
+- With no program answers, this reading checks only the examples and the adoption here.
+  V5 checked the rest with 11 program answers.
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: WORKED,** 15 of 15, all from the race.
+
+**Jobs overlapped: MET.** Jobs 0 to 2 ran at the same time, and 3 at once often after.
+
+**Descriptive:**
+- **Programs:** 1 written and adopted. 2 program-writing calls in all: the program, and
+  its rule check's second program. V5 made 6.
+- **Calls:** 148, against V5's 349. The writer's process made 78; each other process 5.
+- **Times:**
+  - race answers a median 1,850 ms (1,095 to 3,688), against V5's 2,313;
+  - non-writing processes a median 4.6 s;
+  - the writer's process 43.0 s.
+
+**Cost:** the credit counter rose from $598.803 to $598.849 by the run's end, and to
+$598.872 a minute later: about 7 cents so far, against an estimate of 6 to 10. The counter
+lags by up to half an hour, so this is read again and corrected if it rises.
+
+**Expectation:**
+- **Right:** ONE AT A TIME, LOST NOTHING, runs cleanly, 15 of 15, overlap MET, and one
+  program written.
+- **Slightly beyond the range:** 15 jobs raced and 0 answered from the program, against
+  10 to 14 and 0 to 5. The write took 29 s, not about 24, so all 15 jobs had started
+  before the adoption.
+- **Fewer calls than the 150 to 200 expected:** 148.
+
+**What this shows, and what it does not:**
+1. **Jobs running at the same time now write a program once.** The 11 processes that
+   would have written in V5's way stood back, and the claim was cleared when the write
+   ended.
+2. **While the program is written, callers get race answers,** each process ending in
+   about 4.6 s instead of staying 35 s to write.
+3. **Not shown:**
+   - answering from the program while jobs overlap, in this run (V5 showed it);
+   - a claim expiring and taken over (the offline tests cover it);
+   - a write rejected, then the next one claimed;
+   - more than 3 at once, or other shapes.
