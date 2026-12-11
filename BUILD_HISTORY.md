@@ -6800,3 +6800,12 @@ In smoke test V3 one reading racer took 60.7 s, so job 8's process ran 60.9 s th
 | `tests/test_parallel_records.py` | `aa0b04a565e5a76d8c885578047422b8289664cb40a75260d2ee8f376bd437bf` |
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V5_PLAN.md` | `dab04549ae07756c02e0bac88a8caedf7118d4122284decc174cc47b287c0ee3` |
+
+## 2026-12-11 — Task-path smoke test V5 (15 jobs, 3 at a time): LOST NOTHING; every other reading WORKED; 15/15 right; 3 programs adopted at once
+
+15 `car_valeting` jobs, up to 3 processes at once, no stop, 349 calls, no provider errors, 55 s in all. Jobs 0 to 2 started together and raced, job 3 raced 4 s later; the processes of jobs 0, 2 and 3 each wrote and adopted a program within 3.2 s of each other (each trial 2 of 2, probes 6 of 6, rule check 600 inputs with no disagreement), and the last saved, `4f350a1f`, is on disk. Jobs 4 to 14 answered from it, all held on probation (jobs 4 and 5 also for a pending check); nothing dropped. Primary LOST NOTHING: on disk its served count 11 (11 jobs answered from it), program-job count 11 (11 program answers), 11 audits counted each with its all-racer count (11 log entries), 11 held log entries (11 held answers), 4 examples (one per raced job), all 3 adoptions and 3 rule checks, `checks_pending` empty. Runs cleanly WORKED; 15 of 15 right WORKED; overlap MET (3 at once). Program answers a median 1,258 ms (V2 held: 1,294); program jobs' processes a median 4.0 s; adopting processes 35 to 37 s. The 3 adoptions where 1 was needed cost about 2 extra adoptions' calls (a write in progress is known only to its process). All 26 frozen hashes unchanged. About 13 cents by the credit counter (estimate 10 to 15; 6 cents at the run's end, caught up within half an hour). The final task record is kept as `task_path_smoke_v5_record.json`. Owner's decision the same day: `hold_until_checked` stays on (V34, V35). See `TASK_PATH_SMOKE_V5_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v5.jsonl` | `47ea232b712bf48c48c5810a8ade150a85cceccc0a50c692280eee1727f10926` |
+| `task_path_smoke_v5_record.json` | `66bb98ab9471d786b75a2bfc9c03aa1378f258ebd1fc92fc87eb18358b8b72a6` |

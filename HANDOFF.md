@@ -5,9 +5,10 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V4_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V5_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
-  longer waits for racers it does not need.
+  longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
+  nothing.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -38,13 +39,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V4: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 841 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record task-path smoke test V5: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 862 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $21.33 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $21.20 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 598.67 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 598.80 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -67,6 +68,15 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
       nothing else was lost.
     - A raced job still waits for every racer: learning and the probe races before
       adoption use them all.
+  - **V5: jobs in parallel processes lose nothing.** A save locks the record
+    (`<template>.lock` beside it), re-reads it and merges in only this process's changes
+    (`write_once.merge_record`).
+    - A drop or an adoption is never undone. Counts from both sides add up, and new list
+      items from both sides are kept.
+    - 15 jobs 3 at a time kept every count. Overlapping jobs adopted the same program 3
+      times, which wastes a few cents.
+- **The check hold stays on** (`hold_until_checked`), the owner's decision of
+  2026-12-11 after V34 and V35.
 
 ## What the fast path is (one paragraph)
 
@@ -199,13 +209,14 @@ and the header records it.
   many calls it left behind).
 - Test only: `--plant-slow-model MODEL --plant-slow-seconds S` makes every call to that
   model return S s late (V4).
+- `--parallel N` runs up to N jobs' processes at once, started in order (V5).
 - It refuses to start if product state exists (`fast_path_programs/`, `fast_path_store/`,
   `fast_path_runs.jsonl` in the repo root, all git-ignored). Move them out after a run.
 - Example task document: `examples/fast_path_task_car_valeting.json`.
 
 **Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py`,
-`tests/test_config_defaults.py`, `tests/test_task_path_smoke_v1.py` and
-`tests/test_leave_calls.py`.
+`tests/test_config_defaults.py`, `tests/test_task_path_smoke_v1.py`,
+`tests/test_leave_calls.py` and `tests/test_parallel_records.py`.
 
 ## How a run is done (the frozen discipline)
 
@@ -280,21 +291,19 @@ now that they are the defaults. The command as run is in the V33 plan.
      block an example. That is a decision, not a fix.
    - Only jobs before adoption, and rewrites, are affected. The answer itself is not
      delayed.
-2. **The owner's choice on the check hold** (V34 and V35). It costs only when a rule
-   check outlasts probation.
-   - **On, the default:** about 18% of program-answer time with a 60 s check. Until the
-     check has run, every answer waits for its own audit.
-   - **Off:** about 6%. But 10 to 13 answers a shape were served unheld before the check
-     had run, and V29 to V30 showed a wrong program serving wrong answers in that window.
-   - **A middle way:** hold for a pending check only up to a limit of answers or seconds.
-     It needs code, and a run with a planted fault to show both sides. About $1.60 to
-     $1.80 a run.
+2. **Overlapping jobs write the same program more than once** (smoke test V5: 3
+   adoptions within 3.2 s, each with its own probes and rule check).
+   - A write in progress is known only to its own process (`_busy`).
+   - A claim on writing kept in the task record, with an expiry in case its process
+     dies, would stop it. Mostly offline, then a short parallel smoke test, about 10
+     cents.
 3. **Replicate V33 to V35.** Each was one run. About $1.40 to $1.70 each.
 4. **The cost of holding a right program indefinitely** under `hold_unchecked`. Never
    measured: every program held unchecked so far was wrong. V34 and V35 suggest about
    300 to 350 ms an answer.
-5. **Jobs in parallel processes** on the product path could overwrite each other's
-   saved counts: each process saves the whole record. Not guarded; untested.
+5. **Probation under overlap:** a process judges probation by the count it loads, so near
+   the 10th answer a few more may be held than one at a time would hold. Safe, not
+   measured.
 6. **The product path on other shapes,** or with a fault planted. The driver takes
    `--bench` and `--shape`; it has no plant flags.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
@@ -304,6 +313,9 @@ now that they are the defaults. The command as run is in the V33 plan.
 9. **The `--job-json` path closes the same way** (`Orchestrator`, then
    `FastPathRouter.close()`). It still waits for every racer; V4 changed only
    `--task-json`.
+10. **A middle way for the check hold,** which stays on by the owner's decision: hold for
+    a pending check only up to a limit of answers or seconds. It needs code, and a run
+    with a planted fault to show both sides. About $1.60 to $1.80 a run.
 
 ## Gotchas
 

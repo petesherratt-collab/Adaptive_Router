@@ -124,3 +124,77 @@ OPENROUTER_API_KEY=sk-or-v1-dummy python run_task_path_smoke_v1.py \
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.25. Jobs
   already running are let finish.
 - **Time:** about 2 to 3 minutes.
+
+## Result (2026-12-11): LOST NOTHING; every other reading WORKED; 15/15 right; 3 programs adopted at once
+
+15 `car_valeting` jobs, 3 at a time, no stop, 349 calls, no provider errors. All 26 frozen
+hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0, 1 and 2 started together and raced.** Job 3 started 4 s later, when job 1's
+  process ended, and raced too.
+- **Three processes each wrote and adopted a program** within 3.2 s of each other: those
+  of jobs 0, 2 and 3.
+  - Each passed its trial (2 of 2) and its probes (6 of 6).
+  - Each ran its own rule check: 600 inputs compared, no disagreement.
+  - The last one saved, `4f350a1f`, is the one on disk.
+- **Jobs 4 to 14 started from 35 s on** and answered from `4f350a1f`. Nothing was dropped.
+- **Jobs 4 and 5 were also held for a check still pending.**
+- **At most 3 processes ran at once.** The whole run took 55 s.
+
+**Primary: nothing lost: LOST NOTHING.** At the end, on disk:
+
+| Check | On disk | From the jobs |
+|---|---|---|
+| program | `4f350a1f`, one of the three adopted; no demotions | jobs 4 to 14 answered from it |
+| its served count | 11 | 11 jobs answered from it |
+| program-job count | 11 | 11 program answers |
+| audits counted | 11, each with its all-racer count | 11 entries in the audit log |
+| held entries in the audit log | 11 | 11 held answers |
+
+- **Also kept:** 4 examples, one from each raced job, and all 3 adoptions and 3 rule
+  checks.
+- `checks_pending` ended empty. Job 4 had loaded two checks pending; each process's
+  removal was merged.
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer. No two saves
+failed.
+
+**Right answers: WORKED,** 15 of 15.
+
+**Jobs overlapped: MET.** Jobs 0 to 2 ran at the same time.
+
+**Descriptive:**
+- **Programs:** 3 written and adopted where 1 was needed. Each process that saw 2 examples
+  and no program wrote one, since a write in progress is known only to its own process.
+  This wasted about 2 extra adoptions' calls (6 program-writing calls in all, against 2
+  one at a time) and lost nothing.
+- **Held answers:** all 11 program answers were held on probation. Probation did not end
+  in 15 jobs, as expected.
+- **Times:**
+  - program answers a median 1,258 ms (V2's held answers: 1,294 ms);
+  - race answers 1.7 to 2.6 s;
+  - program jobs' processes a median 4.0 s;
+  - the three adopting processes 35 to 37 s.
+
+**Cost:** the credit counter rose from $598.668 to $598.800, about 13 cents, against an
+estimate of 10 to 15. At the run's end it showed only 6 cents; it caught up over the next
+half hour. About $21.20 is left.
+
+**Expectation:** right throughout.
+- LOST NOTHING, runs cleanly, 15 of 15, overlap MET.
+- 3 programs adopted, within the expected 1 to 4.
+- 11 program answers (expected 8 to 11), all held.
+- The cost was within the estimate.
+
+**What this shows, and what it does not:**
+1. **Jobs running at the same time now keep everything they save:** the adoption, counts,
+   audits, examples and pending checks. Without the merge the same 15 jobs could have
+   lost served counts and adoptions, as the offline tests show.
+2. **Overlapping jobs can write the same program more than once,** a few cents each
+   time. A shared claim on writing would stop that.
+3. **Not shown:**
+   - a drop while jobs overlap (nothing was wrong; the offline tests cover it);
+   - probation ending under overlap;
+   - more than 3 at once;
+   - other shapes.
