@@ -13,9 +13,15 @@ that cover a third of them. This reports, by the same shape-cluster bootstrap:
   ``check_holds``, matched to job rows by time);
 - whether the delay did its job: on each shape, the check on P's first program finished
   after its program's answer number ``probation_jobs + 1`` began, so answers after
-  probation waited for the check.
+  probation waited for the check;
+- (rule probes V35) P's program answers after probation that began while its check was
+  pending and were not held for it: with ``hold_until_checked`` off, these were served
+  before the check could catch a wrong program.
 
-Usage: python analyze_check_delay_v1.py run.jsonl --output analysis.json
+``--line`` sets the line P/U is read against (default 1.10, V34's; V35 reads it against
+1.0925, half of V34's measured cost).
+
+Usage: python analyze_check_delay_v1.py run.jsonl --output analysis.json [--line 1.0925]
 """
 
 from __future__ import annotations
@@ -127,6 +133,17 @@ def check_timing(jobs, summary, probation_jobs):
             "outlasted_probation": after_probation is not None and finished > after_probation}
 
 
+def unheld_while_pending(jobs, timing, held, probation_jobs):
+    """Indexes of P's program answers after probation that began before its first
+    check finished and were not held: served while the check was pending."""
+    if timing is None:
+        return []
+    program_rows = sorted((r for r in jobs if r["arm"] == "P" and r["route"] == "program"),
+                          key=lambda r: r["index"])
+    return [r["index"] for r in program_rows[probation_jobs:]
+            if r["started_at"] < timing["finished"] and r["index"] not in held]
+
+
 def extra_wait(jobs, held_by_shape):
     """P minus U on the same job, for P's held and unheld program answers."""
     by = {}
@@ -144,16 +161,17 @@ def extra_wait(jobs, held_by_shape):
                        "mean_p_minus_u_ms": statistics.mean(unheld) if unheld else None}}
 
 
-def analyse(kinds, replicates=BOOTSTRAP_REPLICATES):
+def analyse(kinds, replicates=BOOTSTRAP_REPLICATES, line=LINE):
     jobs = kinds.get("job", [])
     footer = (kinds.get("footer") or [{}])[0]
     header = (kinds.get("header") or [{}])[0]
     probation_jobs = (header.get("settings") or {}).get("probation_jobs", 10)
     result = {"status": footer.get("status", "INCOMPLETE"), "label": header.get("label"),
               "probation_jobs": probation_jobs,
-              "plant_check_delay": (header.get("settings") or {}).get("plant_check_delay")}
+              "plant_check_delay": (header.get("settings") or {}).get("plant_check_delay"),
+              "hold_until_checked": (header.get("settings") or {}).get("hold_until_checked"), "line": line}
     p_vs_u = compare(jobs, "P", "U", replicates, program_only=True)
-    result.update({"p_vs_u_program_mean": p_vs_u, "p_vs_u_program_mean_reading": reading(p_vs_u, LINE),
+    result.update({"p_vs_u_program_mean": p_vs_u, "p_vs_u_program_mean_reading": reading(p_vs_u, line),
                    "p_vs_u_mean": compare(jobs, "P", "U", replicates),
                    "p_vs_r_mean": compare(jobs, "P", "R", replicates),
                    "u_vs_r_mean": compare(jobs, "U", "R", replicates)})
@@ -164,7 +182,11 @@ def analyse(kinds, replicates=BOOTSTRAP_REPLICATES):
         probed = summary.get("write_once_probed") or {}
         h = holds(mine, probed, probation_jobs)
         held_by_shape[shape] = set(h["held_indexes"])
-        per_shape[shape] = {"holds": h, "check": check_timing(mine, probed, probation_jobs),
+        timing = check_timing(mine, probed, probation_jobs)
+        pending = unheld_while_pending(mine, timing, held_by_shape[shape], probation_jobs)
+        per_shape[shape] = {"holds": h, "check": timing,
+                            "unheld_while_check_pending": len(pending),
+                            "unheld_while_check_pending_indexes": pending,
                             "unheld_arm_checks": [c.get("planted_delay") is not None
                                                   for c in (summary.get("write_once_unheld") or {}).get("rule_checks", [])]}
     result["per_shape"] = per_shape
@@ -174,6 +196,8 @@ def analyse(kinds, replicates=BOOTSTRAP_REPLICATES):
                                else "NOT MET")
     result["held_answers"] = sum(v["holds"]["held_answers"] for v in per_shape.values())
     result["held_after_probation"] = sum(v["holds"]["check_holds_after_probation"] for v in per_shape.values())
+    result["check_holds"] = sum(v["holds"]["check_holds"] for v in per_shape.values())
+    result["unheld_while_check_pending"] = sum(v["unheld_while_check_pending"] for v in per_shape.values())
     result["extra_wait"] = extra_wait(jobs, held_by_shape)
     return result
 
@@ -182,11 +206,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--line", type=float, default=LINE, help="the line P/U by means is read against")
     args = parser.parse_args()
-    result = analyse(load(args.run))
+    result = analyse(load(args.run), line=args.line)
     Path(args.output).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: result[k] for k in ("status", "p_vs_u_program_mean_reading", "delay_reading",
-                                               "held_answers", "held_after_probation")}))
+                                               "held_answers", "held_after_probation", "check_holds",
+                                               "unheld_while_check_pending")}))
     for key in ("p_vs_u_program_mean", "p_vs_u_mean", "p_vs_r_mean", "u_vs_r_mean"):
         if result[key]:
             print(key, round(result[key]["mean_ratio"], 4),

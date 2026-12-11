@@ -6687,3 +6687,32 @@ Every arm adopted one program of the model's own on each shape (P before jobs 7,
 | `fast_path_rule_probes_v34.jsonl` | `7c079a8b4b92750fce55372c8a0bf92c81ce5ff5758b33dbcfda09e67a5b0a75` |
 | `fast_path_rule_probes_v34_analysis.json` | `f3529e6ef274bba4f32a1d9f8a804a21143f413e999243e7f0f6dfbcd19027eb` |
 | `fast_path_rule_probes_v34_delay_analysis.json` | `66374d463a3be22a164448bd24b8448d42a1cd08803e52198716de8b519fb39f` |
+
+## 2026-12-11 — Rule probes V35 frozen: how much of the holds' cost under a slow check is the check hold
+
+V34 (every rule check 60 s late) measured the default holds at about 18% of program-answer time (P/U by means 1.185): probation held 40 answers, the check hold 49 more, about 350 ms each, and P's unheld answers were also 30 ms slower than U's. Code change: `analyze_check_delay_v1.py` takes `--line` (default 1.10, V34's) and reports `unheld_while_check_pending` (P's program answers after probation begun before its check finished and not held), the total `check_holds` and the run's `hold_until_checked`; on V34's file it reproduces every V34 figure. 2 new tests; the full suite passes (832). No other code changed; the shipped config is unchanged. Run: V34's command with `--set hold_until_checked=false` (arm P keeps probation; U and R unchanged). Primaries: what probation alone costs (P/U by means over program jobs, read against 1.0925, half of V34's cost: SMALL, most of V34's cost was the check hold, if the upper bound is under it; LARGE if the lower bound is over it; else UNDECIDED); the run tested what it meant to (MET if on every shape P's first check finished after its 11th program answer began and P made no check hold); P against R by the frozen criterion; correctness (scorer v5, each arm's wrong answers). Expected: P/U by means about 1.06 to 1.10 (likely UNDECIDED, possibly SMALL), 40 held answers, 40 to 70 answers served while a check was pending, P/R SUPPORTED at about 0.78 to 0.85, every arm right. About $1.60. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `ffd8bbd072a6b38e877537224ea2b3bd0e3a70de46d7f88fb95ebc196bfc7a84` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `bc14084dae3d6a747dea0207239795217ce5d6b651f04dcaea55a012330be67b` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `run_fast_path_planned_v1.py` | `1d7424627ca9031874c86eb030162018628072feeb9df36111be9b7ce598bf69` |
+| `analyze_write_once_v1.py` | `d5b791f2662e80bca280052b1656703b6a6b7fa161677446db7a860bdb173915` |
+| `config_fast_path.json` | `8b705c069e8eefad2b04dea8091e30e67fd3968aa27dd1f4c5de5981d9738653` |
+| `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
+| `analyze_check_delay_v1.py` | `3eb8a4783ba60e1f046ed4c7d390e34e4d2a3f284eed686e2538ed97d0f49b2b` |
+| `FAST_PATH_RULE_PROBES_V35_PLAN.md` | `92c4e450b5b21ee43e2de77e4aee963d4bc21dd40f167a02ea10dc933cf2bc9d` |

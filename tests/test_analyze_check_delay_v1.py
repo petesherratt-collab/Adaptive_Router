@@ -93,6 +93,36 @@ class HoldTests(unittest.TestCase):
         self.assertEqual(result["extra_wait"]["held"]["median_p_minus_u_ms"], 300.0)
         self.assertEqual(result["extra_wait"]["unheld"]["median_p_minus_u_ms"], 0.0)
         self.assertEqual(result["per_shape"]["a"]["unheld_arm_checks"], [True])
+        self.assertEqual(result["check_holds"], 2)
+        # the one answer after probation begun before the check finished was held for it
+        self.assertEqual(result["unheld_while_check_pending"], 0)
+        self.assertEqual(result["line"], analysis.LINE)
+
+    def test_without_the_check_hold_answers_after_probation_serve_while_the_check_is_pending(self):
+        # rule probes V35: hold_until_checked off, so no check holds; the check finishes
+        # just after job 5 began, so P's program answers 3, 4 and 5 served while it was pending
+        jobs = stream("a", 300.0, probation=2) + stream("b", 300.0, probation=2)
+        summaries = [{"record_type": "shape", "shape": shape,
+                      "write_once_probed": self.summary([], 1000.0 + 5 * 3 + 1.0),
+                      "write_once_unheld": {"rule_checks": []}} for shape in ("a", "b")]
+        result = analysis.analyse({"header": [{"label": "t", "settings": {"probation_jobs": 2,
+                                                                          "hold_until_checked": False}}],
+                                   "footer": [{"status": "COMPLETED"}], "job": jobs, "shape": summaries},
+                                  replicates=200, line=1.0925)
+        self.assertEqual(result["check_holds"], 0)
+        self.assertEqual(result["held_answers"], 4)
+        self.assertEqual(result["per_shape"]["a"]["unheld_while_check_pending_indexes"], [3, 4, 5])
+        self.assertEqual(result["unheld_while_check_pending"], 6)
+        self.assertEqual(result["delay_reading"], "MET")
+        self.assertIs(result["hold_until_checked"], False)
+        self.assertEqual(result["line"], 1.0925)
+        # 7 program jobs a shape, the first 2 held 300 ms: 1.107, read against 1.0925
+        self.assertAlmostEqual(result["p_vs_u_program_mean"]["mean_ratio"], (14 * 800 + 4 * 300) / (14 * 800))
+        self.assertEqual(result["p_vs_u_program_mean_reading"], "LARGE")
+
+    def test_no_check_means_nothing_served_while_pending(self):
+        jobs = stream("a", 300.0, probation=2)
+        self.assertEqual(analysis.unheld_while_pending(jobs, None, set(), 2), [])
 
 
 if __name__ == "__main__":
