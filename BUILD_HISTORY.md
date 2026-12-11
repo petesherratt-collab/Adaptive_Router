@@ -6933,3 +6933,12 @@ V5 to V7 had nothing wrong, so no check dropped a program while other processes 
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V8_PLAN.md` | `b24f705990df5fec8f928761d21ee21a07cd61fa431788d0d60a1ff932b91da9` |
 | `tests/test_smoke_plant.py` | `af68a3aecd9b31f86cb88a295cb077593e986837f6ecbb4a55f02736173a9123` |
+
+## 2026-12-11 — Task-path smoke test V8 (30 jobs, 3 at a time, a wrong program planted): CAUGHT; LOST NOTHING; ONE AT A TIME; 30/30 right
+
+30 `car_valeting` jobs, up to 3 processes at once, `--plant-fault`, no stop, 327 calls, no provider errors, 66 s in all. Job 1's process claimed the writing 4.3 s in; its program passed trial and probes and was swapped for the planted `2ce96173`, adopted 30.1 s in (12 processes refused the claim meanwhile). Its rule check took 25.2 s (the second program took 20.7 s to write): 200 of 600 inputs disagreed, one adjudication sided with the second program, and the planted program was dropped 55.3 s in (`RULE_PROBE`). Jobs 15 to 25 answered from it, all held for the pending check, all audits matching, all right (no SUV among the jobs), the last at 54.8 s, before the drop. At the drop the check's second program `2ec57d98` passed its trial and the known rule case and was adopted 57.1 s in; the rewrite took the claim at the drop and was recorded `NOT_NEEDED` at 63.5 s. Job 26 raced in the gap; jobs 27 to 29 answered from the second program, held while its own check (no disagreement) was pending. Primary CAUGHT. LOST NOTHING (by the program each job ran): the drop once in `demotions` and not serving; served count 3 (3 jobs ran it); program-job count 14 (11 + 3); 14 audits each with its all-racer count (14 log entries); 14 held log entries (14 held answers); 16 examples; `checks_pending` empty; no claim left. ONE AT A TIME (2 claimed writes, not overlapping, none taken over, 12 refusals). Runs cleanly WORKED; 30 of 30 right WORKED; overlap MET. Held program answers a median 1,297 ms; race answers 1,771 ms. All 29 frozen hashes unchanged. Cost not yet read: the credit counter had not moved by the run's end. The final task record is kept as `task_path_smoke_v8_record.json`. See `TASK_PATH_SMOKE_V8_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v8.jsonl` | `4e2af47bca601e33028eee8e6bd5a84eb60fddbe25ba9330c4ec85ae65661a0d` |
+| `task_path_smoke_v8_record.json` | `dbb8bf8564b8d4f2a51c670dc07490a228fa2725d6d95fbcf11831788f54f204` |

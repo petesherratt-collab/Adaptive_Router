@@ -117,3 +117,97 @@ Each job is counted for the program it ran (`ran_sha`).
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.40. Jobs
   already running are let finish.
 - **Time:** about 2 minutes.
+
+## Result (2026-12-11): CAUGHT; LOST NOTHING; ONE AT A TIME; 30/30 right
+
+30 `car_valeting` jobs, 3 at a time, the fault planted, no stop, 327 calls, no provider
+errors, 66 s in all. All 29 frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0 to 14 raced.** Job 1's process took the claim 4.3 s in and wrote a program. It
+  passed its trial (2 of 2) and probes (6 of 6) and was swapped for the planted one
+  (`2ce96173`), adopted 30.1 s in. 12 processes found the claim and stood back.
+- **The planted program's rule check started at once** and took 25.2 s.
+  - The second model took 20.7 s to write its program, about twice as long as in rule
+    probes V30 to V32.
+  - The two disagreed on 200 of 600 inputs (one kind of disagreement). One adjudication
+    sided with the second program, and the check failed the planted one.
+- **The planted program was dropped 55.3 s in,** by the rule check, in job 1's process.
+- **Jobs 15 to 25 answered from the planted program** (11 answers).
+  - All were held: on probation, and for the pending check.
+  - Every audit agreed and every answer was right, since none of these jobs is an SUV.
+  - The last went out at 54.8 s, before the drop. None went out after it.
+- **At the drop, two things started in job 1's process:**
+  - **the rule check's second program (`2ec57d98`)** was tried: trial 2 of 2, and the
+    one known rule case. It was adopted 57.1 s in, 1.8 s after the drop;
+  - **the rewrite** took the claim at the drop, was written by 61.8 s and passed its
+    trial. It was recorded `NOT_NEEDED` at 63.5 s, since the second program was
+    serving. Rewrites run no probes, as shipped (`rewrite_probes` 0).
+- **Job 26 started in the 1.8 s gap,** with no program on disk, and raced. By the time it
+  had its example, the second program was on disk, so it asked for no claim.
+- **Jobs 27 to 29 answered from the second program,** each held while its own rule check
+  was pending. That check found no disagreement on 600 inputs and finished 65.9 s in.
+
+**Primary: caught: CAUGHT.** The planted program was dropped by its rule check (55.3 s)
+and the rule check's second program serves at the end.
+
+**Nothing lost: LOST NOTHING.** At the end, on disk:
+
+| Check | On disk | From the jobs |
+|---|---|---|
+| the drop | the planted program once in `demotions` (`RULE_PROBE`), not serving | |
+| program | `2ec57d98`, the second program | jobs 27 to 29 ran it |
+| its served count | 3 | 3 jobs ran it |
+| program-job count | 14 | 14 jobs ran a program (11 planted, 3 second) |
+| audits counted | 14, each with its all-racer count | 14 entries in the audit log |
+| held entries in the audit log | 14 | 14 held answers |
+
+Also kept: 16 examples, one from each raced job; the one known rule case; both rule
+checks; all three attempts. `checks_pending` ended empty, and no claim was left.
+
+**One write at a time: ONE AT A TIME.** Two claimed writes, the first program (4.3 s to
+30.1 s) and the rewrite (55.3 s to 63.5 s), not overlapping; none taken over; no claim
+left; 12 refusals, all during the first write. The second program takes no claim (it
+was written by the rule check), as planned.
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: WORKED,** 30 of 30.
+
+**Jobs overlapped: MET.**
+
+**Descriptive:**
+- **Jobs by program:** 16 raced (0 to 14 and 26), 11 from the planted program, 3 from the
+  second.
+- **Held answers:** all 14 program answers, each for a pending check. Probation did not end
+  for either program in this run.
+- **Times:** held program answers a median 1,297 ms (V7: 1,351); race answers 1,771 ms.
+- **Calls:** 327. Job 1's process made 115: the program, the planted program's rule check
+  with 5 adjudication calls, the second program's trial, the rewrite, and the second
+  program's rule check.
+
+**Cost:** not yet read. The credit counter had not moved by the run's end; it is read
+again as it catches up.
+
+**Expectation:**
+- **Right:** CAUGHT by the rule check, LOST NOTHING, ONE AT A TIME, runs cleanly, 30 of 30,
+  overlap MET; the second program adopted at the drop within a few seconds; the rewrite
+  claimed and `NOT_NEEDED`; the second program held while its check was pending.
+- **Off:**
+  - the check took 25 s, not 10 to 15, because the second model wrote slowly;
+  - so 11 answers came from the planted program, not 5 to 9, and 3 from the second
+    program, not 10 to 14;
+  - 1 job raced in the gap, as allowed, and no process was refused during the rewrite.
+
+**What this shows, and what it does not:**
+1. **A drop made in one process holds for all of them.** No process undid it, and the
+   next jobs answered from the replacement or raced.
+2. **The replacement was adopted once, and the rewrite was written once,** under the
+   claim, and then not used. When the second program is adopted first, the rewrite
+   costs one program-writing call and a trial each time a program is dropped.
+3. **The answers given while the check ran were right only because no SUV came along.**
+   They were held for their audit, but an audit is a whole-task race. It would have
+   caught an SUV answer only if the racers priced SUVs right. The check hold does not
+   wait for the check itself.
+4. **Not shown:** a fault that the audits can see; a drop by an audit; probation ending
+   for a second program under overlap.

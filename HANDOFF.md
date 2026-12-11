@@ -5,11 +5,12 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V7_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V8_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
-  probation, with jobs overlapping.
+  probation, with jobs overlapping; V8 plants a wrong program and sees it caught and
+  replaced with jobs overlapping.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -40,8 +41,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V7: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 872 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record task-path smoke test V8: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 875 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $21.02 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -90,6 +91,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **V7: both phases with jobs overlapping.** 30 jobs 3 at a time: one program written
     while 11 jobs raced, then 19 answered from it, 12 held on probation and 7 unheld.
     30 of 30 right, nothing lost. Overlap held 2 more answers than one at a time would.
+  - **V8: a wrong program caught and replaced with jobs overlapping.** The driver's
+    `--plant-fault` swapped the first adopted program for the bench's planted one, which
+    no audit could see on these jobs. Its rule check dropped it 25 s after adoption; the
+    check's second program was adopted 1.8 s later; the rewrite took the claim and was
+    `NOT_NEEDED`. The drop held for every process, nothing was lost, 30 of 30 right.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -226,14 +232,17 @@ and the header records it.
 - Test only: `--plant-slow-model MODEL --plant-slow-seconds S` makes every call to that
   model return S s late (V4).
 - `--parallel N` runs up to N jobs' processes at once, started in order (V5).
+- Test only: `--plant-fault` swaps the first adopted program for the bench's `PLANTED` one
+  for the shape, through `plant_faults` added to what the child's `main` loads (V8). Each
+  row's `ran_sha` names the program its job ran.
 - It refuses to start if product state exists (`fast_path_programs/`, `fast_path_store/`,
   `fast_path_runs.jsonl` in the repo root, all git-ignored). Move them out after a run.
 - Example task document: `examples/fast_path_task_car_valeting.json`.
 
 **Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py`,
 `tests/test_config_defaults.py`, `tests/test_task_path_smoke_v1.py`,
-`tests/test_leave_calls.py`, `tests/test_parallel_records.py` and
-`tests/test_write_claims.py`.
+`tests/test_leave_calls.py`, `tests/test_parallel_records.py`,
+`tests/test_write_claims.py` and `tests/test_smoke_plant.py`.
 
 ## How a run is done (the frozen discipline)
 
@@ -308,10 +317,10 @@ now that they are the defaults. The command as run is in the V33 plan.
      block an example. That is a decision, not a fix.
    - Only jobs before adoption, and rewrites, are affected. The answer itself is not
      delayed.
-2. **A wrong program caught while jobs overlap.** V5 to V7 had nothing wrong, so no audit
-   or rule check dropped a program with jobs running at the same time (the offline tests
-   cover drops between processes). The driver has no plant flags; the research runner's
-   `plant_faults` setting would need passing through, keyed by the task description.
+2. **A fault the audits can see, with jobs overlapping.** V8's planted fault was hidden
+   from the audits (no SUV in the 30 jobs), so only the rule check dropped a program. A
+   drop by an audit, with jobs held and served from the audit's answer, is untested
+   live. It needs a planted program wrong on these jobs, or a stream with SUVs.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
