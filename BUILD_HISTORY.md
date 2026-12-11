@@ -6716,3 +6716,13 @@ V34 (every rule check 60 s late) measured the default holds at about 18% of prog
 | `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
 | `analyze_check_delay_v1.py` | `3eb8a4783ba60e1f046ed4c7d390e34e4d2a3f284eed686e2538ed97d0f49b2b` |
 | `FAST_PATH_RULE_PROBES_V35_PLAN.md` | `92c4e450b5b21ee43e2de77e4aee963d4bc21dd40f167a02ea10dc933cf2bc9d` |
+
+## 2026-12-11 — Rule probes V35 (every rule check 60 s late, no check hold in P): probation alone cost about 6%, so about 70% of V34's cost was the check hold (SMALL); P against R SUPPORTED at 0.79; checks NOT TESTED
+
+Every arm adopted one program of the model's own on each shape (P before jobs 9, 8, 9 and 10; U before 7, 10, 10 and 9). Every check on both arms waited its 60 s, then ran with no disagreement; P's checks finished 61 to 64 s after its program's first answer, after 20 to 23 program answers had begun. Nothing was dropped and no audit found a mismatch (P 93 audits, U 102). Primary 1, probation alone: P/U by mean times over the 241 jobs both answered from a program, 1.057 (1.029 to 1.077), SMALL against 1.0925 (half of V34's cost); per shape 1.06, 1.08, 1.02, 1.08; the check hold's share of V34's cost about 69% by the point estimates. Primary 2: MET (the delay outlasted probation on every shape; P made no check hold). Primary 3: P/R 0.795 (0.694 to 0.871) by medians, correctness 0.0 (0.0 to 0.0), SUPPORTED; U/R 0.748. Primary 4: scorer v5 found no case for any condition, so the checks are NOT TESTED; every arm 280/280. P held its 40 probation answers, a median 289 ms more than U's; 47 answers after probation (10 to 13 a shape) were served unheld while their check was pending, all right. P's unheld program answers were a median 3 ms slower than U's (V34: 30 ms), so V34's 30 ms came with the check hold. By medians P/U was 1.062 (1.028 to 1.076). 104 HTTP 429s, no job errors. Calls 5,754. About $1.68 against an estimate of about $1.60 (the credit counter lags: read at the run's end it showed $1.37; V34's $1.58 was read too early the same way, and caught up to about $1.77). The jobs ran over about 4 minutes, not the 30 the plan said (V33 and V34 took as long). All 22 frozen hashes unchanged. See `FAST_PATH_RULE_PROBES_V35_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v35.jsonl` | `8e4d2c0be95c17c77438dc4a7627aedab7d236e1920c8157a4e48304e705a285` |
+| `fast_path_rule_probes_v35_analysis.json` | `db8657f71473a48c97fe0386016cbf8ef5c5f15dd2d777c0b8663f2f453740a9` |
+| `fast_path_rule_probes_v35_delay_analysis.json` | `437978fb16c1b90e3cec65bd49381beccf7c738045a1c2dbb334f33775969425` |

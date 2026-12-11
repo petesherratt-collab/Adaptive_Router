@@ -137,3 +137,125 @@ above −0.02.
 - **Credit before the run:** about $23.08, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
 - **Time:** about 30 minutes, as V34.
+
+## Result (2026-12-11): probation alone cost about 6%, so about 70% of V34's cost was the check hold (SMALL); 47 answers served while a check was pending; P against R SUPPORTED (0.79); checks NOT TESTED; every arm right on all 280 jobs
+
+The run completed with no stop. There were 104 rate-limit errors (HTTP 429), below the
+stop rule, and no job errors. All 22 frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Each arm adopted one program on each shape:**
+  - P before jobs 9, 8, 9 and 10;
+  - U before jobs 7, 10, 10 and 9.
+- **Each was the model's own, and none was dropped.**
+- **Every check on both arms waited its 60 s,** then ran with no disagreement (600 inputs
+  compared each). The check itself took 6.1 to 7.3 s after the delay on P.
+- **No audit found a mismatch** (P 93 audits, U 102).
+- **No second program, rewrite or retry arose.**
+
+**Primary 1: probation alone with a slow check is SMALL** against half of V34's cost.
+- P against U by mean answer times, over the 241 jobs both answered from a program: 1.057,
+  with an interval of 1.029 to 1.077. The upper bound is below 1.0925.
+- So most of V34's cost was the check hold. **Its share, by the point estimates, is
+  about 69%:** (1.185 − 1.057) / 0.185.
+- **Per shape:**
+
+  | Shape | P/U |
+  |---|---|
+  | `car_valeting` | 1.062 |
+  | `wallpapering` | 1.079 |
+  | `solar_panel_cleaning` | 1.015 |
+  | `locksmith_callout` | 1.076 |
+
+- Against V34's 1.10 line it is also SMALL.
+
+**Primary 2: the run tested what it meant to (MET).**
+- On every shape P's check finished 61 to 64 s after its program's first answer, after 20
+  to 23 program answers had begun. The delay outlasted probation.
+- P made no check hold.
+
+**Primary 3: P against R is SUPPORTED.**
+- Time 0.795 (0.694 to 0.871) by medians; correctness difference 0.0 (0.0 to 0.0).
+- **U against R (descriptive):** 0.748 (0.674 to 0.810).
+
+**Primary 4: correctness.**
+- **The checks on P are NOT TESTED.** Scorer v5 found no case for any of the four
+  conditions. Its summary line reads "checks WORKED", because none failed.
+- **Right answers:** P 280, U 280 and R 280, each of 280.
+
+**What turning the check hold off gave up:** 47 of P's answers after probation were served
+unheld while their check was pending: 10, 12, 12 and 13 a shape. All were right. With a
+wrong program, those answers would have been checked only by the 25% audit sample.
+
+**Against V33 and V34:**
+
+| | V33 (checks inside probation) | V34 (checks 60 s late) | V35 (60 s late, no check hold) |
+|---|---|---|---|
+| P's held answers | 40 | 89 | 40 |
+| held after probation, for the check | 0 | 49 | 0 |
+| served unheld while the check was pending | 0 | 0 | 47 |
+| P minus U on a held answer, median | 359 ms | 347 ms | 289 ms |
+| P minus U on an unheld program answer, median | −4 ms | 30 ms | 3 ms |
+| P/U by mean program-answer times | 1.062 (post hoc) | 1.185 | 1.057 |
+| P/U by median answer times | 1.017 | 1.191 | 1.062 |
+| P/R by median answer times | 0.78 | 0.88 | 0.79 |
+| audits, P and U | | 127 and 83 | 93 and 102 |
+
+- **Open item 2:** P's unheld program answers were a median 3 ms slower than U's, not
+  30 ms as in V34. So the 30 ms came with the check hold: from the waiting itself, or from
+  auditing each check-held answer. This run cannot say which.
+- **Median times:**
+
+  | Arm | All jobs | Program answers | Race answers |
+  |---|---|---|---|
+  | R | 1,131 ms | none | 280 at 1,131 ms |
+  | P | 899 ms | 244 at 862 ms | 36 at 1,461 ms |
+  | U | 847 ms | 244 at 822 ms | 36 at 1,380 ms |
+
+  P's held program answers took a median 1,135 ms, its unheld ones 834 ms.
+- **Calls:** 5,754 in all: R 1,400, P 2,157 and U 2,197.
+- **Cost:** the credit counter rose from $596.919 to $598.599, about $1.68, against an
+  estimate of about $1.60. About $21.40 is left.
+  - The counter lags. Read when the run ended, it showed $598.284; it caught up over the
+    next half hour.
+  - V34's figure, $1.58, was read too early in the same way. By this run's start the
+    counter showed about $1.77 for it.
+- **Time:** the jobs ran over about 4 minutes, not the 30 the plan said. V33 and V34 took
+  as long; their plans' time estimates were wrong too.
+
+**Expectation:**
+- **Right:**
+  - adoption before jobs 8 to 10;
+  - Primary 2 MET;
+  - 40 held answers;
+  - 47 answers served while a check was pending (expected 40 to 70);
+  - P/R SUPPORTED (0.795, within 0.78 to 0.85);
+  - every arm right; the checks NOT TESTED.
+- **A little low:**
+  - P/U by means 1.057, just under the expected 1.06 to 1.10;
+  - SMALL, which the plan gave as possible, not likely;
+  - the check hold's share about 69%, above the expected 45% to 65%. The expectation
+    left room for V34's 30 ms to stay, and it went.
+- **Open item 2:** no firm expectation was stated. Both suspected causes were removed,
+  as the plan said, and the 30 ms went with them.
+
+**What this shows, and what it does not:**
+1. **Under a 60 s check, the check hold was about 70% of the holds' cost.** Probation
+   alone cost about 6% of program-answer time, as when checks finish inside probation
+   (V33: 1.062). So probation's cost does not depend on how long the check takes. The
+   check hold's cost does.
+2. **The choice for the owner is safety against speed, and only when checks are slow:**
+   - **With the check hold** (the default): about 18% on program answers over 70 jobs
+     with a 60 s check. Until the check has run, every answer waits for its own
+     audit.
+   - **Without it:** about 6%. But 10 to 13 answers a shape were served after probation
+     before the check had run, without waiting for an audit. V29 to V30 showed that a
+     wrong program can serve wrong answers in that window.
+   - Either way, P stayed faster than racing every job (0.79 and 0.88 of R's time), and
+     right.
+3. **P's 30 ms on unheld answers in V34 came with the check hold.** Without it, P's unheld
+   answers were as fast as U's.
+4. **What it does not show:**
+   - what those 47 answers would have risked with a wrong program (nothing was wrong);
+   - a cap on the check hold, a middle way;
+   - more than one run, or another delay.

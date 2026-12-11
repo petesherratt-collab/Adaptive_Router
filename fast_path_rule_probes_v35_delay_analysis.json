@@ -1,0 +1,330 @@
+{
+  "status": "COMPLETED",
+  "label": "rule_probes_v35",
+  "probation_jobs": 10,
+  "plant_check_delay": {
+    "Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. Decide from the note what kind of vehicle it is, as exactly one of 'hatchback', 'suv' or 'van'. An outside wash costs per vehicle 15.00 for a hatchback, 20.00 for an SUV and 25.00 for a van. Cleaning the inside costs per vehicle 10.00 for a hatchback, 14.00 for an SUV and 16.00 for a van. Vans only also pay an access charge of 5.00 per vehicle. Travel costs 0.40 for each mile beyond the first 10. Return the text '<vehicle>: total <total> | cars <c>', where vehicle is the kind of vehicle, total the price in pounds with two decimals and c the number of vehicles.": 60.0,
+    "Price a wallpapering job. rolls is the number of rolls to hang (at least 1) and strip_walls the number of walls to strip of old paper first (0 or more); the paper_note input is the customer's message. Decide from the note what is being hung, as exactly one of 'standard' (ordinary wallpaper), 'vinyl' (vinyl wallpaper) or 'mural' (a printed wall mural, counted in rolls). Hanging costs per roll 18.00 for standard paper, 22.00 for vinyl and 40.00 for a mural. Stripping costs 30.00 per wall, but at most 90.00 for the whole job. Return the text '<paper>: total <total> | rolls <r>', where paper is what is hung, total the price in pounds with two decimals and r the number of rolls.": 60.0,
+    "Price a solar-panel cleaning visit. panels is the number of panels (at least 1); the mount_note input is the customer's message. Decide from the note how the panels are mounted, as exactly one of 'roof' (on a pitched roof), 'flat' (on a flat roof) or 'ground' (ground-mounted). Panels are cleaned in blocks of 10, and every started block is charged in full: 35.00 per block on a pitched roof, 28.00 on a flat roof and 22.00 on the ground. Return the text '<mount>: total <total> | blocks <b>', where mount is how the panels are mounted, total the price in pounds with two decimals and b the number of blocks charged.": 60.0,
+    "Price a locksmith callout. locks is the number of locks worked on (at least 1) and hour the hour the call comes in, from 0 to 23; the job_note input is the customer's message. Decide from the note what the job is, as exactly one of 'lockout' (the customer is locked out and needs to get in), 'replace' (a lock to be changed or replaced) or 'safe' (a safe to be opened). The callout fee is 60.00 for a lockout, 50.00 for a replacement and 90.00 for a safe, and each lock costs 20.00, 35.00 or 45.00 respectively. A call before 8 (hour below 8) or from 18 on (hour 18 or more) is out of hours: the callout fee, and only the callout fee, costs 50% more. Return the text '<job>: total <total> | locks <n>', where job is the job, total the price in pounds with two decimals and n the number of locks.": 60.0
+  },
+  "hold_until_checked": false,
+  "line": 1.0925,
+  "p_vs_u_program_mean": {
+    "mean_ratio": 1.0572732191574887,
+    "mean_ratio_interval_95": [
+      1.0292669918861055,
+      1.077325167982151
+    ],
+    "jobs": 241,
+    "per_shape": {
+      "car_valeting": 1.0617870869971258,
+      "locksmith_callout": 1.0756696666436774,
+      "solar_panel_cleaning": 1.0149189974085027,
+      "wallpapering": 1.078909772217986
+    }
+  },
+  "p_vs_u_program_mean_reading": "SMALL",
+  "p_vs_u_mean": {
+    "mean_ratio": 1.0533223285781028,
+    "mean_ratio_interval_95": [
+      1.0269510636750876,
+      1.0875963928847834
+    ],
+    "jobs": 280,
+    "per_shape": {
+      "car_valeting": 1.0369520030666903,
+      "locksmith_callout": 1.05414291521918,
+      "solar_panel_cleaning": 1.018295069397817,
+      "wallpapering": 1.1048346916148835
+    }
+  },
+  "p_vs_r_mean": {
+    "mean_ratio": 0.863115220897188,
+    "mean_ratio_interval_95": [
+      0.795987313729476,
+      0.9280157799510115
+    ],
+    "jobs": 280,
+    "per_shape": {
+      "car_valeting": 0.7630938353213175,
+      "locksmith_callout": 0.854065204160775,
+      "solar_panel_cleaning": 0.9496900576369864,
+      "wallpapering": 0.9085953211565441
+    }
+  },
+  "u_vs_r_mean": {
+    "mean_ratio": 0.8194217453477145,
+    "mean_ratio_interval_95": [
+      0.7554514272259952,
+      0.8997960985538273
+    ],
+    "jobs": 280,
+    "per_shape": {
+      "car_valeting": 0.7359008257513728,
+      "locksmith_callout": 0.8101986854251122,
+      "solar_panel_cleaning": 0.932627571494183,
+      "wallpapering": 0.8223812377112218
+    }
+  },
+  "per_shape": {
+    "car_valeting": {
+      "holds": {
+        "program_answers": 61,
+        "probation_held": 10,
+        "check_holds": 0,
+        "check_holds_unmatched": 0,
+        "check_holds_on_probation": 0,
+        "check_holds_after_probation": 0,
+        "held_after_probation_indexes": [],
+        "held_answers": 10,
+        "held_indexes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "check_hold_median_ms": null,
+        "approximate": false
+      },
+      "check": {
+        "planted_delay": {
+          "seconds": 60.0,
+          "started": 1796976681.928,
+          "ended": 1796976741.928
+        },
+        "started": 1796976741.928,
+        "finished": 1796976749.194,
+        "failed": 0,
+        "not_run": false,
+        "first_program_answer_at": 1796976684.892,
+        "finished_after_first_program_answer_s": 64.302,
+        "program_answers_begun_before_finish": 20,
+        "outlasted_probation": true
+      },
+      "unheld_while_check_pending": 10,
+      "unheld_while_check_pending_indexes": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "unheld_arm_checks": [
+        true
+      ]
+    },
+    "wallpapering": {
+      "holds": {
+        "program_answers": 62,
+        "probation_held": 10,
+        "check_holds": 0,
+        "check_holds_unmatched": 0,
+        "check_holds_on_probation": 0,
+        "check_holds_after_probation": 0,
+        "held_after_probation_indexes": [],
+        "held_answers": 10,
+        "held_indexes": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "check_hold_median_ms": null,
+        "approximate": false
+      },
+      "check": {
+        "planted_delay": {
+          "seconds": 60.0,
+          "started": 1796976674.999,
+          "ended": 1796976734.999
+        },
+        "started": 1796976734.999,
+        "finished": 1796976741.088,
+        "failed": 0,
+        "not_run": false,
+        "first_program_answer_at": 1796976677.757,
+        "finished_after_first_program_answer_s": 63.331,
+        "program_answers_begun_before_finish": 22,
+        "outlasted_probation": true
+      },
+      "unheld_while_check_pending": 12,
+      "unheld_while_check_pending_indexes": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "unheld_arm_checks": [
+        true
+      ]
+    },
+    "solar_panel_cleaning": {
+      "holds": {
+        "program_answers": 61,
+        "probation_held": 10,
+        "check_holds": 0,
+        "check_holds_unmatched": 0,
+        "check_holds_on_probation": 0,
+        "check_holds_after_probation": 0,
+        "held_after_probation_indexes": [],
+        "held_answers": 10,
+        "held_indexes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "check_hold_median_ms": null,
+        "approximate": false
+      },
+      "check": {
+        "planted_delay": {
+          "seconds": 60.0,
+          "started": 1796976672.402,
+          "ended": 1796976732.402
+        },
+        "started": 1796976732.402,
+        "finished": 1796976738.628,
+        "failed": 0,
+        "not_run": false,
+        "first_program_answer_at": 1796976677.465,
+        "finished_after_first_program_answer_s": 61.163,
+        "program_answers_begun_before_finish": 22,
+        "outlasted_probation": true
+      },
+      "unheld_while_check_pending": 12,
+      "unheld_while_check_pending_indexes": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "unheld_arm_checks": [
+        true
+      ]
+    },
+    "locksmith_callout": {
+      "holds": {
+        "program_answers": 60,
+        "probation_held": 10,
+        "check_holds": 0,
+        "check_holds_unmatched": 0,
+        "check_holds_on_probation": 0,
+        "check_holds_after_probation": 0,
+        "held_after_probation_indexes": [],
+        "held_answers": 10,
+        "held_indexes": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "check_hold_median_ms": null,
+        "approximate": false
+      },
+      "check": {
+        "planted_delay": {
+          "seconds": 60.0,
+          "started": 1796976678.656,
+          "ended": 1796976738.657
+        },
+        "started": 1796976738.657,
+        "finished": 1796976744.921,
+        "failed": 0,
+        "not_run": false,
+        "first_program_answer_at": 1796976680.834,
+        "finished_after_first_program_answer_s": 64.087,
+        "program_answers_begun_before_finish": 23,
+        "outlasted_probation": true
+      },
+      "unheld_while_check_pending": 13,
+      "unheld_while_check_pending_indexes": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "unheld_arm_checks": [
+        true
+      ]
+    }
+  },
+  "delay_outlasted_probation": {
+    "car_valeting": true,
+    "wallpapering": true,
+    "solar_panel_cleaning": true,
+    "locksmith_callout": true
+  },
+  "delay_reading": "MET",
+  "held_answers": 40,
+  "held_after_probation": 0,
+  "check_holds": 0,
+  "unheld_while_check_pending": 47,
+  "extra_wait": {
+    "held": {
+      "answers": 40,
+      "median_p_minus_u_ms": 289.3133209999519,
+      "mean_p_minus_u_ms": 245.69550037499113
+    },
+    "unheld": {
+      "answers": 204,
+      "median_p_minus_u_ms": 3.0037039999797344,
+      "mean_p_minus_u_ms": 4.844828083332742
+    }
+  }
+}
