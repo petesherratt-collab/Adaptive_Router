@@ -6758,3 +6758,12 @@ In smoke test V3 one reading racer took 60.7 s, so job 8's process ran 60.9 s th
 | `tests/test_config_defaults.py` | `d288ab0df844f3ec882f698fda537d8f99c76bd48932df28d20ac1dc4157b9b0` |
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V4_PLAN.md` | `74cce46622f70020233a5245d0415bb60bd6c68cb106db8e383afe2e68255a19` |
+
+## 2026-12-11 — Task-path smoke test V4 (a racer planted 30 s late): EXITS PROMPTLY; every other reading WORKED; 15/15 right
+
+15 `car_valeting` jobs, each in a new process, no stop, 168 finished calls, no provider errors, with `deepseek/deepseek-v4.1-flash` returning 30 s late on every call. Jobs 0 and 1 raced; job 1's process adopted the model's program (trial 2 of 2, 6 of 6 probes agreed) and ran its rule check (second program written in 8.5 s, 600 inputs compared, no disagreement). The program answered jobs 2 to 14, nothing dropped. Primary EXITS PROMPTLY: jobs 2 to 14 each exited 5.0 to 5.01 s after their answer (line 7 s; processes 5.9 to 6.8 s), each leaving 1 to 3 calls unfinished, at least one the planted model's (job 4 also a real slow `google/gemini-3.8-flash` audit racer). Runs cleanly WORKED; 15 of 15 right WORKED; nothing else lost WORKED (the program carried over; served count on disk 1 to 13, jobs 2 to 11 held, 12 to 14 not; 10 audits on disk and in the log, each with its all-racer count over the racers that answered, none a mismatch; the rule check finished in job 1's process). Raced jobs still wait for every racer: job 0 ran 32.0 s for a 3.1 s answer; job 1 96.8 s for a 1.6 s answer, with 30 s waits for learning from its race and for its 6 probe races before adoption, then 6 planted reading calls left after the grace. Against V2 (same jobs, no slow racer): held answers a median 1,384 ms (V2 1,294), unheld 784, 774 and 1,151 ms (V2 735, 781, 742); in V2 the last racers ended within 4.0 s of the answer, so the 5 s grace waited out every V2 racer. All 25 frozen hashes unchanged. About 7 cents by the credit counter (estimate 7 to 9). The final task record is kept as `task_path_smoke_v4_record.json`. See `TASK_PATH_SMOKE_V4_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v4.jsonl` | `96f7d7a490a7669255caddfb1d72489ee4516b95bab30416360dfe37fbbcacf0` |
+| `task_path_smoke_v4_record.json` | `66f6236f970c361ee1aca7e3184a422d4d65eb61f5b3987f82fd946f55ea5704` |

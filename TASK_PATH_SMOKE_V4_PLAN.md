@@ -125,3 +125,90 @@ OPENROUTER_API_KEY=sk-or-v1-dummy python run_task_path_smoke_v1.py \
 - **Credit before the run:** about $21.40, shared with other projects.
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.25.
 - **Time:** about 4 minutes.
+
+## Result (2026-12-11): EXITS PROMPTLY; every other reading WORKED; 15/15 right
+
+15 `car_valeting` jobs, each in a new process, no stop, 168 finished calls, no provider
+errors. All 25 frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0 and 1 raced.** Job 1's process adopted the model's program: trial 2 of 2, and
+  6 of 6 probes agreed.
+- **It ran the rule check before exiting:** the second program was written in 8.5 s, 600
+  inputs compared, no disagreement.
+- **The program answered jobs 2 to 14.** Nothing was dropped.
+
+**Primary: the process exits soon after the answer: EXITS PROMPTLY.**
+- **Jobs 2 to 14 each exited 5.0 to 5.01 s after their answer** (the grace), against the
+  7 s line. Their processes ran 5.9 to 6.8 s in all.
+- **Each left 1 to 3 calls unfinished,** at least one of them the planted model's:
+  - jobs 2 to 11, held on probation: its reading racer and its audit racer;
+  - jobs 12 to 14, unheld and not audited: its reading racer;
+  - job 4 also left a real slow racer, `google/gemini-3.8-flash`, on its audit.
+- **Without the fix each would have waited at least the planted 30 s.**
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: WORKED,** 15 of 15.
+
+**Nothing else lost: WORKED.**
+- **The program carried over** from job 1 to every later job.
+- **Probation carried over as in V2:**
+  - the served count on disk rose by one with each program answer, 1 to 13;
+  - jobs 2 to 11 were held for their audit;
+  - jobs 12 to 14 were not.
+- **Every audit was counted once:** 10 on disk, 10 in the log, each with its all-racer
+  count. Each was counted over the racers that had answered: 4 of 5, or 3 for job 4.
+  None was a mismatch.
+- **The rule check ran in job 1's process** and finished before job 2.
+
+**Jobs that raced (descriptive):** they still wait for every racer, as planned.
+- Job 0 ran 32.0 s for a 3.1 s answer. Learning from its race waited for the planted
+  racer, and nothing was left behind.
+- **Job 1 ran 96.8 s for a 1.6 s answer.** Its call log shows two 30 s waits:
+  - learning from its race (0 to 31.7 s);
+  - the 6 probe races before adoption (46.0 to 81.0 s).
+- **Job 1 also ran** the program write (5.5 s), the trial, the probe proposal (6.7 s) and
+  the rule check (8.5 s). It then left 6 of the planted model's reading calls after the
+  grace.
+- **So a slow racer still delays adoption,** in the background after the answer. Both
+  waits use every racer's answer.
+
+**Against V2 (same jobs, no slow racer):**
+
+| | V2 | V4 |
+|---|---|---|
+| held program answers (jobs 2 to 11), median | 1,294 ms | 1,384 ms |
+| unheld program answers (jobs 12 to 14) | 735, 781, 742 ms | 784, 774, 1,151 ms |
+| held wait, median | 388 ms | 442 ms |
+| process, jobs 2 to 14, median | 4.4 s | 6.5 s |
+| answer to exit, jobs 2 to 14, longest | 4.0 s | 5.0 s |
+| process, jobs 0 and 1 | 6.7 s and 38.0 s | 32.0 s and 96.8 s |
+
+- **Answer times are close to V2's.** The planted racer never decided anything.
+- **In V2 the last racers ended within 4 s of the answer.** So the 5 s grace waited out
+  every V2 racer, and here it cut off only the slow ones.
+
+**Cost:** the credit counter rose from $598.599 to $598.668, about 7 cents, against an
+estimate of 7 to 9. Read again half an hour later, it had not moved. About $21.33 is
+left.
+
+**Expectation:** right throughout.
+- Jobs 2 to 14 exited 5 s after their answer (expected 5 to 6 s). Each left the planted
+  model's calls, 1 to 2 as expected, plus one real slow racer.
+- Jobs 0 and 1 took at least 30 s.
+- Answer times were close to V2's, and every audit was counted once.
+
+**What this shows, and what it does not:**
+1. **A slow racer no longer keeps a job's process alive once its answer is out,** past
+   a 5 s grace. In V3 that was 61 s once.
+2. **Nothing the router uses was lost:** the program, probation, the audit counts and the
+   rule check all carried over as in V2.
+3. **A slow racer still delays a raced job's process:** learning from the race waits for
+   every racer. So do the probe races before adoption. Both use those answers, so this
+   fix leaves them. A raced job's answer is not delayed, only its exit.
+4. **Not shown:**
+   - other shapes;
+   - a fault caught on this path;
+   - jobs in parallel processes;
+   - the `--job-json` path, which closes the same way and was not changed.

@@ -5,8 +5,9 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V3_PLAN.md`:** smoke tests of the product path. V2
-  confirms the fix V1 called for; V3 runs it over 40 jobs.
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V4_PLAN.md`:** smoke tests of the product path. V2
+  confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
+  longer waits for racers it does not need.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -37,17 +38,17 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record rule probes V35: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 832 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Record task-path smoke test V4: ...". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 841 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $21.40 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $21.33 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 598.60 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 598.67 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
-  arm P in V33, listed below.
+  arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
@@ -58,6 +59,14 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - `WriteOnceRouter.close()` now saves every task record, and a quorum audit's count
     saves it when it lands. V2 confirmed it: 10 answers held, then unheld.
   - V3, over 40 jobs: 40 of 40 right; 28 unheld program answers at a median 791 ms.
+  - **V4: a process exits within 5 s of its answer** (`exit_grace_seconds`). Model calls
+    nothing needs, such as a reading's spare racers, are left behind after that.
+    - A quorum audit still waiting for racers is counted over those that answered, its log
+      entry noting `left_behind`.
+    - With a racer planted 30 s late, jobs 2 to 14 exited 5.0 s after their answer, and
+      nothing else was lost.
+    - A raced job still waits for every racer: learning and the probe races before
+      adoption use them all.
 
 ## What the fast path is (one paragraph)
 
@@ -185,14 +194,18 @@ and the header records it.
 **Product-path driver: `run_task_path_smoke_v1.py`.**
 - It answers one bench shape's jobs in order, each by running `main.py --task-json` in a
   fresh process, unchanged.
-- The child process only wraps `remote.generate` (to log calls) and
-  `WriteOnceRouter.handle` (to keep `held_ms`).
+- The child process only wraps `remote.generate` (to log each call as it starts and ends),
+  `WriteOnceRouter.handle` (to keep `held_ms`) and `WriteOnceRouter.close` (to keep how
+  many calls it left behind).
+- Test only: `--plant-slow-model MODEL --plant-slow-seconds S` makes every call to that
+  model return S s late (V4).
 - It refuses to start if product state exists (`fast_path_programs/`, `fast_path_store/`,
   `fast_path_runs.jsonl` in the repo root, all git-ignored). Move them out after a run.
 - Example task document: `examples/fast_path_task_car_valeting.json`.
 
 **Tests:** `tests/test_write_once.py`, `tests/test_rule_probes.py`,
-`tests/test_config_defaults.py` and `tests/test_task_path_smoke_v1.py`.
+`tests/test_config_defaults.py`, `tests/test_task_path_smoke_v1.py` and
+`tests/test_leave_calls.py`.
 
 ## How a run is done (the frozen discipline)
 
@@ -259,15 +272,14 @@ now that they are the defaults. The command as run is in the V33 plan.
 
 ## Open items and candidate next steps
 
-1. **A product-path process waits for its slowest racer before it exits** (smoke test
-   V3: 61 s once, for a 2.3 s answer).
-   - `main.py --task-json` prints the answer first, then `close()` shuts every pool with
-     `wait=True`. So a caller reading to the end of the output waits too.
-   - Racers whose answers nothing uses could be left behind at exit. But a quorum audit
-     counts every racer, and saves that count itself. Check what each one waits for
-     before changing it.
-   - Mostly offline, with a planted slow racer in tests. Then a short smoke test, about
-     10 cents.
+1. **A raced job's process still waits for every racer** (smoke test V4: job 1 ran 97 s
+   for a 1.6 s answer, with a racer 30 s late).
+   - Learning from the race needs every valid answer to agree before it keeps an
+     example. The probe races before adoption also use every racer.
+   - Bounding these waits too would change learning: a late dissenter would no longer
+     block an example. That is a decision, not a fix.
+   - Only jobs before adoption, and rewrites, are affected. The answer itself is not
+     delayed.
 2. **The owner's choice on the check hold** (V34 and V35). It costs only when a rule
    check outlasts probation.
    - **On, the default:** about 18% of program-answer time with a 60 s check. Until the
@@ -289,6 +301,9 @@ now that they are the defaults. The command as run is in the V33 plan.
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
    the V34 and V35 plans said.
+9. **The `--job-json` path closes the same way** (`Orchestrator`, then
+   `FastPathRouter.close()`). It still waits for every racer; V4 changed only
+   `--task-json`.
 
 ## Gotchas
 
