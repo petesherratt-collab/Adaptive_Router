@@ -6518,3 +6518,12 @@ From V29 to V32 each safety step closed a gap and P/R time rose from 0.99 to 1.1
 | `config_fast_path.json` | `be11ccb02aa234051ef2c42470937e363ec05999e7f3921baad4638162705c43` |
 | `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
 | `FAST_PATH_RULE_PROBES_V33_PLAN.md` | `fd9e825f020b878d43fc2976ad01953705488821df8706348a2b4e9cf1bcde39` |
+
+## 2026-12-11 — Rule probes V33 (control run, nothing planted): the holds cost a median 1.7% (UNDECIDED, 0.98 to 1.08); P against R SUPPORTED at 0.78; checks NOT TESTED
+
+Every arm adopted one program of the model's own on each shape (P before jobs 7 to 8, U before 6 to 9). Each rule check ran at the first try with no disagreements, finishing 5.2 to 9.6 s after adoption. Nothing was dropped and no audit found a mismatch. Primary 1, the holds' cost: P/U time 1.017 (0.982 to 1.077), UNDECIDED (the upper bound is above 1.05). Per shape 0.97, 1.02, 1.11, 1.01. P held 40 answers, the first 10 of each program (median 1,191 ms against U's 858 ms for its first 10). 6 of those also waited for the check (median extra 308 ms). After probation the arms are the same (P 876 ms, U 891 ms). Primary 2: P/R time 0.777 (0.689 to 0.852), correctness +0.004 (0.0 to 0.011), SUPPORTED. U/R 0.764 (0.706 to 0.795). Primary 3: scorer v5 found no case for any condition (its line reads "checks WORKED", none failing), so the checks are NOT TESTED. P 280/280, U 280/280, R 279/280 (one wrong race answer on `solar_panel_cleaning`). So V30 to V32's slowdown came from the planted outages keeping checks pending, not from the holds as such. 77 HTTP 429s, no job errors. Calls 5,734. About $1.71 against an estimate of $2.20. See `FAST_PATH_RULE_PROBES_V33_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v33.jsonl` | `925a669ba4ae35bd9cd8f5fb753aeff30f59d61a85da3860f7cc263fb6917d44` |
+| `fast_path_rule_probes_v33_analysis.json` | `2eb84f3a0fe98ccda9d9ce2c6119eb05871d66c693f01f6c985a46a67b6743c6` |

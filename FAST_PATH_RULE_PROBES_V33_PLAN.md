@@ -129,3 +129,100 @@ own criterion.
   There are fewer rewrites and checks with nothing planted.
 - **Credit before the run:** about $6.83, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-11): holds' cost UNDECIDED, a median 1.7% (−1.8% to +7.7%); P against R SUPPORTED (0.78); checks NOT TESTED, every arm right on every job but one race answer
+
+The run completed with no stop. There were 77 rate-limit errors (HTTP 429), below the
+stop rule, and no job errors. All frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **Each arm adopted one program on each shape:**
+  - P before jobs 7 to 8;
+  - U before jobs 6 to 9.
+- **Each program was the model's own, and none was dropped.** Each rule check ran at the
+  first try, with no disagreements, finishing 5.2 to 9.6 s after adoption.
+- **No audit found a mismatch** (P 92 audits, U 100).
+- **No second program, rewrite or retry arose.**
+
+**Primary 1: the holds' cost is UNDECIDED.**
+- P against U on time: 1.017, with an interval of 0.982 to 1.077. The upper bound is
+  above 1.05, and the lower bound below it.
+- **Per shape:**
+
+  | Shape | P/U |
+  |---|---|
+  | `car_valeting` | 0.968 |
+  | `wallpapering` | 1.020 |
+  | `solar_panel_cleaning` | 1.105 |
+  | `locksmith_callout` | 1.014 |
+
+- **Where the cost is:**
+  - P held 40 answers: the first 10 of each of its four programs. Their median was
+    1,191 ms, against 858 ms for U's first 10. That is about 330 ms more an answer.
+  - 6 of those 40 also waited for the rule check, logged as check holds (median extra
+    wait 308 ms).
+  - No answer was held after probation.
+  - **After probation the two arms are the same:** P 876 ms (209 answers), U 891 ms
+    (210).
+- **Not the holds:** P's race answers before its first program were slower, 1,666 ms
+  against U's 1,473 (31 and 30 answers). No program was serving yet, so no hold
+  applied. This is noise in the race, and it is part of what P/U measures.
+
+**Primary 2: P against R is SUPPORTED.**
+- Time 0.777 (0.689 to 0.852).
+- Correctness difference +0.004 (0.0 to 0.011).
+- **U against R (descriptive):** time 0.764 (0.706 to 0.795), correctness +0.004 (0.0 to
+  0.011).
+
+**Primary 3: correctness.**
+- **The checks on P are NOT TESTED.** Scorer v5 found no case for any of the four
+  conditions: nothing was planted, no program was wrong on gold, and nothing was
+  dropped. Its summary line reads "checks WORKED", because no condition failed. By this
+  plan's wording, conditions with no case are NOT TESTED.
+- **Right answers:**
+  - P 280 of 280;
+  - U 280 of 280;
+  - R 279 of 280. R was wrong on `solar_panel_cleaning` job 43, a race answer.
+- U served no wrong answer that P did not.
+
+**Secondary (descriptive):**
+- **Median times:**
+
+  | Arm | All jobs | Program answers | Race answers |
+  |---|---|---|---|
+  | R | 1,187 ms | none | 280 at 1,187 ms |
+  | P | 921 ms | 249 at 903 ms | 31 at 1,666 ms |
+  | U | 906 ms | 250 at 885 ms | 30 at 1,473 ms |
+
+- **Calls:** R 1,400, P 2,142, U 2,192; 5,734 in all.
+- **Cost:** the credit counter rose from $593.17 to $594.88, about $1.71, against an
+  estimate of $2.20. About $5.12 is left.
+
+**Expectation:**
+- **Right:**
+  - the holds' cost (P/U 1.017, within 1.01 to 1.05);
+  - that the interval might straddle 1.05 (UNDECIDED);
+  - held answers (40, at the low end of 40 to 50);
+  - all arms right or nearly so.
+- **Too pessimistic on speed against racing:** U/R was 0.76, not 0.85 to 0.92, and P/R
+  0.78, not 0.88 to 0.95.
+  - Programs were adopted sooner than expected (jobs 6 to 9, not 10 to 15).
+  - R was slower than in V32 (1,187 ms against 1,106).
+
+**What this shows, and what it does not:**
+1. **When nothing goes wrong, the safety settings cost little time.**
+   - Their cost is confined to probation: about 330 ms on each of the first 10 answers of
+     a program.
+   - Over 70 jobs that is a median 1.7%, which this run cannot tell apart from noise
+     (−1.8% to +7.7%).
+   - On a longer stream the share held falls further.
+2. **The slowdown in V30 to V32 (P/R up to 1.14) came from the planted outages.** They
+   kept checks pending for most of a program's life. It did not come from the holds as
+   such. With checks finishing in 5 to 10 s, the check hold added nothing beyond
+   probation.
+3. **With all of them on, P is still about 22% faster than racing,** and as right.
+4. **What it does not show:**
+   - **Whether the checks catch anything here.** No program was wrong, so the safety net
+     was not exercised. V30 to V32 tested that.
+   - **The cost on a slow provider, where checks take longer than probation.**
+   - **More than one run.**
