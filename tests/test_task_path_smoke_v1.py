@@ -92,6 +92,15 @@ class StateTests(unittest.TestCase):
         self.assertIsNone(summary["write_claim"])
         self.assertEqual(summary["write_claim_skips"][0]["by"], "13-cd")
 
+    def test_final_summary_marks_rewrites_and_counts_repairs(self):
+        record = {"examples": [], "program": None,
+                  "attempts": [{"outcome": "ADOPTED", "sha256": "ab"},
+                               {"outcome": "ADOPTED", "sha256": "cd", "rewrite": True,
+                                "repairs": [{"from_sha256": "ef", "from_program": {"code": "x"}}]}]}
+        attempts = smoke.final_record_summary(record)["attempts"]
+        self.assertEqual(attempts[0], {"outcome": "ADOPTED", "sha256": "ab"})
+        self.assertEqual(attempts[1], {"outcome": "ADOPTED", "sha256": "cd", "rewrite": True, "repairs": 1})
+
     def test_summarise_calls_counts_purposes_and_errors(self):
         calls = [{"prefix": "Carry out the task below", "success": True, "error": None},
                  {"prefix": "Carry out the task below", "success": False, "error": "OPENROUTER_HTTP_429"},
@@ -254,6 +263,31 @@ class ParallelDriverTests(unittest.TestCase):
         rows, state = self.run_driver(jobs=2, parallel=1)
         self.assertEqual(state["envs"], [None, None])  # the child inherits the environment
         self.assertIsNone(rows[0]["plant_fault"])
+        self.assertIsNone(rows[0]["check_delay"])
+
+    def planted_settings(self, state):
+        paths = {env["SMOKE_PLANT_SETTINGS"] for env in state["envs"]}
+        self.assertEqual(len(paths), 1)
+        return json.loads(Path(paths.pop()).read_text(encoding="utf-8"))
+
+    def test_a_check_delay_reaches_every_child_with_the_fault_and_the_header(self):
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--plant-fault", "--check-delay", "60"])
+        bench = smoke.load_bench(str(smoke.ROOT / "fast_path_planned_bench_v30.py"))
+        shape = next(s for s in bench.SHAPES if s["name"] == "car_valeting")
+        self.assertEqual(self.planted_settings(state),
+                         {"plant_faults": {shape["description"]: bench.PLANTED["car_valeting"]},
+                          "plant_check_delay": {shape["description"]: 60.0}})
+        self.assertEqual(rows[0]["check_delay"], 60.0)
+        self.assertEqual(rows[0]["plant_fault"]["shape"], "car_valeting")
+
+    def test_a_check_delay_alone_plants_no_fault(self):
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--check-delay", "60"])
+        self.assertEqual(list(self.planted_settings(state)), ["plant_check_delay"])
+        self.assertIsNone(rows[0]["plant_fault"])
+
+    def test_a_negative_check_delay_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.run_driver(jobs=2, parallel=1, extra=["--check-delay", "-1"])
 
     def test_a_failed_process_stops_new_jobs(self):
         rows, state = self.run_driver(jobs=9, parallel=2, fail_index=1)

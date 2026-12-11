@@ -28,6 +28,11 @@ Test only: ``--plant-fault`` swaps the first program adopted for the task for th
 ``PLANTED`` one for the shape, as the research runner's ``--plant-faults`` does (V8). The
 child adds the ``plant_faults`` setting to what ``main`` loads; nothing else changes.
 
+Test only: ``--check-delay S`` starts every rule check on the task S seconds late, as it
+would behind a slow provider, through the product's ``plant_check_delay`` setting (rule
+probes V34), added the same way (V10). A planted program then serves long enough for an
+audit to meet its fault.
+
 ``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
 sending jobs at the same time would (V5). Rows are written as jobs finish.
 
@@ -148,7 +153,7 @@ sys.argv = ["main.py", "--task-json", doc]
 import main
 if root:
     main.ROOT = Path(root)
-_plant = os.environ.get("SMOKE_PLANT_SETTINGS")  # test only: --plant-fault (V8)
+_plant = os.environ.get("SMOKE_PLANT_SETTINGS")  # test only: --plant-fault (V8), --check-delay (V10)
 if _plant:
     _load = main.load_fast_path_config
     def load_fast_path_config(config):
@@ -267,9 +272,11 @@ def final_record_summary(record):
     return {
         "examples": len(record.get("examples", [])),
         "disagreements": record.get("disagreements"),
-        "attempts": [{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes",
-                                            "claim", "times", "sha256", "planted", "replaces")
-                      if k in a} for a in record.get("attempts", [])],
+        "attempts": [{**{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes",
+                                               "claim", "times", "sha256", "planted", "replaces", "rewrite")
+                         if k in a},
+                      **({"repairs": len(a["repairs"])} if a.get("repairs") else {})}
+                     for a in record.get("attempts", [])],
         "write_claim": record.get("write_claim"),
         "write_claim_skips": record.get("write_claim_skips", []),
         "program": ({"sha256": program["sha256"], "source": program.get("source"),
@@ -308,6 +315,8 @@ def main():
     parser.add_argument("--plant-slow-seconds", type=float, default=0.0)
     parser.add_argument("--plant-fault", action="store_true",
                         help="test only: swap the first adopted program for the bench's PLANTED one (V8)")
+    parser.add_argument("--check-delay", type=float, default=0.0,
+                        help="test only: every rule check starts this many seconds late (V10)")
     parser.add_argument("--parallel", type=int, default=1,
                         help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
@@ -315,6 +324,8 @@ def main():
         parser.error("--parallel must be at least 1")
     if args.first_job < 0 or args.first_job + args.jobs > args.stream_length:
         parser.error("--first-job and --jobs must fit in --stream-length")
+    if args.check_delay < 0:
+        parser.error("--check-delay must not be negative")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
         parser.error("--plant-slow-model and a positive --plant-slow-seconds go together")
     output = Path(args.output)
@@ -334,13 +345,17 @@ def main():
         Path(args.example).write_text(json.dumps(documents[0], indent=2) + "\n", encoding="utf-8")
     settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
     workdir = Path(tempfile.mkdtemp(prefix="task_path_smoke_"))
-    child_env, plant = None, None
+    child_env, plant, planted_settings = None, None, {}
     if args.plant_fault:
         code = bench.PLANTED[shape["name"]]
-        plant_path = workdir / "plant_settings.json"
-        plant_path.write_text(json.dumps({"plant_faults": {shape["description"]: code}}), encoding="utf-8")
-        child_env = {**os.environ, "SMOKE_PLANT_SETTINGS": str(plant_path)}
+        planted_settings["plant_faults"] = {shape["description"]: code}
         plant = {"shape": shape["name"], "code_sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
+    if args.check_delay:
+        planted_settings["plant_check_delay"] = {shape["description"]: args.check_delay}
+    if planted_settings:
+        plant_path = workdir / "plant_settings.json"
+        plant_path.write_text(json.dumps(planted_settings), encoding="utf-8")
+        child_env = {**os.environ, "SMOKE_PLANT_SETTINGS": str(plant_path)}
     used_start = credit_used(api_key)
     status, all_calls = "COMPLETED", []
     with partial.open("x", encoding="utf-8") as handle:
@@ -355,7 +370,7 @@ def main():
                "budget": args.budget, "timeout": args.timeout, "credit_used_start": used_start,
                "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
                               if args.plant_slow_model else None),
-               "parallel": args.parallel, "plant_fault": plant,
+               "parallel": args.parallel, "plant_fault": plant, "check_delay": args.check_delay or None,
                "python": sys.version.split()[0]})
         def run_job(index, document, gold, label):
             """Run one job's process. Returns its row and its call log."""

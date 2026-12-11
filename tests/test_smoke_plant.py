@@ -1,6 +1,6 @@
 """The smoke driver's child with ``--plant-fault`` (task-path smoke test V8), run offline:
 the first program adopted for the task is swapped for a planted one, and each job's row
-names the program it ran."""
+names the program it ran. With ``--check-delay`` (V10) its rule checks start late."""
 
 import json
 import os
@@ -74,6 +74,43 @@ class PlantedChildTests(unittest.TestCase):
         self.assertEqual(kept["route"], "program")
         self.assertEqual(kept["ran_sha"], planted_sha)
         self.assertEqual(saved["program"]["served"], 1)
+
+    def test_a_check_delay_makes_the_childs_rule_check_start_late(self):
+        """``--check-delay`` (V10): the child loads ``plant_check_delay`` too, so the rule
+        check on the program it adopts starts that many seconds late."""
+        import run_task_path_smoke_v1 as smoke
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        fast, router = build(None, tmp / "fast_path_programs")
+        router._record(__import__("planner").TaskRequest.from_mapping(request(1)))
+        record = next(iter(router._records.values()))
+        record["examples"].append({"inputs": request(1)["inputs"], "expected": 1 * 3 // 2})
+        router._save(record["template"])  # one example on disk, no program
+        router.close()
+        fast.close()
+        settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))
+        settings["fast_path"].update({"race_models": ["a", "b", "c"], "exit_grace_seconds": 0.5,
+                                      "rule_probes": 20, "second_program_model": "second",
+                                      "program_probes": 0, "plan_audit_rate": 0.0})
+        (tmp / "config_fast_path.json").write_text(json.dumps(settings), encoding="utf-8")
+        shutil.copy(ROOT / "config.json", tmp / "config.json")
+        plant = tmp / "plant_settings.json"
+        plant.write_text(json.dumps({"plant_check_delay": {DESCRIPTION: 0.5}}), encoding="utf-8")
+        env = {**os.environ, **OFFLINE, "SMOKE_PLANT_SETTINGS": str(plant)}
+        (tmp / "task.json").write_text(json.dumps(request(2)), encoding="utf-8")
+        done = subprocess.run([sys.executable, "-c", PRELUDE + smoke.CHILD, str(tmp / "task.json"),
+                               str(tmp / "calls.jsonl"), str(tmp / "result.json"), "none", "0", str(tmp),
+                               str(ROOT)],
+                              cwd=tmp, capture_output=True, text=True, timeout=60, env=env)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        saved = smoke.read_record(tmp)
+        self.assertEqual(saved["attempts"][0]["outcome"], "ADOPTED")
+        self.assertFalse(saved.get("planted"))  # no fault planted
+        check = saved["rule_checks"][0]
+        self.assertEqual(check["planted_delay"]["seconds"], 0.5)
+        self.assertGreaterEqual(check["planted_delay"]["ended"] - check["planted_delay"]["started"], 0.5 - 0.002)
+        self.assertGreater(check["compared"], 0)  # the check ran, after its delay
+        self.assertEqual((check["failed"], check["error"]), (0, None))
 
 
 if __name__ == "__main__":
