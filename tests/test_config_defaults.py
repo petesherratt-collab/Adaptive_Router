@@ -2,7 +2,9 @@
 probes V33 (the control run): every check, hold, retry and recovery setting on, and
 nothing planted. ``plan_shadow`` is the planner's own setting and was turned off in
 V33 only because no planning arm ran. ``exit_grace_seconds`` came after V33 and is read
-only by ``main.py`` at exit (task-path smoke test V4), so no research run uses it."""
+only by ``main.py`` at exit (task-path smoke test V4), so no research run uses it.
+``write_claim_seconds`` (task-path smoke test V6) is read only when task records are kept
+on disk, as on the product path; the research runner keeps none."""
 import json
 import unittest
 from pathlib import Path
@@ -19,13 +21,17 @@ class ShippedDefaultsTests(unittest.TestCase):
         with (ROOT / "fast_path_rule_probes_v33.jsonl").open(encoding="utf-8") as handle:
             measured = json.loads(handle.readline())["settings"]
         shipped = defaults()
-        self.assertEqual(set(shipped) - set(measured), {"exit_grace_seconds"})
+        self.assertEqual(set(shipped) - set(measured), {"exit_grace_seconds", "write_claim_seconds"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow"})
 
     def test_the_product_path_leaves_unneeded_calls_after_a_short_grace(self):
         self.assertEqual(defaults()["exit_grace_seconds"], 5)
+
+    def test_a_claim_on_writing_a_program_lasts_two_minutes(self):
+        # about 5 times a write's 24 s in task-path smoke test V5
+        self.assertEqual(defaults()["write_claim_seconds"], 120)
 
     def test_safety_net_is_on_and_nothing_is_planted(self):
         shipped = defaults()

@@ -222,6 +222,8 @@ class MainExitTests(unittest.TestCase):
         self.assertEqual(kept["route"], "program")
         self.assertGreaterEqual(kept["left_behind"], 2)  # slow's reading and its audit answer
         self.assertGreater(kept["closed"], kept["returned"])
+        self.assertRegex(kept["holder"], r"^\d+-[0-9a-f]{8}$")  # process id and router
+        self.assertEqual(kept["write_claims"], [])  # a program serves: no write asked for
         summary = smoke.summarise_calls([json.loads(line) for line in calls.read_text().splitlines()])
         self.assertEqual(summary["unfinished_by_purpose_model"], {"step_answer slow": 1, "whole_task slow": 1})
         saved = smoke.final_record_summary(smoke.read_record(tmp))

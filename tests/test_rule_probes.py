@@ -275,8 +275,7 @@ class RuleProbeTests(unittest.TestCase):
 
     def test_an_attempt_adopted_after_another_program_serves_is_not_needed(self):
         router = self.build(Fake([RIGHT]))
-        router._records["t"] = {"program": {"sha256": "x"}, "attempts": [], "rule_cases": []}
-        router._save = lambda template: None
+        router._records["t"] = {"program": {"sha256": "x"}, "attempts": [], "rule_cases": []}  # no store: nothing saved
         router._record_attempt("t", {"outcome": "ADOPTED", "program": {"sha256": "y"}})
         self.assertEqual(router._records["t"]["attempts"][0]["outcome"], "NOT_NEEDED")
         self.assertEqual(router._records["t"]["program"]["sha256"], "x")
@@ -1311,8 +1310,7 @@ class AuditQuorumTests(unittest.TestCase):
     """``audit_decide_at_quorum``: an audit is decided as racers answer (rule probes V12)."""
 
     def build(self, **overrides):
-        router = RuleProbeTests.build(self, Fake([]), **overrides)
-        router._save = lambda template: None
+        router = RuleProbeTests.build(self, Fake([]), **overrides)  # no store: nothing saved
         router._records["t"] = {"program": {"sha256": "p", "readings": [], "code": ""},
                                 "attempts": [], "demotions": [], "examples": [], "rule_cases": []}
         return router

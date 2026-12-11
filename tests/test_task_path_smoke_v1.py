@@ -67,7 +67,21 @@ class StateTests(unittest.TestCase):
                   "checks_pending": ["cd" * 32], "rule_checks": []}
         self.assertEqual(smoke.record_state(record),
                          {"record": True, "examples": 2, "program": "ab" * 6, "served_on_disk": 3,
-                          "checks_pending": ["cd" * 6], "rule_checks": 0})
+                          "checks_pending": ["cd" * 6], "rule_checks": 0, "write_claim": None})
+        record["write_claim"] = {"holder": "12-ab", "claimed": 1.0, "expires": 121.0}
+        self.assertEqual(smoke.record_state(record)["write_claim"], "12-ab")
+
+    def test_final_summary_keeps_claims_and_skips(self):
+        claim = {"holder": "12-ab", "claimed": 1.0, "expires": 121.0}
+        record = {"examples": [], "attempts": [{"outcome": "ADOPTED", "claim": claim, "sha256": "ef",
+                                                "times": {"started": 1.0, "recorded": 20.0}}],
+                  "program": None, "write_claim": None,
+                  "write_claim_skips": [{"at": 5.0, "by": "13-cd", "holder": "12-ab"}]}
+        summary = smoke.final_record_summary(record)
+        self.assertEqual(summary["attempts"][0]["claim"], claim)
+        self.assertEqual(summary["attempts"][0]["times"]["recorded"], 20.0)
+        self.assertIsNone(summary["write_claim"])
+        self.assertEqual(summary["write_claim_skips"][0]["by"], "13-cd")
 
     def test_summarise_calls_counts_purposes_and_errors(self):
         calls = [{"prefix": "Carry out the task below", "success": True, "error": None},
@@ -193,7 +207,7 @@ class ParallelDriverTests(unittest.TestCase):
     def test_up_to_n_jobs_run_at_once_and_every_row_is_written(self):
         rows, state = self.run_driver(jobs=7, parallel=3)
         self.assertEqual(state["most"], 3)
-        self.assertEqual(state["started"][:3], [0, 1, 2])
+        self.assertEqual(sorted(state["started"][:3]), [0, 1, 2])  # submitted in order; threads may start in any
         jobs = [r for r in rows if r["record_type"] == "job"]
         self.assertEqual(sorted(r["index"] for r in jobs), list(range(7)))
         self.assertEqual(rows[0]["parallel"], 3)

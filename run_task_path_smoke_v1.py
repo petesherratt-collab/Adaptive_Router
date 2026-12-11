@@ -15,6 +15,8 @@ before ``main`` is imported:
 - ``write_once.WriteOnceRouter.handle``, to keep the result fields ``main.py`` does not
   print (``held_ms``, ``check_pending``);
 - ``write_once.WriteOnceRouter.close``, to keep how many calls it left behind (V4).
+- ``write_once.WriteOnceRouter._claim_write``, to keep each claim on writing a program
+  its process asked for, and whether it got it (V6).
 
 Test only: ``--plant-slow-model MODEL --plant-slow-seconds S`` makes every call to that
 model return S seconds after the provider has answered, as a slow racer would (V4).
@@ -108,12 +110,21 @@ def handle(self, request):
         json.dump(kept, out)
     return result
 write_once.WriteOnceRouter.handle = handle
+_claim_write = write_once.WriteOnceRouter._claim_write
+_claims = []
+def claim_write(self, template, ready):
+    claim = _claim_write(self, template, ready)
+    _claims.append({"at": round(time.time(), 3),
+                    "result": "claimed" if claim else "refused" if claim is None else "no_claim_needed"})
+    return claim
+write_once.WriteOnceRouter._claim_write = claim_write
 _close = write_once.WriteOnceRouter.close
 def close(self, *args, **kwargs):
     left = _close(self, *args, **kwargs)
     with open(result_path, encoding="utf-8") as kept_file:
         kept = json.load(kept_file)
-    kept.update({"left_behind": left, "closed": round(time.time(), 3)})
+    kept.update({"left_behind": left, "closed": round(time.time(), 3), "holder": self._holder,
+                 "write_claims": list(_claims)})
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return left
@@ -192,7 +203,8 @@ def record_state(record):
             "program": program["sha256"][:12] if program else None,
             "served_on_disk": program.get("served") if program else None,
             "checks_pending": [s[:12] for s in record.get("checks_pending", [])],
-            "rule_checks": len(record.get("rule_checks", []))}
+            "rule_checks": len(record.get("rule_checks", [])),
+            "write_claim": (record.get("write_claim") or {}).get("holder")}
 
 
 def credit_used(api_key):
@@ -230,8 +242,11 @@ def final_record_summary(record):
     return {
         "examples": len(record.get("examples", [])),
         "disagreements": record.get("disagreements"),
-        "attempts": [{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes")
+        "attempts": [{k: a.get(k) for k in ("outcome", "examples", "early", "source", "trial", "probes",
+                                            "claim", "times", "sha256")
                       if k in a} for a in record.get("attempts", [])],
+        "write_claim": record.get("write_claim"),
+        "write_claim_skips": record.get("write_claim_skips", []),
         "program": ({"sha256": program["sha256"], "source": program.get("source"),
                      "served_on_disk": program.get("served"), "readings": program.get("readings"),
                      "code": program.get("code")} if program else None),
@@ -336,6 +351,7 @@ def main():
                    "after_answer_ms": round((started_at + process_ms / 1000 - returned) * 1000, 1)
                    if returned else None,
                    "left_behind": result.get("left_behind"),
+                   "holder": result.get("holder"), "write_claims": result.get("write_claims"),
                    "close_ms": (round((result["closed"] - returned) * 1000, 1)
                                 if returned and result.get("closed") else None),
                    "exit_code": exit_code, "timed_out": timed_out,

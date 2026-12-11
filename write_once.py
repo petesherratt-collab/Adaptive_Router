@@ -238,6 +238,14 @@ def _now():
 # overwrite what another saved meanwhile: an adoption undone, a dropped program back,
 # counts and examples lost. A save now takes a lock, reads the record on disk and merges
 # in only what this process changed since it last loaded or saved it.
+#
+# Task-path smoke test V6: a write in progress was known only to its own process, so
+# processes whose jobs overlapped each wrote a program (V5: 3 adoptions within 3.2 s). A
+# process now claims the writing in the record first (``write_claim``), under the same
+# lock; a process that finds another's live claim does not write. The claim expires after
+# ``write_claim_seconds``, in case its process dies. An adoption is also decided on the
+# record as merged with the disk, so a program adopted meanwhile by another process is
+# kept and this one is recorded ``NOT_NEEDED``.
 
 _MISSING = object()
 
@@ -375,6 +383,7 @@ class WriteOnceRouter:
         self._queue_log = []  # background tasks: kind, template, submitted, started, finished
         self._unsettled = {}  # quorum audits still waiting for every racer: id -> (futures, settle, settled)
         self._bases = {}  # template -> the record as last loaded or saved (merging saves)
+        self._holder = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"  # this router, in a claim on writing
 
     # ---- store ----------------------------------------------------------
 
@@ -396,9 +405,17 @@ class WriteOnceRouter:
                 self._save(request.template)
             return record, created
 
-    def _save(self, template):
+    def _save(self, template, decide=None):
+        """Save the record, merged with what other processes saved meanwhile. ``decide``,
+        if given, is called with the merged record under the lock between processes,
+        before it is written, and its result returned: a choice made on the record as it
+        stands on disk (a claim on writing, an adoption). With no store it is called with
+        the record in memory."""
         if self.store_dir is None:
-            return
+            if decide is None:
+                return None
+            with self._lock:
+                return decide(self._records[template])
         with self._lock:
             self.store_dir.mkdir(parents=True, exist_ok=True)
             path = self.store_dir / f"{template}.json"
@@ -408,13 +425,59 @@ class WriteOnceRouter:
                 except (OSError, ValueError):
                     disk = None
                 record = self._records[template]
+                # a claim on writing changes only here, under this lock, so the one on disk
+                # is current: it is not merged
+                claim = record.pop("write_claim", _MISSING)
                 if disk is not None and template in self._bases:
                     # another process may have saved since this one loaded or last saved
                     merge_record(self._bases[template], record, disk)
+                if disk is not None and ("write_claim" in disk or claim is not _MISSING):
+                    record["write_claim"] = copy.deepcopy(disk.get("write_claim"))
+                elif claim is not _MISSING:
+                    record["write_claim"] = claim
+                result = decide(record) if decide is not None else None
                 temporary = path.with_name(f"{path.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
                 temporary.write_text(json.dumps(record, indent=1), encoding="utf-8")
                 os.replace(temporary, path)
                 self._bases[template] = copy.deepcopy(record)
+                return result
+
+    def _claim_write(self, template, ready):
+        """Claim the writing of a program in the task record that processes share. Returns
+        the claim, or ``None`` if the record, as merged with the disk, is no longer
+        ``ready`` for a write or another process holds a live claim (recorded in
+        ``write_claim_skips``). With no store, or ``write_claim_seconds`` 0, returns ``{}``:
+        no claim is needed, and nothing is recorded."""
+        seconds = self.settings.get("write_claim_seconds", 0)
+        if self.store_dir is None or not seconds:
+            return {}
+
+        def decide(record):
+            if not ready(record):
+                return None
+            now = _now()
+            held = record.get("write_claim")
+            if held and held.get("holder") != self._holder and held.get("expires", 0) > now:
+                record.setdefault("write_claim_skips", []).append(
+                    {"at": now, "by": self._holder, "holder": held.get("holder")})
+                return None
+            claim = {"holder": self._holder, "claimed": now, "expires": round(now + seconds, 3)}
+            if held and held.get("holder") != self._holder:
+                claim["took_over"] = held  # its process died, or wrote for longer than the claim
+            record["write_claim"] = copy.deepcopy(claim)  # the caller's copy stays as claimed
+            return claim
+        return self._save(template, decide)
+
+    def _release_write(self, template, claim):
+        """Clear this router's claim on writing, unless another process has taken it over."""
+        if not claim:
+            return
+
+        def decide(record):
+            held = record.get("write_claim") or {}
+            if held.get("holder") == claim["holder"] and held.get("claimed") == claim["claimed"]:
+                record["write_claim"] = None
+        self._save(template, decide)
 
     # ---- hot path -------------------------------------------------------
 
@@ -769,17 +832,22 @@ class WriteOnceRouter:
             self._save(request.template)
         self._start_write(request)
 
+    def _write_ready(self, record):
+        return (record["program"] is None and len(record["examples"]) >= self.settings["plan_examples"]
+                and self._attempts_left(record))
+
     def _start_write(self, request, inline=True):
-        """Write a program for the task if none serves, none is being written, enough
-        examples exist and attempts are left. ``inline``: when there is no writer pool,
-        write on this thread (from ``_observe``); otherwise queue it in the background
-        (from a drop, so the second program's trial is not kept waiting)."""
+        """Write a program for the task if none serves, none is being written (by this
+        process, or by another that holds a live claim), enough examples exist and
+        attempts are left. ``inline``: when there is no writer pool, write on this thread
+        (from ``_observe``); otherwise queue it in the background (from a drop, so the
+        second program's trial is not kept waiting)."""
         with self._lock:
             record = self._records[request.template]
-            ready = (record["program"] is None and request.template not in self._busy
-                     and len(record["examples"]) >= self.settings["plan_examples"]
-                     and self._attempts_left(record))
-            if not ready:
+            if request.template in self._busy or not self._write_ready(record):
+                return
+            claim = self._claim_write(request.template, self._write_ready)
+            if claim is None:
                 return
             self._busy[request.template] = "writing"
             # a rewrite after a failed audit must also reproduce every case an audit caught
@@ -788,14 +856,14 @@ class WriteOnceRouter:
             candidate, record["candidate"] = record["candidate"], None
         if self._writer is not None:
             self._pending.append(self._writer.submit(
-                self.router._in_background, self._attempt, request, candidate, examples))
+                self.router._in_background, self._attempt, request, candidate, examples, claim))
             return
         if inline:
-            self._attempt(request, candidate, examples)
+            self._attempt(request, candidate, examples, claim)
         else:
-            self._submit(self._attempt, request, candidate, examples)
+            self._submit(self._attempt, request, candidate, examples, claim)
 
-    def _attempt(self, request, candidate, examples):
+    def _attempt(self, request, candidate, examples, claim=None):
         check = False
         started = _now()
         try:
@@ -809,13 +877,16 @@ class WriteOnceRouter:
                 attempt = self._write(request.description, examples, rule_cases, rewrite=rewrite)
                 attempt = self._plant(request, attempt, examples)
             attempt["times"] = {"started": started, **attempt.get("times", {})}
-            # the recorded outcome: NOT_NEEDED if a second program was adopted meanwhile
+            if claim:
+                attempt["claim"] = copy.deepcopy(claim)
+            # the recorded outcome: NOT_NEEDED if another program was adopted meanwhile
             outcome = self._record_attempt(request.template, attempt)
             check = (outcome == "ADOPTED" and self.settings.get("rule_probes", 0)
                      and self.settings.get("rule_probes_after", False))
         finally:
             with self._lock:
                 self._busy.pop(request.template, None)
+                self._release_write(request.template, claim)
         if check:
             # already off the answer path: the program serves while this runs. It runs
             # after the busy flag is cleared, so if an audit drops the program meanwhile,
@@ -895,11 +966,14 @@ class WriteOnceRouter:
                 self._check_done(request.template, second["sha256"])  # dropped before its check
 
     def _record_attempt(self, template, attempt):
-        with self._lock:
-            record = self._records[template]
+        """Record an attempt, and adopt its program if it passed and none serves. Decided
+        on the record as merged with the disk (task-path smoke test V6), so a program
+        another process adopted meanwhile is kept and this one is ``NOT_NEEDED``."""
+        def decide(record):
+            nonlocal attempt
             if attempt["outcome"] == "ADOPTED" and record["program"] is not None:
-                # another program was adopted while this one was written (adopt_second_on_drop):
-                # the serving program is kept
+                # another program was adopted while this one was written (adopt_second_on_drop,
+                # or another process): the serving program is kept
                 attempt = {**attempt, "outcome": "NOT_NEEDED"}
             attempt["times"] = {**attempt.get("times", {}), "recorded": _now()}
             record["attempts"].append({k: v for k, v in attempt.items() if k != "program"})
@@ -919,8 +993,9 @@ class WriteOnceRouter:
                     # its rule check follows (_attempt, _adopt_second); until it finishes,
                     # ``hold_until_checked`` holds the program's answers
                     record.setdefault("checks_pending", []).append(attempt["program"]["sha256"])
-            self._save(template)
-        return attempt["outcome"]
+            return attempt["outcome"]
+        with self._lock:
+            return self._save(template, decide)
 
     def _rule_check(self, request, program, inputs):
         """``rule_probes_after``: the full rule-probe check of an adopted program. On a
