@@ -1035,6 +1035,28 @@ The sandbox (separate process, stripped builtins, module allowlist, resource
 limits, best-effort network namespace) guards against accidents. It is not a
 hardened boundary against adversarial code.
 
+### The safety net is on by default (2026-12-11)
+
+`python main.py --task-json` now runs with the configuration measured as arm P in
+rule probes V33 (`FAST_PATH_RULE_PROBES_V33_PLAN.md`). These are the 19 settings
+built and tested in rule probes V9 to V32:
+- **A rule check** after each program is adopted (`rule_probes` 200): a second program,
+  written independently, is compared with it on generated inputs, and the check is
+  retried once if it cannot run.
+- **Holds:** a new program's first 10 answers wait for their audit, and any answer
+  waits while its program's check is pending or never ran.
+- **Recovery after a drop:** a second program, a rewrite and one repair.
+
+What the planted-fault runs and the control run measured:
+- **With faults planted (V30 to V32),** the faults were caught before a wrong answer
+  was served.
+- **With nothing planted (V33),** the holds cost a median 1.7% in time (−1.8% to +7.7%,
+  one run). All of that cost falls on a new program's first 10 answers.
+- **Against racing, these settings were 22% faster (V33),** and as right.
+
+The settings can be changed in `config_fast_path.json`. Runs from before this change
+record every setting they used in their header.
+
 ## Prospective deterministic-contract case study
 
 A prospectively frozen experiment across Gemma 3 270M, 1B, and 4B found that

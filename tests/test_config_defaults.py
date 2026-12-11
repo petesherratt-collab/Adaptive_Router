@@ -1,0 +1,41 @@
+"""The shipped fast-path defaults are the configuration measured as arm P in rule
+probes V33 (the control run): every check, hold, retry and recovery setting on, and
+nothing planted. ``plan_shadow`` is the planner's own setting and was turned off in
+V33 only because no planning arm ran."""
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def defaults():
+    return json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
+
+
+class ShippedDefaultsTests(unittest.TestCase):
+    def test_defaults_are_v33_arm_p(self):
+        with (ROOT / "fast_path_rule_probes_v33.jsonl").open(encoding="utf-8") as handle:
+            measured = json.loads(handle.readline())["settings"]
+        shipped = defaults()
+        self.assertEqual(set(shipped), set(measured))
+        differ = {key for key in shipped if shipped[key] != measured[key]}
+        self.assertEqual(differ, {"plan_shadow"})
+
+    def test_safety_net_is_on_and_nothing_is_planted(self):
+        shipped = defaults()
+        for key in ("probation_hold", "hold_until_checked", "hold_unchecked", "rule_probes_after",
+                    "adopt_second_on_drop", "audit_reading_check", "rewrite_at_drop"):
+            self.assertIs(shipped[key], True, key)
+        self.assertEqual(shipped["rule_probes"], 200)
+        self.assertEqual(shipped["rule_check_retries"], 1)
+        self.assertEqual(shipped["plant_faults"], {})
+
+    def test_main_task_path_reads_these_defaults(self):
+        import main
+        loaded = main.load_fast_path_config({"remote": {}})["fast_path"]
+        self.assertEqual(loaded, defaults())
+
+
+if __name__ == "__main__":
+    unittest.main()
