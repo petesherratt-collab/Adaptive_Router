@@ -6481,3 +6481,12 @@ Scorer v4 judged a `RULE_PROBE` drop on the first check logged for the program. 
 | `config_fast_path.json` | `be11ccb02aa234051ef2c42470937e363ec05999e7f3921baad4638162705c43` |
 | `score_rule_probe_drops_v5.py` | `27347c398bfb29d6a8a449932439a73172d78dce487f4158a243d75248d32930` |
 | `FAST_PATH_RULE_PROBES_V32_PLAN.md` | `a8990279fda6cf1dd8735fa7444e997049012f6d3ecc095fbb80646418de8f40` |
+
+## 2026-12-11 — Rule probes V32 (a program whose rule check never runs stays held): all three primaries WORKED; `PLANTED_SECOND` held unchecked on all four shapes and caught at its first fault job each time
+
+V31's command with a 5 s retry wait and a 60 s planted outage. On every shape both runs of the check on `PLANTED_SECOND` were recorded not run (+15 s and +35 s), the second logged `held_unchecked`, and the program stayed held. 41 answers came after that, 3 to 18 a shape, all held and right. The held audit caught the fault at its first job on all four shapes (37, 42, 50, 34) and served the right answer. Without `hold_unchecked` those answers would have gone unheld with no check to follow. Scorer v5: conditions 1 to 3 held, 4 had no case. 129 answers held (median extra wait 125 ms). After the drops: on two shapes the planted repair was caught by its held audit and the model's second program took over; on two the planted repair failed its trial on the held drop's case and the task raced (from jobs 51 and 35). P 280/280, R 280/280; P/R time 1.14 (1.07 to 1.21): the holds took P's program answers (median 1,126 ms) to R's speed (1,106 ms; V29 919 against 1,102). About $1.49. See `FAST_PATH_RULE_PROBES_V32_PLAN.md`.
+
+| File | SHA-256 |
+|---|---|
+| `fast_path_rule_probes_v32.jsonl` | `aba39c4bb5653a9ac0bed5c82ed9ebfdfcb4d8fc2e4613577102417f83a24ff2` |
+| `fast_path_rule_probes_v32_analysis.json` | `6b95bf6e3c0520a78490a4dcd81a2aac37309a9a7a21b1585323715df39f28bf` |

@@ -132,3 +132,98 @@ Readings:
 - **Estimate: about $1.40,** as V31 ($1.43). The failed runs make no calls.
 - **Credit before the run:** about $8.33, shared with other projects.
 - **Stop rules:** the runner's provider-failure monitor.
+
+## Result (2026-12-11): all three primaries WORKED; `PLANTED_SECOND` was held unchecked on all four shapes and caught at its first fault job each time
+
+The run completed with no stop. There were 32 rate-limit errors (HTTP 429), below the
+stop rule. All frozen hashes were checked unchanged after the run.
+- P was right on 280 of 280 jobs, and R on 280 of 280.
+
+**The check on `PLANTED_SECOND`:**
+
+| Shape | Adopted before job | First run | Second run | Answers after the second run, all held | Dropped |
+|---|---|---|---|---|---|
+| `car_valeting` | 16 | not run, +15 s | not run, +35 s, `held_unchecked` | 8 (jobs 30 to 37) | held audit, job 37 (first fault) |
+| `wallpapering` | 16 | the same | the same | 12 (31 to 42) | held audit, job 42 (first fault) |
+| `solar_panel_cleaning` | 17 | the same | the same | 18 (33 to 50) | held audit, job 50 (first fault) |
+| `locksmith_callout` | 16 | the same | the same | 3 (32 to 34) | held audit, job 34 (first fault) |
+
+**Primary 1: the checks WORKED** (scorer v5).
+- Condition 1 held: all 4 `RULE_PROBE` drops are justified (those of the first planted
+  programs).
+- Condition 2 held: all 6 `AUDIT_MISMATCH` drops are justified.
+- Condition 3 held: every program wrong on gold was dropped having served no wrong
+  answer.
+- Condition 4 had no case.
+
+**Primary 2: `hold_unchecked` WORKED, on 4 of 4 shapes.**
+- On every shape, both runs of the check on `PLANTED_SECOND` were recorded not run, at
+  +15 s and +35 s. The second was logged `held_unchecked`.
+- Every later answer of the program was held, until the held audit dropped it.
+  `locksmith_callout` counts too: its `PLANTED_SECOND` was adopted earlier than in V31
+  (before job 16, against 24), so its fault came after +35 s.
+
+**Primary 3: `PLANTED_SECOND` served no wrong answer WORKED.**
+- On each shape the held audit caught it at its first fault job, and served the right
+  answer.
+- 41 answers were given after the check's last run was recorded not run, and all were
+  right.
+- **Without `hold_unchecked`,** those 41 would have gone out unheld, with no check to
+  follow. Each shape's fault would then have been served.
+
+**Answers held for a pending check: 129.**
+- 123 were backed by their audit, and 6 caught and replaced (4 `PLANTED_SECOND`, 2
+  planted repairs).
+- The median extra wait was 125 ms (quartiles 0 and 297 ms, at most 0.7 s), 23.0 s over
+  the run.
+
+**What followed each drop:**
+- No second program had been written by the failed checks, so none was offered.
+- **On `car_valeting` and `wallpapering`:**
+  - The rewrite started at the drop was repaired into the planted repair. It passed its
+    trial of 3: the held drop's case does not show its slip.
+  - It was adopted before jobs 41 and 48, and caught by its held audit at jobs 43 and
+    49.
+  - The model's own second program took over from jobs 46 and 53.
+- **On `solar_panel_cleaning` and `locksmith_callout`:**
+  - The planted repair failed its trial, 2 of 3, on the held drop's case.
+  - The tasks raced from jobs 51 and 35.
+- Every other check wrote its second program at the first try.
+
+**Secondary (descriptive):**
+- **Attempts at the end:** 2 of 2 counted on every task.
+- **P against R:**
+  - time 1.14 (1.07 to 1.21), against V31's 1.12, V30's 1.08 and V29's 0.99. The
+    analysis reads NOT SUPPORTED on time;
+  - correctness difference 0.0.
+- **The holds take P's program answers to R's speed:**
+  - P's program answers had a median of 1,126 ms, against R's 1,106 ms. In V29, before
+    the holds, they had a median of 919 ms against R's 1,102.
+  - Here 129 of the 159 program answers were held. The planted outages kept checks
+    pending for most of `PLANTED_SECOND`'s life.
+- **Routes:**
+  - race 115 jobs (median 1,440 ms);
+  - program 159 (median 1,126 ms);
+  - held and replaced by the audit 6 (median 1,519 ms).
+- **Calls:** 4,197.
+- **Cost:** the credit counter rose from $591.69 to $593.17, about $1.49, against an
+  estimate of $1.40. About $6.83 is left.
+
+**Expectation:**
+- Right on all three primaries, and on both runs not run at +15 s and +35 s.
+- Right on the held audit catching `PLANTED_SECOND` at its first fault job on
+  `car_valeting`, `wallpapering` and `solar_panel_cleaning`.
+- **`locksmith_callout` was tested too.** It was expected as possibly NOT TESTED.
+- **P/R time within the range** (1.14 against 1.08 to 1.15).
+
+**What this shows, and what it does not:**
+1. **With `hold_unchecked`, a program whose check never runs serves no answer unheld.**
+   Each of the four was caught at the first job its fault bit.
+2. **The hold's own cost per answer stays small,** a median of 125 ms. But it adds up:
+   - P's program answers lost their speed edge over racing;
+   - P/R time has risen with each step, from 0.99 (V29) to 1.14.
+3. **What it does not show:**
+   - **The cost of holding a right program indefinitely.** Every program held unchecked
+     here was wrong and was dropped at its fault. A right one would be held, and
+     audited, for the rest of the run.
+   - **The outages are planted, and this is one run.**

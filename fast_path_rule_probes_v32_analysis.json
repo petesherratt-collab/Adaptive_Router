@@ -1,0 +1,226 @@
+{
+ "status": "COMPLETED",
+ "label": "rule_probes_v32",
+ "task_clusters": 4,
+ "arms": {
+  "R": {
+   "jobs": 280,
+   "correct": 280,
+   "unanswered": 0,
+   "median_ms": 1105.7786460000045,
+   "p90_ms": 1353.8035804999993,
+   "last_five_median_ms": 1111.3697469999977
+  },
+  "P": {
+   "jobs": 280,
+   "correct": 280,
+   "unanswered": 0,
+   "median_ms": 1258.7750255000003,
+   "p90_ms": 1739.786299300003,
+   "last_five_median_ms": 1171.6124184999899
+  }
+ },
+ "primary_arm": "P",
+ "w_vs_r": null,
+ "p_vs_r": {
+  "time_ratio": 1.1383607651074092,
+  "time_ratio_interval_95": [
+   1.0667967798648212,
+   1.2071530301565134
+  ],
+  "correctness_difference": 0.0,
+  "correctness_interval_95": [
+   0.0,
+   0.0
+  ]
+ },
+ "p_vs_w": null,
+ "p_vs_d": null,
+ "probe_summaries": [
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  null,
+  null,
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  null,
+  null,
+  null,
+  {
+   "proposed": 6,
+   "agreed": 5,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  null,
+  null,
+  {
+   "proposed": 6,
+   "agreed": 6,
+   "failed": 0,
+   "error": null,
+   "failures": []
+  },
+  null,
+  null,
+  null
+ ],
+ "q_vs_r": null,
+ "q_vs_p": null,
+ "c_vs_p": null,
+ "b_vs_r": null,
+ "b_vs_p": null,
+ "f_vs_r": null,
+ "f_vs_p": null,
+ "m_vs_r": null,
+ "m_vs_p": null,
+ "s_vs_r": null,
+ "g_vs_r": null,
+ "l_vs_r": null,
+ "l_vs_p": null,
+ "fallback": null,
+ "uncertainty": {
+  "P": {
+   "flagged": {
+    "jobs": 2,
+    "correct": 2
+   },
+   "unflagged": {
+    "jobs": 278,
+    "correct": 278
+   }
+  }
+ },
+ "first_program_by_arm": {
+  "P": {
+   "car_valeting": 11,
+   "wallpapering": 11,
+   "solar_panel_cleaning": 12,
+   "locksmith_callout": 11
+  }
+ },
+ "c_first_plan": null,
+ "w_vs_d": null,
+ "w_vs_e": null,
+ "w_vs_c": null,
+ "c_vs_r": null,
+ "first_program_job_index": {
+  "car_valeting": 11,
+  "wallpapering": 11,
+  "locksmith_callout": 11,
+  "solar_panel_cleaning": 12
+ },
+ "shapes_with_program": 4,
+ "w_routes": {
+  "race": {
+   "jobs": 115,
+   "correct": 115,
+   "median_ms": 1440.1495529999977
+  },
+  "program": {
+   "jobs": 159,
+   "correct": 159,
+   "median_ms": 1125.5989969999973
+  },
+  "held_audit": {
+   "jobs": 6,
+   "correct": 6,
+   "median_ms": 1518.8289840000095
+  }
+ },
+ "attempt_outcomes": {
+  "ADOPTED": 12,
+  "NOT_NEEDED": 4,
+  "REJECTED": 2
+ },
+ "readings_per_program": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "median_after_program_ms": {
+  "R": 1101.2265610000043,
+  "P": 1224.4625090000056
+ },
+ "per_shape": {
+  "car_valeting": {
+   "P": {
+    "correct": 70,
+    "median_ms": 1253.5488025000063
+   },
+   "R": {
+    "correct": 70,
+    "median_ms": 1243.4434769999853
+   }
+  },
+  "wallpapering": {
+   "R": {
+    "correct": 70,
+    "median_ms": 1061.7477615000012
+   },
+   "P": {
+    "correct": 70,
+    "median_ms": 1194.1054665000052
+   }
+  },
+  "solar_panel_cleaning": {
+   "P": {
+    "correct": 70,
+    "median_ms": 1229.348631999997
+   },
+   "R": {
+    "correct": 70,
+    "median_ms": 1049.1144339999892
+   }
+  },
+  "locksmith_callout": {
+   "R": {
+    "correct": 70,
+    "median_ms": 1108.0617100000013
+   },
+   "P": {
+    "correct": 70,
+    "median_ms": 1378.9403270000093
+   }
+  }
+ },
+ "usage_per_arm": {
+  "P": {
+   "calls": 2797,
+   "prompt_tokens": 830504,
+   "completion_tokens": 337581
+  },
+  "R": {
+   "calls": 1400,
+   "prompt_tokens": 513011,
+   "completion_tokens": 237740
+  }
+ },
+ "time_criterion_met": false,
+ "correctness_criterion_met": true,
+ "decision": "NOT_SUPPORTED"
+}
