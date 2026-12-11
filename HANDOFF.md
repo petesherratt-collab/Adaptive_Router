@@ -5,8 +5,8 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V33_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` and `V2_PLAN.md`:** the latest runs, smoke tests of the
-  product path (V2 confirms the fix V1 called for).
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V3_PLAN.md`:** the latest runs, smoke tests of the
+  product path. V2 confirms the fix V1 called for; V3 runs it over 40 jobs.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -37,13 +37,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V2: ...". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V3: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 819 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $4.97 left. This is shared with the owner's other projects.
+- **Credit:** about $24.85 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 600 − 595.03 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 595.15 at handoff.
   - The counter lags by a few cents for a minute or two after a run.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below.
@@ -56,6 +56,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - V1 found the served count was never saved, so every program answer was held.
   - `WriteOnceRouter.close()` now saves every task record, and a quorum audit's count
     saves it when it lands. V2 confirmed it: 10 answers held, then unheld.
+  - V3, over 40 jobs: 40 of 40 right; 28 unheld program answers at a median 791 ms.
 
 ## What the fast path is (one paragraph)
 
@@ -247,19 +248,22 @@ now that they are the defaults. The command as run is in the V33 plan.
 ## Open items and candidate next steps
 
 1. **The holds' cost when checks outlast probation** (a slow provider). Plant a delay on
-   the check, not an outage. That needs a new runner flag. Then compare P with U.
+   the check, not an outage. That needs a new runner flag. Then compare P with U. About
+   $1.50.
 2. **The cost of holding a right program indefinitely** under `hold_unchecked`. This
-   has never been measured: every program held unchecked so far was wrong. If held for
-   good, each answer would wait for its audit, at about +330 ms each (V33). Task-path
-   smoke test V1 saw the same thing for another reason: held answers about 1,250 ms,
-   against about 740 ms unheld in V2.
-3. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line.
-4. **The product path over a longer stream.** V2 had only 3 answers after probation.
-   The driver takes `--jobs` (for example 40, at about 12 to 15 cents). Fresh product
-   state is needed (see the driver's notes).
+   has never been measured: every program held unchecked so far was wrong. On the product
+   path (V1 to V3), held answers took about 1,270 ms against about 790 ms unheld.
+3. **Replicate V33.** It was one run, and the P/U interval straddles the 5% line. About
+   $1.70.
+4. **A product-path process waits for its slowest racer before it exits** (V3: 61 s
+   once, for a 2.3 s answer). Racers whose answers nothing uses could be left behind at
+   exit. Check what each waits for before changing it: audits and observations use
+   theirs.
 5. **Jobs in parallel processes** on the product path could overwrite each other's
    saved counts: each process saves the whole record. Not guarded; untested.
-6. **Credit is about $4.97,** which is about three runs of V33's size.
+6. **The product path on other shapes,** or with a fault planted. V1 to V3 used one
+   shape and nothing went wrong. The driver takes `--bench` and `--shape`; it has no
+   plant flags.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 

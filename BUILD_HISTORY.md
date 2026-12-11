@@ -6639,3 +6639,12 @@ V2 confirmed that probation now ends on `main.py --task-json`, but only 3 answer
 | `tests/test_task_path_smoke_v1.py` | `d51eb4aca544477ea45a19219f0ff5ffa4f1984875e26ec705908ad43fbefb6e` |
 | `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
 | `TASK_PATH_SMOKE_V3_PLAN.md` | `782eff6cbeea228a210f3c264d32ca764d13947b7be251b4fd20cd1f4a517d4f` |
+
+## 2026-12-11 — Task-path smoke test V3 (the product path over 40 jobs): every reading as hoped, 40/40 right; unheld program answers a median 791 ms
+
+40 `car_valeting` jobs, each in a new process, no stop, 368 calls, no provider errors. Jobs 0 and 1 raced; job 1's process adopted the model's program (trial 2 of 2, 6 of 6 probes agreed) and ran its rule check before exiting (second program written in 7.2 s, 600 inputs compared, no disagreement). The program answered jobs 2 to 39, nothing dropped. Readings: runs cleanly WORKED; 40 of 40 right WORKED; the program carries over WORKED; the rule check WORKED; probation CARRIED OVER (served count on disk 1 to 38, the first 10 program answers held, all 28 later unheld); audit counts reach disk WORKED (19 started, 19 counted: 10 on probation, 9 of 28 after, none a mismatch). Median answer times: race 1,578 ms (2), held 1,272 ms (10), unheld 791 ms (28; V33's race arm on the same 40 `car_valeting` jobs 1,334 ms, not paired). Unheld processes ran a median 2.7 s; in job 8 one reading racer took 60.7 s, so that process ran 60.9 s though its answer came in 2.3 s. All 23 frozen hashes unchanged. About 10 cents by the credit counter (estimate 12 to 15); about $24.85 left. The final task record is kept as `task_path_smoke_v3_record.json`. See `TASK_PATH_SMOKE_V3_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v3.jsonl` | `d4abc5116b7e5b43a490ec918ea0595bec2d496ac77f90548f824970b86a55c8` |
+| `task_path_smoke_v3_record.json` | `a2168177a37b33da1c2ed2917143ed615c0ce7d976f347ea7b3e94f919e5f43f` |

@@ -70,3 +70,71 @@ OPENROUTER_API_KEY=sk-or-v1-dummy python run_task_path_smoke_v1.py \
 - **Stop rules,** in the driver:
   - a job whose process fails or runs past 600 s;
   - spend over $0.50, read from the credit counter between jobs.
+
+## Result (2026-12-11): over 40 jobs, every reading as hoped; 40 of 40 right; unheld program answers a median 791 ms
+
+The run completed with no stop: 40 jobs, 368 provider calls, no provider errors. All 23
+frozen hashes were checked unchanged after the run.
+
+**What happened:**
+- **As in V1 and V2, jobs 0 and 1 raced, and job 1's process adopted the model's
+  program.** It passed its trial (2 of 2) and agreed on all 6 probe jobs.
+- **The rule check ran in the same process:** second program written in 7.2 s, 600 inputs
+  compared, no disagreement. None was pending at job 2.
+- **The program answered jobs 2 to 39.** Nothing was dropped.
+
+**Readings:**
+1. **Runs cleanly: WORKED.**
+2. **Right answers: WORKED,** 40 of 40.
+3. **The program carries over: WORKED.**
+4. **The rule check: WORKED.**
+5. **Probation: CARRIED OVER.**
+   - The served count on disk rose 1 to 38.
+   - The first 10 program answers (jobs 2 to 11) were held.
+   - All 28 later answers were served without a hold.
+6. **Audit counts reach disk: WORKED.** 19 program jobs started an audit race (10 on
+   probation, 9 after), and the record counts 19 audits, none a mismatch.
+
+**Descriptive:**
+
+| | Answers | Median answer time | Range |
+|---|---|---|---|
+| Race (jobs 0, 1) | 2 | 1,578 ms | 1,442 and 1,713 |
+| Program, held (jobs 2 to 11) | 10 | 1,272 ms | 972 to 2,295 |
+| Program, unheld (jobs 12 to 39) | 28 | 791 ms | 674 to 1,207 |
+
+- **Against V33's race arm on `car_valeting`** (1,334 ms on these same 40 jobs; 1,187 ms
+  across its four shapes), unheld program answers took about 0.6 of the time. This is
+  not a paired comparison: the race arm ran on another day.
+- **The audit sample after probation:** 9 of 28 answers (32%, against the designed 25%).
+  All agreed. An audited answer is not slower: 778 ms audited, 820 ms not, since the
+  audit runs alongside the program and is not waited for.
+- **Held wait:** a median of 250 ms (0 to 760).
+- **Processes:**
+  - Unheld jobs ran a median of 2.7 s in all. Every process stays until its last racer
+    has answered.
+  - **In job 8 one reading racer took 60.7 s** (it succeeded). The answer did not wait
+    for it: 2.3 s, held 0 ms, since the audit had already agreed. But the process ran
+    60.9 s before it exited.
+  - Job 1's process ran 35.7 s (the adoption).
+- **Calls:** 135 whole-task, 230 reading, 2 program writes and 1 probe proposal.
+- **Cost:** the credit counter rose from $595.043 to $595.146, about 10 cents, against an
+  estimate of 12 to 15. About $24.85 is left.
+
+**Expectation:** right on every reading, and on about 28 unheld answers (28). Speed and
+the sample were close to expectation: 791 ms against about 750, and 9 audits against
+about 7.
+
+**What this shows, and what it does not:**
+1. **On a 40-job stream, the product path behaves as the research runner does.** A
+   program is adopted after 2 jobs and checked. It is held for 10 answers and then
+   served unheld, with about 1 in 4 audited in the background.
+2. **Unheld, a program answer here takes about 0.8 s.** That is the reading's race: the
+   program itself is instant. A whole-task race took 1.4 to 1.7 s here.
+3. **A process does not exit until its slowest racer has answered,** which took 61 s
+   once. A caller that waits for the process, rather than for the printed answer, waits
+   that long. It does not affect the answer or its correctness.
+4. **Not shown:**
+   - any fault caught on this path (nothing was wrong);
+   - other shapes;
+   - jobs in parallel processes.
