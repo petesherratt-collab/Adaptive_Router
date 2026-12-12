@@ -7086,3 +7086,41 @@ V10's run unchanged (stream jobs 25 to 54, 3 at a time, plant on, every rule che
 ## 2026-12-12 — A rule check notices a drop made in another process
 
 In task-path smoke tests V10 and V11 an audit in one process dropped the planted program while its rule check waited in the writing process. That process saves nothing while it waits, so it never saw the drop: its check ran on the dropped program 60 s later (12 to 15 s, a program write and 5 adjudications) and logged a second drop. The end state was right. Changes in `write_once.py`: the check's `serving` test also reads the task record on disk (`_dropped_elsewhere`: no program there, or another one), so a waiting or running check stands down at its next step, logged `abandoned`; the check's drop is decided on the record as merged with the disk (`_record_check` through `_save(decide)`), so a program already dropped elsewhere is not dropped again; and if this check wrote a second program, it is still tried after such a drop (`_adopt_second(..., rewrite=False)`), the rewrite being left to the process that dropped the program. Without a store nothing changes. 6 new tests in `tests/test_check_stands_down.py` (routers on one store as processes): a waiting check stands down within its delay and the drop is logged once; a failed check does not drop again what another process dropped, but still drops a program that serves; the second program is still tried, with the audit's case, after a drop elsewhere; the disk read itself, with and without a store. 5 of the 6 fail on the previous code. The full suite passes (898). No provider calls. An audit's drop is still decided on the dropping process's own record; two processes holding answers on one wrong program at once could each log one.
+
+## 2026-12-12 — Task-path smoke test V12 frozen: does a waiting rule check stand down after another process's drop?
+
+V11's run unchanged (stream jobs 25 to 54, 3 at a time, plant on, every rule check 60 s late, budget $0.40), on the code that lets a rule check notice a drop made in another process. In V10 and V11 the writing process's waiting check never saw the audit's drop, ran on the dropped program 60 s after adoption and logged a second drop, keeping that process up to about 100 s. Code since V11: `write_once.py` reads the record on disk in the check's serving test and decides its drop on the merged record; 6 tests; the full suite passes (898). Readings 1 to 8 are V11's. Reading 9, the waiting check stands down (only if an audit dropped the planted program, else NOT TESTED): STOOD DOWN if the planted program is in `demotions` once, its rule check is logged `abandoned` with no comparison made, and the writing process exited within 15 s of the audit's drop; else DID NOT STAND DOWN. Expected: as V10 and V11; STOOD DOWN within about 0.5 s of the drop, the writing process exiting within about 6 s after. About 10 to 15 cents. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `699a9974589213ad3c70bdc93719cbb35762e93aee65c89f253f168ef91d1177` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `e70069d2673ffb533ca8511b58cd0feca189a18593a473c5ea4ff93d8b05401c` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `3035c295e1798bbd7f94c53e9a4b6678f448febd36ef06f8f3cf2af7d989348b` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `a99f4752076e3f716f84737dc414283e2a82da428589ba4e135e0e6adcdc9a52` |
+| `run_task_path_smoke_v1.py` | `dffe1f07317af54bd3465e87eae0c4067f169ba2411654d4c894e4fadd7a99cc` |
+| `tests/test_task_path_smoke_v1.py` | `1606b9705b58f6847c9c58207bca232698e242bd4bea1a9eee4251264b6e05f0` |
+| `tests/test_leave_calls.py` | `4490b6e68f47e62c5b541df10bc072ac5040e83a0ba0ee40803fd0d693dc961d` |
+| `tests/test_config_defaults.py` | `e65b4bbf0f8fbcd40798d905ef2c1e7df8297f05387eab5496cc71c29ac0427f` |
+| `tests/test_parallel_records.py` | `aa0b04a565e5a76d8c885578047422b8289664cb40a75260d2ee8f376bd437bf` |
+| `tests/test_write_claims.py` | `547e243ee55b4c3611a66dc733d52b46a54abf11d85a3b2c4fa862825944d0f5` |
+| `tests/test_rule_probes.py` | `edee2c7a459be59c249d13232db066d301a81bdc314ca68ab69dc7126a1f8d12` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V12_PLAN.md` | `07bba090a915a172324f83bc24bf20dce403cb60c5e923f37edc472f4ed4672b` |
+| `tests/test_smoke_plant.py` | `e6c7017fd71a7890500fcd4b19c7c40f683df127b007f4a5ce3184ca93cc71f7` |
+| `tests/test_uncertain_output.py` | `5d82b286c1dd7af1a673a1efe18d0a49dd8f5cfa11f81e614a1105910b4f2b5d` |
+| `tests/test_check_stands_down.py` | `a470df71dea73a12f79e6d883c174004c406f4356cddd7aabb486c5a94143c0a` |
