@@ -194,8 +194,9 @@ Positions 19 and 20, the fault jobs back to back, came after the rewrite was ado
 - **Times:** held program answers a median 1,102 ms; race answers 1,371 ms. The last job
   finished at 60 s; position 15's process stayed up to 101 s for the rewrite's check.
 
-**Cost:** about 8 cents by the credit counter so far (from $599.936 to $600.019), under
-the estimate of 10 to 15. About $19.98 is left.
+**Cost:** about 11 cents by the credit counter, settled (from $599.936 to $600.048, no
+change in the 29 minutes after), within the estimate of 10 to 15. About $19.95 is
+left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT on position 15, the program having been adopted early;
