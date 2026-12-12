@@ -5,7 +5,7 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V13_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V14_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
@@ -13,7 +13,7 @@ Read this first. Then:
   replaced with jobs overlapping; V9 does so later in the stream, where SUVs come along;
   V10 delays the rule check so an audit catches it; V11 repeats V10; V12 confirms a
   waiting rule check stands down after another process's drop; V13 runs V12 on a second
-  task, wallpapering.
+  task, wallpapering; V14 repeats V13 after an audit's drop moved to the merged record.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -44,11 +44,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Decide an audit's drop on the merged record". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V14: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 904 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.26 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $20.16 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 599.62 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
@@ -126,6 +126,10 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     both answered from the planted program, and each process's audit logged its own
     drop (open item 2). Reading 9 is DID NOT STAND DOWN by its frozen wording for that
     reason alone.
+  - **V14: V13 again, after an audit's drop moved to the merged record.** Only one job's
+    audit caught the planted program this time (it was adopted 5 s earlier and dropped
+    before a second fault job reached it), so the new reading was NOT TESTED. STOOD DOWN;
+    caught by an audit (five runs of five); nothing lost; 30 of 30 right.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -362,7 +366,8 @@ now that they are the defaults. The command as run is in the V33 plan.
      second process asked to write the rewrite and the claim refused it). It is now
      decided on the merged record, as the rule check's is; the second audit returns
      "found", serves its held answer from the audit and starts no rewrite. Seeing it
-     live needs two jobs on the wrong program at once, which V13 had by chance.
+     live needs two jobs on the wrong program at once, which V13 had by chance and V14
+     did not.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
