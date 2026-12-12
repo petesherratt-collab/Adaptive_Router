@@ -86,3 +86,125 @@ task, the race's answers (uncertain flags, wrong answers) and the program's writ
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.40. Jobs
   already running are let finish.
 - **Time:** about 2 minutes.
+
+## Result (2026-12-12): CAUGHT BY AN AUDIT, twice; the caught answer WORKED; LOST NOTHING; ONE AT A TIME; 30/30 right; DID NOT STAND DOWN, only because the program was dropped twice
+
+30 `wallpapering` jobs (stream jobs 25 to 54), 3 at a time, the fault planted, every
+rule check 60 s late, no stop, 289 calls, no provider errors, 111 s in all. All 31 frozen
+hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0 to 18 raced.** Job 1's process took the claim 4.8 s in and wrote a program in
+  3.3 s. It passed its trial (2 of 2) and its probes (5 of 6 agreed, none failed) and was
+  swapped for the planted one (`90a942ce`), adopted 36.0 s in. The writing took 31.2 s
+  from the claim, against 23.1 s in V12: the probes took 24.2 s (V12: 15.2 s). 14
+  processes found the claim and stood back. The fault jobs at positions 5, 9 to 12, 17
+  and 18 raced, all right.
+- **Positions 19 and 20 both reached the planted program,** started 37.3 s and 37.9 s
+  in, and both were held. Position 19's program answer was 450.00 for 6 walls stripped;
+  its audit's racers agreed on 360.00, so the audit's answer was served (`held_audit`,
+  right) and the program was dropped (`AUDIT_MISMATCH`) 39.1 s in, 3.1 s after its
+  adoption. Position 20's answer was 238.00 for 5 walls; its audit said 178.00, which
+  was served (right), and **its process logged a second drop of the same program** 40.0
+  s in. That process had loaded the program before the first drop and decides an
+  audit's drop on its own record, so it did not see that the program was already gone.
+  Both cases were kept as counterexamples. No other job answered from the planted
+  program.
+- **Job 1's process, waiting on the planted program's rule check, stood down 0.15 s
+  after the first drop.** Its check is logged `abandoned` before writing its second
+  program, with no comparison made. The process exited 0.2 s after the drop, at 39.3 s.
+- **At the first drop, position 19's process started the rewrite** and took the claim.
+  It was written in 3.0 s, passed its trial on the two examples and position 19's case
+  (3 of 3), and was adopted (`eb66d6b9`) 44.2 s in, 5.1 s after the drop. Position 20's
+  process asked to write at its own drop, 40.0 s in, and was refused: the claim held,
+  so there was one rewrite, not two.
+- **Positions 21 and 22 started in the gap** (39.5 s and 42.5 s) and raced. The fault
+  job at 21 was right.
+- **Positions 23 to 29 answered from the rewrite** (7 answers), all held while its check
+  was pending. The fault jobs at 23, 24 and 28 were right.
+- **The rewrite's check** waited 60 s in position 19's process, found no disagreement in
+  600 inputs, and finished at 111.0 s, when that process exited.
+
+**Primary: caught: CAUGHT BY AN AUDIT,** for the fourth run of four, on a second task.
+
+**The caught answer: WORKED.** Positions 19 and 20 were each served the audit's answer,
+360.00 and 178.00, the gold.
+
+**Nothing lost: LOST NOTHING.** At the end, on disk:
+
+| Check | On disk | From the jobs |
+|---|---|---|
+| the drop | the planted program in `demotions` twice (`AUDIT_MISMATCH`, positions 19 and 20), not serving | |
+| program | `eb66d6b9`, the rewrite | positions 23 to 29 ran it |
+| its served count | 7 | 7 jobs ran it |
+| program-job count | 9 | 9 jobs ran a program (2 planted, 7 rewrite) |
+| audits counted | 9, each with its all-racer count; 2 mismatches | 9 entries in the audit log |
+| held entries in the audit log | 9 | 9 held answers |
+| the audits' cases | both kept as counterexamples | positions 19 and 20 |
+
+Also kept: 19 examples from 21 races. The races at positions 0 and 11 each had one
+racer give another answer, so no example was kept from them, as designed (every racer
+must agree); the first two answers agreed and were right, so neither was flagged
+uncertain. Both rule checks and both attempts were kept. `checks_pending` ended empty,
+and no claim was left.
+
+**One write at a time: ONE AT A TIME.** Two claimed writes, the first program (4.8 s to
+36.0 s, job 1's process) and the rewrite (39.1 s to 44.2 s, position 19's process), not
+overlapping; none taken over; no claim left. 15 refusals: 14 during the first write and
+1 during the rewrite (position 20).
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: WORKED,** 30 of 30.
+
+**Jobs overlapped: MET.**
+
+**The mark: NOT TESTED.** No answer was flagged uncertain, and none was marked.
+
+**The waiting check stands down: DID NOT STAND DOWN,** by the definition fixed in
+advance, which needs all three of:
+- the planted program in `demotions` once: **failed**, it is there twice, once from each
+  audit;
+- its rule check logged `abandoned` (`before_second_program`), `compared` 0: held;
+- the writing process exited within 15 s of the audit's drop: held, 0.2 s after.
+
+The waiting check itself stood down as in V12. The part that failed is the second
+audit's drop, made in another process: the open item that an audit's drop is still
+decided on its own process's record (V12's change moved only the rule check's drop to
+the merged record). Here it cost a second entry in `demotions` and a refused claim; the
+claim stopped a second rewrite, and the merged record kept the program dropped.
+
+**Descriptive:**
+- **Each fault job:** positions 5, 9, 10, 11, 12, 17 and 18 raced; 19 and 20 were served
+  from the audit; 21 raced; 23, 24 and 28 answered from the rewrite. All 13 right.
+- **The race on this task:** 21 races, all right; none flagged uncertain; two with one
+  racer dissenting (positions 0 and 11), so no example from them.
+- **The program's write time:** 3.3 s to write (V12: 4.8 s), 31.2 s from claim to
+  adoption (V12: 23.1 s), most of it the probes.
+- **Calls:** 289 (V12: 304). The writing process made 82 (V12: 87).
+- **Times:** held program answers a median 1,175 ms; race answers 1,493 ms. The last job
+  finished at 62 s; position 19's process stayed up to 111 s for the rewrite's check.
+
+**Cost:** about 10 cents by the credit counter so far (from $599.640 to $599.741), at
+the low end of the estimate of 10 to 15. About $20.26 is left.
+
+**Expectation:**
+- **Right:** CAUGHT BY AN AUDIT on the first of positions 17 to 21 to reach the planted
+  program (19); the caught answer WORKED; the waiting check stood down at once and the
+  writing process exited; the rewrite adopted 5.1 s after the drop, its trial including
+  the audit's case; LOST NOTHING; ONE AT A TIME; runs cleanly; overlap MET; 30 of 30
+  right; the mark NOT TESTED.
+- **Off:** the catch came at 39.1 s, not about 30 s: the writing took longer on this
+  task, as the risks foresaw. Two processes held answers from the planted program at
+  once and both dropped it, which the expectation did not foresee; so reading 9 is DID
+  NOT STAND DOWN by its frozen definition, though the check itself stood down.
+
+**What this shows, and what it does not:**
+1. **The product path behaves the same on a second task:** the audit catch, the caught
+   answer, the waiting check standing down, recovery, one write at a time and nothing
+   lost all held on `wallpapering`.
+2. **The duplicate audit drop is now seen live.** Two processes holding answers on one
+   wrong program at once each logged a drop. No answer was wrong and nothing was lost,
+   and the claim kept it to one rewrite; but `demotions` counts one drop twice.
+3. **Not shown:** a running check (not a waiting one) standing down mid-way; an
+   uncertain answer marked on the live path.

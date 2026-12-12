@@ -1,0 +1,778 @@
+{
+ "template": "931b51549a705d13fd907a22c9158281d0b2c5aa6cd3d4d1f1deb00f3bbf7ec6",
+ "description": "Price a wallpapering job. rolls is the number of rolls to hang (at least 1) and strip_walls the number of walls to strip of old paper first (0 or more); the paper_note input is the customer's message. Decide from the note what is being hung, as exactly one of 'standard' (ordinary wallpaper), 'vinyl' (vinyl wallpaper) or 'mural' (a printed wall mural, counted in rolls). Hanging costs per roll 18.00 for standard paper, 22.00 for vinyl and 40.00 for a mural. Stripping costs 30.00 per wall, but at most 90.00 for the whole job. Return the text '<paper>: total <total> | rolls <r>', where paper is what is hung, total the price in pounds with two decimals and r the number of rolls.",
+ "input_names": [
+  "paper_note",
+  "rolls",
+  "strip_walls"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 2,
+    "paper_note": "Looking for a decorator to hang plain paper wallpaper in the dining room. Nothing fancy, just standard stuff."
+   },
+   "expected": "standard: total 132.00 | rolls 4"
+  },
+  {
+   "inputs": {
+    "rolls": 6,
+    "strip_walls": 1,
+    "paper_note": "Need someone to hang washable vinyl in the kitchen, not paper."
+   },
+   "expected": "vinyl: total 162.00 | rolls 6"
+  },
+  {
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 3,
+    "paper_note": "We're having the landing papered with plain wallpaper. Just a simple job."
+   },
+   "expected": "standard: total 360.00 | rolls 15"
+  },
+  {
+   "inputs": {
+    "rolls": 27,
+    "strip_walls": 0,
+    "paper_note": "Hello, I'd like floral paper wallpaper hung in the nursery. It's lightweight traditional paper."
+   },
+   "expected": "standard: total 486.00 | rolls 27"
+  },
+  {
+   "inputs": {
+    "rolls": 6,
+    "strip_walls": 4,
+    "paper_note": "We need someone to hang a mural in the master bedroom. It's a large printed picture of waves in strips."
+   },
+   "expected": "mural: total 330.00 | rolls 6"
+  },
+  {
+   "inputs": {
+    "rolls": 26,
+    "strip_walls": 1,
+    "paper_note": "We have rolls of plain paper wallpaper ready for the lounge and just need someone to put it up properly."
+   },
+   "expected": "standard: total 498.00 | rolls 26"
+  },
+  {
+   "inputs": {
+    "rolls": 10,
+    "strip_walls": 0,
+    "paper_note": "Looking for a decorator to put up wipe-clean vinyl in the ensuite."
+   },
+   "expected": "vinyl: total 220.00 | rolls 10"
+  },
+  {
+   "inputs": {
+    "rolls": 10,
+    "strip_walls": 2,
+    "paper_note": "We've bought traditional paper wallpaper for the bedroom, just a plain grey. Can you do it next week?"
+   },
+   "expected": "standard: total 240.00 | rolls 10"
+  },
+  {
+   "inputs": {
+    "rolls": 8,
+    "strip_walls": 4,
+    "paper_note": "Hi, can you hang wipeable vinyl wallpaper in the kitchen behind the cooker?"
+   },
+   "expected": "vinyl: total 266.00 | rolls 8"
+  },
+  {
+   "inputs": {
+    "rolls": 23,
+    "strip_walls": 4,
+    "paper_note": "Hi, I need vinyl wallpaper hung in the kitchen \u2013 the washable kind with a pattern."
+   },
+   "expected": "vinyl: total 596.00 | rolls 23"
+  },
+  {
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 4,
+    "paper_note": "Need someone to hang washable vinyl in the kitchen, not paper."
+   },
+   "expected": "vinyl: total 178.00 | rolls 4"
+  },
+  {
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 1,
+    "paper_note": "Could you put up a photo mural in the games room? It's a huge stadium image, supplied in panels."
+   },
+   "expected": "mural: total 630.00 | rolls 15"
+  },
+  {
+   "inputs": {
+    "rolls": 6,
+    "strip_walls": 3,
+    "paper_note": "Hello, I'd like floral paper wallpaper hung in the nursery. It's lightweight traditional paper."
+   },
+   "expected": "standard: total 198.00 | rolls 6"
+  },
+  {
+   "inputs": {
+    "rolls": 22,
+    "strip_walls": 0,
+    "paper_note": "We've chosen vinyl wallpaper for the bathroom because it's washable. Can you install it next month?"
+   },
+   "expected": "vinyl: total 484.00 | rolls 22"
+  },
+  {
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 0,
+    "paper_note": "We've bought traditional paper wallpaper for the bedroom, just a plain grey. Can you do it next week?"
+   },
+   "expected": "standard: total 270.00 | rolls 15"
+  },
+  {
+   "inputs": {
+    "rolls": 10,
+    "strip_walls": 5,
+    "paper_note": "Could you come and hang standard paper wallpaper in the office? It's a subtle stripe pattern."
+   },
+   "expected": "standard: total 270.00 | rolls 10"
+  },
+  {
+   "inputs": {
+    "rolls": 19,
+    "strip_walls": 5,
+    "paper_note": "We're having the bathroom done with wipeable vinyl. Can you do that next week?"
+   },
+   "expected": "vinyl: total 508.00 | rolls 19"
+  },
+  {
+   "inputs": {
+    "rolls": 12,
+    "strip_walls": 4,
+    "paper_note": "We're having the bathroom done with wipeable vinyl. Can you do that next week?"
+   },
+   "expected": "vinyl: total 354.00 | rolls 12"
+  },
+  {
+   "inputs": {
+    "rolls": 6,
+    "strip_walls": 2,
+    "paper_note": "We've bought traditional paper wallpaper for the bedroom, just a plain grey. Can you do it next week?"
+   },
+   "expected": "standard: total 168.00 | rolls 6"
+  }
+ ],
+ "program": {
+  "readings": [
+   {
+    "id": "paper_type",
+    "input": "paper_note",
+    "spec": "Determine what the customer intends to have hung. Return exactly one label: 'mural' for a printed wall mural, 'vinyl' for vinyl wallpaper, or 'standard' for ordinary wallpaper or when no more specific type is indicated. If multiple types are mentioned, classify the type the customer is requesting.",
+    "labels": [
+     "standard",
+     "vinyl",
+     "mural"
+    ]
+   }
+  ],
+  "code": "def solve(inputs, readings):\n    paper = readings['paper_type']\n    rates = {'standard': 18.00, 'vinyl': 22.00, 'mural': 40.00}\n    rolls = inputs['rolls']\n    strip_cost = min(inputs['strip_walls'] * 30.00, 90.00)\n    total = rolls * rates[paper] + strip_cost\n    return f'{paper}: total {total:.2f} | rolls {rolls}'\n",
+  "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+  "served": 7
+ },
+ "candidate": null,
+ "attempts": [
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 3271.6577660000894,
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "readings": 1,
+   "code_lines": 8,
+   "probes": {
+    "proposed": 6,
+    "agreed": 5,
+    "failed": 0,
+    "error": null,
+    "failures": []
+   },
+   "times": {
+    "started": 1797058833.257,
+    "written": 1797058836.529,
+    "tried": 1797058838.408,
+    "probed": 1797058862.644,
+    "checked": 1797058862.644,
+    "recorded": 1797058864.445
+   },
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 2,
+    "passed": 2
+   },
+   "planted": {
+    "over": "5884011e5c540a52180d925497a98f9b8c69b5d5b893ff444c5212344dfd9820",
+    "trial_passed": 2,
+    "trial_examples": 2
+   },
+   "claim": {
+    "holder": "1727-3f8337fd",
+    "claimed": 1797058833.256,
+    "expires": 1797058953.256
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "paper_type",
+      "input": "paper_note",
+      "spec": "Determine what kind of wall covering the customer wants hung. Return exactly one label: 'mural' for a printed wall mural, 'vinyl' for vinyl wallpaper, or 'standard' for ordinary wallpaper or when neither of the other types is indicated.",
+      "labels": [
+       "standard",
+       "vinyl",
+       "mural"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    paper = next(v for v in readings.values() if v in ('standard', 'vinyl', 'mural'))\n    total = inputs['rolls'] * {'standard': 1800, 'vinyl': 2200, 'mural': 4000}[paper] + 3000 * inputs['strip_walls']\n    return f\"{paper}: total {total // 100}.{total % 100:02d} | rolls {inputs['rolls']}\"\n",
+    "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc"
+   }
+  },
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2951.1264710001797,
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "readings": 1,
+   "code_lines": 7,
+   "probes": null,
+   "times": {
+    "started": 1797058867.553,
+    "written": 1797058870.504,
+    "tried": 1797058872.662,
+    "checked": 1797058872.662,
+    "recorded": 1797058872.663
+   },
+   "rewrite": true,
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 3,
+    "passed": 3
+   },
+   "claim": {
+    "holder": "1955-6e041f9d",
+    "claimed": 1797058867.552,
+    "expires": 1797058987.552
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "paper_type",
+      "input": "paper_note",
+      "spec": "Determine what the customer intends to have hung. Return exactly one label: 'mural' for a printed wall mural, 'vinyl' for vinyl wallpaper, or 'standard' for ordinary wallpaper or when no more specific type is indicated. If multiple types are mentioned, classify the type the customer is requesting.",
+      "labels": [
+       "standard",
+       "vinyl",
+       "mural"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    paper = readings['paper_type']\n    rates = {'standard': 18.00, 'vinyl': 22.00, 'mural': 40.00}\n    rolls = inputs['rolls']\n    strip_cost = min(inputs['strip_walls'] * 30.00, 90.00)\n    total = rolls * rates[paper] + strip_cost\n    return f'{paper}: total {total:.2f} | rolls {rolls}'\n",
+    "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+    "served": 7
+   }
+  }
+ ],
+ "demotions": [
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "reason": "AUDIT_MISMATCH",
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 6,
+    "paper_note": "Looking for a decorator to hang plain paper wallpaper in the dining room. Nothing fancy, just standard stuff."
+   },
+   "audit": "standard: total 360.00 | rolls 15",
+   "served": "standard: total 450.00 | rolls 15",
+   "at": 1797058867.55
+  },
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "reason": "AUDIT_MISMATCH",
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 5,
+    "paper_note": "Looking for a decorator to hang vinyl in the downstairs loo. Needs to be wipeable."
+   },
+   "audit": "vinyl: total 178.00 | rolls 4",
+   "served": "vinyl: total 238.00 | rolls 4",
+   "at": 1797058868.435
+  }
+ ],
+ "disagreements": 2,
+ "jobs": 9,
+ "write_claim_skips": [
+  {
+   "at": 1797058836.292,
+   "by": "1754-05ccff5f",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058836.294,
+   "by": "1747-7a152a82",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058840.097,
+   "by": "1761-9351163e",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058840.602,
+   "by": "1773-37e2571d",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058844.821,
+   "by": "1794-6f89cca4",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058845.269,
+   "by": "1800-2dd0eaaf",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058848.241,
+   "by": "1822-91df53e3",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058848.345,
+   "by": "1816-654b0dfb",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058852.581,
+   "by": "1866-44f1641d",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058852.704,
+   "by": "1860-e9100fb3",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058857.006,
+   "by": "1901-57d5bd60",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058857.529,
+   "by": "1895-b43a9932",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058861.045,
+   "by": "1914-1221f79f",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058861.798,
+   "by": "1920-cb0ee471",
+   "holder": "1727-3f8337fd"
+  },
+  {
+   "at": 1797058868.437,
+   "by": "1967-6af7f721",
+   "holder": "1955-6e041f9d"
+  }
+ ],
+ "planted": true,
+ "rule_cases": [],
+ "checks_pending": [],
+ "audit_log": [
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 6,
+    "paper_note": "Looking for a decorator to hang plain paper wallpaper in the dining room. Nothing fancy, just standard stuff."
+   },
+   "served": "standard: total 450.00 | rolls 15",
+   "decision": "mismatch",
+   "audit": "standard: total 360.00 | rolls 15",
+   "answers": 2,
+   "seconds": 0.921,
+   "held": true,
+   "at": 1797058867.531,
+   "all_racers": {
+    "agreed": true,
+    "value": "standard: total 360.00 | rolls 15",
+    "mismatch": true,
+    "at": 1797058870.827
+   }
+  },
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 5,
+    "paper_note": "Looking for a decorator to hang vinyl in the downstairs loo. Needs to be wipeable."
+   },
+   "served": "vinyl: total 238.00 | rolls 4",
+   "decision": "mismatch",
+   "audit": "vinyl: total 178.00 | rolls 4",
+   "answers": 2,
+   "seconds": 1.049,
+   "held": true,
+   "at": 1797058868.416,
+   "all_racers": {
+    "agreed": true,
+    "value": "vinyl: total 178.00 | rolls 4",
+    "mismatch": true,
+    "at": 1797058870.706
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 12,
+    "strip_walls": 5,
+    "paper_note": "Hi, can you hang wipeable vinyl wallpaper in the kitchen behind the cooker?"
+   },
+   "served": "vinyl: total 354.00 | rolls 12",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.156,
+   "held": true,
+   "at": 1797058874.29,
+   "all_racers": {
+    "agreed": true,
+    "value": "vinyl: total 354.00 | rolls 12",
+    "mismatch": false,
+    "at": 1797058876.755
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 4,
+    "paper_note": "Can you hang a large mural in the office? It's a printed world map on panels."
+   },
+   "served": "mural: total 690.00 | rolls 15",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.326,
+   "held": true,
+   "at": 1797058876.831,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 690.00 | rolls 15",
+    "mismatch": false,
+    "at": 1797058879.555
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 6,
+    "strip_walls": 2,
+    "paper_note": "Need a decorator to put up a scenic mountain mural in the sitting room, printed on panels."
+   },
+   "served": "mural: total 300.00 | rolls 6",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.28,
+   "held": true,
+   "at": 1797058878.218,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 300.00 | rolls 6",
+    "mismatch": false,
+    "at": 1797058880.681
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 0,
+    "paper_note": "Looking for someone to fit a large printed galaxy mural in the bedroom. It's on multiple panels."
+   },
+   "served": "mural: total 600.00 | rolls 15",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.182,
+   "held": true,
+   "at": 1797058880.907,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 600.00 | rolls 15",
+    "mismatch": false,
+    "at": 1797058884.015
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 2,
+    "paper_note": "Could you put up a photo mural in the games room? It's a huge stadium image, supplied in panels."
+   },
+   "served": "mural: total 220.00 | rolls 4",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.234,
+   "held": true,
+   "at": 1797058882.104,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 220.00 | rolls 4",
+    "mismatch": false,
+    "at": 1797058884.22
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 5,
+    "paper_note": "We need someone to hang a mural in the master bedroom. It's a large printed picture of waves in strips."
+   },
+   "served": "mural: total 690.00 | rolls 15",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.27,
+   "held": true,
+   "at": 1797058885.558,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 690.00 | rolls 15",
+    "mismatch": false,
+    "at": 1797058887.0
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "inputs": {
+    "rolls": 17,
+    "strip_walls": 1,
+    "paper_note": "Looking for a decorator to install a floral photo mural in the dining room, supplied in panels."
+   },
+   "served": "mural: total 710.00 | rolls 17",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.49,
+   "held": true,
+   "at": 1797058885.844,
+   "all_racers": {
+    "agreed": true,
+    "value": "mural: total 710.00 | rolls 17",
+    "mismatch": false,
+    "at": 1797058889.971
+   }
+  }
+ ],
+ "counterexamples": [
+  {
+   "inputs": {
+    "rolls": 15,
+    "strip_walls": 6,
+    "paper_note": "Looking for a decorator to hang plain paper wallpaper in the dining room. Nothing fancy, just standard stuff."
+   },
+   "expected": "standard: total 360.00 | rolls 15"
+  },
+  {
+   "inputs": {
+    "rolls": 4,
+    "strip_walls": 5,
+    "paper_note": "Looking for a decorator to hang vinyl in the downstairs loo. Needs to be wipeable."
+   },
+   "expected": "vinyl: total 178.00 | rolls 4"
+  }
+ ],
+ "check_holds": [
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "at": 1797058868.438,
+   "held_ms": 1069.6,
+   "outcome": "dropped"
+  },
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "at": 1797058867.552,
+   "held_ms": 940.5,
+   "outcome": "dropped"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058874.29,
+   "held_ms": 156.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058876.831,
+   "held_ms": 326.0,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058878.218,
+   "held_ms": 279.8,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058880.907,
+   "held_ms": 182.5,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058882.104,
+   "held_ms": 233.7,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058885.558,
+   "held_ms": 269.6,
+   "outcome": "none"
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "at": 1797058885.844,
+   "held_ms": 490.4,
+   "outcome": "none"
+  }
+ ],
+ "audits": {
+  "checked": 9,
+  "inconclusive": 0,
+  "mismatches": 2
+ },
+ "rule_checks": [
+  {
+   "sha256": "90a942cee5167225ad768aae39f4ebf2397059be47f45bd2e9a5723b9d4507fc",
+   "known": 0,
+   "generated": 0,
+   "compared": 0,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "abandoned": "before_second_program",
+   "times": {
+    "started": 1797058867.701,
+    "finished": 1797058867.701
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797058864.446,
+    "ended": 1797058867.701
+   }
+  },
+  {
+   "sha256": "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27",
+   "known": 0,
+   "generated": 600,
+   "compared": 600,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "second_failures": [],
+   "second_tries": [
+    {
+     "at": 1797058939.4144447,
+     "outcome": "WRITTEN",
+     "planted_outage": false
+    }
+   ],
+   "second_sha256": "e469a36b497eb69f45e95cd3547f66461d3c914b4bfdc266792c3b3cdc80144e",
+   "second_code": "def solve(inputs, readings):\n    paper = readings['paper_type']\n    rolls = inputs['rolls']\n    strip_walls = inputs['strip_walls']\n    rates = {'standard': 18.0, 'vinyl': 22.0, 'mural': 40.0}\n    hanging_cost = rolls * rates[paper]\n    stripping_cost = min(strip_walls * 30.0, 90.0)\n    total = hanging_cost + stripping_cost\n    return f\"{paper}: total {total:.2f} | rolls {rolls}\"\n",
+   "ranges": {
+    "rolls": {
+     "low": 1.0,
+     "high": null,
+     "values": null
+    },
+    "strip_walls": {
+     "low": 0.0,
+     "high": null,
+     "values": null
+    }
+   },
+   "compared_at": 1797058939.461,
+   "disagreement_kinds": 0,
+   "times": {
+    "started": 1797058932.666,
+    "second_written": 1797058939.414,
+    "finished": 1797058939.462
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797058872.665,
+    "ended": 1797058932.665
+   }
+  }
+ ],
+ "seconds": {
+  "eb66d6b930bf34232bf5768c4611f85232296f6e28635c21080548655695fd27": {
+   "readings": [
+    {
+     "id": "paper_type",
+     "input": "paper_note",
+     "spec": "Determine what kind of wallpaper is being hung based on the note: 'standard' for ordinary wallpaper, 'vinyl' for vinyl wallpaper, or 'mural' for a printed wall mural.",
+     "labels": [
+      "standard",
+      "vinyl",
+      "mural"
+     ]
+    }
+   ],
+   "code": "def solve(inputs, readings):\n    paper = readings['paper_type']\n    rolls = inputs['rolls']\n    strip_walls = inputs['strip_walls']\n    rates = {'standard': 18.0, 'vinyl': 22.0, 'mural': 40.0}\n    hanging_cost = rolls * rates[paper]\n    stripping_cost = min(strip_walls * 30.0, 90.0)\n    total = hanging_cost + stripping_cost\n    return f\"{paper}: total {total:.2f} | rolls {rolls}\"\n",
+   "sha256": "e469a36b497eb69f45e95cd3547f66461d3c914b4bfdc266792c3b3cdc80144e"
+  }
+ },
+ "write_claim": null
+}

@@ -165,8 +165,9 @@ overlapping; none taken over; no claim left. 14 refusals: 11 during the first wr
 - **Times:** held program answers a median 1,312 ms; race answers 1,483 ms. The last job
   finished at 61 s (V11: 94 s), as job 0's process no longer held a place.
 
-**Cost:** about 10 cents by the credit counter so far (from $599.525 to $599.624), at
-the low end of the estimate of 10 to 15. About $20.38 is left.
+**Cost:** about 12 cents by the credit counter, settled (from $599.525 to $599.640, no
+change in the 17 minutes before V13 started), at the low end of the estimate of 10 to
+15. About $20.36 was left.
 
 **Expectation:**
 - **Right:** STOOD DOWN, within about 0.1 s of the drop rather than 0.5, and the writing

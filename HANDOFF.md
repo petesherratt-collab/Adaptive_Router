@@ -1,18 +1,19 @@
-# Handoff: Adaptive Router fast-path work (updated 2026-12-11)
+# Handoff: Adaptive Router fast-path work (updated 2026-12-12)
 
 Read this first. Then:
 - **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V12_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V13_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
   probation, with jobs overlapping; V8 plants a wrong program and sees it caught and
   replaced with jobs overlapping; V9 does so later in the stream, where SUVs come along;
   V10 delays the rule check so an audit catches it; V11 repeats V10; V12 confirms a
-  waiting rule check stands down after another process's drop.
+  waiting rule check stands down after another process's drop; V13 runs V12 on a second
+  task, wallpapering.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -43,11 +44,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V12: ...". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V13: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 898 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.38 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $20.26 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 599.62 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
@@ -120,6 +121,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     catch held a third time. The writing process's waiting check stood down 0.09 s after
     the drop and that process exited; the drop was logged once. Nothing lost, 30 of 30
     right.
+  - **V13: V12 on a second task, wallpapering.** The same behaviour: audit catch, waiting
+    check stood down, one rewrite, nothing lost, 30 of 30 right. But two overlapping jobs
+    both answered from the planted program, and each process's audit logged its own
+    drop (open item 2). Reading 9 is DID NOT STAND DOWN by its frozen wording for that
+    reason alone.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -351,7 +357,11 @@ now that they are the defaults. The command as run is in the V33 plan.
      merged record. In V12 it stood down 0.09 s after the drop. A check stopping mid-way
      (already comparing) is tested offline only.
    - an audit's drop is still decided on its own process's record, so two processes
-     holding answers on one wrong program at once could each log a drop. Not seen.
+     holding answers on one wrong program at once each log a drop. **Seen in V13:** the
+     planted program is in `demotions` twice, 0.9 s apart. No answer was wrong and
+     nothing was lost; the second process asked to write the rewrite and the claim
+     refused it. Free to fix: decide the audit's drop on the merged record, as the rule
+     check's is.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
@@ -363,7 +373,9 @@ now that they are the defaults. The command as run is in the V33 plan.
    the 10th answer a few more are held than one at a time would hold. V7, 3 at a time:
    12 held instead of 10. Safe; it would grow with more at once.
 6. **The product path on other shapes.** The driver takes `--bench`, `--shape`,
-   `--plant-fault` (V8) and `--first-job` (V9).
+   `--plant-fault` (V8) and `--first-job` (V9). V13 ran `wallpapering`; the V30 bench's
+   other two shapes, `solar_panel_cleaning` and `locksmith_callout`, are not yet run on
+   this path.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
