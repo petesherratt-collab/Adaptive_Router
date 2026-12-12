@@ -185,8 +185,9 @@ claim stopped a second rewrite, and the merged record kept the program dropped.
 - **Times:** held program answers a median 1,175 ms; race answers 1,493 ms. The last job
   finished at 62 s; position 19's process stayed up to 111 s for the rewrite's check.
 
-**Cost:** about 10 cents by the credit counter so far (from $599.640 to $599.741), at
-the low end of the estimate of 10 to 15. About $20.26 is left.
+**Cost:** about 10 cents by the credit counter, settled (from $599.640 to $599.741, no
+change in the 26 minutes after the run), at the low end of the estimate of 10 to 15.
+About $20.26 is left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT on the first of positions 17 to 21 to reach the planted
