@@ -231,8 +231,9 @@ the smoke tests use:
   positions 23 to 29 ran one at a time.
 - **Calls:** 320, as in V9. Job 1's process made 93; position 21's made 27.
 
-**Cost:** about 15 cents by the credit counter so far (from $599.240 to $599.388), under
-the estimate of 15 to 25 cents at its low end. About $20.61 is left.
+**Cost:** about 16 cents by the credit counter (from $599.240 to $599.397), at the low
+end of the estimate of 15 to 25. It rose for 3 minutes after the run's start and did not
+move again in the next half hour. About $20.60 is left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT on position 21, about 44 s in; the caught answer
