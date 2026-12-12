@@ -1,0 +1,692 @@
+{
+ "template": "b307eb4a9ef02fe97b35c52de00ce289d4079a97207ab497aaa689232ca800be",
+ "description": "Price a solar-panel cleaning visit. panels is the number of panels (at least 1); the mount_note input is the customer's message. Decide from the note how the panels are mounted, as exactly one of 'roof' (on a pitched roof), 'flat' (on a flat roof) or 'ground' (ground-mounted). Panels are cleaned in blocks of 10, and every started block is charged in full: 35.00 per block on a pitched roof, 28.00 on a flat roof and 22.00 on the ground. Return the text '<mount>: total <total> | blocks <b>', where mount is how the panels are mounted, total the price in pounds with two decimals and b the number of blocks charged.",
+ "input_names": [
+  "mount_note",
+  "panels"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "panels": 45,
+    "mount_note": "We've got panels on the flat roof of the new build extension. It was finished last year."
+   },
+   "expected": "flat: total 140.00 | blocks 5"
+  },
+  {
+   "inputs": {
+    "panels": 56,
+    "mount_note": "We need the ground-mounted panels in our paddock cleaned."
+   },
+   "expected": "ground: total 132.00 | blocks 6"
+  },
+  {
+   "inputs": {
+    "panels": 8,
+    "mount_note": "Please quote for cleaning the panels on the ground-mounted rack in the garden. It's a 5kW system."
+   },
+   "expected": "ground: total 22.00 | blocks 1"
+  },
+  {
+   "inputs": {
+    "panels": 28,
+    "mount_note": "The panels sit on the flat roof of the single-storey outbuilding."
+   },
+   "expected": "flat: total 84.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 26,
+    "mount_note": "The solar array is in the field behind the house, mounted low on the ground. There's a gate at the lane."
+   },
+   "expected": "ground: total 66.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 29,
+    "mount_note": "The solar array is in the field behind the house, mounted low on the ground. There's a gate at the lane."
+   },
+   "expected": "ground: total 66.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 24,
+    "mount_note": "Hi, the panels are on the flat roof of the office block downtown. Parking is in the rear."
+   },
+   "expected": "flat: total 84.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 12,
+    "mount_note": "Hi, the panels are on the flat roof of the office block downtown. Parking is in the rear."
+   },
+   "expected": "flat: total 56.00 | blocks 2"
+  },
+  {
+   "inputs": {
+    "panels": 24,
+    "mount_note": "The solar panels are up on the sloping roof of our two-storey home. Access is via the ladder at the side."
+   },
+   "expected": "roof: total 105.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 12,
+    "mount_note": "The solar panels are up on the sloping roof of our two-storey home. Access is via the ladder at the side."
+   },
+   "expected": "roof: total 70.00 | blocks 2"
+  },
+  {
+   "inputs": {
+    "panels": 24,
+    "mount_note": "Hi, our panels are ground-mounted on frames in the back garden. They're about 1 metre off the ground."
+   },
+   "expected": "ground: total 66.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 22,
+    "mount_note": "We need the array on the steep gable end of the house roof cleaned. It's a standard tiled pitch."
+   },
+   "expected": "roof: total 105.00 | blocks 3"
+  },
+  {
+   "inputs": {
+    "panels": 12,
+    "mount_note": "Hi, our panels are ground-mounted on frames in the back garden. They're about 1 metre off the ground."
+   },
+   "expected": "ground: total 44.00 | blocks 2"
+  },
+  {
+   "inputs": {
+    "panels": 37,
+    "mount_note": "The array is ground-mounted in the pasture at the rear of the property. Cows are in the adjacent field."
+   },
+   "expected": "ground: total 88.00 | blocks 4"
+  },
+  {
+   "inputs": {
+    "panels": 7,
+    "mount_note": "The panels sit on the flat roof of the single-storey outbuilding."
+   },
+   "expected": "flat: total 28.00 | blocks 1"
+  },
+  {
+   "inputs": {
+    "panels": 39,
+    "mount_note": "Hi there, the panels on the main pitched roof need a clean. Not the garage \u2013 just the house roof."
+   },
+   "expected": "roof: total 140.00 | blocks 4"
+  },
+  {
+   "inputs": {
+    "panels": 46,
+    "mount_note": "The panels are on ground mounts at the bottom of the garden."
+   },
+   "expected": "ground: total 110.00 | blocks 5"
+  },
+  {
+   "inputs": {
+    "panels": 5,
+    "mount_note": "Hi, we have a ground-mounted system in the side field. It's fenced off."
+   },
+   "expected": "ground: total 22.00 | blocks 1"
+  },
+  {
+   "inputs": {
+    "panels": 57,
+    "mount_note": "We need the ground-mounted panels in our paddock cleaned."
+   },
+   "expected": "ground: total 132.00 | blocks 6"
+  },
+  {
+   "inputs": {
+    "panels": 52,
+    "mount_note": "Our panels are mounted on the ground in the orchard behind the barn."
+   },
+   "expected": "ground: total 132.00 | blocks 6"
+  },
+  {
+   "inputs": {
+    "panels": 11,
+    "mount_note": "The panels are on the flat roof of the garage, easy to reach from the driveway."
+   },
+   "expected": "flat: total 56.00 | blocks 2"
+  }
+ ],
+ "program": {
+  "readings": [
+   {
+    "id": "mount",
+    "input": "mount_note",
+    "spec": "Determine how the solar panels are mounted, based on the note. Return exactly one label: 'roof' for panels on a pitched roof, 'flat' for panels on a flat roof, or 'ground' for ground-mounted panels.",
+    "labels": [
+     "roof",
+     "flat",
+     "ground"
+    ]
+   }
+  ],
+  "code": "def solve(inputs, readings):\n    mount = readings['mount']\n    blocks = (inputs['panels'] + 9) // 10\n    rates = {'roof': 35, 'flat': 28, 'ground': 22}\n    total = blocks * rates[mount]\n    return f\"{mount}: total {total:.2f} | blocks {blocks}\"\n",
+  "sha256": "0c7efbed6fd385841f4c5e96846b6dbb0e73b758ddbac38383dd27e59e0b63ee"
+ },
+ "candidate": null,
+ "attempts": [
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2332.967517,
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "readings": 1,
+   "code_lines": 9,
+   "probes": {
+    "proposed": 6,
+    "agreed": 5,
+    "failed": 0,
+    "error": null,
+    "failures": []
+   },
+   "times": {
+    "started": 1797117128.222,
+    "written": 1797117130.556,
+    "tried": 1797117132.129,
+    "probed": 1797117153.337,
+    "checked": 1797117153.337,
+    "recorded": 1797117154.777
+   },
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 2,
+    "passed": 2
+   },
+   "planted": {
+    "over": "fd95bb488b8154e1a93ca742d91c6098dab7d6591e3b4a9323481f0a6dff9cc6",
+    "trial_passed": 2,
+    "trial_examples": 2
+   },
+   "claim": {
+    "holder": "625-0fa6acca",
+    "claimed": 1797117128.221,
+    "expires": 1797117248.221
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "mount",
+      "input": "mount_note",
+      "spec": "Determine how the solar panels are mounted, using the customer's message. Return exactly 'roof' for panels on a pitched roof, 'flat' for panels on a flat roof, or 'ground' for ground-mounted panels. If the message is ambiguous, choose the best-supported label.",
+      "labels": [
+       "roof",
+       "flat",
+       "ground"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    mount = next(v for v in readings.values() if v in ('roof', 'flat', 'ground'))\n    blocks = (inputs['panels'] + 5) // 10\n    total = blocks * {'roof': 3500, 'flat': 2800, 'ground': 2200}[mount]\n    return f\"{mount}: total {total // 100}.{total % 100:02d} | blocks {blocks}\"\n",
+    "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666"
+   }
+  },
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2108.131936999996,
+   "sha256": "0c7efbed6fd385841f4c5e96846b6dbb0e73b758ddbac38383dd27e59e0b63ee",
+   "readings": 1,
+   "code_lines": 6,
+   "probes": null,
+   "times": {
+    "started": 1797117165.484,
+    "written": 1797117167.593,
+    "tried": 1797117169.95,
+    "checked": 1797117169.951,
+    "recorded": 1797117169.951
+   },
+   "rewrite": true,
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 3,
+    "passed": 3
+   },
+   "claim": {
+    "holder": "899-d8e8ef56",
+    "claimed": 1797117165.482,
+    "expires": 1797117285.482
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "mount",
+      "input": "mount_note",
+      "spec": "Determine how the solar panels are mounted, based on the note. Return exactly one label: 'roof' for panels on a pitched roof, 'flat' for panels on a flat roof, or 'ground' for ground-mounted panels.",
+      "labels": [
+       "roof",
+       "flat",
+       "ground"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    mount = readings['mount']\n    blocks = (inputs['panels'] + 9) // 10\n    rates = {'roof': 35, 'flat': 28, 'ground': 22}\n    total = blocks * rates[mount]\n    return f\"{mount}: total {total:.2f} | blocks {blocks}\"\n",
+    "sha256": "0c7efbed6fd385841f4c5e96846b6dbb0e73b758ddbac38383dd27e59e0b63ee"
+   }
+  }
+ ],
+ "demotions": [
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "reason": "AUDIT_MISMATCH",
+   "inputs": {
+    "panels": 43,
+    "mount_note": "The array is ground-mounted in the pasture at the rear of the property. Cows are in the adjacent field."
+   },
+   "audit": "ground: total 110.00 | blocks 5",
+   "served": "ground: total 88.00 | blocks 4",
+   "at": 1797117165.48
+  }
+ ],
+ "disagreements": 2,
+ "jobs": 7,
+ "write_claim_skips": [
+  {
+   "at": 1797117129.286,
+   "by": "626-460cd1c7",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117131.119,
+   "by": "651-1af6de6d",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117132.952,
+   "by": "658-fca92694",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117134.66,
+   "by": "671-3996122a",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117136.344,
+   "by": "687-be1f003c",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117138.456,
+   "by": "694-98efd991",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117139.332,
+   "by": "700-325f231b",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117141.813,
+   "by": "712-abd9f9a8",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117142.369,
+   "by": "718-852c9ac1",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117144.938,
+   "by": "726-a34c9f4f",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117146.157,
+   "by": "736-a781dfe4",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117148.57,
+   "by": "744-2a096acd",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117149.093,
+   "by": "763-cb142742",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117151.714,
+   "by": "774-5180107e",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117151.828,
+   "by": "780-9096dc4a",
+   "holder": "625-0fa6acca"
+  },
+  {
+   "at": 1797117169.09,
+   "by": "916-17f12d88",
+   "holder": "899-d8e8ef56"
+  },
+  {
+   "at": 1797117169.184,
+   "by": "915-0fb89044",
+   "holder": "899-d8e8ef56"
+  }
+ ],
+ "planted": true,
+ "rule_cases": [],
+ "checks_pending": [],
+ "audit_log": [
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 19,
+    "mount_note": "I need the solar panels on the sloping roof of the main house cleaned this month. Let me know when you're free."
+   },
+   "served": "roof: total 70.00 | blocks 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.06,
+   "held": true,
+   "at": 1797117156.072,
+   "all_racers": {
+    "agreed": true,
+    "value": "roof: total 70.00 | blocks 2",
+    "mismatch": false,
+    "at": 1797117157.628
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 6,
+    "mount_note": "Please quote for cleaning the panels on the ground-mounted rack in the garden. It's a 5kW system."
+   },
+   "served": "ground: total 22.00 | blocks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797117156.807,
+   "all_racers": {
+    "agreed": true,
+    "value": "ground: total 22.00 | blocks 1",
+    "mismatch": false,
+    "at": 1797117158.765
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 17,
+    "mount_note": "The panels are on the flat roof of the garage, easy to reach from the driveway."
+   },
+   "served": "flat: total 56.00 | blocks 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.439,
+   "held": true,
+   "at": 1797117159.133,
+   "all_racers": {
+    "agreed": true,
+    "value": "flat: total 56.00 | blocks 2",
+    "mismatch": false,
+    "at": 1797117160.614
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 59,
+    "mount_note": "Hi there, the panels on the main pitched roof need a clean. Not the garage \u2013 just the house roof."
+   },
+   "served": "roof: total 210.00 | blocks 6",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797117160.035,
+   "all_racers": {
+    "agreed": true,
+    "value": "roof: total 210.00 | blocks 6",
+    "mismatch": false,
+    "at": 1797117162.133
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 25,
+    "mount_note": "The solar array is in the field behind the house, mounted low on the ground. There's a gate at the lane."
+   },
+   "served": "ground: total 66.00 | blocks 3",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797117162.086,
+   "all_racers": {
+    "agreed": true,
+    "value": "ground: total 66.00 | blocks 3",
+    "mismatch": false,
+    "at": 1797117163.866
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 43,
+    "mount_note": "The array is ground-mounted in the pasture at the rear of the property. Cows are in the adjacent field."
+   },
+   "served": "ground: total 88.00 | blocks 4",
+   "decision": "mismatch",
+   "audit": "ground: total 110.00 | blocks 5",
+   "answers": 2,
+   "seconds": 0.444,
+   "held": true,
+   "at": 1797117165.449,
+   "all_racers": {
+    "agreed": true,
+    "value": "ground: total 110.00 | blocks 5",
+    "mismatch": true,
+    "at": 1797117167.365
+   }
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "inputs": {
+    "panels": 36,
+    "mount_note": "Please clean the panels on the frames in the meadow at the back. The sheep are in the next field."
+   },
+   "served": "ground: total 88.00 | blocks 4",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797117163.457,
+   "all_racers": {
+    "agreed": true,
+    "value": "ground: total 88.00 | blocks 4",
+    "mismatch": false,
+    "at": 1797117165.764
+   }
+  }
+ ],
+ "check_holds": [
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117156.072,
+   "held_ms": 59.7,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117156.807,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117159.133,
+   "held_ms": 439.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117160.035,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117162.086,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117163.457,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "at": 1797117165.484,
+   "held_ms": 475.7,
+   "outcome": "dropped"
+  }
+ ],
+ "audits": {
+  "checked": 7,
+  "inconclusive": 0,
+  "mismatches": 1
+ },
+ "counterexamples": [
+  {
+   "inputs": {
+    "panels": 43,
+    "mount_note": "The array is ground-mounted in the pasture at the rear of the property. Cows are in the adjacent field."
+   },
+   "expected": "ground: total 110.00 | blocks 5"
+  }
+ ],
+ "rule_checks": [
+  {
+   "sha256": "2719b70ece5de745bb9f4a04c2d1afd5cf18f92ff9cda56a97f60a4db19f2666",
+   "known": 0,
+   "generated": 0,
+   "compared": 0,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "abandoned": "before_second_program",
+   "times": {
+    "started": 1797117165.564,
+    "finished": 1797117165.564
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797117154.78,
+    "ended": 1797117165.564
+   }
+  },
+  {
+   "sha256": "0c7efbed6fd385841f4c5e96846b6dbb0e73b758ddbac38383dd27e59e0b63ee",
+   "known": 0,
+   "generated": 600,
+   "compared": 600,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "second_failures": [],
+   "second_tries": [
+    {
+     "at": 1797117235.297667,
+     "outcome": "WRITTEN",
+     "planted_outage": false
+    }
+   ],
+   "second_sha256": "d31a39b2b67522c0cdc0dd0a9cafd854b80bb9af53a7fe97c36f27beb71a296c",
+   "second_code": "import math\n\ndef solve(inputs, readings):\n    mount = readings['mount_type']\n    panels = inputs['panels']\n    blocks = math.ceil(panels / 10)\n    rates = {'roof': 35.0, 'flat': 28.0, 'ground': 22.0}\n    total = blocks * rates[mount]\n    return f\"{mount}: total {total:.2f} | blocks {blocks}\"\n",
+   "ranges": {
+    "panels": {
+     "low": 1.0,
+     "high": null,
+     "values": null
+    }
+   },
+   "compared_at": 1797117235.36,
+   "disagreement_kinds": 0,
+   "times": {
+    "started": 1797117229.954,
+    "second_written": 1797117235.298,
+    "finished": 1797117235.361
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797117169.953,
+    "ended": 1797117229.954
+   }
+  }
+ ],
+ "seconds": {
+  "0c7efbed6fd385841f4c5e96846b6dbb0e73b758ddbac38383dd27e59e0b63ee": {
+   "readings": [
+    {
+     "id": "mount_type",
+     "input": "mount_note",
+     "spec": "Decide how the solar panels are mounted from the note. Return 'roof' for a pitched roof, 'flat' for a flat roof, or 'ground' for ground-mounted panels.",
+     "labels": [
+      "roof",
+      "flat",
+      "ground"
+     ]
+    }
+   ],
+   "code": "import math\n\ndef solve(inputs, readings):\n    mount = readings['mount_type']\n    panels = inputs['panels']\n    blocks = math.ceil(panels / 10)\n    rates = {'roof': 35.0, 'flat': 28.0, 'ground': 22.0}\n    total = blocks * rates[mount]\n    return f\"{mount}: total {total:.2f} | blocks {blocks}\"\n",
+   "sha256": "d31a39b2b67522c0cdc0dd0a9cafd854b80bb9af53a7fe97c36f27beb71a296c"
+  }
+ },
+ "write_claim": null
+}
