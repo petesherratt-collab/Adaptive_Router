@@ -46,9 +46,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 892 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.50 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $20.47 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 599.50 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 599.53 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as

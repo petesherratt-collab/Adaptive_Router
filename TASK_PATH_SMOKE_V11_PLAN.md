@@ -152,8 +152,9 @@ overlapping; none taken over; no claim left; 11 refusals, all during the first w
 - **Times:** held program answers a median 1,321 ms; race answers 1,436 ms.
 - **Calls:** 325. Job 2's process made 93; position 15's made 27.
 
-**Cost:** about 10 cents by the credit counter so far (from $599.397 to $599.501), under
-the estimate of 15 to 20. About $20.50 is left.
+**Cost:** about 13 cents by the credit counter (from $599.397 to $599.525), under the
+estimate of 15 to 20. It rose within a minute of the run's end and did not move again in
+the next half hour. About $20.47 is left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT; the caught answer WORKED; the rewrite adopted within
