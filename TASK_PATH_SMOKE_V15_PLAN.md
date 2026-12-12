@@ -191,8 +191,9 @@ overlapping; none taken over; no claim left. 17 refusals: 15 during the first wr
 - **Times:** held program answers a median 970 ms; race answers 1,132 ms. The last job
   finished at 48 s; position 25's process stayed up to 111 s for the rewrite's check.
 
-**Cost:** about 8 cents by the credit counter so far (from $599.847 to $599.929), under
-the estimate of 10 to 15. About $20.07 is left.
+**Cost:** about 9 cents by the credit counter, settled (from $599.847 to $599.936, no
+change in the 10 minutes before V16 started), under the estimate of 10 to 15. About
+$20.06 was left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT on position 25, the program having been adopted after

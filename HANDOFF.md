@@ -5,7 +5,7 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V15_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V16_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
@@ -14,7 +14,8 @@ Read this first. Then:
   V10 delays the rule check so an audit catches it; V11 repeats V10; V12 confirms a
   waiting rule check stands down after another process's drop; V13 runs V12 on a second
   task, wallpapering; V14 repeats V13 after an audit's drop moved to the merged record;
-  V15 runs V14 on a third task, solar panel cleaning.
+  V15 runs V14 on a third task, solar panel cleaning; V16 on the fourth, locksmith
+  call-outs.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -45,11 +46,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V15: ...". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V16: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 904 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.07 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $19.98 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 599.62 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
@@ -135,6 +136,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     program served six right answers, held and audited, and was caught on the first job
     it got wrong; STOOD DOWN; a checked rewrite adopted 4.5 s after the drop, though no
     job was left to use it; nothing lost; 30 of 30 right.
+  - **V16: V15 on the fourth task, locksmith call-outs.** The same behaviour: caught by
+    an audit 3.9 s after adoption (seven runs of seven, all four tasks); STOOD DOWN; the
+    rewrite served the last 11 jobs right; nothing lost. 29 of 30 right: one race answer
+    had a pound sign in the total, flagged uncertain and printed `| uncertain`, the first
+    time the mark was seen live (open item 11).
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
@@ -385,8 +391,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    12 held instead of 10. Safe; it would grow with more at once.
 6. **The product path on other shapes.** The driver takes `--bench`, `--shape`,
    `--plant-fault` (V8) and `--first-job` (V9). V13 and V14 ran `wallpapering`, V15
-   `solar_panel_cleaning`; the V30 bench's last shape, `locksmith_callout`, is not yet
-   run on this path.
+   `solar_panel_cleaning` and V16 `locksmith_callout`: all four of the V30 bench's
+   shapes have now run on this path.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
@@ -400,8 +406,9 @@ now that they are the defaults. The command as run is in the V33 plan.
 11. **The race serves an answer its racers disagree on** (V9: one wrong total in 18
     races; V10: one label in capitals in 17). The uncertainty gate serves the first answer
     and flags it uncertain; it does not wait for a third. Since 2026-12-12 `main.py` marks
-    such an answer `| uncertain` on its route line, so a caller can tell. Waiting for a
-    third racer instead would cost time on every disagreement. A decision for the owner.
+    such an answer `| uncertain` on its route line, so a caller can tell; seen live in
+    V16 (one total with a pound sign in 17 races, marked). Waiting for a third racer
+    instead would cost time on every disagreement. A decision for the owner.
 
 ## Gotchas
 

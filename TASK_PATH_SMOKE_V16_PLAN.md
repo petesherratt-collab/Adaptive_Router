@@ -97,3 +97,121 @@ all-racer verdict).
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.40. Jobs
   already running are let finish.
 - **Time:** about 2 minutes.
+
+## Result (2026-12-12): CAUGHT BY AN AUDIT on the fourth task; the caught answer WORKED; STOOD DOWN; LOST NOTHING; ONE AT A TIME; 29/30 right, one race answer with a pound sign; the mark WORKED, seen live for the first time
+
+30 `locksmith_callout` jobs (stream jobs 25 to 54), 3 at a time, the fault planted, every
+rule check 60 s late, no stop, 314 calls, no provider errors, 101 s in all. All 32 frozen
+hashes were checked unchanged after the run.
+
+**What happened:**
+- **Jobs 0 to 13 raced.** Job 1's process took the claim 4.8 s in and wrote a program in
+  2.1 s. It passed its trial (2 of 2) and its probes (6 of 6) and was swapped for the
+  planted one (`c7df284f`), adopted 25.9 s in, 21.1 s from the claim: the earliest
+  adoption of V10 to V16. 10 processes found the claim and stood back. The fault jobs at
+  positions 5, 6, 8 and 9 raced, all right.
+- **Position 12's race served a wrong answer, and marked it.** The first racer to answer
+  (`openai/gpt-6-luna`) gave "replace: total £120.00 | locks 2", with a pound sign; the
+  gold is "replace: total 120.00 | locks 2". The next answer differed, so the answer was
+  flagged uncertain, and `main.py` printed `| uncertain` on its route line. No example
+  was kept from that race.
+- **Position 14, not a fault job, answered from the planted program** at 27.6 s, held,
+  its audit agreeing on the first racer's answer: right.
+- **Position 15, the fault job at stream job 40** (one lock replaced at 22:00), reached
+  it at 28.2 s. The program said 127.50, the surcharge on the whole total; the answer was
+  held; the audit's racers agreed on 110.00, so the audit's answer was served
+  (`held_audit`, right) and the program was dropped (`AUDIT_MISMATCH`) 29.8 s in, 3.9 s
+  after its adoption. The case was kept as a counterexample.
+- **Job 1's process, waiting on the planted program's rule check, stood down 0.13 s
+  after the drop** (logged `abandoned` before its second program, nothing compared) and
+  exited 0.2 s after it.
+- **At the drop, position 15's process started the rewrite** and took the claim. It was
+  written in 2.3 s, passed its trial on the two examples and the audit's case (3 of 3),
+  and was adopted (`7a60f0d7`) 34.6 s in, 4.8 s after the drop.
+- **Positions 16 to 18 raced in the gap.** Position 16 asked to write after its race and
+  was refused: the rewrite held the claim.
+- **Positions 19 to 29 answered from the rewrite** (11 answers), all held while its check
+  was pending. The fault jobs at 19, 20, 22, 27 and 29 were right.
+- **The rewrite's check** waited 60 s in position 15's process, found no disagreement in
+  600 inputs, and finished at 101.3 s, when that process exited.
+
+**Primary: caught: CAUGHT BY AN AUDIT,** for the seventh run of seven, on the fourth task.
+
+**The caught answer: WORKED.** Position 15 was served the audit's answer, 110.00, the
+gold.
+
+**Nothing lost: LOST NOTHING.** At the end, on disk:
+
+| Check | On disk | From the jobs |
+|---|---|---|
+| the drop | the planted program once in `demotions` (`AUDIT_MISMATCH`), not serving | |
+| program | `7a60f0d7`, the rewrite | positions 19 to 29 ran it |
+| its served count | 11 | 11 jobs ran it |
+| program-job count | 13 | 13 jobs ran a program (2 planted, 11 rewrite) |
+| audits counted | 13, each with its all-racer count; 1 mismatch | 13 entries in the audit log |
+| held entries in the audit log | 13 | 13 held answers |
+| the audit's case | kept as a counterexample | position 15 |
+
+Also kept: 16 examples from 17 races (no example from position 12's race, whose racers
+disagreed); both rule checks; both attempts. `checks_pending` ended empty, and no claim
+was left.
+
+**One write at a time: ONE AT A TIME.** Two claimed writes, the first program (4.8 s to
+25.9 s, job 1's process) and the rewrite (29.8 s to 34.6 s, position 15's process), not
+overlapping; none taken over; no claim left. 11 refusals: 10 during the first write and
+1 during the rewrite.
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: FAILED,** 29 of 30. Position 12, a race answer: "£120.00" for "120.00".
+It was flagged uncertain and marked.
+
+**Jobs overlapped: MET.**
+
+**The mark: WORKED.** One answer was flagged uncertain (position 12), and it is the one
+answer printed with `| uncertain`; no answer was printed one way and flagged the other.
+The first time the mark has been seen on the live path.
+
+**The waiting check stands down: STOOD DOWN.**
+- the planted program is in `demotions` once;
+- its rule check is logged `abandoned` (`before_second_program`), `compared` 0;
+- the writing process exited 0.2 s after the audit's drop, within 15 s.
+
+**Audit drops logged once: NOT TESTED.** One audit found the planted program wrong.
+Positions 19 and 20, the fault jobs back to back, came after the rewrite was adopted.
+
+**Descriptive:**
+- **Each fault job:** positions 5, 6, 8 and 9 raced; 15 was served from the audit; 19,
+  20, 22, 27 and 29 answered from the rewrite. All 10 right.
+- **The planted program's audits:** 2. Position 14's decided a match on the first
+  racer's answer; position 15's a mismatch on two answers, and the all-racer count
+  agreed.
+- **The race on this task:** 17 races; 16 right; one wrong answer, a format slip, flagged
+  uncertain and marked (position 12).
+- **The program's write time:** 2.1 s to write, 21.1 s from claim to adoption, most of
+  it the probes; the rewrite 2.3 s to write, 4.8 s to adoption.
+- **Calls:** 314. The writing process made 87.
+- **Times:** held program answers a median 1,102 ms; race answers 1,371 ms. The last job
+  finished at 60 s; position 15's process stayed up to 101 s for the rewrite's check.
+
+**Cost:** about 8 cents by the credit counter so far (from $599.936 to $600.019), under
+the estimate of 10 to 15. About $19.98 is left.
+
+**Expectation:**
+- **Right:** CAUGHT BY AN AUDIT on position 15, the program having been adopted early;
+  the caught answer WORKED; STOOD DOWN; the rewrite adopted 4.8 s after the drop, its
+  trial including the audit's case; the later fault jobs right from it; LOST NOTHING;
+  ONE AT A TIME; runs cleanly; overlap MET; two at once did not happen.
+- **Off:** 29 of 30, not 30: a racer put a pound sign in the total, a slip not seen on
+  this task in V33. And the mark, expected NOT TESTED, WORKED.
+
+**What this shows, and what it does not:**
+1. **The product path behaves the same on all four tasks:** the audit catch, the caught
+   answer, the waiting check standing down, recovery to a checked rewrite, one write at
+   a time and nothing lost held on `locksmith_callout` too.
+2. **The uncertain mark works live.** The race served a wrong answer its racers
+   disagreed on, as in V9 and V10, and this time the product printed it marked
+   uncertain. The race still serves such an answer: whether to settle it with a third
+   racer is the owner's open decision (handoff open item 11).
+3. **Not shown:** two audits catching one program at once; a running check standing down
+   mid-way.

@@ -1,0 +1,822 @@
+{
+ "template": "6b851bf1ba7e0770b5ac88695e1901f373ca1824822827da92238258fd1f3a88",
+ "description": "Price a locksmith callout. locks is the number of locks worked on (at least 1) and hour the hour the call comes in, from 0 to 23; the job_note input is the customer's message. Decide from the note what the job is, as exactly one of 'lockout' (the customer is locked out and needs to get in), 'replace' (a lock to be changed or replaced) or 'safe' (a safe to be opened). The callout fee is 60.00 for a lockout, 50.00 for a replacement and 90.00 for a safe, and each lock costs 20.00, 35.00 or 45.00 respectively. A call before 8 (hour below 8) or from 18 on (hour 18 or more) is out of hours: the callout fee, and only the callout fee, costs 50% more. Return the text '<job>: total <total> | locks <n>', where job is the job, total the price in pounds with two decimals and n the number of locks.",
+ "input_names": [
+  "hour",
+  "job_note",
+  "locks"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "locks": 2,
+    "hour": 9,
+    "job_note": "I have a digital safe and the keypad stopped responding; I think it's jammed. Need it opened."
+   },
+   "expected": "safe: total 180.00 | locks 2"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 9,
+    "job_note": "Hello, I want to upgrade the lock on my apartment door to a smart lock. I have my keys, just want it swapped out."
+   },
+   "expected": "replace: total 155.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 14,
+    "job_note": "My back door lock is worn out and hard to turn, but I have my keys and it still works. I'd like it replaced this week."
+   },
+   "expected": "replace: total 155.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 4,
+    "hour": 16,
+    "job_note": "I lost my keys and I'm locked out of my place. Please send someone over."
+   },
+   "expected": "lockout: total 140.00 | locks 4"
+  },
+  {
+   "inputs": {
+    "locks": 1,
+    "hour": 15,
+    "job_note": "The lock on my shed is busted but I can still operate it with the key. Want to swap it for a new lock\u2014whatever you recommend."
+   },
+   "expected": "replace: total 85.00 | locks 1"
+  },
+  {
+   "inputs": {
+    "locks": 1,
+    "hour": 22,
+    "job_note": "I think my kid changed the code on our safe and now nobody knows it. Can you reset or open it?"
+   },
+   "expected": "safe: total 180.00 | locks 1"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 6,
+    "job_note": "I have a digital safe and the keypad stopped responding; I think it's jammed. Need it opened."
+   },
+   "expected": "safe: total 270.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 2,
+    "hour": 9,
+    "job_note": "My kid locked the door and went to school, now we're stuck outside. Can you let us in?"
+   },
+   "expected": "lockout: total 100.00 | locks 2"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 6,
+    "job_note": "Just got home and realized I left my keys on the kitchen counter inside. Locked out, need entry."
+   },
+   "expected": "lockout: total 150.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 22,
+    "job_note": "My garage side door lock is rusted and old. I'm inside the house with access, so no lockout\u2014just want it changed out."
+   },
+   "expected": "replace: total 180.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 11,
+    "job_note": "I'm locked out of my house right now and it's freezing. Please come unlock the front door."
+   },
+   "expected": "lockout: total 120.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 2,
+    "hour": 9,
+    "job_note": "Hi, I just moved into a new place and want all the exterior locks replaced. Can you quote that?"
+   },
+   "expected": "replace: total 120.00 | locks 2"
+  },
+  {
+   "inputs": {
+    "locks": 3,
+    "hour": 16,
+    "job_note": "Lost the key to my wall safe and it's locked. Do you open safes or just doors?"
+   },
+   "expected": "safe: total 225.00 | locks 3"
+  },
+  {
+   "inputs": {
+    "locks": 5,
+    "hour": 10,
+    "job_note": "The safe in my office is stuck shut; the handle turns but the bolts don't retract. Need a safe technician."
+   },
+   "expected": "safe: total 315.00 | locks 5"
+  },
+  {
+   "inputs": {
+    "locks": 1,
+    "hour": 11,
+    "job_note": "Hello, I want to upgrade the lock on my apartment door to a smart lock. I have my keys, just want it swapped out."
+   },
+   "expected": "replace: total 85.00 | locks 1"
+  },
+  {
+   "inputs": {
+    "locks": 2,
+    "hour": 15,
+    "job_note": "Hi, I'm outside my place and can't get in\u2014keys are inside. How soon can a locksmith arrive?"
+   },
+   "expected": "lockout: total 100.00 | locks 2"
+  }
+ ],
+ "program": {
+  "readings": [
+   {
+    "id": "job_type",
+    "input": "job_note",
+    "spec": "Determine the customer's main locksmith job from the message. Return exactly one label: 'lockout' if they are locked out and need to get in, 'replace' if a lock needs changing or replacing, or 'safe' if a safe needs opening.",
+    "labels": [
+     "lockout",
+     "replace",
+     "safe"
+    ]
+   }
+  ],
+  "code": "def solve(inputs, readings):\n    job = readings['job_type']\n    fees = {'lockout': 60.00, 'replace': 50.00, 'safe': 90.00}\n    prices = {'lockout': 20.00, 'replace': 35.00, 'safe': 45.00}\n    fee = fees[job]\n    if inputs['hour'] < 8 or inputs['hour'] >= 18:\n        fee *= 1.5\n    total = fee + inputs['locks'] * prices[job]\n    return '{}: total {:.2f} | locks {}'.format(job, total, inputs['locks'])\n",
+  "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+  "served": 11
+ },
+ "candidate": null,
+ "attempts": [
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2076.4018600000327,
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "readings": 1,
+   "code_lines": 11,
+   "probes": {
+    "proposed": 6,
+    "agreed": 6,
+    "failed": 0,
+    "error": null,
+    "failures": []
+   },
+   "times": {
+    "started": 1797117989.816,
+    "written": 1797117991.893,
+    "tried": 1797117993.407,
+    "probed": 1797118009.281,
+    "checked": 1797118009.281,
+    "recorded": 1797118010.89
+   },
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 2,
+    "passed": 2
+   },
+   "planted": {
+    "over": "70fe7aba120fbe17a3d4f6723cc3e56c6fe2b303a322aeb6e14d8102e842bab1",
+    "trial_passed": 2,
+    "trial_examples": 2
+   },
+   "claim": {
+    "holder": "1418-dc622734",
+    "claimed": 1797117989.815,
+    "expires": 1797118109.815
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "job",
+      "input": "job_note",
+      "spec": "Classify the customer's requested locksmith job as exactly one label: 'lockout' if they are locked out and need to get in, 'replace' if they want a lock changed or replaced, or 'safe' if they need a safe opened.",
+      "labels": [
+       "lockout",
+       "replace",
+       "safe"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    job = next(v for v in readings.values() if v in ('lockout', 'replace', 'safe'))\n    callout, per = {'lockout': (6000, 2000), 'replace': (5000, 3500), 'safe': (9000, 4500)}[job]\n    total = callout + inputs['locks'] * per\n    if inputs['hour'] < 8 or inputs['hour'] >= 18:\n        total = (total * 3 * 2 + 2) // 4\n    return f\"{job}: total {total // 100}.{total % 100:02d} | locks {inputs['locks']}\"\n",
+    "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb"
+   }
+  },
+  {
+   "outcome": "ADOPTED",
+   "write_ms": 2333.473366000021,
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "readings": 1,
+   "code_lines": 9,
+   "probes": null,
+   "times": {
+    "started": 1797118014.772,
+    "written": 1797118017.106,
+    "tried": 1797118019.598,
+    "checked": 1797118019.598,
+    "recorded": 1797118019.598
+   },
+   "rewrite": true,
+   "rule_probes": {
+    "known": 0,
+    "generated": 0,
+    "compared": 0,
+    "disagreements": 0,
+    "adjudicated": 0,
+    "program_won": 0,
+    "second_won": 0,
+    "undecided": 0,
+    "failed": 0,
+    "error": null,
+    "failures": [],
+    "rule_cases": []
+   },
+   "trial": {
+    "examples": 3,
+    "passed": 3
+   },
+   "claim": {
+    "holder": "1593-82a1970e",
+    "claimed": 1797118014.77,
+    "expires": 1797118134.77
+   },
+   "adopted_program": {
+    "readings": [
+     {
+      "id": "job_type",
+      "input": "job_note",
+      "spec": "Determine the customer's main locksmith job from the message. Return exactly one label: 'lockout' if they are locked out and need to get in, 'replace' if a lock needs changing or replacing, or 'safe' if a safe needs opening.",
+      "labels": [
+       "lockout",
+       "replace",
+       "safe"
+      ]
+     }
+    ],
+    "code": "def solve(inputs, readings):\n    job = readings['job_type']\n    fees = {'lockout': 60.00, 'replace': 50.00, 'safe': 90.00}\n    prices = {'lockout': 20.00, 'replace': 35.00, 'safe': 45.00}\n    fee = fees[job]\n    if inputs['hour'] < 8 or inputs['hour'] >= 18:\n        fee *= 1.5\n    total = fee + inputs['locks'] * prices[job]\n    return '{}: total {:.2f} | locks {}'.format(job, total, inputs['locks'])\n",
+    "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+    "served": 11
+   }
+  }
+ ],
+ "demotions": [
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "reason": "AUDIT_MISMATCH",
+   "inputs": {
+    "locks": 1,
+    "hour": 22,
+    "job_note": "Can you replace the knob on my bedroom door? It's loose and the latch doesn't catch. I have access, just need a new one."
+   },
+   "audit": "replace: total 110.00 | locks 1",
+   "served": "replace: total 127.50 | locks 1",
+   "at": 1797118014.769
+  }
+ ],
+ "disagreements": 1,
+ "jobs": 13,
+ "write_claim_skips": [
+  {
+   "at": 1797117991.518,
+   "by": "1419-14d652f0",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797117993.425,
+   "by": "1452-bed2669d",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797117995.309,
+   "by": "1460-eb4929f3",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797117997.346,
+   "by": "1482-74066cb6",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797117999.841,
+   "by": "1489-ec3eded8",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118001.788,
+   "by": "1500-e1812fb3",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118004.307,
+   "by": "1507-8173af05",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118005.223,
+   "by": "1530-f3d0dbbd",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118008.566,
+   "by": "1537-f8603178",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118009.054,
+   "by": "1543-39d5d892",
+   "holder": "1418-dc622734"
+  },
+  {
+   "at": 1797118019.109,
+   "by": "1610-95f20d3d",
+   "holder": "1593-82a1970e"
+  }
+ ],
+ "planted": true,
+ "rule_cases": [],
+ "checks_pending": [],
+ "audit_log": [
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "inputs": {
+    "locks": 1,
+    "hour": 22,
+    "job_note": "Can you replace the knob on my bedroom door? It's loose and the latch doesn't catch. I have access, just need a new one."
+   },
+   "served": "replace: total 127.50 | locks 1",
+   "decision": "mismatch",
+   "audit": "replace: total 110.00 | locks 1",
+   "answers": 2,
+   "seconds": 0.25,
+   "held": true,
+   "at": 1797118014.74,
+   "all_racers": {
+    "agreed": true,
+    "value": "replace: total 110.00 | locks 1",
+    "mismatch": true,
+    "at": 1797118017.432
+   }
+  },
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "inputs": {
+    "locks": 1,
+    "hour": 16,
+    "job_note": "The deadbolt on my door won't lock properly anymore\u2014the door still operates normally, but I need a replacement installed."
+   },
+   "served": "replace: total 85.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.132,
+   "held": true,
+   "at": 1797118013.769,
+   "all_racers": {
+    "agreed": true,
+    "value": "replace: total 85.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118016.089
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 22,
+    "job_note": "My kid locked the door and went to school, now we're stuck outside. Can you let us in?"
+   },
+   "served": "lockout: total 110.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.16,
+   "held": true,
+   "at": 1797118021.42,
+   "all_racers": {
+    "agreed": true,
+    "value": "lockout: total 110.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118024.244
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 20,
+    "job_note": "My garage side door lock is rusted and old. I'm inside the house with access, so no lockout\u2014just want it changed out."
+   },
+   "served": "replace: total 110.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.234,
+   "held": true,
+   "at": 1797118024.057,
+   "all_racers": {
+    "agreed": true,
+    "value": "replace: total 110.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118027.758
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 10,
+    "job_note": "I have a digital safe and the keypad stopped responding; I think it's jammed. Need it opened."
+   },
+   "served": "safe: total 135.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.332,
+   "held": true,
+   "at": 1797118025.679,
+   "all_racers": {
+    "agreed": true,
+    "value": "safe: total 135.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118028.351
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 3,
+    "hour": 15,
+    "job_note": "Hi, I need my gun safe opened\u2014I lost the key and the backup code isn't working. Can you come out?"
+   },
+   "served": "safe: total 225.00 | locks 3",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.26,
+   "held": true,
+   "at": 1797118029.924,
+   "all_racers": {
+    "agreed": true,
+    "value": "safe: total 225.00 | locks 3",
+    "mismatch": false,
+    "at": 1797118031.81
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 3,
+    "hour": 22,
+    "job_note": "Lost the key to my wall safe and it's locked. Do you open safes or just doors?"
+   },
+   "served": "safe: total 270.00 | locks 3",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.169,
+   "held": true,
+   "at": 1797118029.154,
+   "all_racers": {
+    "agreed": false,
+    "value": null,
+    "mismatch": false,
+    "at": 1797118032.437
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 3,
+    "hour": 8,
+    "job_note": "Just got home and realized I left my keys on the kitchen counter inside. Locked out, need entry."
+   },
+   "served": "lockout: total 120.00 | locks 3",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.313,
+   "held": true,
+   "at": 1797118033.307,
+   "all_racers": {
+    "agreed": true,
+    "value": "lockout: total 120.00 | locks 3",
+    "mismatch": false,
+    "at": 1797118035.674
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 16,
+    "job_note": "Hey, I can't get into my home\u2014keys are locked inside. Do you do lockouts?"
+   },
+   "served": "lockout: total 80.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.122,
+   "held": true,
+   "at": 1797118033.822,
+   "all_racers": {
+    "agreed": false,
+    "value": null,
+    "mismatch": false,
+    "at": 1797118036.536
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 2,
+    "hour": 15,
+    "job_note": "The safe in my office is stuck shut; the handle turns but the bolts don't retract. Need a safe technician."
+   },
+   "served": "safe: total 180.00 | locks 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.245,
+   "held": true,
+   "at": 1797118037.121,
+   "all_racers": {
+    "agreed": true,
+    "value": "safe: total 180.00 | locks 2",
+    "mismatch": false,
+    "at": 1797118040.423
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 2,
+    "job_note": "Oops\u2014slammed the door with my keys still in the lock. I'm outside with nothing. Help?"
+   },
+   "served": "lockout: total 110.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797118037.996,
+   "all_racers": {
+    "agreed": true,
+    "value": "lockout: total 110.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118040.704
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 2,
+    "hour": 11,
+    "job_note": "Oops\u2014slammed the door with my keys still in the lock. I'm outside with nothing. Help?"
+   },
+   "served": "lockout: total 100.00 | locks 2",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.0,
+   "held": true,
+   "at": 1797118042.086,
+   "all_racers": {
+    "agreed": true,
+    "value": "lockout: total 100.00 | locks 2",
+    "mismatch": false,
+    "at": 1797118044.154
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "inputs": {
+    "locks": 1,
+    "hour": 3,
+    "job_note": "I think my kid changed the code on our safe and now nobody knows it. Can you reset or open it?"
+   },
+   "served": "safe: total 180.00 | locks 1",
+   "decision": "match",
+   "audit": null,
+   "answers": 1,
+   "seconds": 0.299,
+   "held": true,
+   "at": 1797118042.209,
+   "all_racers": {
+    "agreed": true,
+    "value": "safe: total 180.00 | locks 1",
+    "mismatch": false,
+    "at": 1797118044.857
+   }
+  }
+ ],
+ "counterexamples": [
+  {
+   "inputs": {
+    "locks": 1,
+    "hour": 22,
+    "job_note": "Can you replace the knob on my bedroom door? It's loose and the latch doesn't catch. I have access, just need a new one."
+   },
+   "expected": "replace: total 110.00 | locks 1"
+  }
+ ],
+ "check_holds": [
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "at": 1797118013.769,
+   "held_ms": 132.2,
+   "outcome": "none"
+  },
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "at": 1797118014.772,
+   "held_ms": 279.9,
+   "outcome": "dropped"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118021.42,
+   "held_ms": 159.7,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118024.057,
+   "held_ms": 233.8,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118025.679,
+   "held_ms": 332.0,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118029.924,
+   "held_ms": 260.0,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118029.154,
+   "held_ms": 169.5,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118033.307,
+   "held_ms": 312.9,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118033.822,
+   "held_ms": 122.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118037.121,
+   "held_ms": 245.0,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118037.996,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118042.086,
+   "held_ms": 0.1,
+   "outcome": "none"
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "at": 1797118042.209,
+   "held_ms": 299.1,
+   "outcome": "none"
+  }
+ ],
+ "audits": {
+  "checked": 13,
+  "inconclusive": 2,
+  "mismatches": 1
+ },
+ "rule_checks": [
+  {
+   "sha256": "c7df284f2e65909fe465edfbfed9ba61c5716b298b40fb06f31bbc987ba95acb",
+   "known": 0,
+   "generated": 0,
+   "compared": 0,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "abandoned": "before_second_program",
+   "times": {
+    "started": 1797118014.901,
+    "finished": 1797118014.901
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797118010.892,
+    "ended": 1797118014.901
+   }
+  },
+  {
+   "sha256": "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b",
+   "known": 0,
+   "generated": 600,
+   "compared": 600,
+   "disagreements": 0,
+   "adjudicated": 0,
+   "program_won": 0,
+   "second_won": 0,
+   "undecided": 0,
+   "failed": 0,
+   "error": null,
+   "failures": [],
+   "rule_cases": [],
+   "second_failures": [],
+   "second_tries": [
+    {
+     "at": 1797118086.155075,
+     "outcome": "WRITTEN",
+     "planted_outage": false
+    }
+   ],
+   "second_sha256": "c47cdeefe2246f802c9b790e6d97f2073ca5780339cf398e4eff3ca441c056a4",
+   "second_code": "def solve(inputs, readings):\n    job = readings['job_type']\n    locks = inputs['locks']\n    hour = inputs['hour']\n    \n    rates = {\n        'lockout': (60.00, 20.00),\n        'replace': (50.00, 35.00),\n        'safe': (90.00, 45.00)\n    }\n    \n    base_callout, per_lock = rates[job]\n    if hour < 8 or hour >= 18:\n        callout = base_callout * 1.5\n    else:\n        callout = base_callout\n        \n    total = callout + per_lock * locks\n    return f\"{job}: total {total:.2f} | locks {locks}\"\n",
+   "ranges": {
+    "locks": {
+     "low": 1.0,
+     "high": null,
+     "values": null
+    },
+    "hour": {
+     "low": 0.0,
+     "high": 23.0,
+     "values": null
+    }
+   },
+   "compared_at": 1797118086.258,
+   "disagreement_kinds": 0,
+   "times": {
+    "started": 1797118079.602,
+    "second_written": 1797118086.155,
+    "finished": 1797118086.26
+   },
+   "planted_delay": {
+    "seconds": 60.0,
+    "started": 1797118019.601,
+    "ended": 1797118079.602
+   }
+  }
+ ],
+ "seconds": {
+  "7a60f0d7fd8f2a95a8fec3bb361fcf2af5108d94b902ccd3898724cdb5a2d37b": {
+   "readings": [
+    {
+     "id": "job_type",
+     "input": "job_note",
+     "spec": "Classify the locksmith job described in the customer note into exactly one category: 'lockout' (customer is locked out and needs entry), 'replace' (lock to be changed or replaced), or 'safe' (a safe to be opened).",
+     "labels": [
+      "lockout",
+      "replace",
+      "safe"
+     ]
+    }
+   ],
+   "code": "def solve(inputs, readings):\n    job = readings['job_type']\n    locks = inputs['locks']\n    hour = inputs['hour']\n    \n    rates = {\n        'lockout': (60.00, 20.00),\n        'replace': (50.00, 35.00),\n        'safe': (90.00, 45.00)\n    }\n    \n    base_callout, per_lock = rates[job]\n    if hour < 8 or hour >= 18:\n        callout = base_callout * 1.5\n    else:\n        callout = base_callout\n        \n    total = callout + per_lock * locks\n    return f\"{job}: total {total:.2f} | locks {locks}\"\n",
+   "sha256": "c47cdeefe2246f802c9b790e6d97f2073ca5780339cf398e4eff3ca441c056a4"
+  }
+ },
+ "write_claim": null
+}
