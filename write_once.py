@@ -1456,7 +1456,8 @@ class WriteOnceRouter:
     def _audit_act(self, request, served, sha, agreed, value):
         """Act on an audit's verdict, short of the second program. Returns "none" (no
         mismatch), "excused" (the reading check explains it), "dropped" (the program with
-        ``sha`` was dropped) or "found" (a mismatch, but that program no longer serves)."""
+        ``sha`` was dropped) or "found" (a mismatch, but that program no longer serves,
+        here or, as the record on disk shows, in another process)."""
         if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
             return "none"
         if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
@@ -1470,19 +1471,25 @@ class WriteOnceRouter:
                 record.setdefault("reading_mismatch_cases", []).append(
                     {"sha256": sha, "inputs": request.inputs, "audit": value, "served": served})
             return "excused"
-        with self._lock:
-            record = self._records[request.template]
-            # keep the case the program got wrong, so no rewrite that repeats it is adopted
-            known = {sandbox.canonical(c["inputs"]) for c in record.setdefault("counterexamples", [])}
-            if sandbox.canonical(request.inputs) not in known:
-                record["counterexamples"].append({"inputs": request.inputs, "expected": value})
+        def decide(record):
             dropped = record["program"] is not None and record["program"]["sha256"] == sha
             if dropped:
                 record["demotions"].append({"sha256": sha, "reason": "AUDIT_MISMATCH",
                                             "inputs": request.inputs, "audit": value, "served": served,
                                             "at": _now()})
                 record["program"] = None
-            self._save(request.template)
+            return dropped
+
+        with self._lock:
+            record = self._records[request.template]
+            # keep the case the program got wrong, so no rewrite that repeats it is adopted
+            known = {sandbox.canonical(c["inputs"]) for c in record.setdefault("counterexamples", [])}
+            if sandbox.canonical(request.inputs) not in known:
+                record["counterexamples"].append({"inputs": request.inputs, "expected": value})
+            # decided on the record as merged with the disk, so a program another process
+            # dropped already is not dropped again, and its rewrite is left to that process
+            # (task-path smoke test V13: two held jobs in two processes each logged a drop)
+            dropped = self._save(request.template, decide)
         return "dropped" if dropped else "found"
 
     def _count_audit(self, template, agreed, value, served):

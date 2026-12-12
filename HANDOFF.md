@@ -44,8 +44,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V13: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 898 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Decide an audit's drop on the merged record". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 904 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $20.26 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -356,12 +356,13 @@ now that they are the defaults. The command as run is in the V33 plan.
      It now reads the record on disk and stands down, and its drop is decided on the
      merged record. In V12 it stood down 0.09 s after the drop. A check stopping mid-way
      (already comparing) is tested offline only.
-   - an audit's drop is still decided on its own process's record, so two processes
-     holding answers on one wrong program at once each log a drop. **Seen in V13:** the
-     planted program is in `demotions` twice, 0.9 s apart. No answer was wrong and
-     nothing was lost; the second process asked to write the rewrite and the claim
-     refused it. Free to fix: decide the audit's drop on the merged record, as the rule
-     check's is.
+   - **fixed 2026-12-12, not yet run live:** an audit's drop was decided on its own
+     process's record, so two processes holding answers on one wrong program at once
+     each logged a drop (V13: the planted program in `demotions` twice, 0.9 s apart; the
+     second process asked to write the rewrite and the claim refused it). It is now
+     decided on the merged record, as the rule check's is; the second audit returns
+     "found", serves its held answer from the audit and starts no rewrite. Seeing it
+     live needs two jobs on the wrong program at once, which V13 had by chance.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.

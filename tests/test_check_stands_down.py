@@ -83,6 +83,8 @@ class StandDownTests(unittest.TestCase):
             time.sleep(0.02)
         checks = router._records[template].get("rule_checks")
         self.assertTrue(checks, "the check was not logged in time")
+        with router._lock:  # the check is logged in memory, then saved, under this lock
+            pass
         return checks[0]
 
     def test_a_waiting_check_stands_down_when_another_process_drops_its_program(self):
