@@ -185,8 +185,9 @@ reading needs two. Of the two jobs that answered from it, the first was not a fa
 - **Times:** held program answers a median 1,066 ms; race answers 1,228 ms. The last job
   finished at 61 s; position 17's process stayed up to 109 s for the rewrite's check.
 
-**Cost:** about 10 cents by the credit counter so far (from $599.741 to $599.841), at
-the low end of the estimate of 10 to 15. About $20.16 is left.
+**Cost:** about 10 cents by the credit counter, settled (from $599.741 to $599.844, no
+change in the 29 minutes after), at the low end of the estimate of 10 to 15. About
+$20.16 is left.
 
 **Expectation:**
 - **Right:** CAUGHT BY AN AUDIT on the first of positions 17 to 21 to reach the planted
