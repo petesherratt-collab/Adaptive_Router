@@ -5,13 +5,13 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V10_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V11_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
   probation, with jobs overlapping; V8 plants a wrong program and sees it caught and
   replaced with jobs overlapping; V9 does so later in the stream, where SUVs come along;
-  V10 delays the rule check so an audit catches it.
+  V10 delays the rule check so an audit catches it; V11 repeats V10.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -42,13 +42,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Mark uncertain answers in main.py's task output". Everything is pushed.
+- **Last commit:** "Record task-path smoke test V11: ...". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 892 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $20.60 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $20.50 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 599.40 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 599.50 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -111,6 +111,10 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     and logged it again; the end state was right. One job answered from the program 0.7 s
     after its drop, having loaded it just before. Nothing lost. 29 of 30 right: one race
     answer had the label in capitals, flagged uncertain but served.
+  - **V11: V10 again,** after `main.py` began marking uncertain answers. The audit catch
+    repeated, on another SUV (the program was adopted 1.7 s earlier), and the waiting
+    check again logged the drop twice. Nothing lost, 30 of 30 right. No answer was
+    flagged, so the mark was not seen live; offline tests cover it.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 
