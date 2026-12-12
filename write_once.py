@@ -913,7 +913,7 @@ class WriteOnceRouter:
                 "planted": {"over": written["sha256"],
                             "trial_passed": self._trial(program, examples), "trial_examples": len(examples)}}
 
-    def _adopt_second(self, request, dropped_sha):
+    def _adopt_second(self, request, dropped_sha, rewrite=True):
         """``adopt_second_on_drop``: when a program is dropped, adopt at once the second
         program its rule check wrote, if it reproduces the audit's answer on the dropped
         job (for an audit drop), every trial example and counterexample, and every known
@@ -923,8 +923,10 @@ class WriteOnceRouter:
         ``rewrite_at_drop``: the model's rewrite is queued here, at the drop, alongside
         this trial, instead of from the first race job after the drop once all its racers
         have answered (rule probes V21: the rewrite started 4.1 to 6.4 s after the drop).
-        If the second program is adopted first, the rewrite is recorded ``NOT_NEEDED``."""
-        if self.settings.get("rewrite_at_drop", False):
+        If the second program is adopted first, the rewrite is recorded ``NOT_NEEDED``.
+        ``rewrite=False``: another process dropped the program, and started the rewrite
+        there; only the second program is tried here."""
+        if rewrite and self.settings.get("rewrite_at_drop", False):
             self._start_write(request, inline=False)
         if not self.settings.get("adopt_second_on_drop"):
             return
@@ -997,6 +999,20 @@ class WriteOnceRouter:
         with self._lock:
             return self._save(template, decide)
 
+    def _dropped_elsewhere(self, template, sha):
+        """Whether the task record on disk shows the program with ``sha`` no longer
+        serving: another process dropped it, or adopted another in its place. This
+        process learns of that only when it next saves. False with no store, or no
+        readable record."""
+        if self.store_dir is None:
+            return False
+        try:
+            disk = json.loads((self.store_dir / f"{template}.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            return False
+        program = disk.get("program")
+        return program is None or program.get("sha256") != sha
+
     def _rule_check(self, request, program, inputs):
         """``rule_probes_after``: the full rule-probe check of an adopted program. On a
         decided disagreement the program is dropped, as on an audit mismatch, and the
@@ -1006,16 +1022,29 @@ class WriteOnceRouter:
         serving (an audit dropped it) the check stops at its next step, logged as
         ``abandoned``; cases already decided are still kept.
 
+        A drop made in another process counts too: ``serving`` also reads the record on
+        disk (task-path smoke tests V10 and V11: a check waiting in the writing process
+        never saw an audit's drop in another, ran on the dropped program 60 s later and
+        logged a second drop). The second program, if this check wrote one, is then
+        still tried; the rewrite is left to the process that dropped the program.
+
         ``rule_check_retries``: a check that could not run is run again, that many times
         at most, each ``rule_check_retry_seconds`` after the last, while the program still
         serves; with ``hold_until_checked`` its answers stay held meanwhile.
         ``hold_unchecked``: once no try is left, a program whose check could not run stays
         held, instead of serving unheld (rule probes V31: in V30 a check that could not
         run released the hold)."""
+        elsewhere = {}  # "dropped": the record on disk showed the program no longer serving
+
         def serving():
             with self._lock:
                 current = self._records[request.template]["program"]
-            return current is not None and current["sha256"] == program["sha256"]
+            if current is None or current["sha256"] != program["sha256"]:
+                return False
+            if self._dropped_elsewhere(request.template, program["sha256"]):
+                elsewhere["dropped"] = True
+                return False
+            return True
 
         # test only: the check on a planted program gets the next planted program as its
         # second program. plant_faults -> plant_second_faults (rule probes V19: one that
@@ -1056,7 +1085,8 @@ class WriteOnceRouter:
                 if round_ and outage_until is not None:
                     left = outage_until - time.time()
                     write_outage = left if left > 0 else None
-                summary = self._rule_check_once(request, program, inputs, serving, second_code, write_outage)
+                summary = self._rule_check_once(request, program, inputs, serving, second_code, write_outage,
+                                                elsewhere)
                 tries = summary.get("second_tries") or []
                 if not round_ and outage and tries:
                     outage_until = tries[0]["at"] + outage
@@ -1074,6 +1104,10 @@ class WriteOnceRouter:
                 dropped, entry = self._record_check(request, sha, summary, done=not (retry or keep))
                 if dropped:
                     self._adopt_second(request, sha)
+                elif elsewhere.get("dropped"):
+                    # another process dropped it while this check ran: its second program,
+                    # if written and not yet tried, may still be adopted
+                    self._adopt_second(request, sha, rewrite=False)
                 if not retry:
                     return
                 time.sleep(wait)
@@ -1089,16 +1123,22 @@ class WriteOnceRouter:
                 self._check_done(request.template, sha)
             raise
 
-    def _rule_check_once(self, request, program, inputs, serving, second_code, write_outage):
-        """One run of the rule check; ``not_run`` if no second program could be written."""
+    def _rule_check_once(self, request, program, inputs, serving, second_code, write_outage, elsewhere=None):
+        """One run of the rule check; ``not_run`` if no second program could be written.
+        ``elsewhere``: set by ``serving`` when another process dropped the program."""
         times = {"started": _now()}
 
         def on_second(second):
             times["second_written"] = _now()
             with self._lock:
                 self._records[request.template].setdefault("seconds", {})[program["sha256"]] = second
-            if not serving():
-                self._adopt_second(request, program["sha256"])  # dropped while it was written
+            if not serving():  # dropped while it was written
+                if (elsewhere or {}).get("dropped"):
+                    with self._lock:
+                        self._save(request.template)  # learn of the drop made in another process
+                    self._adopt_second(request, program["sha256"], rewrite=False)
+                else:
+                    self._adopt_second(request, program["sha256"])
 
         summary = rule_probes.check(self, request.description, inputs, program, serving=serving,
                                     on_second=on_second, second_code=second_code, write_outage=write_outage)
@@ -1111,7 +1151,17 @@ class WriteOnceRouter:
     def _record_check(self, request, sha, summary, done):
         """Log a rule check, keep its decided cases, and drop the program if it failed.
         ``done``: the check is no longer pending (``hold_until_checked``). Returns
-        ``(dropped, the logged entry)``."""
+        ``(dropped, the logged entry)``. The drop is decided on the record as merged with
+        the disk, so a program another process dropped already is not dropped again
+        (task-path smoke tests V10 and V11)."""
+        def decide(record):
+            dropped = bool(summary["failed"] and record["program"] is not None
+                           and record["program"]["sha256"] == sha)
+            if dropped:
+                record["demotions"].append({"sha256": sha, "reason": "RULE_PROBE", "at": _now()})
+                record["program"] = None
+            return dropped
+
         with self._lock:
             record = self._records[request.template]
             entry = {"sha256": sha, **summary}
@@ -1124,12 +1174,7 @@ class WriteOnceRouter:
                 if sandbox.canonical([case["inputs"], case["labels"]]) not in seen:
                     known.append(case)
                     seen.add(sandbox.canonical([case["inputs"], case["labels"]]))
-            dropped = (summary["failed"] and record["program"] is not None
-                       and record["program"]["sha256"] == sha)
-            if dropped:
-                record["demotions"].append({"sha256": sha, "reason": "RULE_PROBE", "at": _now()})
-                record["program"] = None
-            self._save(request.template)
+            dropped = self._save(request.template, decide)
         return dropped, entry
 
     def _early(self, request):

@@ -42,8 +42,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V11: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 892 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Let a rule check notice a drop made in another process". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 898 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $20.47 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -340,10 +340,13 @@ now that they are the defaults. The command as run is in the V33 plan.
    (V10). The end state stays right, but:
    - a job that loaded the program just before the drop still answers from it once
      (V10: held, audited and right, since probation held it);
-   - a process waiting on a rule check keeps the dropped program in memory, so the check
-     runs anyway and logs a second drop (V10: 12 s, a program write and 5 adjudications
-     wasted). Re-reading the record before the check starts, or before it drops, would
-     avoid this. Small code; worth it only if checks are often late.
+   - **fixed 2026-12-12, not yet run live:** a rule check waiting or running in another
+     process kept the dropped program in memory, ran anyway and logged a second drop
+     (V10, V11). It now reads the record on disk and stands down, and its drop is decided
+     on the merged record. A rerun of V11 would show one drop and the writing process
+     exiting soon after the audit's drop. About 13 cents.
+   - an audit's drop is still decided on its own process's record, so two processes
+     holding answers on one wrong program at once could each log a drop. Not seen.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
