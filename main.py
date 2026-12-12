@@ -48,6 +48,18 @@ def show_fast(result):
     print("\n" + (result["text"] or "No answer was returned."))
 
 
+def render_task_result(result):
+    """The two lines ``--task-json`` prints: the route and time, then the answer as JSON.
+    An answer served though it is uncertain is marked ``| uncertain`` on the first line:
+    the race's first two answers differed (with ``uncertainty_gate``), or a program's
+    reading did. It is served all the same (task-path smoke tests V9 and V10: the only
+    wrong answers were race answers marked so, which nothing printed)."""
+    mark = " | uncertain" if result.get("uncertain") and result["route"] != "none" else ""
+    first = f"[route: {result['route'].upper()} | {result['total_ms']:.0f} ms{mark}]"
+    second = json.dumps(result["value"]) if result["route"] != "none" else "No answer was returned."
+    return f"{first}\n{second}"
+
+
 def diagnostics(config):
     try:
         response = requests.get(
@@ -199,8 +211,7 @@ def main():
         )
         tasks = WriteOnceRouter(fast_router, ROOT / "fast_path_programs")
         result = tasks.handle(task)
-        print(f"[route: {result['route'].upper()} | {result['total_ms']:.0f} ms]")
-        print(json.dumps(result["value"]) if result["route"] != "none" else "No answer was returned.")
+        print(render_task_result(result))
         # The answer is already printed; learning and program writing happen afterwards.
         # Model calls still running ``exit_grace_seconds`` after that work has finished
         # are not waited for: nothing needs their answers (task-path smoke test V3: one

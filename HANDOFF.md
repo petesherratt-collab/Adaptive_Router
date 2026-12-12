@@ -42,8 +42,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V10: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 883 passed and 415 subtests, in about 80 s.
+- **Last commit:** "Mark uncertain answers in main.py's task output". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 892 passed and 415 subtests, in about 80 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $20.60 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -363,10 +363,10 @@ now that they are the defaults. The command as run is in the V33 plan.
     a pending check only up to a limit of answers or seconds. It needs code, and a run
     with a planted fault to show both sides. About $1.60 to $1.80 a run.
 11. **The race serves an answer its racers disagree on** (V9: one wrong total in 18
-    races; V10: one label in capitals in 17). The uncertainty gate serves the first answer and flags it uncertain; it does
-    not wait for a third. `main.py` prints the answer but not the flag, so a caller cannot
-    tell. Printing the flag is small; waiting for a third racer costs time on every
-    disagreement. A decision for the owner.
+    races; V10: one label in capitals in 17). The uncertainty gate serves the first answer
+    and flags it uncertain; it does not wait for a third. Since 2026-12-12 `main.py` marks
+    such an answer `| uncertain` on its route line, so a caller can tell. Waiting for a
+    third racer instead would cost time on every disagreement. A decision for the owner.
 
 ## Gotchas
 

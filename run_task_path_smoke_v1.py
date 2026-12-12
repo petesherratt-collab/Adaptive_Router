@@ -82,7 +82,7 @@ PURPOSES = (
     ("List boundary and edge-case inputs", "probe_proposal"),
     ("Plan how to compute", "plan"),
 )
-ROUTE_LINE = re.compile(r"^\[route: (?P<route>[A-Z_]+) \| (?P<ms>\d+) ms\]$")
+ROUTE_LINE = re.compile(r"^\[route: (?P<route>[A-Z_]+) \| (?P<ms>\d+) ms(?P<uncertain> \| uncertain)?\]$")
 
 # Run in the child process: wrap, then run main.py's own main() on one task document.
 CHILD = r"""
@@ -194,6 +194,13 @@ def build_documents(bench, shape_name, jobs, stream_length, first=0):
     documents = [{"schema_version": planner.SCHEMA_VERSION, "description": shape["description"],
                   "inputs": inputs} for inputs, _labels in instances[chosen]]
     return shape, documents, [g[shape["output"]] for g in golds[chosen]], [l for _i, l in instances[chosen]]
+
+
+def printed_uncertain(text):
+    """Whether main.py marked its answer ``| uncertain`` on the route line (2026-12-12)."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    match = ROUTE_LINE.match(lines[0].strip()) if lines else None
+    return bool(match and match["uncertain"])
 
 
 def parse_stdout(text):
@@ -401,6 +408,7 @@ def main():
                    "correct": answered and sandbox.canonical(value) == sandbox.canonical(gold),
                    "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),
                    "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
+                   "printed_uncertain": printed_uncertain(stdout),
                    "model": result.get("model"), "program_sha": result.get("program_sha"),
                    "ran_sha": result.get("ran_sha"),
                    "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),

@@ -7032,3 +7032,7 @@ In V8 and V9 only the rule check dropped the planted program (the van access fee
 |---|---|
 | `task_path_smoke_v10.jsonl` | `0c6f1e8be714a448dceed7a5c200fa3d64d0602d37f45f1d7eae9b6b2eb80d99` |
 | `task_path_smoke_v10_record.json` | `3b3286461fc1a9712ba1d14616dd0ff9d5a4e567d9de682e11c7ce7fd0ecf3d2` |
+
+## 2026-12-12 — `main.py --task-json` marks uncertain answers
+
+In task-path smoke tests V9 and V10 the only wrong answers (one each) were race answers whose first two racers differed: the uncertainty gate flagged them and served them, but `main.py` printed nothing to show it. The route line now ends `| uncertain` when the served answer is flagged, e.g. `[route: RACE | 1681 ms | uncertain]`; the answer line is unchanged, and no answer (`NONE`) is never marked. The printing moved to `main.render_task_result`. The smoke driver's route-line pattern accepts the mark, and each row records `printed_uncertain`. 9 new tests in `tests/test_uncertain_output.py` (rendering, the driver's parsing, and main.py in a child process offline with racers that differ or agree); the file fails to import on the previous code. The full suite passes (892). No provider calls. Serving is unchanged: whether the race should wait for a third racer when the first two differ is left to the owner.

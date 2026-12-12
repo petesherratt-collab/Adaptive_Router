@@ -1057,6 +1057,15 @@ What the planted-fault runs and the control run measured:
 The settings can be changed in `config_fast_path.json`. Runs from before this change
 record every setting they used in their header.
 
+### Uncertain answers are marked (2026-12-12)
+
+`python main.py --task-json` prints `| uncertain` on its route line when the answer it
+serves is uncertain, for example `[route: RACE | 1681 ms | uncertain]`. That happens
+when the race's first two answers differ (`uncertainty_gate`), or when a program's
+reading was flagged. The answer is still served. In task-path smoke tests V9 and V10
+the only wrong answers were race answers flagged this way, and nothing showed the
+flag.
+
 ## Prospective deterministic-contract case study
 
 A prospectively frozen experiment across Gemma 3 270M, 1B, and 4B found that
