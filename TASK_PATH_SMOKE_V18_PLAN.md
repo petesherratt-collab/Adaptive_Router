@@ -147,5 +147,6 @@ no job took or was refused the claim; every route `race`.
 - **Splits on unspoiled races:** none.
 - **Calls:** 150, all whole-task. A process ran a median 4.1 s, waiting for every racer.
 
-**Cost:** about 6 cents by the credit counter just after the run (from $600.227 to
-$600.287), under the estimate of 8 to 10. Settled after the credit watch: see below.
+**Cost:** about 8 cents by the credit counter, settled (from $600.227 to $600.304; the
+last 1.7 cents showed 5 minutes after the run, then no change for 25 minutes), within
+the estimate of 8 to 10. About $19.70 is left.
