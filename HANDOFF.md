@@ -46,8 +46,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Wait for a third racer when the race's first two answers differ". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 918 passed and 415 subtests, in about 85 s.
+- **Last commit:** "Let the smoke driver run every job as a race". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.95 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -391,7 +391,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    the 10th answer a few more are held than one at a time would hold. V7, 3 at a time:
    12 held instead of 10. Safe; it would grow with more at once.
 6. **The product path on other shapes.** The driver takes `--bench`, `--shape`,
-   `--plant-fault` (V8) and `--first-job` (V9). V13 and V14 ran `wallpapering`, V15
+   `--plant-fault` (V8), `--first-job` (V9), `--check-delay` (V10) and `--race-only`
+   (2026-12-13: no program written, every job races). V13 and V14 ran `wallpapering`, V15
    `solar_panel_cleaning` and V16 `locksmith_callout`: all four of the V30 bench's
    shapes have now run on this path.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs

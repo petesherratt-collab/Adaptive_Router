@@ -33,6 +33,10 @@ would behind a slow provider, through the product's ``plant_check_delay`` settin
 probes V34), added the same way (V10). A planted program then serves long enough for an
 audit to meet its fault.
 
+Test only: ``--race-only`` sets ``max_plan_attempts`` 0 the same way, so no program is
+written and every job races (V17): a whole stream of the race's own decisions, such as a
+third racer settling a race whose first two answers differ. Not with ``--plant-fault``.
+
 ``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
 sending jobs at the same time would (V5). Rows are written as jobs finish.
 
@@ -154,7 +158,7 @@ sys.argv = ["main.py", "--task-json", doc]
 import main
 if root:
     main.ROOT = Path(root)
-_plant = os.environ.get("SMOKE_PLANT_SETTINGS")  # test only: --plant-fault (V8), --check-delay (V10)
+_plant = os.environ.get("SMOKE_PLANT_SETTINGS")  # test only: --plant-fault (V8), --check-delay (V10), --race-only (V17)
 if _plant:
     _load = main.load_fast_path_config
     def load_fast_path_config(config):
@@ -325,6 +329,8 @@ def main():
                         help="test only: swap the first adopted program for the bench's PLANTED one (V8)")
     parser.add_argument("--check-delay", type=float, default=0.0,
                         help="test only: every rule check starts this many seconds late (V10)")
+    parser.add_argument("--race-only", action="store_true",
+                        help="test only: no program is written (max_plan_attempts 0), so every job races (V17)")
     parser.add_argument("--parallel", type=int, default=1,
                         help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
@@ -332,6 +338,8 @@ def main():
         parser.error("--parallel must be at least 1")
     if args.first_job < 0 or args.first_job + args.jobs > args.stream_length:
         parser.error("--first-job and --jobs must fit in --stream-length")
+    if args.race_only and args.plant_fault:
+        parser.error("--race-only writes no program, so there is none to plant a fault in")
     if args.check_delay < 0:
         parser.error("--check-delay must not be negative")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
@@ -360,6 +368,8 @@ def main():
         plant = {"shape": shape["name"], "code_sha256": hashlib.sha256(code.encode("utf-8")).hexdigest()}
     if args.check_delay:
         planted_settings["plant_check_delay"] = {shape["description"]: args.check_delay}
+    if args.race_only:
+        planted_settings["max_plan_attempts"] = 0
     if planted_settings:
         plant_path = workdir / "plant_settings.json"
         plant_path.write_text(json.dumps(planted_settings), encoding="utf-8")
@@ -379,6 +389,7 @@ def main():
                "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
                               if args.plant_slow_model else None),
                "parallel": args.parallel, "plant_fault": plant, "check_delay": args.check_delay or None,
+               "race_only": args.race_only,
                "python": sys.version.split()[0]})
         def run_job(index, document, gold, label):
             """Run one job's process. Returns its row and its call log."""

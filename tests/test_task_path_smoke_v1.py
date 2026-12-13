@@ -187,7 +187,8 @@ class ProbationAcrossProcessesTests(unittest.TestCase):
 class ParallelDriverTests(unittest.TestCase):
     """``--parallel N`` (smoke test V5), with the child process faked."""
 
-    def run_driver(self, jobs, parallel, fail_index=None, extra=()):
+    def run_driver(self, jobs, parallel, fail_index=None, extra=(), result_extra=None):
+        result_extra = result_extra or {}
         import subprocess
         import sys
         import threading
@@ -205,7 +206,8 @@ class ParallelDriverTests(unittest.TestCase):
                 state["started"].append(index)
                 state["envs"].append(kwargs.get("env"))
             time.sleep(0.05)
-            Path(result_path).write_text(json.dumps({"route": "race", "total_ms": 5.0, "returned": time.time()}))
+            Path(result_path).write_text(json.dumps({"route": "race", "total_ms": 5.0, "returned": time.time(),
+                                                     **result_extra}))
             with lock:
                 state["now"] -= 1
             code = 1 if index == fail_index else 0
@@ -264,6 +266,7 @@ class ParallelDriverTests(unittest.TestCase):
         self.assertEqual(state["envs"], [None, None])  # the child inherits the environment
         self.assertIsNone(rows[0]["plant_fault"])
         self.assertIsNone(rows[0]["check_delay"])
+        self.assertIs(rows[0]["race_only"], False)
 
     def planted_settings(self, state):
         paths = {env["SMOKE_PLANT_SETTINGS"] for env in state["envs"]}
@@ -288,6 +291,25 @@ class ParallelDriverTests(unittest.TestCase):
     def test_a_negative_check_delay_is_refused(self):
         with self.assertRaises(SystemExit):
             self.run_driver(jobs=2, parallel=1, extra=["--check-delay", "-1"])
+
+    def test_race_only_writes_no_program_in_any_child(self):
+        # V17: every job races, to see the race's own decisions on a whole stream
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--race-only"])
+        self.assertEqual(self.planted_settings(state), {"max_plan_attempts": 0})
+        self.assertIs(rows[0]["race_only"], True)
+        self.assertIsNone(rows[0]["plant_fault"])
+
+    def test_race_only_with_a_planted_fault_is_refused(self):
+        with self.assertRaises(SystemExit):  # no program is written, so none can be planted
+            self.run_driver(jobs=2, parallel=1, extra=["--race-only", "--plant-fault"])
+
+    def test_a_race_whose_first_two_answers_differed_is_kept_in_its_row(self):
+        rows, _ = self.run_driver(jobs=1, parallel=1, result_extra={"disagreed": True, "uncertain": False})
+        job = next(r for r in rows if r["record_type"] == "job")
+        self.assertIs(job["disagreed"], True)
+        self.assertIs(job["uncertain"], False)
+        rows, _ = self.run_driver(jobs=1, parallel=1)
+        self.assertIsNone(next(r for r in rows if r["record_type"] == "job")["disagreed"])
 
     def test_a_failed_process_stops_new_jobs(self):
         rows, state = self.run_driver(jobs=9, parallel=2, fail_index=1)

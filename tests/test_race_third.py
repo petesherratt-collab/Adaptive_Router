@@ -18,7 +18,7 @@ import unittest
 
 import run_task_path_smoke_v1 as smoke
 from tests.test_leave_calls import OFFLINE, ROOT, build
-from tests.test_rule_probes import Fake, request
+from tests.test_rule_probes import Fake, RIGHT, request
 from tests.test_uncertain_output import PRELUDE
 
 
@@ -96,6 +96,28 @@ class GateTests(unittest.TestCase):
     def test_it_is_on_by_default(self):
         settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
         self.assertIs(settings["race_third_on_disagree"], True)
+
+
+class NoWriteTests(unittest.TestCase):
+    """``max_plan_attempts`` 0, as the smoke driver's ``--race-only`` sets it (V17): no
+    program is written, so every job races, and no claim on writing is asked for."""
+
+    def test_no_program_is_written_and_every_job_races(self):
+        store = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, store, True)
+        fast, router = build(Fake([RIGHT]), store, max_plan_attempts=0, write_claim_seconds=120)
+        self.addCleanup(fast.close)
+        routes = []
+        for n in range(1, 7):
+            routes.append(router.handle(request(n))["route"])
+            router.drain()
+        record = next(iter(router._records.values()))
+        self.assertEqual(routes, ["race"] * 6)
+        self.assertIsNone(record["program"])
+        self.assertEqual(record["attempts"], [])
+        self.assertGreaterEqual(len(record["examples"]), 2)  # enough to write, had it been allowed
+        self.assertNotIn("write_claim_skips", record)
+        self.assertIsNone(record.get("write_claim"))
 
 
 class ProcessTests(unittest.TestCase):
