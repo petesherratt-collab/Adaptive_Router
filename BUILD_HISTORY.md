@@ -7336,3 +7336,43 @@ With the uncertainty gate, the race served its first valid answer once a second 
 ## 2026-12-13 — The smoke driver can run every job as a race (`--race-only`)
 
 To see the third racer (previous entry) on live models, a run needs races whose first two answers differ, and those are rare: 4 in 205 races in task-path smoke tests V1 to V16. Test-only change in `run_task_path_smoke_v1.py`: `--race-only` sets `max_plan_attempts` 0 in the settings file the child loads, as `--plant-fault` and `--check-delay` do, so no program is written and every job of a run races; the header records `race_only`; with `--plant-fault` it is refused, since there is no program to plant a fault in. 4 new tests: the setting reaches every child and the header (`tests/test_task_path_smoke_v1.py`); refused with a planted fault; a job's `disagreed` kept in its row; and, in `tests/test_race_third.py`, with `max_plan_attempts` 0 the product writes no program and asks for no claim, though it has the examples to write one. The full suite passes (922). No provider calls.
+
+## 2026-12-13 — Task-path smoke test V17 frozen: every car-valeting job as a race, with the third racer on
+
+The first live run of the third racer (`race_third_on_disagree`). Run: all 70 jobs of bench V30's `car_valeting` stream (stream jobs 0 to 69), 3 at a time, `--race-only`, so no program is written and every job races; budget $0.40. In task-path smoke tests V1 to V16 the race's first two answers differed in 4 of 205 races, the answer served wrong in 3; all 3 wrong answers of those races came from such splits and were marked. Two of the splits were on this task's stream job 37 (1 of its 4 races) and stream job 40 (both of its 2 races), both in this run. Code change since V16: the third racer and the driver's `--race-only` (previous two entries). Readings: the third racer (primary: WORKED if at least one split race was settled by the third and every settled one was right; FAILED if one was wrong; NOT TESTED if none was settled); wrong answers unmarked (NONE or SOME); the mark (as V11); no program written (no program, attempts, demotions or claims, every route `race`); runs cleanly; right answers (70 of 70); overlap. Expected: the third racer WORKED, most likely; 1 to 3 split races, stream jobs 37 and 40 likeliest; NOT TESTED possible; wrong answers unmarked NONE; the mark NOT TESTED, most likely; no program written WORKED; 70 of 70 likely. About 10 to 15 cents, about 350 calls. Plan frozen before the run.
+
+| Frozen file | SHA-256 |
+|---|---|
+| `fast_path_planned_bench_v30.py` | `f20d71436289c8c1a686e2adf1d90499d63999465d8fc78e633e9e5b0497cbf7` |
+| `fast_path_planned_bench_v29.py` | `4cc6a3beb6bf12eb658278c25f9e4d0dad32cafa8f5aa305e5b8d611328669ae` |
+| `fast_path_planned_bench_v28.py` | `344c0040384b78788686d5da67328f4a7cbd5968599ad403a457e6a864ca092b` |
+| `fast_path_planned_bench_v27.py` | `d00aec40615027bbedd1cfa4c24123cda623d606785b36a3e09537cca655d0b4` |
+| `fast_path_planned_bench_v26.py` | `d6d552cdb23010a82a6f7d312e330ccac06da2e922a0c2af0e8aa7923dd428af` |
+| `fast_path_planned_bench_v25.py` | `1e2295aaf12a1d998069eed433c38900701ed211d712330e949b3323d9ccda95` |
+| `fast_path_planned_bench_v24.py` | `5e735aac32a1e92b3a415f796e018b4507dbb2c55d8965a26d820a3a4528a369` |
+| `fast_path_planned_bench_v23.py` | `86c754905a066fabb6999c6aa20022a8d74ca7a1a5ab95c04b9264ac5e4e9e82` |
+| `fast_path_planned_bench_v23_prose.json` | `0860e1db1a528913de2d87a340e243e555cb8e084e553a00317fdf23a948a49b` |
+| `fast_path_planned_bench_v3.py` | `5248a055c80d11e9d55b3280102ac23dd844d055fdd4476597386e7a4fbfbc70` |
+| `write_once.py` | `4b9fa1356b02bbbc551b90713a7cf7c9df8c96f2ac12a08e5d1ecb5ef8b75e79` |
+| `rule_probes.py` | `3014881f6f1812b76f80e4e7076b0579ede883abd4ec680ca6deea21c2a2a701` |
+| `planner.py` | `b1a43bc1efee80936362e291cd31369d039c948ead3b1acbd9deb66fc4cf8e2d` |
+| `fast_path.py` | `e70069d2673ffb533ca8511b58cd0feca189a18593a473c5ea4ff93d8b05401c` |
+| `sandbox.py` | `b132f5d8175e60916baa0550c09d2f5d34e247e99bd390eee07510f596a9dcff` |
+| `remote.py` | `3830df75d3c351b0082dd6fb25f8bd1819f04a9aab2ca044f8857b8aaab5569d` |
+| `main.py` | `6b2b967a4e1f4a3abf12388fcc1ec277551e8a47a8c418c25f15d9efc9604a81` |
+| `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
+| `config_fast_path.json` | `a2a7904de935c46123d40c6f2403ed4f8789a3836003048ccb4d2a68fae5a4ad` |
+| `run_task_path_smoke_v1.py` | `904fdd506546f7fa8e2f2678872a8b88385d6f0179ff382226f3a9ccf3cb247a` |
+| `tests/test_task_path_smoke_v1.py` | `98ca1ab3d0c0a6fea01f0b9e95554ce5c6ec0953c937cd85339428dd76c20329` |
+| `tests/test_leave_calls.py` | `4490b6e68f47e62c5b541df10bc072ac5040e83a0ba0ee40803fd0d693dc961d` |
+| `tests/test_config_defaults.py` | `6d356574efa8629cd805ed22bff491c3f1313aba00b8d3d936a005568d296e06` |
+| `tests/test_parallel_records.py` | `aa0b04a565e5a76d8c885578047422b8289664cb40a75260d2ee8f376bd437bf` |
+| `tests/test_write_claims.py` | `547e243ee55b4c3611a66dc733d52b46a54abf11d85a3b2c4fa862825944d0f5` |
+| `tests/test_rule_probes.py` | `edee2c7a459be59c249d13232db066d301a81bdc314ca68ab69dc7126a1f8d12` |
+| `examples/fast_path_task_car_valeting.json` | `6dd9fdcb553c51c97b4d7a0d2d09acfe48999096478953712dbcb617f4a48094` |
+| `TASK_PATH_SMOKE_V17_PLAN.md` | `ab459bee4107a353e193a645f5ee7a7034d342a6f524b24d287d28db896a7480` |
+| `tests/test_smoke_plant.py` | `e6c7017fd71a7890500fcd4b19c7c40f683df127b007f4a5ce3184ca93cc71f7` |
+| `tests/test_uncertain_output.py` | `5d82b286c1dd7af1a673a1efe18d0a49dd8f5cfa11f81e614a1105910b4f2b5d` |
+| `tests/test_check_stands_down.py` | `0c894a1793bb3f71ea0edb7bc054c8a477f44ac4c1c032fc389a92ddd39237fe` |
+| `tests/test_audit_drops.py` | `b216b113c580b1cc988d4c2d8c34eceb8d4319e4a6c4caeaa19c9c25598f7a96` |
+| `tests/test_race_third.py` | `8180cd9da5dd38d26cd816f5e9e9af320fc3b6a99842b953881316c43496fca1` |
