@@ -5,7 +5,7 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V18_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V19_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
@@ -16,7 +16,9 @@ Read this first. Then:
   task, wallpapering; V14 repeats V13 after an audit's drop moved to the merged record;
   V15 runs V14 on a third task, solar panel cleaning; V16 on the fourth, locksmith
   call-outs; V17 runs every car-valeting job as a race to see the third racer, but no
-  race split; V18 plants a slip in every other race, and the third racer settles all 15.
+  race split; V18 plants a slip in every other race, and the third racer settles all 15;
+  V19 runs all 70 wallpapering jobs with the fault planted, 6 at a time, and two audits
+  catch the program at once.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -47,13 +49,14 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Settle the cost of task-path smoke test V18". Everything is pushed.
+- **Last commit:** "Score task-path smoke test V19: two audits catch the planted program
+  at once, one drop logged". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $19.70 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $19.50 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 600.30 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 600.50 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -373,14 +376,15 @@ now that they are the defaults. The command as run is in the V33 plan.
      It now reads the record on disk and stands down, and its drop is decided on the
      merged record. In V12 it stood down 0.09 s after the drop. A check stopping mid-way
      (already comparing) is tested offline only.
-   - **fixed 2026-12-12, not yet run live:** an audit's drop was decided on its own
+   - **fixed 2026-12-12, confirmed live in V19:** an audit's drop was decided on its own
      process's record, so two processes holding answers on one wrong program at once
      each logged a drop (V13: the planted program in `demotions` twice, 0.9 s apart; the
      second process asked to write the rewrite and the claim refused it). It is now
      decided on the merged record, as the rule check's is; the second audit returns
-     "found", serves its held answer from the audit and starts no rewrite. Seeing it
-     live needs two jobs on the wrong program at once, which V13 had by chance and V14
-     did not.
+     "found", serves its held answer from the audit and starts no rewrite. V19 ran 6
+     jobs at a time to get two on the wrong program at once: two audits caught it 0.5 s
+     apart, the drop was logged once, the second process asked to write nothing, and
+     both jobs were served the audit's right answer.
    - Two writes take no claim: a `write_early` candidate (off by default), and a second
      program tried at a drop (by the process that dropped the program). If either is
      adopted beside another, the first adopted is still kept.
@@ -396,7 +400,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    (2026-12-13: no program written, every job races). V13 and V14 ran `wallpapering`, V15
    `solar_panel_cleaning` and V16 `locksmith_callout`: all four of the V30 bench's
    shapes have now run on this path. V17 ran all 70 `car_valeting` jobs with
-   `--race-only`; V18 30 with `--race-only --plant-slip` (a slip in every other race).
+   `--race-only`; V18 30 with `--race-only --plant-slip` (a slip in every other race);
+   V19 all 70 `wallpapering` jobs with `--plant-fault --check-delay 60 --parallel 6`.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
