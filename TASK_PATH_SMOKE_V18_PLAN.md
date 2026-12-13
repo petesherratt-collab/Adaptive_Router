@@ -101,3 +101,51 @@ splits on unspoiled races, if any; the record's examples and `disagreements`; th
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.30. Jobs
   already running are let finish.
 - **Time:** about 1 minute.
+
+## Result (2026-12-13): the third racer WORKED, 15 of 15 spoiled races settled on the right answer; a split race costs about 0.4 s; 30/30 right
+
+30 `car_valeting` jobs (stream jobs 0 to 29), 3 at a time, every job a race, the slip on
+the 15 even positions, no stop, 150 calls (all whole-task), no provider errors, 43 s in
+all. All 34 frozen hashes were checked unchanged after the run.
+
+**What happened:** on each of the 15 spoiled races, the gate read the spoiled first answer
+(its label in capitals), then a second answer, right, that differed from it, and waited
+for a third. Every third answer was right and agreed with the second, so the second was
+served, unflagged, and the row shows `disagreed`. The slip fell on
+`anthropic/claude-haiku-5.5` 12 times (the racer that most often answers first),
+`deepseek/deepseek-v4.1-flash` twice and `openai/gpt-6-luna` once. The third answer came
+from `openai/gpt-6-luna` 12 times. On the 15 other races the gate read two answers, both
+right and the same, and served the first, as before. No race split by itself.
+
+**Primary: the third racer: WORKED.** 15 spoiled races, 15 settled by the third answer,
+15 right; none flagged.
+
+**The slip planted: WORKED.** Every even position had a slip, its gate's first answer was
+the spoiled value, and no odd position had one.
+
+**Wrong answers unmarked: NONE.** No answer was wrong.
+
+**The mark: NOT TESTED.** No answer was flagged uncertain, and none was printed with
+`| uncertain`.
+
+**The slip stays out of learning: WORKED.** The record kept 30 examples, one from every
+race, the 15 spoiled ones included, each matching its job's gold; it counted no
+disagreement. Learning read the racers' own answers.
+
+**No program written: WORKED.** No program, attempts, demotions or claim in the record;
+no job took or was refused the claim; every route `race`.
+
+**Runs cleanly: WORKED.** **Right answers: WORKED,** 30 of 30. **Jobs overlapped: MET.**
+
+**Descriptive:**
+- **The wait:** from the second answer the gate read to the third, a median 400 ms
+  (5 to 801 ms over the 15). The answer was served 3 to 20 ms after the third came.
+- **Answer times:** spoiled races a median 1,956 ms (1,126 to 2,350); the others 1,559
+  ms (1,187 to 1,832). So a split race was served about 0.4 s later, about a quarter
+  more. At about 1.5% of races splitting by themselves, that is about 6 ms a race on
+  average.
+- **Splits on unspoiled races:** none.
+- **Calls:** 150, all whole-task. A process ran a median 4.1 s, waiting for every racer.
+
+**Cost:** about 6 cents by the credit counter just after the run (from $600.227 to
+$600.287), under the estimate of 8 to 10. Settled after the credit watch: see below.

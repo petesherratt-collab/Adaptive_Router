@@ -5,7 +5,7 @@ Read this first. Then:
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V17_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V18_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
@@ -16,7 +16,7 @@ Read this first. Then:
   task, wallpapering; V14 repeats V13 after an audit's drop moved to the merged record;
   V15 runs V14 on a third task, solar panel cleaning; V16 on the fourth, locksmith
   call-outs; V17 runs every car-valeting job as a race to see the third racer, but no
-  race split.
+  race split; V18 plants a slip in every other race, and the third racer settles all 15.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -47,13 +47,14 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Settle the cost of task-path smoke test V17". Everything is pushed.
+- **Last commit:** "Score task-path smoke test V18: the third racer settles 15 of 15
+  planted splits". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $19.77 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $19.71 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 600.23 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 600.29 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -396,7 +397,7 @@ now that they are the defaults. The command as run is in the V33 plan.
    (2026-12-13: no program written, every job races). V13 and V14 ran `wallpapering`, V15
    `solar_panel_cleaning` and V16 `locksmith_callout`: all four of the V30 bench's
    shapes have now run on this path. V17 ran all 70 `car_valeting` jobs with
-   `--race-only`.
+   `--race-only`; V18 30 with `--race-only --plant-slip` (a slip in every other race).
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
@@ -414,12 +415,17 @@ now that they are the defaults. The command as run is in the V33 plan.
     sighting). **Decided 2026-12-13, by the
     owner: wait for a third racer** (`race_third_on_disagree`, on). If the third agrees
     with either of the first two, that answer is served unmarked; if all three differ,
-    the first is served, marked, as before. Tested offline; not yet run live. A race
+    the first is served, marked, as before. Tested offline and live (V18). A race
     settled this way carries `disagreed` in its result and run rows.
     - **V17 (2026-12-13) ran all 70 car-valeting jobs as races to see it live: no race
       split,** not even stream jobs 37 and 40, which split in V9 and V10. Splits are now
       4 in 275 races in V1 to V17, about 1.5%: a run left to chance needs about 70 races
-      to expect one. Seeing it live for sure would need a split planted on purpose.
+      to expect one.
+    - **V18 (2026-12-13) planted a slip in every other race** (the first answer's label
+      in capitals): **the third racer settled all 15 on the right answer, unmarked.** A
+      split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
+      out of learning. Its limit stands: two racers making the same slip would outvote
+      the third. Not seen in V17's or V18's answers.
 
 ## Gotchas
 

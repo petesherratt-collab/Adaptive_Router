@@ -1,0 +1,288 @@
+{
+ "template": "0b615e166cddbcc2b549620045d41e7fd82601d90af71bbe32d9c738f90509d3",
+ "description": "Price a mobile car-valeting visit. cars is the number of vehicles of the same kind (at least 1), interior is 1 if the inside of every vehicle is cleaned too and 0 if not, and miles is the distance to the customer in whole miles (0 or more); the vehicle_note input is the customer's message. Decide from the note what kind of vehicle it is, as exactly one of 'hatchback', 'suv' or 'van'. An outside wash costs per vehicle 15.00 for a hatchback, 20.00 for an SUV and 25.00 for a van. Cleaning the inside costs per vehicle 10.00 for a hatchback, 14.00 for an SUV and 16.00 for a van. Vans only also pay an access charge of 5.00 per vehicle. Travel costs 0.40 for each mile beyond the first 10. Return the text '<vehicle>: total <total> | cars <c>', where vehicle is the kind of vehicle, total the price in pounds with two decimals and c the number of vehicles.",
+ "input_names": [
+  "cars",
+  "interior",
+  "miles",
+  "vehicle_note"
+ ],
+ "examples": [
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 3,
+    "vehicle_note": "Just my Nissan NV200 to valet. Small van, compact commercial vehicle."
+   },
+   "expected": "van: total 46.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 12,
+    "vehicle_note": "My Seat Ibiza needs a full valet. Just a regular small car, nothing fancy."
+   },
+   "expected": "hatchback: total 25.80 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 12,
+    "vehicle_note": "My Fiat Ducato motorhome needs a clean. Camper van, big vehicle."
+   },
+   "expected": "van: total 90.80 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 15,
+    "vehicle_note": "Can you come round for my Toyota Proace? It's a medium van, crew cab."
+   },
+   "expected": "van: total 48.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "Can you come round for my Renault Clio? Small city car, needs the inside doing mostly."
+   },
+   "expected": "hatchback: total 32.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 2,
+    "vehicle_note": "I've got a Kia Rio to clean. Small car, 5 doors, parked outside."
+   },
+   "expected": "hatchback: total 15.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 5,
+    "vehicle_note": "Can you valet my VW camper van? It's a T5 with a pop-top roof."
+   },
+   "expected": "van: total 60.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "Could you valet my Nissan Micra? It's a little hatchback, very compact."
+   },
+   "expected": "hatchback: total 17.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 15,
+    "vehicle_note": "I've got a small minibus to clean. 12-seater van, used for school runs."
+   },
+   "expected": "van: total 92.00 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 1,
+    "miles": 10,
+    "vehicle_note": "Just my little VW Polo to valet this week, it's a compact 5-door."
+   },
+   "expected": "hatchback: total 50.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 1,
+    "miles": 21,
+    "vehicle_note": "Can you come round for my Renault Clio? Small city car, needs the inside doing mostly."
+   },
+   "expected": "hatchback: total 54.40 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 5,
+    "vehicle_note": "Just my Hyundai i20 needs doing. It's a compact hatchback, quite small really."
+   },
+   "expected": "hatchback: total 30.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 8,
+    "vehicle_note": "Valeting my Mazda 2 please. It's a tiny hatchback, very easy to park."
+   },
+   "expected": "hatchback: total 15.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 2,
+    "vehicle_note": "Valeting my Citroen Relay please. Big panel van, needs the load area hoovering too."
+   },
+   "expected": "van: total 46.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 10,
+    "vehicle_note": "Hi, I've got a Ford Fiesta that needs a clean inside and out. It's just a small hatchback, parked on the drive."
+   },
+   "expected": "hatchback: total 15.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 17,
+    "vehicle_note": "Booking for my Vauxhall Vivaro. It's a commercial van, white, needs the cab cleaning."
+   },
+   "expected": "van: total 32.80 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 4,
+    "interior": 0,
+    "miles": 5,
+    "vehicle_note": "My Renault Trafic needs a valet please, it's a high roof panel van."
+   },
+   "expected": "van: total 120.00 | cars 4"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 2,
+    "vehicle_note": "Can you do my Vauxhall Corsa? It's a small city car, pretty standard size."
+   },
+   "expected": "hatchback: total 25.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 2,
+    "vehicle_note": "Just my Hyundai i20 needs doing. It's a compact hatchback, quite small really."
+   },
+   "expected": "hatchback: total 45.00 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 25,
+    "vehicle_note": "Just my little VW Polo to valet this week, it's a compact 5-door."
+   },
+   "expected": "hatchback: total 21.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 1,
+    "miles": 10,
+    "vehicle_note": "Can you do my Vauxhall Corsa? It's a small city car, pretty standard size."
+   },
+   "expected": "hatchback: total 75.00 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 0,
+    "vehicle_note": "Just my little VW Polo to valet this week, it's a compact 5-door."
+   },
+   "expected": "hatchback: total 25.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 2,
+    "vehicle_note": "Could you do my campervan? It's a converted VW Transporter with a bed inside."
+   },
+   "expected": "van: total 60.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 0,
+    "vehicle_note": "Just my little VW Polo to valet this week, it's a compact 5-door."
+   },
+   "expected": "hatchback: total 15.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 0,
+    "miles": 2,
+    "vehicle_note": "I've got a small minibus to clean. 12-seater van, used for school runs."
+   },
+   "expected": "van: total 30.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 6,
+    "vehicle_note": "I have a 3-door Mini Cooper that needs hoovering out. It's tiny but messy inside! Can you come Thursday?"
+   },
+   "expected": "hatchback: total 25.00 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 1,
+    "interior": 1,
+    "miles": 12,
+    "vehicle_note": "Valeting my Citroen Relay please. Big panel van, needs the load area hoovering too."
+   },
+   "expected": "van: total 46.80 | cars 1"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 1,
+    "miles": 2,
+    "vehicle_note": "Just my Nissan NV200 to valet. Small van, compact commercial vehicle."
+   },
+   "expected": "van: total 138.00 | cars 3"
+  },
+  {
+   "inputs": {
+    "cars": 2,
+    "interior": 0,
+    "miles": 10,
+    "vehicle_note": "Just my Hyundai i20 needs doing. It's a compact hatchback, quite small really."
+   },
+   "expected": "hatchback: total 30.00 | cars 2"
+  },
+  {
+   "inputs": {
+    "cars": 3,
+    "interior": 0,
+    "miles": 17,
+    "vehicle_note": "My Seat Ibiza needs a full valet. Just a regular small car, nothing fancy."
+   },
+   "expected": "hatchback: total 47.80 | cars 3"
+  }
+ ],
+ "program": null,
+ "candidate": null,
+ "attempts": [],
+ "demotions": [],
+ "disagreements": 0,
+ "jobs": 0
+}

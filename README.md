@@ -1078,7 +1078,9 @@ second. A race whose first two agree does not wait. Learning is unchanged: an ex
 is kept only when every racer agrees.
 
 Smoke test V17 ran all 70 car-valeting jobs as races to see it live, and no race split
-(4 in 275 races in V1 to V17). So far it is tested offline only.
+(4 in 275 races in V1 to V17). So V18 planted a slip in every other race (the first
+answer's label put in capitals): the third racer settled all 15 on the right answer,
+unmarked, about 0.4 s later than a race whose first two answers agree.
 
 ## Prospective deterministic-contract case study
 

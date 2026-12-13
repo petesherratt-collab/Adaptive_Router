@@ -7430,3 +7430,12 @@ V17 gave no split race, so the third racer was not seen live. Run: 30 jobs of be
 | `tests/test_audit_drops.py` | `b216b113c580b1cc988d4c2d8c34eceb8d4319e4a6c4caeaa19c9c25598f7a96` |
 | `tests/test_race_third.py` | `8180cd9da5dd38d26cd816f5e9e9af320fc3b6a99842b953881316c43496fca1` |
 | `tests/test_plant_slip.py` | `23eb9282813aa40e69062dda3f53acf7caefec9453d282ce876a42f86db2e74d` |
+
+## 2026-12-13 — Task-path smoke test V18 (a slip planted in every other race): the third racer WORKED, 15 of 15; the slip planted WORKED; the slip stays out of learning WORKED; 30/30 right
+
+30 `car_valeting` jobs (stream jobs 0 to 29), up to 3 processes at once, `--race-only --plant-slip`, no stop, 150 calls (all whole-task), no provider errors, 43 s in all. On each of the 15 spoiled races the gate read the spoiled first answer, then a right second answer that differed, and waited for a third; every third answer was right and agreed with the second, which was served, unflagged, the row showing `disagreed`. The slip fell on `anthropic/claude-haiku-5.5` 12 times, `deepseek/deepseek-v4.1-flash` twice, `openai/gpt-6-luna` once; the third answer came from `openai/gpt-6-luna` 12 times. The 15 other races read two agreeing answers and served the first. No race split by itself. Primary, the third racer: WORKED (15 spoiled, 15 settled, 15 right, none flagged). The slip planted WORKED. Wrong answers unmarked NONE (none wrong). The mark NOT TESTED (none flagged). The slip stays out of learning WORKED (30 examples, one from every race, each matching its gold; no disagreement counted). No program written WORKED. Runs cleanly WORKED; 30 of 30 right WORKED; overlap MET. The wait from the second answer to the third: a median 400 ms (5 to 801); served 3 to 20 ms after the third came. Spoiled races answered in a median 1,956 ms (1,126 to 2,350), the others 1,559 (1,187 to 1,832): a split race about 0.4 s later, about a quarter more; at about 1.5% of races splitting by themselves, about 6 ms a race on average. All 34 frozen hashes unchanged. About 6 cents by the credit counter just after the run ($600.227 to $600.287), under the estimate of 8 to 10. The final task record is kept as `task_path_smoke_v18_record.json`. See `TASK_PATH_SMOKE_V18_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v18.jsonl` | `c46658fd177c215a7b86d702048408a78591afe97f742a7983f50e7641926645` |
+| `task_path_smoke_v18_record.json` | `e76acc0d3d1ed7b0f5fb457f2a058bf069b71848686aaedcbd89dfce5b7c61fc` |
