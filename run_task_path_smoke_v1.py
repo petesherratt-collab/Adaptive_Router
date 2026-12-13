@@ -20,6 +20,8 @@ before ``main`` is imported:
 - ``write_once.WriteOnceRouter.run_program_flagged``, to keep which program its job ran,
   from the one run in the foreground (V8). The program a process holds after answering
   can differ, if a save merged in a drop or an adoption meanwhile.
+- ``write_once.WriteOnceRouter._gate_answer``, to keep the race's answers as the gate
+  reads them, in order, with when each came (V18).
 
 Test only: ``--plant-slow-model MODEL --plant-slow-seconds S`` makes every call to that
 model return S seconds after the provider has answered, as a slow racer would (V4).
@@ -36,6 +38,13 @@ audit to meet its fault.
 Test only: ``--race-only`` sets ``max_plan_attempts`` 0 the same way, so no program is
 written and every job races (V17): a whole stream of the race's own decisions, such as a
 third racer settling a race whose first two answers differ. Not with ``--plant-fault``.
+
+Test only: ``--plant-slip``, with ``--race-only``: on every other job (positions 0, 2,
+...) the child spoils the first valid answer the race's gate reads, putting its label in
+capitals as a racer did in V10, so the race's first two answers differ and the third
+racer must settle it (V18). Only the gate's copy is spoiled; learning reads the racers'
+own answers. The child also keeps, for every job, the answers the gate read, in order,
+with when each came (``gate_answers``), and the slip if any (``slip``).
 
 ``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
 sending jobs at the same time would (V5). Rows are written as jobs finish.
@@ -124,10 +133,38 @@ def handle(self, request):
         record = next(iter(self._records.values()), None) or {}
         kept["program_sha"] = (record.get("program") or {}).get("sha256")
     kept["ran_sha"] = _ran[0] if _ran else None  # the program this job ran (V8)
+    kept["gate_answers"] = list(_gate_seen)  # V18
+    kept["slip"] = _slipped[0] if _slipped else None
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return result
 write_once.WriteOnceRouter.handle = handle
+# The race's answers as the gate reads them, in order, with when each came (V18); and,
+# test only (--plant-slip), the first valid one spoiled, its label in capitals as a racer
+# gave it in V10, so the race's first two answers differ. Only the gate's copy is
+# spoiled: learning reads the racers' own answers.
+_gate = write_once.WriteOnceRouter._gate_answer
+_slip = os.environ.get("SMOKE_PLANT_SLIP") == "1"
+_gate_seen, _slipped = [], []
+def slipped_value(value):
+    if isinstance(value, str):
+        label, colon, rest = value.partition(":")
+        if label.upper() != label:
+            return label.upper() + colon + rest
+    return f"{value} (slip)"
+def gate_answer(self, answers):
+    started = time.perf_counter()
+    def seen():
+        for answer in answers:
+            if _slip and not _slipped and answer["valid"]:
+                _slipped.append({"model": answer["model"], "value": answer["value"],
+                                 "spoiled": slipped_value(answer["value"])})
+                answer = dict(answer, value=_slipped[0]["spoiled"])
+            _gate_seen.append({"model": answer["model"], "valid": answer["valid"], "value": answer["value"],
+                               "ms": round((time.perf_counter() - started) * 1000, 1)})
+            yield answer
+    return _gate(self, seen())
+write_once.WriteOnceRouter._gate_answer = gate_answer
 _ran = []
 _run_flagged = write_once.WriteOnceRouter.run_program_flagged
 def run_program_flagged(self, program, inputs, background=False):
@@ -331,6 +368,9 @@ def main():
                         help="test only: every rule check starts this many seconds late (V10)")
     parser.add_argument("--race-only", action="store_true",
                         help="test only: no program is written (max_plan_attempts 0), so every job races (V17)")
+    parser.add_argument("--plant-slip", action="store_true",
+                        help="test only, with --race-only: on every other job (positions 0, 2, ...) the first "
+                             "answer the race reads has its label in capitals, so its first two answers differ (V18)")
     parser.add_argument("--parallel", type=int, default=1,
                         help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
@@ -340,6 +380,8 @@ def main():
         parser.error("--first-job and --jobs must fit in --stream-length")
     if args.race_only and args.plant_fault:
         parser.error("--race-only writes no program, so there is none to plant a fault in")
+    if args.plant_slip and not args.race_only:
+        parser.error("--plant-slip goes with --race-only, so every job's answer comes from its race")
     if args.check_delay < 0:
         parser.error("--check-delay must not be negative")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
@@ -390,7 +432,16 @@ def main():
                               if args.plant_slow_model else None),
                "parallel": args.parallel, "plant_fault": plant, "check_delay": args.check_delay or None,
                "race_only": args.race_only,
+               "plant_slip": ({"jobs": "even positions", "how": "the first valid answer's label in capitals"}
+                              if args.plant_slip else None),
                "python": sys.version.split()[0]})
+
+        def job_env(index):
+            """The child's environment: with ``--plant-slip``, the slip on even positions (V18)."""
+            if not args.plant_slip:
+                return child_env
+            return {**(child_env or os.environ), "SMOKE_PLANT_SLIP": "1" if index % 2 == 0 else "0"}
+
         def run_job(index, document, gold, label):
             """Run one job's process. Returns its row and its call log."""
             before = record_state(read_record(ROOT))
@@ -402,7 +453,8 @@ def main():
             try:
                 done = subprocess.run([sys.executable, "-c", CHILD, str(doc_path), str(calls_path), str(result_path),
                                        args.plant_slow_model, str(args.plant_slow_seconds)],
-                                      cwd=ROOT, capture_output=True, text=True, timeout=args.timeout, env=child_env)
+                                      cwd=ROOT, capture_output=True, text=True, timeout=args.timeout,
+                                      env=job_env(index))
                 exit_code, stdout, stderr, timed_out = done.returncode, done.stdout, done.stderr, False
             except subprocess.TimeoutExpired as exc:
                 exit_code, timed_out = None, True
@@ -422,6 +474,7 @@ def main():
                    "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
                    "printed_uncertain": printed_uncertain(stdout),
                    "disagreed": result.get("disagreed"),  # the race's first two answers differed (2026-12-13)
+                   "slip": result.get("slip"), "gate_answers": result.get("gate_answers"),  # V18
                    "model": result.get("model"), "program_sha": result.get("program_sha"),
                    "ran_sha": result.get("ran_sha"),
                    "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),

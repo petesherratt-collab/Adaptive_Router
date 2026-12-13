@@ -311,6 +311,31 @@ class ParallelDriverTests(unittest.TestCase):
         rows, _ = self.run_driver(jobs=1, parallel=1)
         self.assertIsNone(next(r for r in rows if r["record_type"] == "job")["disagreed"])
 
+    def test_a_slip_is_planted_on_every_other_job(self):
+        # V18: the slip goes by each job's environment, on even positions only
+        rows, state = self.run_driver(jobs=4, parallel=1, extra=["--race-only", "--plant-slip"])
+        self.assertEqual([env["SMOKE_PLANT_SLIP"] for env in state["envs"]], ["1", "0", "1", "0"])
+        self.assertEqual(len({env["SMOKE_PLANT_SETTINGS"] for env in state["envs"]}), 1)  # race-only kept
+        self.assertEqual(self.planted_settings(state), {"max_plan_attempts": 0})
+        self.assertEqual(rows[0]["plant_slip"]["jobs"], "even positions")
+
+    def test_a_slip_without_race_only_is_refused(self):
+        with self.assertRaises(SystemExit):  # a program would answer most jobs, not the race
+            self.run_driver(jobs=2, parallel=1, extra=["--plant-slip"])
+
+    def test_no_slip_by_default(self):
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--race-only"])
+        self.assertTrue(all("SMOKE_PLANT_SLIP" not in env for env in state["envs"]))
+        self.assertIsNone(rows[0]["plant_slip"])
+
+    def test_the_slip_and_the_gates_answers_are_kept_in_the_row(self):
+        slip = {"model": "a", "value": "suv: total 70.00 | cars 2", "spoiled": "SUV: total 70.00 | cars 2"}
+        seen = [{"model": "a", "valid": True, "value": "SUV: total 70.00 | cars 2", "ms": 900.0}]
+        rows, _ = self.run_driver(jobs=1, parallel=1, result_extra={"slip": slip, "gate_answers": seen})
+        job = next(r for r in rows if r["record_type"] == "job")
+        self.assertEqual(job["slip"], slip)
+        self.assertEqual(job["gate_answers"], seen)
+
     def test_a_failed_process_stops_new_jobs(self):
         rows, state = self.run_driver(jobs=9, parallel=2, fail_index=1)
         self.assertEqual(rows[-1]["status"], "PROCESS_FAILURE_STOP")
