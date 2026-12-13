@@ -156,6 +156,6 @@ overlapping, none taken over, no claim left, 26 refusals.
 - **Calls:** 542: 315 whole-task, 224 step answers (the program's readings), 2 program
   calls (the write and the rule check's second program), 1 probe proposal.
 
-**Cost:** about 19 cents by the credit counter just after the run (from $600.505 to
-$600.696), just under the estimate of 20 to 25. Settled after the credit
-watch: see below.
+**Cost:** about 20 cents by the credit counter, settled (from $600.505 to $600.708; the
+last 1.2 cents showed 5 minutes after the run, then no change for 25 minutes), within
+the estimate of 20 to 25. About $19.29 is left.
