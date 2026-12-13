@@ -46,8 +46,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Record task-path smoke test V16: ...". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 904 passed and 415 subtests, in about 85 s.
+- **Last commit:** "Wait for a third racer when the race's first two answers differ". Everything is pushed.
+- **Tests:** `python -m pytest -q` gives 918 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.95 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -57,7 +57,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads,
-  and `write_claim_seconds` (120), read only when task records are kept on disk.
+  `write_claim_seconds` (120), read only when task records are kept on disk, and
+  `race_third_on_disagree` (true, 2026-12-13), a third racer settling a split race.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
@@ -403,12 +404,13 @@ now that they are the defaults. The command as run is in the V33 plan.
 10. **A middle way for the check hold,** which stays on by the owner's decision: hold for
     a pending check only up to a limit of answers or seconds. It needs code, and a run
     with a planted fault to show both sides. About $1.60 to $1.80 a run.
-11. **The race serves an answer its racers disagree on** (V9: one wrong total in 18
-    races; V10: one label in capitals in 17). The uncertainty gate serves the first answer
-    and flags it uncertain; it does not wait for a third. Since 2026-12-12 `main.py` marks
-    such an answer `| uncertain` on its route line, so a caller can tell; seen live in
-    V16 (one total with a pound sign in 17 races, marked). Waiting for a third racer
-    instead would cost time on every disagreement. A decision for the owner.
+11. **The race served an answer its racers disagreed on** (V9: one wrong total in 18
+    races; V10: one label in capitals in 17; V16: one total with a pound sign in 17,
+    marked `| uncertain`, the mark's first live sighting). **Decided 2026-12-13, by the
+    owner: wait for a third racer** (`race_third_on_disagree`, on). If the third agrees
+    with either of the first two, that answer is served unmarked; if all three differ,
+    the first is served, marked, as before. Tested offline; not yet run live. A race
+    settled this way carries `disagreed` in its result and run rows.
 
 ## Gotchas
 

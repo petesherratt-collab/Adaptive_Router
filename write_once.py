@@ -540,11 +540,14 @@ class WriteOnceRouter:
                 return self._finish(started, value, PROGRAM_ROUTE, None, readings, uncertain)
         futures = early if early is not None else self.router.start_prompt_race(
             planner.build_task_prompt(request.description, request.inputs))
-        model, value, uncertain = self._race_answer(futures)
+        model, value, uncertain, disagreed = self._race_answer(futures)
         self._submit(self._observe, request, futures)
         if model is None:
             return self._finish(started, None, planner.NO_ANSWER, None, None)
-        return self._finish(started, value, planner.RACE_ROUTE, model, None, uncertain)
+        result = self._finish(started, value, planner.RACE_ROUTE, model, None, uncertain)
+        if disagreed:
+            result["disagreed"] = True  # the race's first two answers differed
+        return result
 
     def _alongside(self, request, program, record, started):
         """``race_alongside``: start the whole-task race and the program together and
@@ -587,27 +590,48 @@ class WriteOnceRouter:
         return None
 
     def _race_answer(self, futures):
-        """First valid whole-task answer; with ``uncertainty_gate``, also wait
-        for a second and flag the answer if they differ. With
-        ``decision: "majority"``, wait for every racer and take the majority."""
+        """First valid whole-task answer; with ``uncertainty_gate``, see ``_gate_answer``.
+        With ``decision: "majority"``, wait for every racer and take the majority.
+        Returns ``(model, value, uncertain, disagreed)``: ``disagreed``, the gate's first
+        two answers differed."""
         if self.settings.get("decision") == "majority":
             d = fast_path.decide(futures, "majority")
-            return d["model"] if d["ok"] else None, d["value"], d["uncertain"]
+            return d["model"] if d["ok"] else None, d["value"], d["uncertain"], False
         if not self.settings.get("uncertainty_gate"):
             model, value = fast_path.FastPathRouter._first_valid(futures)
-            return model, value, False
-        first = None
-        for future in as_completed(futures):
-            answer = future.result()
+            return model, value, False, False
+        return self._gate_answer(future.result() for future in as_completed(futures))
+
+    def _gate_answer(self, answers):
+        """``uncertainty_gate`` on the race's ``answers``, in the order they come: serve the
+        first valid answer, once a second has come; if the two differ, the answer is
+        flagged uncertain. With ``race_third_on_disagree`` (2026-12-13) a third valid
+        answer is then waited for: if it gives either earlier value, that value is served,
+        not flagged, two racers agreeing on it; if not, the first is served, flagged, as
+        before. In task-path smoke tests V9, V10 and V16 the first two answers differed
+        three times, and each time the first, the one served, was wrong; in V16 the third
+        answer came 0.02 s after the second. Learning is unchanged: an example still
+        needs every racer to agree. Returns ``(model, value, uncertain, disagreed)``."""
+        valid = []
+        for answer in answers:
             if not answer["valid"]:
                 continue
-            if first is None:
-                first = answer
-                continue
-            return first["model"], first["value"], sandbox.canonical(answer["value"]) != sandbox.canonical(first["value"])
-        if first is None:
-            return None, None, False
-        return first["model"], first["value"], True
+            valid.append(answer)
+            if len(valid) == 2:
+                if sandbox.canonical(valid[1]["value"]) == sandbox.canonical(valid[0]["value"]):
+                    return valid[0]["model"], valid[0]["value"], False, False
+                if not self.settings.get("race_third_on_disagree"):
+                    return valid[0]["model"], valid[0]["value"], True, True
+            elif len(valid) == 3:
+                third = sandbox.canonical(valid[2]["value"])
+                for earlier in valid[:2]:
+                    if sandbox.canonical(earlier["value"]) == third:
+                        return earlier["model"], earlier["value"], False, True
+                return valid[0]["model"], valid[0]["value"], True, True
+        if not valid:
+            return None, None, False, False
+        # one valid answer, or two that differ and no third
+        return valid[0]["model"], valid[0]["value"], True, len(valid) == 2
 
     def _finish(self, started, value, route, model, readings, uncertain=False):
         return {"value": value, "route": route, "model": model, "readings": readings,

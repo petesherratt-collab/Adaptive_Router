@@ -40,6 +40,7 @@
     "program_probes": 6,
     "write_early": false,
     "uncertainty_gate": true,
+    "race_third_on_disagree": true,
     "batch_readings": false,
     "adaptive_width": false,
     "probation_jobs": 10,

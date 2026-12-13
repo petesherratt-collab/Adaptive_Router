@@ -4,7 +4,9 @@ nothing planted. ``plan_shadow`` is the planner's own setting and was turned off
 V33 only because no planning arm ran. ``exit_grace_seconds`` came after V33 and is read
 only by ``main.py`` at exit (task-path smoke test V4), so no research run uses it.
 ``write_claim_seconds`` (task-path smoke test V6) is read only when task records are kept
-on disk, as on the product path; the research runner keeps none."""
+on disk, as on the product path; the research runner keeps none.
+``race_third_on_disagree`` (2026-12-13, after task-path smoke test V16) came after V33:
+a third racer settles a race whose first two answers differ."""
 import json
 import unittest
 from pathlib import Path
@@ -21,7 +23,8 @@ class ShippedDefaultsTests(unittest.TestCase):
         with (ROOT / "fast_path_rule_probes_v33.jsonl").open(encoding="utf-8") as handle:
             measured = json.loads(handle.readline())["settings"]
         shipped = defaults()
-        self.assertEqual(set(shipped) - set(measured), {"exit_grace_seconds", "write_claim_seconds"})
+        self.assertEqual(set(shipped) - set(measured),
+                         {"exit_grace_seconds", "write_claim_seconds", "race_third_on_disagree"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow"})

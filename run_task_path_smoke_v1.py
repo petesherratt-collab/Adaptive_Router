@@ -113,7 +113,8 @@ import write_once
 _handle = write_once.WriteOnceRouter.handle
 def handle(self, request):
     result = _handle(self, request)
-    kept = {k: result.get(k) for k in ("route", "total_ms", "held_ms", "check_pending", "uncertain", "model")}
+    kept = {k: result.get(k) for k in ("route", "total_ms", "held_ms", "check_pending", "uncertain", "model",
+                                       "disagreed")}
     kept["returned"] = round(time.time(), 3)
     with self._lock:  # the program this process holds as it answers (V5)
         record = next(iter(self._records.values()), None) or {}
@@ -409,6 +410,7 @@ def main():
                    "route": route, "total_ms": total_ms, "held_ms": result.get("held_ms"),
                    "check_pending": result.get("check_pending"), "uncertain": result.get("uncertain"),
                    "printed_uncertain": printed_uncertain(stdout),
+                   "disagreed": result.get("disagreed"),  # the race's first two answers differed (2026-12-13)
                    "model": result.get("model"), "program_sha": result.get("program_sha"),
                    "ran_sha": result.get("ran_sha"),
                    "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),
