@@ -95,3 +95,67 @@ from the program; refusals; split races (the third racer); calls and cost.
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.50. Jobs
   already running are let finish.
 - **Time:** about 1 to 2 minutes.
+
+## Result (2026-12-13): probation ENDED with 6 at once; 15 held, WITHIN the bound, 5 more than one at a time; LOST NOTHING; ONE AT A TIME; 70/70 right
+
+70 `car_valeting` jobs (stream jobs 0 to 69), 6 at a time, nothing planted, no stop, 542
+calls, no provider errors, 61 s in all. All 34 frozen hashes were checked unchanged
+after the run.
+
+**What happened:**
+- **Jobs 0 to 32 raced.** Job 5's process took the claim 4.7 s in and wrote program
+  `9ab7be52` in 2.3 s. It passed its trial (2 of 2) and probes (6 of 6) and was adopted
+  28.2 s in, 23.5 s after the claim. 26 processes found the claim and stood back.
+- **Jobs 33 to 69 answered from the program** (37 answers), starting 28.6 s in.
+  - **The rule check** compared 600 inputs with no disagreement and finished 37.1 s in,
+    8.9 s after the adoption. Jobs 33 to 42 were held for it as well as for probation.
+  - **Jobs 33 to 47 were held** (15 answers). Jobs 43 to 47 loaded served counts of 6,
+    6, 7, 8 and 9 when they started: the answers of the jobs running beside them had not
+    yet reached the disk. One at a time they would have been unheld.
+  - **Jobs 48 to 69 were served unheld** (22 answers), the first loading a count of 10.
+    9 of them were audited by the 25% sample.
+- Every audit agreed with the program (24 audits). Nothing was dropped. No race split.
+
+**Primary: probation ends with 6 at once: ENDED.** 15 answers held, then 22 served
+unheld.
+
+**Holds within the bound: WITHIN.** 15 held, the bound exactly: 10 for probation and 5
+more, one for each other process that can run beside a job. None was held only for the
+rule check.
+
+**Nothing lost: LOST NOTHING.** At the end, on disk:
+
+| Check | On disk | From the jobs |
+|---|---|---|
+| program | `9ab7be52`, the one adopted; no demotions | jobs 33 to 69 answered from it |
+| its served count | 37 | 37 jobs answered from it |
+| program-job count | 37 | 37 program answers |
+| audits counted | 24, each with its all-racer count | 24 entries in the audit log |
+| held entries in the audit log | 15 | 15 held answers |
+
+Also kept: 33 examples, one from each raced job (no disagreement); the one adoption and
+its rule check. `checks_pending` ended empty, and no claim was left.
+
+**One write at a time: ONE AT A TIME.** One writing attempt, 4.7 s to 28.2 s; none
+overlapping, none taken over, no claim left, 26 refusals.
+
+**Runs cleanly: WORKED.** **Right answers: WORKED,** 70 of 70. **Jobs overlapped: MET**
+(6 at once). **The mark: NOT TESTED** (no answer flagged).
+
+**Descriptive:**
+- **Held answers: 15, against 10 one at a time;** V7, 3 at a time, held 12. So the
+  extra holds grew with the overlap: 2 at 3 at once, 5 at 6 at once. Both times that is
+  the bound, one extra hold for each other process running at once, as when every job
+  after the adoption answers from the program.
+- **The cost of the extra holds:** held answers took a median 1,251 ms (998 to 1,619),
+  unheld ones 770 ms (678 to 1,043), so each extra hold cost about 0.48 s, about 2.4 s
+  over the run.
+- **Audits after probation:** 9 of 22 unheld answers (about a quarter expected).
+- **Race answers** a median 1,426 ms. A process ran a median 4.3 s.
+- **Jobs raced: 33; answered from the program: 37.**
+- **Calls:** 542: 315 whole-task, 224 step answers (the program's readings), 2 program
+  calls (the write and the rule check's second program), 1 probe proposal.
+
+**Cost:** about 19 cents by the credit counter just after the run (from $600.505 to
+$600.696), just under the estimate of 20 to 25. Settled after the credit
+watch: see below.
