@@ -7376,3 +7376,12 @@ The first live run of the third racer (`race_third_on_disagree`). Run: all 70 jo
 | `tests/test_check_stands_down.py` | `0c894a1793bb3f71ea0edb7bc054c8a477f44ac4c1c032fc389a92ddd39237fe` |
 | `tests/test_audit_drops.py` | `b216b113c580b1cc988d4c2d8c34eceb8d4319e4a6c4caeaa19c9c25598f7a96` |
 | `tests/test_race_third.py` | `8180cd9da5dd38d26cd816f5e9e9af320fc3b6a99842b953881316c43496fca1` |
+
+## 2026-12-13 — Task-path smoke test V17 (every `car_valeting` job as a race): the third racer NOT TESTED, no race split; 70/70 right; no program written WORKED; wrong answers unmarked NONE
+
+70 `car_valeting` jobs (stream jobs 0 to 69), up to 3 processes at once, `--race-only`, no stop, 350 calls (all whole-task), no provider errors, 102 s in all. No race split: in every race the racers gave one answer between them (the record counted no disagreement and kept all 70 races as examples, each matching the gold). Stream jobs 37 and 40, which split in V9 and V10, did not; both were answered first by `anthropic/claude-haiku-5.5`, right. Primary, the third racer: NOT TESTED (no race's first two answers differed). Wrong answers unmarked NONE (none wrong). The mark NOT TESTED (none flagged, none printed marked). No program written WORKED (no program, attempts, demotions or claim in the record; no job took or was refused the claim; every route `race`). Runs cleanly WORKED; 70 of 70 right WORKED; overlap MET. The model served: haiku 48, deepseek 17, gpt-6-luna 4, gpt-5.6-luna 1. Answers a median 1,503 ms (1,139 to 2,435); processes a median 4.2 s, waiting for every racer. Split races are now 4 in 275 races in task-path smoke tests V1 to V17, about 1.5%. All 33 frozen hashes unchanged. About 16 cents by the credit counter ($600.048 to $600.213), above the estimate of 10 to 15: whole-task calls cost about 0.05 cents each, where the estimate scaled from V13 to V16's mix, about 0.035. The final task record is kept as `task_path_smoke_v17_record.json`. See `TASK_PATH_SMOKE_V17_PLAN.md`.
+
+| Result file | SHA-256 |
+|---|---|
+| `task_path_smoke_v17.jsonl` | `bebb2465a95e4a71b2e2c051915d303ed3db7ef718b5c16b28406c23be1f03b9` |
+| `task_path_smoke_v17_record.json` | `48620062e110fbfdc105a84630226240041675a1a9a088964a33d98e512caf3c` |

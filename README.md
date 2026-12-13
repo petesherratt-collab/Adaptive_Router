@@ -1077,6 +1077,9 @@ first, the one served, was wrong; in V16 the third answer came 0.02 s after the
 second. A race whose first two agree does not wait. Learning is unchanged: an example
 is kept only when every racer agrees.
 
+Smoke test V17 ran all 70 car-valeting jobs as races to see it live, and no race split
+(4 in 275 races in V1 to V17). So far it is tested offline only.
+
 ## Prospective deterministic-contract case study
 
 A prospectively frozen experiment across Gemma 3 270M, 1B, and 4B found that

@@ -1,11 +1,11 @@
-# Handoff: Adaptive Router fast-path work (updated 2026-12-12)
+# Handoff: Adaptive Router fast-path work (updated 2026-12-13)
 
 Read this first. Then:
 - **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
   run.
 - **`BUILD_HISTORY.md`:** every freeze, hash and result, newest at the end.
 - **`FAST_PATH_RULE_PROBES_V29_PLAN.md` to `V35_PLAN.md`:** the latest rule-probes runs.
-- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V16_PLAN.md`:** smoke tests of the product path. V2
+- **`TASK_PATH_SMOKE_V1_PLAN.md` to `V17_PLAN.md`:** smoke tests of the product path. V2
   confirms the fix V1 called for; V3 runs it over 40 jobs; V4 confirms a process no
   longer waits for racers it does not need; V5 confirms jobs in parallel processes lose
   nothing; V6 confirms they write a program once; V7 runs both phases, one write then
@@ -15,7 +15,8 @@ Read this first. Then:
   waiting rule check stands down after another process's drop; V13 runs V12 on a second
   task, wallpapering; V14 repeats V13 after an audit's drop moved to the merged record;
   V15 runs V14 on a third task, solar panel cleaning; V16 on the fourth, locksmith
-  call-outs.
+  call-outs; V17 runs every car-valeting job as a race to see the third racer, but no
+  race split.
 - **`ROADMAP.md`:** not updated since 2026-11-25.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
@@ -46,13 +47,14 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Let the smoke driver run every job as a race". Everything is pushed.
+- **Last commit:** "Score task-path smoke test V17: no race split, the third racer not
+  tested live". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $19.95 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $19.79 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 599.62 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 600.21 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
@@ -394,7 +396,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    `--plant-fault` (V8), `--first-job` (V9), `--check-delay` (V10) and `--race-only`
    (2026-12-13: no program written, every job races). V13 and V14 ran `wallpapering`, V15
    `solar_panel_cleaning` and V16 `locksmith_callout`: all four of the V30 bench's
-   shapes have now run on this path.
+   shapes have now run on this path. V17 ran all 70 `car_valeting` jobs with
+   `--race-only`.
 7. **Older items** from the 2026-11-18 handoff and `ROADMAP.md`: reading-heavy jobs
    (stage 5), real tasks (stage 6). Not reviewed in this stretch.
 8. **Run times:** a rule-probes run of 70 jobs a shape takes about 4 minutes, not the 30
@@ -414,6 +417,10 @@ now that they are the defaults. The command as run is in the V33 plan.
     with either of the first two, that answer is served unmarked; if all three differ,
     the first is served, marked, as before. Tested offline; not yet run live. A race
     settled this way carries `disagreed` in its result and run rows.
+    - **V17 (2026-12-13) ran all 70 car-valeting jobs as races to see it live: no race
+      split,** not even stream jobs 37 and 40, which split in V9 and V10. Splits are now
+      4 in 275 races in V1 to V17, about 1.5%: a run left to chance needs about 70 races
+      to expect one. Seeing it live for sure would need a split planted on purpose.
 
 ## Gotchas
 

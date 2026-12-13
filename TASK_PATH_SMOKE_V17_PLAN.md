@@ -103,3 +103,44 @@ made.
 - **Stop rules:** a job whose process fails or exceeds 600 s, or spend over $0.40. Jobs
   already running are let finish.
 - **Time:** about 2 to 3 minutes.
+
+## Result (2026-12-13): the third racer NOT TESTED, no race split; 70/70 right; no program written WORKED; no wrong answer unmarked
+
+All 70 `car_valeting` jobs (stream jobs 0 to 69), 3 at a time, every job a race, no
+stop, 350 calls (all whole-task, 5 a job), no provider errors, 102 s in all. All 33
+frozen hashes were checked unchanged after the run.
+
+**What happened:** no race split. In every race the racers gave one answer between them:
+the record counted no disagreement and kept all 70 races as examples, each matching the
+gold. Stream jobs 37 and 40, which split in V9 and V10, gave no split this time; both
+were answered first by `anthropic/claude-haiku-5.5`, right, in 1.8 s and 1.5 s.
+
+**Primary: the third racer: NOT TESTED.** No race's first two answers differed, so no
+third answer was waited for.
+
+**Wrong answers unmarked: NONE.** No answer was wrong.
+
+**The mark: NOT TESTED.** No answer was flagged uncertain, and none was printed with
+`| uncertain`.
+
+**No program written: WORKED.** At the end the record held no program, no attempts, no
+demotions and no claim; no job took or was refused the claim; all 70 routes were `race`.
+
+**Runs cleanly: WORKED.** Every process exited normally and printed an answer.
+
+**Right answers: WORKED,** 70 of 70.
+
+**Jobs overlapped: MET** (3 at once).
+
+**Descriptive:**
+- **Split races:** none in 70. With V1 to V16, 4 in 275 races (about 1.5%).
+- **The model served (the first to answer):** `anthropic/claude-haiku-5.5` 48 times,
+  `deepseek/deepseek-v4.1-flash` 17, `openai/gpt-6-luna` 4, `openai/gpt-5.6-luna` 1.
+- **Times:** answers a median 1,503 ms (1,139 to 2,435). A process ran a median 4.2 s,
+  since it waits for every racer before it exits (open item 1).
+- **Calls:** 350, all whole-task.
+
+**Cost:** about 16 cents by the credit counter (from $600.048 to $600.213), above the
+estimate of 10 to 15: 350 whole-task calls at about 0.05 cents each, where the estimate
+scaled from V13 to V16, whose calls averaged about 0.035 cents. Settled after the credit
+watch: see below.
