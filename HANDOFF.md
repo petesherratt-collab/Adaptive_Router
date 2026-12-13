@@ -405,9 +405,11 @@ now that they are the defaults. The command as run is in the V33 plan.
 10. **A middle way for the check hold,** which stays on by the owner's decision: hold for
     a pending check only up to a limit of answers or seconds. It needs code, and a run
     with a planted fault to show both sides. About $1.60 to $1.80 a run.
-11. **The race served an answer its racers disagreed on** (V9: one wrong total in 18
-    races; V10: one label in capitals in 17; V16: one total with a pound sign in 17,
-    marked `| uncertain`, the mark's first live sighting). **Decided 2026-12-13, by the
+11. **The race served an answer its racers disagreed on:** 4 of 205 races in V1 to V16
+    had their first two answers differ, and 3 of those 4 served answers were wrong (V9:
+    a wrong total, and one right answer, in 18 races; V10: a label in capitals in 17;
+    V16: a total with a pound sign in 17, marked `| uncertain`, the mark's first live
+    sighting). **Decided 2026-12-13, by the
     owner: wait for a third racer** (`race_third_on_disagree`, on). If the third agrees
     with either of the first two, that answer is served unmarked; if all three differ,
     the first is served, marked, as before. Tested offline; not yet run live. A race

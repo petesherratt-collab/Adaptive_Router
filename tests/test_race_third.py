@@ -1,9 +1,9 @@
 """A third racer settles a race whose first two answers differ (2026-12-13). With the
 uncertainty gate, the race served its first answer and waited for a second; if the two
-differed, the answer was served flagged uncertain. In task-path smoke tests V9, V10 and
-V16 that happened three times, and each time the first answer, the one served, was wrong
-(a wrong total, a label in capitals, a total with a pound sign). In V16 the third answer
-came 0.02 s after the second. With ``race_third_on_disagree`` the race waits for a third
+differed, the answer was served flagged uncertain. In task-path smoke tests V1 to V16
+that happened in 4 of 205 races, and 3 times the first answer, the one served, was wrong
+(a wrong total in V9, a label in capitals in V10, a total with a pound sign in V16); once,
+in V9, it was right. In V16 the third answer came 0.02 s after the second. With ``race_third_on_disagree`` the race waits for a third
 valid answer: if it gives either earlier value, that value is served, two racers
 agreeing on it; if not, the first is served, flagged, as before."""
 

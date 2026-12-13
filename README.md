@@ -1072,8 +1072,8 @@ When the race's first two answers differ, it now waits for a third
 (`race_third_on_disagree`, on by default). If the third gives either earlier answer,
 that answer is served, two racers agreeing on it, and it is not marked. If it gives a
 third answer, the first is served and marked `| uncertain`, as before. In task-path
-smoke tests V9, V10 and V16 the first two answers differed three times, and each time
-the first, the one served, was wrong; in V16 the third answer came 0.02 s after the
+smoke tests V1 to V16 the first two answers differed in 4 of 205 races, and 3 times the
+first, the one served, was wrong; in V16 the third answer came 0.02 s after the
 second. A race whose first two agree does not wait. Learning is unchanged: an example
 is kept only when every racer agrees.
 

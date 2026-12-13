@@ -608,8 +608,8 @@ class WriteOnceRouter:
         flagged uncertain. With ``race_third_on_disagree`` (2026-12-13) a third valid
         answer is then waited for: if it gives either earlier value, that value is served,
         not flagged, two racers agreeing on it; if not, the first is served, flagged, as
-        before. In task-path smoke tests V9, V10 and V16 the first two answers differed
-        three times, and each time the first, the one served, was wrong; in V16 the third
+        before. In task-path smoke tests V1 to V16 the first two answers differed in 4 of
+        205 races, and 3 times the first, the one served, was wrong; in V16 the third
         answer came 0.02 s after the second. Learning is unchanged: an example still
         needs every racer to agree. Returns ``(model, value, uncertain, disagreed)``."""
         valid = []
