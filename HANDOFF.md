@@ -397,8 +397,8 @@ now that they are the defaults. The command as run is in the V33 plan.
    the 10th answer a few more are held than one at a time would hold. V7, 3 at a time:
    12 held instead of 10. **Measured in V20 (2026-12-13), 6 at a time: 15 held.** The
    extra holds are one for each other process running at once, the most the mechanism
-   allows, each costing about 0.48 s. Safe and bounded; a fix would need the served
-   count read at answer time, not at load, and is not needed at these sizes.
+   allows, each costing about 0.48 s. Safe and bounded; a fix would need each answer's
+   count read and saved on disk as it is served, and is not needed at these sizes.
 6. **The product path on other shapes.** The driver takes `--bench`, `--shape`,
    `--plant-fault` (V8), `--first-job` (V9), `--check-delay` (V10) and `--race-only`
    (2026-12-13: no program written, every job races). V13 and V14 ran `wallpapering`, V15
