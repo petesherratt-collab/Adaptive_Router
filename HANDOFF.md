@@ -49,8 +49,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Score task-path smoke test V19: two audits catch the planted program
-  at once, one drop logged". Everything is pushed.
+- **Last commit:** "Settle the cost of task-path smoke test V19". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).

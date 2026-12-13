@@ -200,5 +200,6 @@ overlapping; none taken over; no claim left. 34 refusals: 28 during the first wr
   customer's note), 3 program calls (the two writes and the rewrite's check's second
   program), 1 probe proposal. The writing process made 82.
 
-**Cost:** about 20 cents by the credit counter just after the run (from $600.304 to
-$600.501), within the estimate of 20 to 30. Settled after the credit watch: see below.
+**Cost:** about 20 cents by the credit counter, settled (from $600.304 to $600.505; the
+last 0.4 cents showed within a minute of the run, then no change for 30 minutes), within
+the estimate of 20 to 30. About $19.50 is left.
