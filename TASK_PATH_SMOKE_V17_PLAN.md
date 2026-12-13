@@ -140,7 +140,8 @@ demotions and no claim; no job took or was refused the claim; all 70 routes were
   since it waits for every racer before it exits (open item 1).
 - **Calls:** 350, all whole-task.
 
-**Cost:** about 16 cents by the credit counter (from $600.048 to $600.213), above the
-estimate of 10 to 15: 350 whole-task calls at about 0.05 cents each, where the estimate
-scaled from V13 to V16, whose calls averaged about 0.035 cents. Settled after the credit
-watch: see below.
+**Cost:** about 18 cents by the credit counter, settled (from $600.048 to $600.227; the
+last 1.5 cents showed 5 minutes after the run, then no change for 25 minutes). That is
+above the estimate of 10 to 15: 350 whole-task calls at about 0.05 cents each, where the
+estimate scaled from V13 to V16, whose calls averaged about 0.035 cents. About $19.77 is
+left.

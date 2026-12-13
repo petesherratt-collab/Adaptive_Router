@@ -47,14 +47,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Score task-path smoke test V17: no race split, the third racer not
-  tested live". Everything is pushed.
+- **Last commit:** "Settle the cost of task-path smoke test V17". Everything is pushed.
 - **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $19.79 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $19.77 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 600.21 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 600.23 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
