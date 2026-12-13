@@ -1,8 +1,12 @@
 # Adaptive Router roadmap
 
-**Drafted:** 2026-11-21. **Status:** Phase A done. Paused 2026-11-21 for want of a real
-repeated task; **restarted 2026-11-25** on one: `change-signals`, daily labelling of
-company web-page changes (`RESEARCH_PAUSE_2026-11-21.md`).
+**Drafted:** 2026-11-21. **Updated:** 2026-12-13. **Status:** Phases A to C done. From
+25 November to 13 December the work made the current path safe and ready to use: a
+safety net for wrong programs (rule probes V1 to V35) and the product path tested end to
+end (task-path smoke tests V1 to V20). **The next phase is the owner's choice:** see
+"Choices for the next phase" below. Paused 2026-11-21 for want of a real repeated task;
+restarted 2026-11-25 on one: `change-signals`, daily labelling of company web-page
+changes (`RESEARCH_PAUSE_2026-11-21.md`).
 
 The roadmap covers the fast-path line (started 2026-11-15). The earlier
 local-authority line closed on 2026-09-22 (`RESEARCH_ENDPOINT_2026-09-22.md`)
@@ -33,10 +37,43 @@ The findings so far, with their limits: [`FINDINGS_2026-11-25.md`](FINDINGS_2026
 | 2. Multi-step jobs with given plans | **Done.** Passed on large jobs; missed the speed bar on small ones. | Jobs V1, V2 |
 | 3. Router writes its own step plans | **Superseded.** Passed once, margin not secure; lost every later comparison. | Planned jobs V1 to V3 |
 | 4. Write the whole job once | **Current path** (`main.py --task-json`). Prospective: one pass (0.50 of the race's time, +2.1 points), one fail (a rounding rule). | Write-once V1 to V3 |
+| 4a. Catch wrong programs | **Done.** A second program compared on generated inputs (the rule check), audits, holds and recovery. Planted wrong programs were caught and replaced; the safety settings cost a median 1.7% with checks on time, about 18% with checks 60 s late, and the router stayed faster than racing (0.78 to 0.88 of its time). | Rule probes V1 to V35 |
+| 4b. The product path | **Done.** One process per job, jobs in parallel, records merged on disk, one program written at a time; all four bench tasks; a planted wrong program caught by an audit in 8 runs of 8; 6 jobs at once. | Task-path smoke tests V1 to V20 |
 | 5. Jobs with many readings each | **Open.** Write-once loses its speed edge; the planner does worst; batching cut calls but cost accuracy; the uncertainty flag separates good answers from bad (94% against 18% right). | Hard jobs V1, reading fixes V1 |
 | 6. Real tasks | **Running** (change-signals, daily, since 2026-11-24); before that, bank categories: Bank transaction categories (owner's Monzo export): hybrid 94.9% against code 84.6% and models 63.6%, a model needed for 3% to 16% of transactions. | `REAL_BANK_V1_PLAN.md` |
 
 Side line: EvoLab's code-only condition is done (evolab PR #1).
+
+## Since 2026-11-25
+
+- **A safety net for wrong programs (rule probes V1 to V35, 2026-12-08 to 2026-12-11).**
+  After adoption, a second program written by another model family is compared with
+  the adopted one on generated inputs, and the program is dropped if they disagree.
+  Around it: a new program's first 10 answers are held for their audit (probation),
+  answers wait while the check is pending, and a dropped program is replaced by a
+  rewrite, with one repair. Planted wrong programs were caught and replaced from V12
+  on; twice one served a wrong answer first (V17, a fault that bit after probation;
+  V28, a check lost to provider errors), and each gap was then closed (V18; V29 to
+  V32). V33, nothing planted, measured the cost: a median 1.7% on program
+  answers, and the router at 0.78 of the race's time. Its settings are now the defaults
+  (`config_fast_path.json`). With checks 60 s late (V34) the holds cost about 18%; the
+  owner kept the check hold on (2026-12-11).
+- **The product path (task-path smoke tests V1 to V20, 2026-12-11 to 2026-12-13).**
+  `main.py --task-json`, one process per job, as a caller would use it. Fixed on the way:
+  counts were not saved between processes (V1); a process waited for racers nothing
+  needed (V4); parallel processes could lose counts and write the same program more
+  than once (fixed for V5 and V6); a drop made in one process was logged again in
+  another (V10, V13). Since then: all four bench tasks run; a planted wrong program was
+  caught in all 10 runs that planted one (by the rule check in V8 and V9, by an audit in
+  the 8 since, with checks made 60 s late), none of its wrong answers was served, and a
+  checked rewrite took over within about 5 to 8 s; two audits catching it at once log
+  one drop (V19); with 6 jobs at once probation holds 15 answers instead of 10, about
+  0.5 s each (V20).
+- **The race now waits for a third answer when its first two differ** (owner's
+  decision, 2026-12-13). That happened in about 1% of races, and the first answer,
+  served, was wrong 3 times in 4. A planted slip showed the third answer settling the
+  race rightly, about 0.4 s later (V18).
+- **Open items** are listed in `HANDOFF.md`; the ones that need the owner are below.
 
 ## Next phases
 
@@ -103,6 +140,41 @@ answers were 99% right. `write_early` did not help.
 **Done when:** a frozen run on real tasks gives a decision, or the owner
 closes the line.
 
+## Choices for the next phase (2026-12-13)
+
+The product path is ready for real work. Credit left: about $19.29, shared with other
+projects. Each choice below is priced from the last comparable run.
+
+1. **Real work on the bank data (recommended).** The monthly spending summary as one
+   job, through the product path: the race against the program, scored against the
+   totals computed directly from the export. This is the test the benchmarks stand in
+   for. It needs the owner's Monzo export in `real_tasks/private/`, which is git-ignored,
+   so it is never committed. It also needs the owner's agreement to send the months'
+   transactions themselves (dates, merchants, amounts) to the model providers: the run
+   of 21 November sent only merchant names. About $1 to $2, a guess, since each job's
+   input is a month of transactions.
+2. **Another task the owner repeats.** Any job done again and again, with 10 to 15
+   worked examples, in `real_tasks/` (format in `real_tasks/README.md`; those files are
+   committed and sent to the providers, so nothing private goes in them). A first run
+   costs under $1.
+3. **Replicate V33,** the one run the defaults rest on, to see whether its 1.7% and 0.78
+   hold. About $1.40 to $1.70 a run.
+4. **Two decisions for the owner** (handoff open items 1 and 10), free to decide:
+   - let a raced job's process stop waiting for slow racers. It stays up about 2.5 s
+     after its answer (the answer itself is not delayed). The catch: a late racer that
+     disagrees would no longer stop the answer being kept as an example. Code and a
+     smoke run, about 20 cents.
+   - hold an answer for a pending check only up to a limit of answers or seconds. Code
+     and a run with a planted fault, about $1.60 to $1.80.
+5. **Reading-heavy jobs (stage 5).** No variant has made the program faster than the
+   race there. Without a real task of that kind, recording it as a stated limit costs
+   nothing; more variants would cost about $1 to $2 each.
+6. **Stop the line here,** with the bounded claim in `FINDINGS_2026-11-25.md`, and let
+   change-signals run to its criterion read on 2027-01-05. No cost.
+
+**Recommendation:** choice 1, or 2 if another task is easier to provide. The benchmark
+work has answered what it can; only real work can say whether the router pays.
+
 ## Not on the roadmap
 
 - Local models serving answers (closed 2026-09-22).
@@ -112,8 +184,11 @@ closes the line.
 ## Open questions for the owner
 
 1. Is there a source of real repeated tasks, even a small one? Phase D depends
-   on it.
+   on it. (2026-12-13: the bank export is the one in hand; it is not in the cloud
+   container, so a run needs it supplied.)
 2. Is "needs review" an acceptable answer for flagged cases, or must every
    request get an answer?
 3. What credit is available? Recent estimates have run up to twice the actual
-   cost, so each phase is priced from the last comparable run plus 50%.
+   cost, so each phase is priced from the last comparable run plus 50%. (2026-12-13:
+   about $19.29 left; smoke runs have come in within their estimates.)
+4. Which of the choices for the next phase, above?

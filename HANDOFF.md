@@ -20,7 +20,8 @@ Read this first. Then:
   V19 runs all 70 wallpapering jobs with the fault planted, 6 at a time, and two audits
   catch the program at once; V20 runs all 70 car-valeting jobs 6 at a time with nothing
   planted, and probation holds 15 answers instead of 10.
-- **`ROADMAP.md`:** not updated since 2026-11-25.
+- **`ROADMAP.md`:** updated 2026-12-13, with the work since 2026-11-25 and the choices for
+  the next phase, which are the owner's to make.
 
 The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
@@ -50,8 +51,10 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Settle the cost of task-path smoke test V20 (the figures)". Everything is pushed.
-- **Tests:** `python -m pytest -q` gives 922 passed and 415 subtests, in about 85 s.
+- **Last commit:** "Bring the roadmap up to date and set out the choices for the next
+  phase". Everything is pushed.
+- **Next:** the owner picks from "Choices for the next phase" in `ROADMAP.md`.
+- **Tests:** `python -m pytest -q` gives 934 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -146,6 +149,18 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     rewrite served the last 11 jobs right; nothing lost. 29 of 30 right: one race answer
     had a pound sign in the total, flagged uncertain and printed `| uncertain`, the first
     time the mark was seen live (open item 11).
+  - **V17: every car-valeting job as a race** (`--race-only`), to see the third racer
+    live. No race split by itself in 70, so it was not called on; 70 of 70 right.
+  - **V18: a slip planted in every other race** (`--plant-slip`: the first answer's label
+    in capitals). The third racer settled all 15 on the right answer, unmarked, a median
+    0.4 s later; the slip stayed out of learning; 30 of 30 right.
+  - **V19: all 70 wallpapering jobs, 6 at a time, the fault planted.** Two audits caught
+    the planted program 0.5 s apart; the drop was logged once, the second process asked
+    to write nothing, and both jobs were served the audit's right answer (open item 2).
+    STOOD DOWN; nothing lost; 70 of 70 right.
+  - **V20: all 70 car-valeting jobs, 6 at a time, nothing planted.** Probation held 15
+    answers instead of 10, one more for each other process running at once, about
+    0.48 s each (open item 5). Nothing lost; 70 of 70 right.
 - **The check hold stays on** (`hold_until_checked`), the owner's decision of
   2026-12-11 after V34 and V35.
 

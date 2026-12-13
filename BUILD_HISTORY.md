@@ -7539,3 +7539,7 @@ Handoff open item 5: each process judges probation by the served count it loads,
 |---|---|
 | `task_path_smoke_v20.jsonl` | `0b769844fd304938834fb84a8c9402d8377d182a829de03285d9f6feb27e11e3` |
 | `task_path_smoke_v20_record.json` | `792e34414b9cb20cebc4987d9458ddf1ff252b2fac82c49cf0db4419d952b7c7` |
+
+## 2026-12-13 — The roadmap brought up to date, with the choices for the next phase
+
+`ROADMAP.md` had not been updated since 2026-11-25. It now records the work since: the safety net for wrong programs (rule probes V1 to V35) and the product path (task-path smoke tests V1 to V20) as stages 4a and 4b, done; a "Since 2026-11-25" summary; and "Choices for the next phase", each priced from the last comparable run: real work on the owner's bank data, the monthly spending summary (recommended; it needs the export supplied and the owner's agreement to send whole transactions to the providers; about $1 to $2); another task the owner repeats (under $1); replicating V33 (about $1.40 to $1.70); the two open decisions (a raced process waiting for slow racers, about 20 cents to build and run; a limit on the check hold, about $1.60 to $1.80); reading-heavy jobs as a stated limit (no cost); or stopping the line with the bounded claim (no cost). `HANDOFF.md`'s state brought up to date for V17 to V20 and the test count (934). No code change. No provider calls.
