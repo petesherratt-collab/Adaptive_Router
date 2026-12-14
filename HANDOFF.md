@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Build the weekly table for each spending category".
+- **Last commit:** "Plan the router run on the owner's 21 bank weeks".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -82,11 +82,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`,
     then (with the owner's category file again) `python ../../weekly_categories.py --combined combined.csv --categories categories_resolved.csv --first-day 2026-07-17 --weeks 21 --spread rent=895 --out weekly.csv`.
     The owner's surname is the word in their own-transfer payee name; never commit it.
-  - Then: with the owner's go-ahead, a frozen plan for the router run against this
-    weekly table as the answer key,
-    priced, for approval before any provider call. Send providers amounts, categories and
+  - **Plan written and frozen (2026-12-14):** `BANK_WEEKLY_V1_PLAN.md`, the router on the
+    21 weeks via `bank_weekly_bench.py`, about 30 to 60 cents, stop at $1.00. **Waiting
+    for the owner's go-ahead to run it.** Results go to `real_tasks/private/` (they carry
+    the inputs); only counts, timings and cost go into git. Send providers amounts, categories and
     account labels only, never payee names.
-- **Tests:** `python -m pytest -q` gives 942 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 944 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

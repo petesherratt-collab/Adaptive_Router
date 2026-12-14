@@ -7577,3 +7577,12 @@ category or the command fails. Payees are matched with order codes (words mixing
 and digits, also after an asterisk) removed. 3 new tests: 942 passed, 415 subtests. On
 the owner's data (kept in `real_tasks/private/`): 27 categories over 21 Friday-to-Thursday
 weeks. No provider calls.
+
+## 2026-12-14 — Bank weekly run V1 planned and frozen
+
+`bank_weekly_bench.py` (new) turns the owner's 21 weeks into a job stream the smoke driver
+runs unchanged: each job is a week's `[account, category, amount]` rows (no dates, no
+payee names), and its gold answer is computed by the task description's rule and checked,
+for every week, against `weekly_categories.py`'s table. 2 new tests: 944 passed, 415
+subtests. The plan is `BANK_WEEKLY_V1_PLAN.md`: 21 jobs one at a time, the shipped
+settings, about 30 to 60 cents, stop at $1.00. Not yet run.
