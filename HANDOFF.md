@@ -82,11 +82,23 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     The owner's surname is the word in their own-transfer payee name; never commit it.
   - Rebuilt on 2026-12-14 in a second container from the owner's re-uploaded PDFs: the
     same 191 + 1,186 rows, 56 transfers paired, 113 payees. The list was sent again.
-  - Then: build the weekly answer key with code (each week: total per owner category, rent
-    as 895 × 12 ÷ 52, own transfers and savings moves left out), then a frozen plan,
-    priced, for approval before any provider call. Send providers amounts, categories and
-    account labels only, never payee names.
-- **Tests:** `python -m pytest -q` gives 939 passed and 415 subtests, in about 85 to 125 s.
+  - **The weekly answer key is written and tested (2026-12-14), waiting only on the list:**
+    `weekly_table.py`, run from the repository root once the filled list is in place:
+    `python weekly_table.py --combined real_tasks/private/combined.csv --categories real_tasks/private/your_categories.csv --rent-monthly 895 --start 2026-07-13 --end 2026-12-11 --out real_tasks/private/weekly.csv --json real_tasks/private/weekly.json`.
+    - It applies the owner's rules: Friday-to-Thursday full weeks; own transfers and pot
+      moves left out; money back comes off its category; the "Rent" category replaced by
+      £206.54 a week (`--rent-category` if the owner names it otherwise); a payee in
+      "Leave out" not counted; blanks counted under "(no category)" and listed.
+    - It refuses a list whose payees do not match the statements, and checks that the
+      weekly totals add up to the rows counted.
+    - Trial run on the real rows with the banks' labels standing in for the owner's
+      (in the scratchpad, not kept): 21 weeks; 1,370 rows = 164 own transfers and pots +
+      26 left out + 6 rent payments replaced + 62 outside full weeks + 1,112 counted; a
+      separate recount matched every category, and one week by hand.
+  - Then: show the owner their weekly table, then a frozen plan, priced, for approval
+    before any provider call. Send providers amounts, categories and account labels only,
+    never payee names.
+- **Tests:** `python -m pytest -q` gives 951 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
