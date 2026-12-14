@@ -1,4 +1,4 @@
-# Handoff: Adaptive Router fast-path work (updated 2026-12-13)
+# Handoff: Adaptive Router fast-path work (updated 2026-12-14)
 
 Read this first. Then:
 - **`FINDINGS_2026-11-25.md`:** the claim and its limits, with one entry per rule-probes
@@ -51,10 +51,22 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Bring the roadmap up to date and set out the choices for the next
-  phase". Everything is pushed.
-- **Next:** the owner picks from "Choices for the next phase" in `ROADMAP.md`.
-- **Tests:** `python -m pytest -q` gives 934 passed and 415 subtests, in about 85 to 125 s.
+- **Last commit:** "Read Monzo PDF statements, and fix payee names printed above their
+  amounts". Everything is pushed.
+- **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
+  a weekly figure for each spending category, across both accounts.
+  - Done locally, nothing sent anywhere: five current-account PDFs (13 Jul to 11 Dec 2026,
+    191 rows, every balance checks) and one Monzo PDF (1,186 rows, read two ways, no
+    disagreements) are read and joined in `real_tasks/private/combined.csv`; all 56 own
+    transfers pair.
+  - Owner's answers: weeks run Friday to Thursday (wages land on Fridays); rent (£895 a
+    month) is spread as 895 × 12 ÷ 52 a week; the owner assigns categories, from
+    `real_tasks/private/your_categories.csv` (113 payee lines); refunds were not yet
+    understood and have been explained.
+  - Then: build the weekly answer key with code, then a frozen plan, priced, for approval
+    before any provider call. Send providers amounts, categories and account labels only,
+    never payee names.
+- **Tests:** `python -m pytest -q` gives 939 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

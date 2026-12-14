@@ -41,6 +41,19 @@ def parse_text(text, source=""):
     opening balance and the printed balances to reconcile against."""
     rows, checks, year, date, opening = [], [], None, None, None
     pending = []  # descriptions printed above their amounts (the PDF sometimes lays a day out that way)
+    # Card payments carry no kind word, so a payee printed above its amount looks like a continuation
+    # of the row before. Such lines are kept as ``parts`` of that row until amount-only rows
+    # (``thieves``) follow; then the last parts go to those rows, in order.
+    tentative = {"anchor": None, "base": "", "parts": [], "thieves": []}
+
+    def share():
+        t = tentative
+        m = min(len(t["parts"]), len(t["thieves"]))
+        kept = t["parts"][:len(t["parts"]) - m]
+        rows[t["anchor"]]["description"] = " | ".join([t["base"]] + kept) if t["base"] else " | ".join(kept)
+        for i, n in enumerate(t["thieves"]):
+            rows[n]["description"] = t["parts"][len(t["parts"]) - m + i] if i < m else ""
+
     for page in text.split("\f"):
         lines = page.splitlines()
         start = next((i for i, l in enumerate(lines) if "Description" in l and "Balance" in l and "Out" in l), None)
@@ -85,6 +98,11 @@ def parse_text(text, source=""):
                     text_part = pending.pop(0)
                 rows.append({"date": date.isoformat(), "description": text_part,
                              "amount": round((inn or 0.0) - (out or 0.0), 2), "balance": bal, "source": source})
+                if text_part or d:
+                    tentative.update(anchor=len(rows) - 1, base=text_part, parts=[], thieves=[])
+                elif tentative["parts"]:
+                    tentative["thieves"].append(len(rows) - 1)
+                    share()
                 if bal is not None:
                     checks.append((len(rows), bal, False))
             elif bal is not None:
@@ -92,6 +110,7 @@ def parse_text(text, source=""):
                     rows[-1]["balance"] = bal
                     if text_part:  # some layouts print the balance on a continuation line (the payee)
                         rows[-1]["description"] = f"{rows[-1]['description']} | {text_part}"
+                        tentative.update(anchor=None, parts=[], thieves=[])
                         checks.append((len(rows), bal, False))
                     else:
                         checks.append((len(rows), bal, True))
@@ -103,7 +122,12 @@ def parse_text(text, source=""):
                 else:
                     pending[-1] = f"{pending[-1]} | {text_part}"
             elif text_part and rows:
-                rows[-1]["description"] = f"{rows[-1]['description']} | {text_part}"
+                if tentative["anchor"] == len(rows) - 1 and not tentative["thieves"]:
+                    tentative["parts"].append(text_part)
+                    share()
+                else:
+                    rows[-1]["description"] = f"{rows[-1]['description']} | {text_part}"
+                    tentative.update(anchor=None, parts=[], thieves=[])
     return rows, opening, checks
 
 

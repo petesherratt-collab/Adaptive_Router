@@ -64,3 +64,27 @@ def test_balance_printed_on_the_payee_line_keeps_the_payee():
     rows, opening, checks = statement_pdf.parse_text(text)
     assert rows[0]["description"] == "Contactless Payment | SHOP ONE TOWN"
     assert statement_pdf.reconcile(rows, opening, checks) == []
+
+
+def test_payees_printed_above_their_amounts_go_to_those_amounts():
+    text = "\n".join([
+        HEADER,
+        " 2026     Balance from statement 1 dated 11/12/2025                       100.00",
+        " 02 Jan   Transfer to A Person                  10.00",
+        "          REF-1",
+        "          SHOP ONE TOWN                          5.00",
+        "          SHOP TWO TOWN",
+        "          BOOKIE LTD",
+        "                                                 4.00",
+        "                                                              30.00",
+        "          OTHER LTD                                           2.00        113.00",
+        " 03 Jan   SHOP THREE                             1.00",
+        "          REF-2",
+        "          SHOP FOUR                              1.00                     111.00",
+        "Please check your statement",
+    ])
+    rows, opening, checks = statement_pdf.parse_text(text)
+    assert [(r["description"], r["amount"]) for r in rows] == [
+        ("Transfer to A Person | REF-1", -10.00), ("SHOP ONE TOWN", -5.00), ("SHOP TWO TOWN", -4.00),
+        ("BOOKIE LTD", 30.00), ("OTHER LTD", 2.00), ("SHOP THREE | REF-2", -1.00), ("SHOP FOUR", -1.00)]
+    assert statement_pdf.reconcile(rows, opening, checks) == []

@@ -31,7 +31,7 @@ def combine(main_rows, monzo_rows, owner, start=None, end=None):
     main = [{"date": r["date"], "time": "", "account": "main", "merchant": r["merchant"] or r["kind"],
              "note": r["description"], "amount": float(r["amount"]), "category": r["kind"], "internal": False}
             for r in main_rows]
-    monzo = [{**r, "account": "monzo", "internal": r["category"] in POTS}
+    monzo = [{**r, "account": "monzo", "internal": r["category"].lower() in POTS}
              for r in monzo_rows if start <= r["date"] <= end]
     credits = [r for r in monzo if r["amount"] > 0 and owner in r["merchant"].upper()]
     debits = [r for r in monzo if r["amount"] < 0 and owner in r["merchant"].upper()]

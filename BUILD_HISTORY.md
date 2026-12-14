@@ -7543,3 +7543,27 @@ Handoff open item 5: each process judges probation by the served count it loads,
 ## 2026-12-13 — The roadmap brought up to date, with the choices for the next phase
 
 `ROADMAP.md` had not been updated since 2026-11-25. It now records the work since: the safety net for wrong programs (rule probes V1 to V35) and the product path (task-path smoke tests V1 to V20) as stages 4a and 4b, done; a "Since 2026-11-25" summary; and "Choices for the next phase", each priced from the last comparable run: real work on the owner's bank data, the monthly spending summary (recommended; it needs the export supplied and the owner's agreement to send whole transactions to the providers; about $1 to $2); another task the owner repeats (under $1); replicating V33 (about $1.40 to $1.70); the two open decisions (a raced process waiting for slow racers, about 20 cents to build and run; a limit on the check hold, about $1.60 to $1.80); reading-heavy jobs as a stated limit (no cost); or stopping the line with the bounded claim (no cost). `HANDOFF.md`'s state brought up to date for V17 to V20 and the test count (934). No code change. No provider calls.
+
+## 2026-12-14 — Monzo PDF statements read, and a payee mix-up fixed in the current-account reader
+
+The owner's bank-data run needs both accounts. Monzo's export came as a PDF: its full CSV
+export printed as a wide table, with no running balance to check against.
+
+- `monzo_pdf.py` (new) reads it two ways: `pdftotext -layout` text, one block per
+  transaction ID, and pdfplumber's table cells. The two must agree on the count and, row
+  by row, on time, type, category and amount. On the owner's statement: 1,186 rows, none
+  unreadable, no disagreements. Its output uses Monzo's own export column names, so
+  `ask_statement.load_statement` reads it unchanged. A name wrapped around the category
+  keeps both parts; a stray letter from the crowded date cell is ignored.
+- `statement_pdf.py`: card payments carry no kind word, so a payee printed above its
+  amount was taken as a continuation of the row before. On 18 Nov one row got three payee
+  names and the next two got none; the amounts and balances were right. Such lines are
+  now held as possible continuations and handed, in order, to the amount-only rows that
+  follow. Re-reading all five statements changed exactly those three rows, and every
+  balance still checks.
+- `combine_statements.py`: Monzo's full export writes "Savings" with a capital, so pot
+  moves were not marked internal. The match now ignores case.
+- 5 new tests (`tests/test_monzo_pdf.py`, and one in `tests/test_statement_pdf.py`, which
+  fails on the old reader): 939 passed, 415 subtests.
+- No provider calls. The statements and everything made from them stay in
+  `real_tasks/private/` (git-ignored).
