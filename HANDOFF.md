@@ -75,8 +75,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     `real_tasks/private/`:
     `python ../../statement_pdf.py statements/{Aug,Sep,Oct,Nov,Dec}_2026_Statement.pdf --out main_account.csv`,
     `python ../../monzo_pdf.py statements/Monzo_13Jul-14Dec_2026.pdf --out monzo.csv`,
-    `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`.
+    `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`,
+    `python ../../payee_list.py --combined combined.csv --out your_categories.csv` (113 payees;
+    `payee_list.payee_key` is the rule that matches the owner's filled list back to rows).
     The owner's surname is the word in their own-transfer payee name; never commit it.
+  - Rebuilt on 2026-12-14 in a second container from the owner's re-uploaded PDFs: the
+    same 191 + 1,186 rows, 56 transfers paired, 113 payees. The list was sent again.
   - Then: build the weekly answer key with code (each week: total per owner category, rent
     as 895 × 12 ÷ 52, own transfers and savings moves left out), then a frozen plan,
     priced, for approval before any provider call. Send providers amounts, categories and
