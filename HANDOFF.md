@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Plan bank weekly V2: the rule check varies transaction lists".
+- **Last commit:** "Bank weekly V2: 21 of 21 right, the rule check compares 200 of 200".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -88,7 +88,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     11, 0 mismatches, 7 inconclusive; the rule check compared only 1 of 200 generated
     inputs. Cost about 35 cents, settled. Results private.
   - **V2 planned and frozen (2026-12-14), `BANK_WEEKLY_V2_PLAN.md`:** the rule check now varies
-    transaction lists properly (offline: 200 of 200 compared on V1's programs). Running.
+    transaction lists properly. **Run:** 21 of 21 right, 0 wrong unmarked; the rule check compared
+    200 of 200 made-up weeks (V1: 1), no disagreements; program adopted after job 2, served
+    18 of 18. Cost about 29 cents on the counter (settle pending).
   - **Open from it:** (a) fixed for V2, see above; (b) audits are mostly inconclusive when racers can't agree on
     arithmetic; (c) more of the owner's weeks (older statements) would test it longer.
 - **Tests:** `python -m pytest -q` gives 947 passed and 415 subtests, in about 85 to 125 s.

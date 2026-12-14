@@ -73,3 +73,24 @@ Private inputs as V1, unchanged: `combined.csv`
 | `config_fast_path.json` | `a2a7904de935c46123d40c6f2403ed4f8789a3836003048ccb4d2a68fae5a4ad` |
 | `tests/test_rule_probes.py` | `64918aceca9f2f870b57fc9605301d040b6e493ebeb6d5e340e60b542de7ce3a` |
 | `tests/test_bank_weekly_bench.py` | `3a151eb45f79c5d74c4bca7e253a2db3e727118526cf2a9a515f442527db20b5` |
+
+## Results (run 2026-12-14)
+
+COMPLETED: 21 jobs, one at a time, 291 s in all, 84 calls (8 came back empty and counted as
+invalid answers). Results file (private, carries the inputs):
+`real_tasks/private/bank_weekly_v2.jsonl`, SHA-256
+`9bd3b94a39ef540c74b6c34f81ff1b97d7dad6c5e76d520d18ce68c49f982284`.
+
+1. **The rule check: 200 of 200 made-up weeks compared** (V1: 1 of 200), 0 disagreements,
+   so no adjudication was needed. It wrote its second program and finished in 14 s.
+2. **Right answers served: 21 of 21.** Races 3 of 3; the program 18 of 18.
+3. **Wrong answers served unmarked: 0**; none marked uncertain.
+4. **Races:** jobs 0 to 2. The first two answers differed once (job 0), and the third racer
+   settled it, right and unmarked. The racers agreed more often than in V1 (2 of 3 against
+   2 of 7): a run-to-run difference in the racers, not something this change touched.
+5. **Learning:** a program was written from 2 agreed examples, passed its trial (2 of 2) and
+   probes (4 of 6 agreed, none failed), and was adopted 95 s in, after job 2 (V1: after
+   job 6). It served jobs 3 to 20, all right. Probation held 10 answers 5.5 to 32.7 s while
+   they were audited; after probation it answered in 25 to 36 ms.
+6. **Audits:** 13 checked, 0 mismatches, 5 inconclusive (V1: 11, 0, 7).
+7. **Cost:** the counter read 29 cents just after the run (settled figure below).

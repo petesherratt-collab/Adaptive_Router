@@ -7611,3 +7611,11 @@ go negative when the example has negatives, and keeps the example's finest grid 
 or 0.01). Nothing changes for inputs with no negatives on a 0.5 grid. Offline on V1's two
 programs: 200 of 200 compared, all agreeing; planted wrong programs disagree on 114 to 200
 of 200. 3 new tests: 947 passed, 415 subtests. Plan: `BANK_WEEKLY_V2_PLAN.md`.
+
+## 2026-12-14 — Bank weekly run V2: 21 of 21 right; the rule check compared 200 of 200
+
+The owner's 21 weeks again, from a fresh record, with the fixed generator. 84 calls, 291 s.
+The rule check compared 200 of 200 made-up weeks (V1: 1), with no disagreements. 3 jobs
+raced (one split, settled by the third racer); a program adopted after job 2 served the
+other 18, all right, at 25 to 36 ms after probation. Audits 13, 0 mismatches, 5
+inconclusive. Counter 29 cents just after the run. Details: `BANK_WEEKLY_V2_PLAN.md`.
