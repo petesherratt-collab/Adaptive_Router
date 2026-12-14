@@ -51,8 +51,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Read Monzo PDF statements, and fix payee names printed above their
-  amounts". Everything is pushed.
+- **Last commit:** "Hand off: the bank-data run waits on the owner's categories".
+  Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
   - Done locally, nothing sent anywhere: five current-account PDFs (13 Jul to 11 Dec 2026,
@@ -63,9 +63,24 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     month) is spread as 895 × 12 ÷ 52 a week; the owner assigns categories, from
     `real_tasks/private/your_categories.csv` (113 payee lines); refunds were not yet
     understood and have been explained.
-  - Then: build the weekly answer key with code, then a frozen plan, priced, for approval
-    before any provider call. Send providers amounts, categories and account labels only,
-    never payee names.
+  - **Waiting on the owner (asked 2026-12-14):** (a) `your_categories.csv` back with the
+    "your category" column filled in (it was sent to them); (b) whether money coming back
+    (refunds such as Google One £18.99 on 6 Oct, TfL £3.60; betting money in: Betfair £80,
+    Bet365 £100 and £30, 888 £22) comes off its category. Recommended: yes, net it off.
+    Other monthly bills (council tax, E.ON, EE, Lowell) count in the week paid unless the
+    owner says to spread them. Weeks: Fri 17 Jul to Thu 10 Dec 2026, 21 full weeks.
+  - **The private files do not survive a new container** (`real_tasks/private/` is
+    git-ignored). If they are gone, ask the owner to upload again the five current-account
+    PDFs and the Monzo PDF, put them in `real_tasks/private/statements/`, and rebuild from
+    `real_tasks/private/`:
+    `python ../../statement_pdf.py statements/{Aug,Sep,Oct,Nov,Dec}_2026_Statement.pdf --out main_account.csv`,
+    `python ../../monzo_pdf.py statements/Monzo_13Jul-14Dec_2026.pdf --out monzo.csv`,
+    `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`.
+    The owner's surname is the word in their own-transfer payee name; never commit it.
+  - Then: build the weekly answer key with code (each week: total per owner category, rent
+    as 895 × 12 ÷ 52, own transfers and savings moves left out), then a frozen plan,
+    priced, for approval before any provider call. Send providers amounts, categories and
+    account labels only, never payee names.
 - **Tests:** `python -m pytest -q` gives 939 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
