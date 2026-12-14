@@ -63,10 +63,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     month) is spread as 895 × 12 ÷ 52 a week; the owner assigns categories, from
     `real_tasks/private/your_categories.csv` (113 payee lines); refunds were not yet
     understood and have been explained.
-  - **Waiting on the owner (asked 2026-12-14):** (a) `your_categories.csv` back with the
-    "your category" column filled in (it was sent to them); (b) whether money coming back
-    (refunds such as Google One £18.99 on 6 Oct, TfL £3.60; betting money in: Betfair £80,
-    Bet365 £100 and £30, 888 £22) comes off its category. Recommended: yes, net it off.
+  - **Waiting on the owner:** `your_categories.csv` back with the "your category" column
+    filled in (sent again 2026-12-14; the owner said it will come later).
+  - **Answered 2026-12-14: money coming back comes off its category** (refunds such as
+    Google One £18.99 on 6 Oct, TfL £3.60; betting money in: Betfair £80, Bet365 £100 and
+    £30, 888 £22). A category can therefore come out below zero in a week.
     Other monthly bills (council tax, E.ON, EE, Lowell) count in the week paid unless the
     owner says to spread them. Weeks: Fri 17 Jul to Thu 10 Dec 2026, 21 full weeks.
   - **The private files do not survive a new container** (`real_tasks/private/` is
