@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Hand off: the bank-data run waits on the owner's categories".
+- **Last commit:** "Build the weekly table for each spending category".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -63,25 +63,30 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     month) is spread as 895 × 12 ÷ 52 a week; the owner assigns categories, from
     `real_tasks/private/your_categories.csv` (113 payee lines); refunds were not yet
     understood and have been explained.
-  - **Waiting on the owner (asked 2026-12-14):** (a) `your_categories.csv` back with the
-    "your category" column filled in (it was sent to them); (b) whether money coming back
-    (refunds such as Google One £18.99 on 6 Oct, TfL £3.60; betting money in: Betfair £80,
-    Bet365 £100 and £30, 888 £22) comes off its category. Recommended: yes, net it off.
-    Other monthly bills (council tax, E.ON, EE, Lowell) count in the week paid unless the
-    owner says to spread them. Weeks: Fri 17 Jul to Thu 10 Dec 2026, 21 full weeks.
+  - **Categories in (2026-12-14):** the owner filled 62 of 113 payee lines (added
+    "importance" and "consequence if not paid" columns) and left the small repeats to
+    Claude. Claude filled 51: blanks by kind (pubs to entertainment, cafes to eating out,
+    betting money back to entertainment, Amazon wages to wages), "same as"/"as above" by
+    the matching payee, "eny" (a hotel bar) as entertainment. The owner has been shown
+    these to check. Kept in `real_tasks/private/categories_resolved.csv` (column
+    `set_by`). Money back nets off its category (recommended; not yet confirmed).
+  - **Weekly table built:** `weekly_categories.py` gives `real_tasks/private/weekly.csv`,
+    27 categories x 21 weeks (Fri 17 Jul to Thu 10 Dec 2026), rent spread at £206.54.
+    Spending about £631 a week against money in about £626.
   - **The private files do not survive a new container** (`real_tasks/private/` is
     git-ignored). If they are gone, ask the owner to upload again the five current-account
     PDFs and the Monzo PDF, put them in `real_tasks/private/statements/`, and rebuild from
     `real_tasks/private/`:
     `python ../../statement_pdf.py statements/{Aug,Sep,Oct,Nov,Dec}_2026_Statement.pdf --out main_account.csv`,
     `python ../../monzo_pdf.py statements/Monzo_13Jul-14Dec_2026.pdf --out monzo.csv`,
-    `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`.
+    `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`,
+    then (with the owner's category file again) `python ../../weekly_categories.py --combined combined.csv --categories categories_resolved.csv --first-day 2026-07-17 --weeks 21 --spread rent=895 --out weekly.csv`.
     The owner's surname is the word in their own-transfer payee name; never commit it.
-  - Then: build the weekly answer key with code (each week: total per owner category, rent
-    as 895 × 12 ÷ 52, own transfers and savings moves left out), then a frozen plan,
+  - Then: with the owner's go-ahead, a frozen plan for the router run against this
+    weekly table as the answer key,
     priced, for approval before any provider call. Send providers amounts, categories and
     account labels only, never payee names.
-- **Tests:** `python -m pytest -q` gives 939 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 942 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

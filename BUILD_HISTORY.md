@@ -7567,3 +7567,13 @@ export printed as a wide table, with no running balance to check against.
   fails on the old reader): 939 passed, 415 subtests.
 - No provider calls. The statements and everything made from them stay in
   `real_tasks/private/` (git-ignored).
+
+## 2026-12-14 — The weekly table for each spending category
+
+`weekly_categories.py` (new) turns the joined accounts into a weekly figure for each of
+the owner's categories: own transfers and savings moves left out, money back netted off
+its category, rent spread as monthly x 12 / 52, and every row in the weeks matched to a
+category or the command fails. Payees are matched with order codes (words mixing letters
+and digits, also after an asterisk) removed. 3 new tests: 942 passed, 415 subtests. On
+the owner's data (kept in `real_tasks/private/`): 27 categories over 21 Friday-to-Thursday
+weeks. No provider calls.
