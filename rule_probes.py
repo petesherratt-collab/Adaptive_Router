@@ -82,25 +82,47 @@ def _collect(value, numbers, strings):
             _collect(item, numbers, strings)
 
 
-def _number(rng, old, pool):
+def _number(rng, old, pool, grid=0.5):
     """A value near one the task names or the example holds, never above the largest
-    of them (inputs beyond the task's range only make both programs guess). Whole
-    numbers stay whole; other numbers keep to a grid of 0.5, the finest the example
-    inputs here use."""
-    step = 1 if isinstance(old, int) else 0.5
+    of them (inputs beyond the task's range only make both programs guess), and never
+    below 0 unless the example holds negative numbers, then never below the smallest.
+    Whole numbers stay whole; other numbers keep to ``grid``: 0.5, or a finer grid the
+    example's own numbers use (bank weekly V1: pence)."""
+    step = 1 if isinstance(old, int) else grid
+    low = min(0, min(pool))
     if rng.random() < 0.8:
         value = rng.choice(pool + [old]) + rng.choice([-step, 0, 0, step])
     else:
-        value = rng.uniform(0, max(pool))
-    value = min(max(0, value), max(pool))
-    return int(round(value)) if isinstance(old, int) else round(value * 2) / 2
+        value = rng.uniform(low, max(pool))
+    value = min(max(low, value), max(pool))
+    if isinstance(old, int):
+        return int(round(value))
+    return round(round(value / grid) * grid, 2) if grid != 0.5 else round(value * 2) / 2
 
 
-def _mutate(rng, value, pool, strings):
+def _grid(numbers):
+    """The coarsest of 0.5, 0.1 and 0.01 that holds every number of the example."""
+    floats = [v for v in numbers if isinstance(v, float)]
+    for grid in (0.5, 0.1, 0.01):
+        if all(abs(v / grid - round(v / grid)) < 1e-6 for v in floats):
+            return grid
+    return 0.01
+
+
+QUOTED = re.compile(r"'([A-Za-z][A-Za-z ]{0,30})'")  # a short value the task names in quotes
+
+
+def _records(value):
+    """Whether a list holds records: lists of one length, two or more fields each."""
+    return (all(isinstance(v, list) for v in value) and len({len(v) for v in value}) == 1
+            and len(value[0]) >= 2)
+
+
+def _mutate(rng, value, pool, strings, grid=0.5, quoted=()):
     if isinstance(value, bool):
         return value
     if isinstance(value, (int, float)):
-        return _number(rng, value, pool) if rng.random() < 0.6 else value
+        return _number(rng, value, pool, grid) if rng.random() < 0.6 else value
     if isinstance(value, str):
         named = strings.get(value) if isinstance(strings, dict) else None
         if named:
@@ -109,12 +131,24 @@ def _mutate(rng, value, pool, strings):
         seen = strings.get("", []) if isinstance(strings, dict) else strings
         return rng.choice(seen) if seen and rng.random() < 0.3 else value
     if isinstance(value, dict):
-        return {k: _mutate(rng, v, pool, strings) for k, v in value.items()}
+        return {k: _mutate(rng, v, pool, strings, grid, quoted) for k, v in value.items()}
     if isinstance(value, list):
         if not value:
             return value
         size = rng.choice([0, 1, len(value), len(value) + 1, len(value) + 3, rng.randint(0, 2 * len(value) + 2)])
-        return [_mutate(rng, rng.choice(value), pool, strings) for _ in range(size)]
+        if _records(value):
+            # rows such as [account, category, amount] are dropped, repeated and reordered,
+            # and each keeps its shape, a text field drawn now and then from that column's
+            # values or a value the task quotes (bank weekly V1: rows of random length failed
+            # both programs on 199 of 200 cases, so the rule check compared 1; and without
+            # 'rent' a program counting rent payments went unseen)
+            columns = [sorted({row[i] for row in value if isinstance(row[i], str)}
+                              | (set(quoted) if any(isinstance(row[i], str) for row in value) else set()))
+                       for i in range(len(value[0]))]
+            return [[rng.choice(columns[i]) if isinstance(field, str) and columns[i] and rng.random() < 0.3
+                     else _mutate(rng, field, pool, strings, grid, quoted) if not isinstance(field, str) else field
+                     for i, field in enumerate(rng.choice(value))] for _ in range(size)]
+        return [_mutate(rng, rng.choice(value), pool, strings, grid, quoted) for _ in range(size)]
     return value
 
 
@@ -227,10 +261,12 @@ def generated_inputs(description, inputs, labels, count, seed, ranges=None):
     _collect(plain, numbers, strings)
     pool = sorted(set(_anchors(description)) | numbers) or [0, 1]
     choices = _string_choices(description, strings)
+    grid = _grid(numbers)
+    quoted = sorted(set(QUOTED.findall(description)))
     rng = random.Random(seed)
     out, seen = [], set()
     for _ in range(count * 20):
-        case = {n: (v if n in labels else _mutate(rng, v, pool, choices)) for n, v in inputs.items()}
+        case = {n: (v if n in labels else _mutate(rng, v, pool, choices, grid, quoted)) for n, v in inputs.items()}
         if any(case[a] > case[b] for a, b in orders):
             continue
         if ranges and not _in_range(case, ranges):

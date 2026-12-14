@@ -313,6 +313,34 @@ class RuleProbeTests(unittest.TestCase):
         self.assertEqual(got, rule_probes.generated_inputs("Up to 240 minutes; 1.85 a block.", inputs,
                                                            {"note": ["a"]}, 50, 1))
 
+    def test_records_keep_their_shape_and_signs_and_pence(self):
+        # bank weekly V1: rows of random length failed both programs on 199 of 200 cases
+        inputs = {"transactions": [["monzo", "food", -3.49], ["current", "wages", 567.14],
+                                   ["monzo", "travel", -2.5]]}
+        description = "Ignore the category 'rent' and give rent 206.54."
+        got = rule_probes.generated_inputs(description, inputs, {}, 150, 3)
+        self.assertEqual(len(got), 150)
+        rows = [row for case in got for row in case["transactions"]]
+        self.assertTrue(all(len(row) == 3 and isinstance(row[2], float) for row in rows))
+        self.assertTrue(all(row[0] in ("monzo", "current", "rent") for row in rows))
+        self.assertTrue(any(row[1] == "rent" for row in rows))  # the quoted value is tried
+        self.assertTrue(any(row[2] < 0 for row in rows))  # the example holds negatives: so may cases
+        self.assertTrue(all(row[2] >= -3.49 for row in rows))  # never below the smallest number
+        self.assertTrue(any(abs(row[2] * 2 - round(row[2] * 2)) > 1e-9 for row in rows))  # pence kept
+        self.assertTrue(all(abs(row[2] * 100 - round(row[2] * 100)) < 1e-6 for row in rows))
+        self.assertTrue({len(case["transactions"]) for case in got} > {3})  # rows dropped and repeated
+
+    def test_the_grid_is_the_coarsest_holding_the_example(self):
+        self.assertEqual(rule_probes._grid({1, 2.5, 7.0}), 0.5)
+        self.assertEqual(rule_probes._grid({1.2, 2.5}), 0.1)
+        self.assertEqual(rule_probes._grid({3.49}), 0.01)
+
+    def test_a_list_of_unequal_lists_is_not_records(self):
+        self.assertTrue(rule_probes._records([["a", 1], ["b", 2]]))
+        self.assertFalse(rule_probes._records([["a", 1], ["b"]]))
+        self.assertFalse(rule_probes._records([[1], [2]]))
+        self.assertFalse(rule_probes._records([1, 2]))
+
 
 if __name__ == "__main__":
     unittest.main()

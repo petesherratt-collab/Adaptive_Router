@@ -7599,3 +7599,15 @@ weeks, all right: held 4.5 to 23 s in probation, then 27 to 36 ms. Audits 11, 0 
 35 cents (counter $600.710 to $601.058). The results carry the owner's amounts and stay in
 `real_tasks/private/`; only counts and timings are recorded here. Details:
 `BANK_WEEKLY_V1_PLAN.md`.
+
+## 2026-12-14 — The rule check varies lists of records properly; bank weekly V2 planned
+
+In bank weekly V1 the rule check compared 1 of 200 made-up inputs: its generator varied each
+`[account, category, amount]` row as a list of any length, so both programs refused 199
+cases; it also forced numbers to 0 or more and onto a 50p grid. `rule_probes.py` now keeps
+records (equal-length lists) whole while dropping, repeating and reordering them, draws a
+text field now and then from its column or from a short value the task quotes, lets numbers
+go negative when the example has negatives, and keeps the example's finest grid (0.5, 0.1
+or 0.01). Nothing changes for inputs with no negatives on a 0.5 grid. Offline on V1's two
+programs: 200 of 200 compared, all agreeing; planted wrong programs disagree on 114 to 200
+of 200. 3 new tests: 947 passed, 415 subtests. Plan: `BANK_WEEKLY_V2_PLAN.md`.

@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Settle the cost of bank weekly V1".
+- **Last commit:** "Plan bank weekly V2: the rule check varies transaction lists".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -87,10 +87,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     racer settled 4), then a program adopted after job 6 served 14 of 14 right. Audits:
     11, 0 mismatches, 7 inconclusive; the rule check compared only 1 of 200 generated
     inputs. Cost about 35 cents, settled. Results private.
-  - **Open from it:** (a) the rule check's input generator cannot make useful lists of
-    transactions; (b) audits are mostly inconclusive when racers can't agree on
+  - **V2 planned and frozen (2026-12-14), `BANK_WEEKLY_V2_PLAN.md`:** the rule check now varies
+    transaction lists properly (offline: 200 of 200 compared on V1's programs). Running.
+  - **Open from it:** (a) fixed for V2, see above; (b) audits are mostly inconclusive when racers can't agree on
     arithmetic; (c) more of the owner's weeks (older statements) would test it longer.
-- **Tests:** `python -m pytest -q` gives 944 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 947 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $18.94 left (2026-12-14), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
