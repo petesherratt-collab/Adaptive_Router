@@ -94,3 +94,6 @@ invalid answers). Results file (private, carries the inputs):
    they were audited; after probation it answered in 25 to 36 ms.
 6. **Audits:** 13 checked, 0 mismatches, 5 inconclusive (V1: 11, 0, 7).
 7. **Cost:** the counter read 29 cents just after the run (settled figure below).
+
+**Settled cost: about 32 cents** ($601.058 before, $601.376 thirty minutes after the run;
+the counter read 29 cents just after). Credit left: about $18.62.

@@ -7618,4 +7618,5 @@ The owner's 21 weeks again, from a fresh record, with the fixed generator. 84 ca
 The rule check compared 200 of 200 made-up weeks (V1: 1), with no disagreements. 3 jobs
 raced (one split, settled by the third racer); a program adopted after job 2 served the
 other 18, all right, at 25 to 36 ms after probation. Audits 13, 0 mismatches, 5
-inconclusive. Counter 29 cents just after the run. Details: `BANK_WEEKLY_V2_PLAN.md`.
+inconclusive. Settled cost about 32 cents (counter $601.058 to $601.376). Details:
+`BANK_WEEKLY_V2_PLAN.md`.
