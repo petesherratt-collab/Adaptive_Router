@@ -112,3 +112,6 @@ counted as invalid answers). Results file (private, carries the inputs):
      rule check barely ran.
 5. **Cost and time:** the counter read 33 cents just after the run (settled figure
    below). Raced jobs took a median 21 s; program jobs 11 s in probation, 0.2 s after.
+
+**Settled cost: about 35 cents** ($600.710 before, $601.058 thirty minutes after the run;
+the counter read 33 cents just after). Credit left: about $18.94.

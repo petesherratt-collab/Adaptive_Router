@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Bank weekly V1: 20 of 21 weeks right, none wrong unmarked".
+- **Last commit:** "Settle the cost of bank weekly V1".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -86,16 +86,16 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     0 wrong unmarked (the wrong one was marked uncertain). 7 raced (5 split; the third
     racer settled 4), then a program adopted after job 6 served 14 of 14 right. Audits:
     11, 0 mismatches, 7 inconclusive; the rule check compared only 1 of 200 generated
-    inputs. Cost about 33 cents (settle pending). Results private.
+    inputs. Cost about 35 cents, settled. Results private.
   - **Open from it:** (a) the rule check's input generator cannot make useful lists of
     transactions; (b) audits are mostly inconclusive when racers can't agree on
     arithmetic; (c) more of the owner's weeks (older statements) would test it longer.
 - **Tests:** `python -m pytest -q` gives 944 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $19.29 left, after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $18.94 left (2026-12-14), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
-  - Left = `total_credits` − `total_usage`. That was 620 − 600.71 at handoff.
+  - Left = `total_credits` − `total_usage`. That was 620 − 601.06 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
     again before writing a run's cost up.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as

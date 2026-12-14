@@ -7595,7 +7595,7 @@ third racer settled 4 (all right) and the fifth was served marked `| uncertain` 
 A program written from 2 agreed examples was adopted after job 6 and served the other 14
 weeks, all right: held 4.5 to 23 s in probation, then 27 to 36 ms. Audits 11, 0 mismatches,
 7 inconclusive (the racers disagree too often to judge). The rule check compared only 1 of
-200 generated inputs: its generator does not make useful transaction lists. Counter read
-33 cents after the run. The results carry the owner's amounts and stay in
+200 generated inputs: its generator does not make useful transaction lists. Settled cost about
+35 cents (counter $600.710 to $601.058). The results carry the owner's amounts and stay in
 `real_tasks/private/`; only counts and timings are recorded here. Details:
 `BANK_WEEKLY_V1_PLAN.md`.
