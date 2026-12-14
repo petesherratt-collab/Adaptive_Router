@@ -83,3 +83,32 @@ Code:
 | `config_fast_path.json` | `a2a7904de935c46123d40c6f2403ed4f8789a3836003048ccb4d2a68fae5a4ad` |
 | `tests/test_bank_weekly_bench.py` | `3a151eb45f79c5d74c4bca7e253a2db3e727118526cf2a9a515f442527db20b5` |
 | `tests/test_weekly_categories.py` | `06c720fac5ee1fbdf1a48c031ea77cb4170baa424c30ccd3a0af404f3d1c8f8a` |
+
+## Results (run 2026-12-14)
+
+COMPLETED: 21 jobs, one at a time, 345 s in all, 107 calls (10 came back empty and
+counted as invalid answers). Results file (private, carries the inputs):
+`real_tasks/private/bank_weekly_v1.jsonl`, SHA-256
+`f4b5606ce15c16417b5c962f80de080be6ed8022176a118edf737d75246a3d50`.
+
+1. **Right answers served: 20 of 21.** Races 6 of 7; the program 14 of 14.
+2. **Wrong answers served unmarked: 0.** The one wrong answer (week 4, job 3) was marked
+   `| uncertain`: all three racers gave different answers, and the first was served.
+3. **Races:** in 5 of the 7 races the first two answers differed. The third racer
+   settled 4 of those, all right and unmarked; the fifth was the marked one. Racers'
+   valid answers right: one small model 5 of 6, another 5 of 7, a third 1 of 4; two
+   others gave one valid answer each, both right. Adding up 40 to 88 amounts to the
+   penny is hard for the racers; a split was the usual case, not the exception.
+4. **Learning:** a program was written after job 6 from 2 agreed examples, passed its
+   trial (2 of 2) and probes (5 of 6 agreed, none failed), and was adopted. It works in
+   whole pence and has the rent rule. It served jobs 7 to 20, all right.
+   - Probation held jobs 7 to 16 while they were audited: 4.5 to 23 s each.
+   - After probation it answered in 27 to 36 ms (process 0.2 s; job 19 was audited and
+     its process ran 8.7 s, the answer still at 36 ms).
+   - **Audits: 11 checked, 0 mismatches, 7 inconclusive.** The racers too often
+     disagreed among themselves to confirm or fault the program.
+   - **The rule check compared only 1 of its 200 generated inputs** (no disagreement).
+     The generator does not yet make useful lists of transactions, so on this task the
+     rule check barely ran.
+5. **Cost and time:** the counter read 33 cents just after the run (settled figure
+   below). Raced jobs took a median 21 s; program jobs 11 s in probation, 0.2 s after.

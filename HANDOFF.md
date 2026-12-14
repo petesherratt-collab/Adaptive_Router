@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Plan the router run on the owner's 21 bank weeks".
+- **Last commit:** "Bank weekly V1: 20 of 21 weeks right, none wrong unmarked".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -82,11 +82,14 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     `python ../../combine_statements.py --main main_account.csv --monzo monzo.csv --owner <surname> --start 2026-07-13 --end 2026-12-11 --out combined.csv`,
     then (with the owner's category file again) `python ../../weekly_categories.py --combined combined.csv --categories categories_resolved.csv --first-day 2026-07-17 --weeks 21 --spread rent=895 --out weekly.csv`.
     The owner's surname is the word in their own-transfer payee name; never commit it.
-  - **Plan written and frozen (2026-12-14):** `BANK_WEEKLY_V1_PLAN.md`, the router on the
-    21 weeks via `bank_weekly_bench.py`, about 30 to 60 cents, stop at $1.00. **Waiting
-    for the owner's go-ahead to run it.** Results go to `real_tasks/private/` (they carry
-    the inputs); only counts, timings and cost go into git. Send providers amounts, categories and
-    account labels only, never payee names.
+  - **Bank weekly V1 run (2026-12-14), `BANK_WEEKLY_V1_PLAN.md`:** 20 of 21 weeks right,
+    0 wrong unmarked (the wrong one was marked uncertain). 7 raced (5 split; the third
+    racer settled 4), then a program adopted after job 6 served 14 of 14 right. Audits:
+    11, 0 mismatches, 7 inconclusive; the rule check compared only 1 of 200 generated
+    inputs. Cost about 33 cents (settle pending). Results private.
+  - **Open from it:** (a) the rule check's input generator cannot make useful lists of
+    transactions; (b) audits are mostly inconclusive when racers can't agree on
+    arithmetic; (c) more of the owner's weeks (older statements) would test it longer.
 - **Tests:** `python -m pytest -q` gives 944 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).

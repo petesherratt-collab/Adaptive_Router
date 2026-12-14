@@ -7586,3 +7586,16 @@ payee names), and its gold answer is computed by the task description's rule and
 for every week, against `weekly_categories.py`'s table. 2 new tests: 944 passed, 415
 subtests. The plan is `BANK_WEEKLY_V1_PLAN.md`: 21 jobs one at a time, the shipped
 settings, about 30 to 60 cents, stop at $1.00. Not yet run.
+
+## 2026-12-14 — Bank weekly run V1 (the owner's own 21 weeks): 20 of 21 right, none wrong unmarked
+
+The first run of the product path on real work. 21 jobs, one at a time, shipped settings,
+nothing planted, 107 calls, 345 s. 7 jobs raced: in 5 the first two answers differed; the
+third racer settled 4 (all right) and the fifth was served marked `| uncertain` (wrong).
+A program written from 2 agreed examples was adopted after job 6 and served the other 14
+weeks, all right: held 4.5 to 23 s in probation, then 27 to 36 ms. Audits 11, 0 mismatches,
+7 inconclusive (the racers disagree too often to judge). The rule check compared only 1 of
+200 generated inputs: its generator does not make useful transaction lists. Counter read
+33 cents after the run. The results carry the owner's amounts and stay in
+`real_tasks/private/`; only counts and timings are recorded here. Details:
+`BANK_WEEKLY_V1_PLAN.md`.
