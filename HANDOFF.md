@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "A rule check comparing too few cases no longer passes; probation counts only matched audits".
+- **Last commit:** "Note the older current-account statements received; Monzo still needed".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -98,7 +98,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     "inconclusive" counts are the stricter all-racer rule. Offline on both runs: V1's check
     would not have passed; each run's probation would have held one answer more.
   - **Asked of the owner (2026-12-15):** statements 1 Mar 2025 to 12 Jul 2026, both accounts,
-    for a run of about 90 weeks (about 50 to 70 cents).
+    for a run of about 90 weeks (about 50 to 70 cents). **Current account received:** 17 more
+    PDFs (Mar 2025 to Jul 2026), all 22 now read into `real_tasks/private/main_account_all.csv`,
+    every balance checks; 1,047 rows in the period, 195 own transfers, 101 payees not in the
+    owner's list. **Still needed: the Monzo export for 1 Mar 2025 to 12 Jul 2026** (the
+    upload named `your_categories.pdf` was the category list again). Then: combine, pair,
+    send the owner the new payees with suggested categories, then a priced plan.
 - **Tests:** `python -m pytest -q` gives 953 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
