@@ -92,7 +92,8 @@ invalid answers). Results file (private, carries the inputs):
    probes (4 of 6 agreed, none failed), and was adopted 95 s in, after job 2 (V1: after
    job 6). It served jobs 3 to 20, all right. Probation held 10 answers 5.5 to 32.7 s while
    they were audited; after probation it answered in 25 to 36 ms.
-6. **Audits:** 13 checked, 0 mismatches, 5 inconclusive (V1: 11, 0, 7).
+6. **Audits:** 13 checked, 0 mismatches, 5 inconclusive (V1: 11, 0, 7). At quorum, the
+   shipped rule, 12 of the 13 matched (V1: 10 of 11); "inconclusive" is the all-racer count.
 7. **Cost:** the counter read 29 cents just after the run (settled figure below).
 
 **Settled cost: about 32 cents** ($601.058 before, $601.376 thirty minutes after the run;

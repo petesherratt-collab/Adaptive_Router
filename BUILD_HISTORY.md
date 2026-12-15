@@ -7620,3 +7620,23 @@ raced (one split, settled by the third racer); a program adopted after job 2 ser
 other 18, all right, at 25 to 36 ms after probation. Audits 13, 0 mismatches, 5
 inconclusive. Settled cost about 32 cents (counter $601.058 to $601.376). Details:
 `BANK_WEEKLY_V2_PLAN.md`.
+
+## 2026-12-15 — A rule check comparing too few cases no longer passes; probation counts only matched audits
+
+Two gaps from bank weekly V1, both of which let the router believe it had checked something
+it had not. No provider calls.
+
+- **`rule_min_compared_share` (0.5, shipped on).** A rule check that compares under half its
+  made-up cases is marked `not_run` and `too_few_compared`, not passed, and is not retried
+  (the same cases would come again). With `hold_unchecked` the program's answers stay held
+  and audited. Of 301 rule checks in past runs, all compared at least 96% except rule
+  probes V4 (0 of 600), which had also passed silently; bank weekly V1 compared 1 of 200.
+- **`probation_confirmed` (true, shipped on).** Probation ends after `probation_jobs`
+  audits that confirmed the program, not after that many answers served. At quorum (the
+  shipped rule) an audit is confirmed when a racer gives the served answer.
+- **A correction.** V1 was first written up as "audits mostly inconclusive (7 of 11)". That
+  is the all-racer count kept for the record; at quorum 10 of 11 audits matched (V2: 12 of
+  13), and 1 in each run had no racer match yet counted towards probation.
+- Offline on both runs' records: V1's rule check would not have passed; each run's
+  probation would have held one more answer. 6 new tests (one end to end at quorum): 953
+  passed, 415 subtests.

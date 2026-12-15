@@ -1539,3 +1539,108 @@ class ProbationHoldTests(unittest.TestCase):
         self.assertGreaterEqual(len(served), 3)
         self.assertTrue(all("held_ms" in r for r in served[:2]))
         self.assertTrue(all("held_ms" not in r for r in served[2:]))
+
+
+
+class TooFewComparedTests(unittest.TestCase):
+    """Bank weekly V1 (2026-12-15): a rule check that compared 1 of its 200 made-up cases
+    passed. Under ``rule_min_compared_share`` of them, it is not run, not passed."""
+
+    build = RuleProbeTests.build
+
+    class CrashingSecond(HoldUntilCheckedTests.RightRace):
+        def __call__(self, prompt, config, api_key):
+            if prompt.startswith("Write a program") and config["model"] == "second":
+                crashing = {"readings": READING, "code": "def solve(inputs, readings):\n"
+                            "    if inputs['n'] != 1:\n        raise ValueError('no')\n"
+                            "    t = inputs['n'] * 3\n    return t // 2 if readings['day'] == 'sale' else t\n"}
+                return RemoteResult(True, text=json.dumps(crashing), model="second")
+            return super().__call__(prompt, config, api_key)
+
+    def run_check(self, share):
+        router = self.build(self.CrashingSecond([RIGHT]), **HoldUntilCheckedTests.SETTINGS, rule_second_attempts=1,
+                            hold_until_checked=True, hold_unchecked=True, rule_check_retries=1,
+                            rule_min_compared_share=share)
+        for n in range(1, 4):
+            router.handle(request(n))
+            router.drain()
+        return router, router._records[next(iter(router._records))]
+
+    def test_too_few_compared_is_not_a_pass_and_keeps_the_program_held(self):
+        router, record = self.run_check(0.5)
+        check = record["rule_checks"][0]
+        self.assertLess(check["compared"], check["generated"] / 2)
+        self.assertEqual((check["failed"], check["not_run"], check["too_few_compared"]), (0, True, True))
+        self.assertEqual(len(record["rule_checks"]), 1)  # the same cases would come again: no retry
+        self.assertEqual(record["checks_pending"], [record["program"]["sha256"]])
+        later = router.handle(request(5))
+        self.assertIn("held_ms", later)  # still held and audited
+
+    def test_without_the_floor_the_same_check_passes_as_before(self):
+        _, record = self.run_check(0)
+        check = record["rule_checks"][0]
+        self.assertLess(check["compared"], check["generated"] / 2)
+        self.assertNotIn("not_run", check)
+        self.assertEqual(record["checks_pending"], [])
+
+
+class ConfirmedProbationTests(unittest.TestCase):
+    """Bank weekly V1 (2026-12-15): 7 of 11 audits were undecided, yet probation ended after
+    10 answers. With ``probation_confirmed`` only an audit that agreed counts."""
+
+    build = RuleProbeTests.build
+
+    def router(self, confirmed):
+        router = self.build(Fake([]), probation_jobs=2, probation_confirmed=confirmed)
+        router._records["t"] = {"program": {"sha256": "x", "served": 50}}
+        return router
+
+    def test_undecided_and_disagreeing_audits_do_not_end_probation(self):
+        router = self.router(True)
+        program = router._records["t"]["program"]
+        job = type("Request", (), {"template": "t", "inputs": {"n": 1}})()
+        self.assertTrue(router._probation_left(program))
+        self.assertEqual(router._audit_act(job, 5, "x", False, None), "none")  # undecided
+        router._confirm("t", "y")  # another program's audit
+        self.assertEqual(program.get("confirmed", 0), 0)
+        self.assertEqual(router._audit_act(job, 5, "x", True, 5), "none")  # agreed: confirmed
+        self.assertTrue(router._probation_left(program))
+        router._audit_act(job, 5, "x", True, 5)
+        self.assertEqual(program["confirmed"], 2)
+        self.assertFalse(router._probation_left(program))
+
+    def test_without_the_setting_every_answer_served_counts(self):
+        router = self.router(False)
+        self.assertFalse(router._probation_left(router._records["t"]["program"]))
+
+    def run_held(self, fake, jobs=8):
+        router = self.build(fake, probation_hold=True, probation_jobs=2, probation_confirmed=True,
+                            audit_decide_at_quorum=True)
+        results = []
+        for n in range(1, jobs + 1):
+            results.append(router.handle(request(n)))
+            router.drain()
+        return results, router._records[next(iter(router._records))]
+
+    def test_at_quorum_a_racer_matching_the_answer_confirms_it_and_probation_ends(self):
+        results, record = self.run_held(Fake([RIGHT]))
+        program = [r for r in results if r["route"] == write_once.PROGRAM_ROUTE]
+        self.assertGreaterEqual(record["program"]["confirmed"], 2)
+        self.assertIn("held_ms", program[0])
+        self.assertNotIn("held_ms", program[-1])  # two matches: probation over
+
+    def test_at_quorum_an_audit_no_racer_matches_does_not_end_probation(self):
+        class Scattered(Fake):
+            """After the first two jobs, every racer gives its own wrong answer."""
+            def __call__(self, prompt, config, api_key):
+                if prompt.startswith("Carry out the task") and job_inputs(prompt)["n"] > 2:
+                    self.calls.append(prompt[:24])
+                    wrong = 1000 + "abc".index(config["model"]) if config["model"] in "abc" else 999
+                    return RemoteResult(True, text=f"ANSWER: {wrong}", model=config["model"], total_ms=1.0)
+                return super().__call__(prompt, config, api_key)
+        results, record = self.run_held(Scattered([RIGHT]))
+        program = [r for r in results if r["route"] == write_once.PROGRAM_ROUTE]
+        self.assertGreater(len(program), 2)
+        self.assertEqual(record["program"].get("confirmed", 0), 0)
+        self.assertTrue(all("held_ms" in r for r in program))  # still on probation
+

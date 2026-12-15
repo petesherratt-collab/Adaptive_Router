@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Settle the cost of bank weekly V2".
+- **Last commit:** "A rule check comparing too few cases no longer passes; probation counts only matched audits".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -91,9 +91,15 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     transaction lists properly. **Run:** 21 of 21 right, 0 wrong unmarked; the rule check compared
     200 of 200 made-up weeks (V1: 1), no disagreements; program adopted after job 2, served
     18 of 18. Cost about 32 cents, settled.
-  - **Open from it:** (a) fixed for V2, see above; (b) audits are mostly inconclusive when racers can't agree on
-    arithmetic; (c) more of the owner's weeks (older statements) would test it longer.
-- **Tests:** `python -m pytest -q` gives 947 passed and 415 subtests, in about 85 to 125 s.
+  - **Fixed 2026-12-15 (no run yet):** a rule check comparing under half its made-up cases
+    is not passed but not run (`rule_min_compared_share` 0.5; with `hold_unchecked` the
+    program stays held), and only audits a racer matched end probation
+    (`probation_confirmed`). Audits at quorum matched 10 of 11 (V1) and 12 of 13 (V2); the
+    "inconclusive" counts are the stricter all-racer rule. Offline on both runs: V1's check
+    would not have passed; each run's probation would have held one answer more.
+  - **Asked of the owner (2026-12-15):** statements 1 Mar 2025 to 12 Jul 2026, both accounts,
+    for a run of about 90 weeks (about 50 to 70 cents).
+- **Tests:** `python -m pytest -q` gives 953 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $18.62 left (2026-12-14), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -104,7 +110,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Shipped defaults:** `config_fast_path.json` holds exactly the 19 settings measured as
   arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads,
   `write_claim_seconds` (120), read only when task records are kept on disk, and
-  `race_third_on_disagree` (true, 2026-12-13), a third racer settling a split race.
+  `race_third_on_disagree` (true, 2026-12-13), a third racer settling a split race,
+  `probation_confirmed` (true, 2026-12-15), only a matched audit ending probation, and
+  `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.

@@ -514,7 +514,8 @@ class WriteOnceRouter:
                     # probation: every answer of a newly adopted program is audited until it has
                     # served ``probation_jobs`` answers; after that, the ``plan_audit_rate`` sample.
                     program["served"] = program.get("served", 0) + 1
-                    on_probation = program["served"] <= self.settings.get("probation_jobs", 0)
+                    on_probation = (self._probation_left(program) if self.settings.get("probation_confirmed")
+                                    else program["served"] <= self.settings.get("probation_jobs", 0))
                 request_id = str(uuid.uuid4())
                 if on_probation or check_hold or should_shadow(
                         request_id, self.settings.get("plan_audit_rate", 0.0), self.settings.get("audit_salt", "")):
@@ -1119,7 +1120,8 @@ class WriteOnceRouter:
                 if round_:
                     summary["round"] = round_
                 unchecked = summary.get("not_run", False)
-                retry = unchecked and round_ < retries and serving()
+                # the same made-up cases would come again: a check with too few compared is not retried
+                retry = unchecked and not summary.get("too_few_compared") and round_ < retries and serving()
                 if retry:
                     summary["retry_in"] = wait
                 keep = unchecked and not retry and self.settings.get("hold_unchecked", False)
@@ -1170,6 +1172,14 @@ class WriteOnceRouter:
         summary = {**summary, "times": times}
         if summary.get("error") == "NO_SECOND_PROGRAM":
             summary = {**summary, "failed": 0, "not_run": True}
+        floor = self.settings.get("rule_min_compared_share", 0) or 0
+        if (not summary.get("not_run") and not summary["failed"] and summary.get("generated")
+                and summary["compared"] < floor * summary["generated"]):
+            # too few made-up cases ran on both programs for the check to count: it is
+            # not passed but not run, so with ``hold_unchecked`` the program's answers stay
+            # held and audited (bank weekly V1: 1 of 200 compared, and the check passed;
+            # rule probes V4: 0 of 600)
+            summary = {**summary, "not_run": True, "too_few_compared": True}
         return summary
 
     def _record_check(self, request, sha, summary, done):
@@ -1422,7 +1432,23 @@ class WriteOnceRouter:
             return False
         if program.get("source") == "second_program" and not self.settings.get("hold_second_programs", True):
             return False
+        return self._probation_left(program)
+
+    def _probation_left(self, program):
+        """Whether a program is still on probation. With ``probation_confirmed``, only an
+        audit that agreed with its answer counts, so undecided audits do not end it (bank
+        weekly V1: 7 of 11 audits undecided, and probation ended after 10 answers); else
+        every answer served counts. Caller holds the lock."""
+        if self.settings.get("probation_confirmed"):
+            return program.get("confirmed", 0) < self.settings.get("probation_jobs", 0)
         return program.get("served", 0) < self.settings.get("probation_jobs", 0)
+
+    def _confirm(self, template, sha):
+        """Count an audit that agreed with the answer of the program with ``sha``."""
+        with self._lock:
+            program = self._records[template].get("program")
+            if program is not None and program["sha256"] == sha:
+                program["confirmed"] = program.get("confirmed", 0) + 1
 
     def _holds_for_check(self, template, program):
         """``hold_until_checked``: whether this program's next answer waits for its audit
@@ -1482,7 +1508,10 @@ class WriteOnceRouter:
         mismatch), "excused" (the reading check explains it), "dropped" (the program with
         ``sha`` was dropped) or "found" (a mismatch, but that program no longer serves,
         here or, as the record on disk shows, in another process)."""
-        if not agreed or sandbox.canonical(value) == sandbox.canonical(served):
+        if not agreed:
+            return "none"
+        if sandbox.canonical(value) == sandbox.canonical(served):
+            self._confirm(request.template, sha)
             return "none"
         if self.settings.get("audit_reading_check", False) and self._reading_explains(request, sha, value):
             # the program gives the audit's answer under another reading: the reading
@@ -1558,6 +1587,8 @@ class WriteOnceRouter:
             decision = ("all_racers_mismatch" if mismatch else "all_racers_no_mismatch",
                         mismatch, value if mismatch else None)
         kind, agreed, value = decision
+        if kind == "match":
+            self._confirm(request.template, sha)  # a racer gave the served answer (``probation_confirmed``)
         entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,
                  "audit": value, "answers": answers, "seconds": round(time.monotonic() - started, 3),
                  "held": held, "at": _now()}

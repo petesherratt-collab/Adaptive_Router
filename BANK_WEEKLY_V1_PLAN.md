@@ -107,6 +107,9 @@ counted as invalid answers). Results file (private, carries the inputs):
      its process ran 8.7 s, the answer still at 36 ms).
    - **Audits: 11 checked, 0 mismatches, 7 inconclusive.** The racers too often
      disagreed among themselves to confirm or fault the program.
+     *Corrected 2026-12-15:* the shipped rule decides an audit at quorum, and a racer giving
+     the served answer is a match: 10 of the 11 audits matched; 1 had no racer match. The
+     "inconclusive" count is the stricter all-racer rule, kept for the record.
    - **The rule check compared only 1 of its 200 generated inputs** (no disagreement).
      The generator does not yet make useful lists of transactions, so on this task the
      rule check barely ran.
