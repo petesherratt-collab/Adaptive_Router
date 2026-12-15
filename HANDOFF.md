@@ -51,7 +51,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 
 ## State at handoff
 
-- **Last commit:** "Note the older current-account statements received; Monzo still needed".
+- **Last commit:** "Read Monzo search exports; match payee names cut short".
   Everything is pushed.
 - **Next:** the owner chose real work on their bank data (roadmap choice 1, 2026-12-14):
   a weekly figure for each spending category, across both accounts.
@@ -97,14 +97,17 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     (`probation_confirmed`). Audits at quorum matched 10 of 11 (V1) and 12 of 13 (V2); the
     "inconclusive" counts are the stricter all-racer rule. Offline on both runs: V1's check
     would not have passed; each run's probation would have held one answer more.
-  - **Asked of the owner (2026-12-15):** statements 1 Mar 2025 to 12 Jul 2026, both accounts,
-    for a run of about 90 weeks (about 50 to 70 cents). **Current account received:** 17 more
-    PDFs (Mar 2025 to Jul 2026), all 22 now read into `real_tasks/private/main_account_all.csv`,
-    every balance checks; 1,047 rows in the period, 195 own transfers, 101 payees not in the
-    owner's list. **Still needed: the Monzo export for 1 Mar 2025 to 12 Jul 2026** (the
-    upload named `your_categories.pdf` was the category list again). Then: combine, pair,
-    send the owner the new payees with suggested categories, then a priced plan.
-- **Tests:** `python -m pytest -q` gives 953 passed and 415 subtests, in about 85 to 125 s.
+  - **92 weeks assembled (2026-12-15), all local:** 22 current-account PDFs (every balance
+    checks) and Monzo's search export (1 Mar 2025 to 31 Jul 2026, 3,316 rows, read two ways,
+    no disagreements; agrees exactly with the full export on 13 to 31 Jul 2026), joined in
+    `real_tasks/private/combined_all.csv` (`--owner SHER`; 251 transfers paired, 4 unpaired
+    all before the weeks). Weeks Fri 7 Mar 2025 to Thu 10 Dec 2026 (92). 166 new payees got
+    suggested categories from the owner's own choices (`new_payees.csv`, sent to the owner to
+    check; merged list `categories_all.csv`); `weekly_all.csv` built. **Waiting:** the owner's
+    corrections, then a frozen, priced plan for the 92-week run (`bank_weekly_bench.py` needs
+    its period and files made settable). Search-export titles are cut short:
+    `weekly_categories.match` matches a short title to the one payee it begins.
+- **Tests:** `python -m pytest -q` gives 955 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $18.62 left (2026-12-14), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

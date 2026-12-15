@@ -25,6 +25,18 @@ def payee_key(merchant):
     return " ".join(words).casefold()
 
 
+def match(lookup, key):
+    """The category for a payee key: an exact match, else the one known payee this key begins
+    (Monzo's search export cuts titles short: "Transport for Lon"), else None."""
+    if key in lookup:
+        return lookup[key]
+    if len(key) >= 10:
+        found = {c for k, c in lookup.items() if k.startswith(key)}
+        if len(found) == 1:
+            return found.pop()
+    return None
+
+
 def weekly(rows, categories, first_day, weeks, spread):
     """``(table, unmatched)``: table maps category to a list of weekly net amounts out (money in
     is negative); unmatched lists rows in the weeks whose payee has no category."""
@@ -35,7 +47,7 @@ def weekly(rows, categories, first_day, weeks, spread):
         week = (datetime.date.fromisoformat(r["date"]) - start).days // 7
         if not 0 <= week < weeks or r["internal"] in (True, "True"):
             continue
-        category = lookup.get(payee_key(r["merchant"]))
+        category = match(lookup, payee_key(r["merchant"]))
         if category is None:
             unmatched.append(r)
         elif category not in spread:

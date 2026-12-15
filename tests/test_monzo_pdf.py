@@ -73,3 +73,29 @@ def test_combine_marks_monzo_savings_internal_whatever_the_case():
     assert paired == 1
     assert {r["merchant"]: r["internal"] for r in rows if r["account"] == "monzo"} == \
         {"A N OTHER": True, "Rainy day Pot": True, "Cafe": False}
+
+
+SEARCH = "\n".join([
+    "ID              Created         Title             Subtitle          Amount         Currency   Categories",
+    "tx_0000AbC31/07/26, 23:08 A N OTHERRef-1                        100 GBP        transfers",
+    "tx_0000AbD 31/07/26, 7:05 Corner Cafe                          -2.5 GBP       eating_out",
+    "\ftx_0000AbE",
+    "             30/07/26, 10:50 Buses For LonTravel charge         -1,001.75 GBP       transport",
+])
+
+
+def test_search_export_reads_each_transaction_and_joins_the_table_cells():
+    rows, problems = monzo_pdf.parse_search_text(SEARCH)
+    assert problems == []
+    assert [(r["Created"], r["Amount"], r["Categories"]) for r in rows] == [
+        ("31/07/26, 23:08", "100", "transfers"), ("31/07/26, 7:05", "-2.5", "eating_out"),
+        ("30/07/26, 10:50", "-1001.75", "transport")]
+    cells = [["tx_0000AbC", "31/07/26, 23:08", "A N OTHE", "R Ref-1", "100", "GBP", "transfers"],
+             ["tx_0000Ab", "D 31/07/26, 7:05", "Corner Cafe", "", "-2.5", "GBP", "eating_out"],
+             ["tx_0000AbE", "30/07/26, 10:50", "Buses For Lon", "Travel charge", "e -1,001.75", "GBP", "transport"]]
+    joined, disagreements = monzo_pdf.search_rows(rows, cells)
+    assert disagreements == []
+    assert [r["Title"] for r in joined] == ["A N OTHE", "Corner Cafe", "Buses For Lon"]
+    wrong = [list(c) for c in cells]
+    wrong[1][4] = "-2.6"
+    assert [d[0] for d in monzo_pdf.search_rows(rows, wrong)[1]] == [2]

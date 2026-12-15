@@ -95,6 +95,64 @@ def cross_check(rows, cells):
     return problems
 
 
+SEARCH_HEAD = re.compile(r"^\s*ID\s+Created\s+Title\s+Subtitle\s+Amount\s+Currency\s+Categories", re.M)
+WHEN = re.compile(r"(\d{2}/\d{2}/\d{2}), (\d{1,2}:\d{2})")
+SEARCH_AMOUNT = re.compile(r"(?<![\w.])(-?\d[\d,]*(?:\.\d+)?) GBP\s+([a-z_]+)")
+SEARCH_FIELDS = ["ID", "Created", "Title", "Subtitle", "Amount", "Currency", "Categories"]
+
+
+def parse_search_text(text):
+    """Monzo's search export printed as PDF (ID, Created, Title, Subtitle, Amount, Currency,
+    Categories; titles cut short by the column): ``(rows, problems)``, one row per ID with
+    ``Created``, ``Amount`` and ``Categories`` from the text."""
+    # the cut-short ID can run straight into the date ("tx_0000AbC31/07/26")
+    blocks = [b.strip("\f \n") for b in re.split(r"(?m)^(?=\f?[ \t]*tx_)", text)]
+    rows, problems = [], []
+    for block in (b for b in blocks if b.startswith("tx_")):
+        when, amount = WHEN.search(block), SEARCH_AMOUNT.search(block)
+        txid = block[:when.start()].strip() if when else block.split()[0]
+        if not when or not amount:
+            problems.append((txid, "no time or amount"))
+            continue
+        rows.append({"ID": txid, "Created": f"{when.group(1)}, {when.group(2)}",
+                     "Amount": amount.group(1).replace(",", ""), "Categories": amount.group(2)})
+    return rows, problems
+
+
+def search_cells(path):
+    """pdfplumber's reading of the search export: rows of the seven cells, or None."""
+    try:
+        import pdfplumber
+    except ImportError:
+        return None
+    cells = []
+    with pdfplumber.open(path) as pdf:
+        for page in pdf.pages:
+            for table in page.extract_tables():
+                cells += [[c or "" for c in row] for row in table if row and row[0] != "ID"]
+    return cells
+
+
+def search_rows(text_rows, cells):
+    """Join the two readings row by row: time, amount and category must agree; the title
+    and subtitle come from the table cells. Returns ``(rows, disagreements)``."""
+    if len(text_rows) != len(cells):
+        return [], [(0, f"{len(text_rows)} rows", f"{len(cells)} rows")]
+    rows, problems = [], []
+    for n, (mine, cell) in enumerate(zip(text_rows, cells), 1):
+        # a cut-short cell can spill a letter or two into the next one ("r -1.75")
+        when = WHEN.search(" ".join(cell[:2]))
+        numbers = re.findall(r"-?\d[\d,]*(?:\.\d+)?", cell[4])
+        words = plain(cell[6]).split()
+        same = (when and f"{when.group(1)}, {when.group(2)}" == mine["Created"] and numbers
+                and abs(float(numbers[-1].replace(",", "")) - float(mine["Amount"])) < 0.005
+                and words and words[-1] == mine["Categories"])
+        if not same:
+            problems.append((n, mine, cell[1:2] + cell[4:7]))
+        rows.append({**mine, "Title": plain(cell[2]), "Subtitle": plain(cell[3]), "Currency": "GBP"})
+    return rows, problems
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("pdf")
@@ -102,6 +160,22 @@ def main():
     args = parser.parse_args()
     text = subprocess.run(["pdftotext", "-layout", args.pdf, "-"], capture_output=True, text=True,
                           check=True).stdout
+    if SEARCH_HEAD.search(text):  # the search export: no cross-check without pdfplumber
+        text_rows, problems = parse_search_text(text)
+        cells = search_cells(args.pdf)
+        if cells is None:
+            print("the search export needs pdfplumber for its titles", file=sys.stderr)
+            return 1
+        rows, disagreements = search_rows(text_rows, cells)
+        with open(args.out, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, SEARCH_FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"search export: {len(rows)} rows; {len(problems)} unreadable; cross-checked against the "
+              f"table cells: {len(disagreements)} disagreements", file=sys.stderr)
+        for item in (problems + disagreements)[:10]:
+            print("  ", item, file=sys.stderr)
+        return 1 if problems or disagreements or not rows else 0
     rows, problems = parse_text(text)
     cells = table_cells(args.pdf)
     disagreements = [] if cells is None else cross_check(rows, cells)

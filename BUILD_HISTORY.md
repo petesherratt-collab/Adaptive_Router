@@ -7640,3 +7640,16 @@ it had not. No provider calls.
 - Offline on both runs' records: V1's rule check would not have passed; each run's
   probation would have held one more answer. 6 new tests (one end to end at quorum): 953
   passed, 415 subtests.
+
+## 2026-12-15 — Monzo search exports read; short payee names matched; 92 weeks assembled
+
+The owner's older Monzo data came as Monzo's search export printed to PDF (ID, Created,
+Title, Subtitle, Amount, Currency, Categories), with titles cut short by the column.
+`monzo_pdf.py` now reads it too, from the text and the table cells, which must agree on
+time, amount and category row by row (a cut-short ID can run into the date, and a cell can
+spill a letter into the next). On the owner's export: 3,316 rows, no disagreements, and an
+exact match with the full export on the 166 transactions both cover.
+`weekly_categories.match` gives a cut-short title the category of the one known payee it
+begins (10 characters or more). 2 new tests: 955 passed, 415 subtests. Locally, with 17
+older current-account statements: 92 weeks (7 Mar 2025 to 10 Dec 2026), 251 own transfers
+paired. No provider calls; all data stays in `real_tasks/private/`.

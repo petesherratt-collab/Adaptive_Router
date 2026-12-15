@@ -25,3 +25,12 @@ def test_unmatched_rows_are_reported():
 
 def test_payee_key_drops_order_codes_after_an_asterisk():
     assert wc.payee_key("amazon.co.uk*NU5JT12H4 353-1247766") == wc.payee_key("amazon.co.uk* 353-1247766")
+
+
+def test_a_title_cut_short_matches_the_one_payee_it_begins():
+    lookup = {wc.payee_key(p): c for p, c in {"Transport for London": "travel", "Transport Museum": "fun",
+                                              "Corner Cafe": "food"}.items()}
+    assert wc.match(lookup, wc.payee_key("Transport for Lon")) == "travel"
+    assert wc.match(lookup, wc.payee_key("Transport")) is None  # too short
+    assert wc.match(lookup, wc.payee_key("Transport M")) == "fun"
+    assert wc.match(lookup, wc.payee_key("Corner")) is None
