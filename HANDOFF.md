@@ -103,14 +103,17 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     `real_tasks/private/combined_all.csv` (`--owner SHER`; 251 transfers paired, 4 unpaired
     all before the weeks). Weeks Fri 7 Mar 2025 to Thu 10 Dec 2026 (92). 166 new payees got
     suggested categories from the owner's own choices (`new_payees.csv`, sent to the owner to
-    check; merged list `categories_all.csv`); `weekly_all.csv` built. **Waiting:** the owner's
-    corrections, then a frozen, priced plan for the 92-week run (`bank_weekly_bench.py` needs
-    its period and files made settable). Search-export titles are cut short:
-    `weekly_categories.match` matches a short title to the one payee it begins.
-- **Tests:** `python -m pytest -q` gives 955 passed and 415 subtests, in about 85 to 125 s.
+    check; merged list `categories_all.csv`). The owner corrected 59 and confirmed the other
+    107 (2026-12-19); `weekly_all.csv` rebuilt (30 categories). `bank_weekly_bench.py`'s
+    period and files are now settable (`BANK_WEEKLY_*`). **Waiting:** the owner's go-ahead
+    for `BANK_WEEKLY_V3_PLAN.md` (frozen, about 45 to 65 cents, stop at $1.50). V2's
+    record is in `real_tasks/private/product_state_after_bank_weekly_v2/`. Search-export
+    titles are cut short: `weekly_categories.match` matches a short title to the one payee
+    it begins.
+- **Tests:** `python -m pytest -q` gives 957 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $18.62 left (2026-12-14), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $18.44 left (2026-12-19), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

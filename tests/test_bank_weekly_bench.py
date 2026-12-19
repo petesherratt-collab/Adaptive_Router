@@ -35,3 +35,37 @@ def test_stream_and_gold(tmp_path, monkeypatch):
 
 def test_summary_rounds_and_never_prints_minus_zero():
     assert b.summary([["monzo", "hobbies", -18.99], ["monzo", "hobbies", 18.99]]) == "hobbies: 0.00 | rent: 206.54"
+
+
+def test_period_and_files_from_the_environment(tmp_path, monkeypatch):
+    fields = ["date", "time", "account", "merchant", "note", "amount", "category", "internal"]
+    row = lambda d, m, a: {"date": d, "time": "10:00", "account": "monzo", "merchant": m,
+                           "note": "", "amount": a, "category": "", "internal": "False"}
+    write(tmp_path / "other.csv", fields, [
+        row("2025-03-06", "CAFE", "-9"),  # before the first week
+        row("2025-03-07", "CAFE", "-3.5"), row("2025-03-14", "BOOKSHOP CENTRAL", "-12"),  # name cut short
+        row("2025-03-21", "CAFE", "-1")])  # after the last week
+    write(tmp_path / "cats.csv", ["payee", "category"],
+          [{"payee": "Cafe", "category": "eating out"}, {"payee": "BOOKSHOP CENTRAL STATION", "category": "shopping"}])
+    monkeypatch.setenv("BANK_WEEKLY_DIR", str(tmp_path))
+    monkeypatch.setenv("BANK_WEEKLY_COMBINED", "other.csv")
+    monkeypatch.setenv("BANK_WEEKLY_CATEGORIES", "cats.csv")
+    monkeypatch.setenv("BANK_WEEKLY_FIRST_DAY", "2025-03-07")
+    monkeypatch.setenv("BANK_WEEKLY_WEEKS", "2")
+    instances = b.stream(b.SHAPES[0])
+    assert [i["transactions"] for i, _ in instances] == [
+        [["monzo", "eating out", -3.5]], [["monzo", "shopping", -12.0]]]
+
+
+def test_a_payee_with_no_category_stops_the_stream(tmp_path, monkeypatch):
+    fields = ["date", "time", "account", "merchant", "note", "amount", "category", "internal"]
+    write(tmp_path / "combined.csv", fields, [{"date": "2026-07-17", "time": "10:00", "account": "main",
+          "merchant": "UNKNOWN", "note": "", "amount": "-1", "category": "", "internal": "False"}])
+    write(tmp_path / "categories_resolved.csv", ["payee", "category"], [{"payee": "Cafe", "category": "eating out"}])
+    monkeypatch.setenv("BANK_WEEKLY_DIR", str(tmp_path))
+    try:
+        b.stream(b.SHAPES[0])
+    except KeyError as error:
+        assert "2026-07-17" in str(error)
+    else:
+        raise AssertionError("expected a KeyError")

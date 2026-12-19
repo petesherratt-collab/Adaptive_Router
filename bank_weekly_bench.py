@@ -11,6 +11,10 @@ description's rule, and cross-checked against ``weekly_categories.weekly``.
 Reads ``combined.csv`` and ``categories_resolved.csv`` from ``BANK_WEEKLY_DIR`` (default
 ``real_tasks/private``, git-ignored). The driver's result rows carry each job's inputs, so
 results must be written there too, never into the repository.
+
+The period and files default to the first runs' (21 weeks from 2026-07-17); set
+``BANK_WEEKLY_COMBINED``, ``BANK_WEEKLY_CATEGORIES`` (file names in that folder),
+``BANK_WEEKLY_FIRST_DAY`` and ``BANK_WEEKLY_WEEKS`` for another.
 """
 
 from __future__ import annotations
@@ -59,22 +63,32 @@ def summary(transactions):
     return " | ".join(f"{c}: {round(v, 2) + 0.0:.2f}" for c, v in sorted(figures.items()))
 
 
+def period():
+    """``(combined file, categories file, first day, weeks)``, from the environment or the defaults."""
+    env = os.environ.get
+    return (env("BANK_WEEKLY_COMBINED", "combined.csv"), env("BANK_WEEKLY_CATEGORIES", "categories_resolved.csv"),
+            env("BANK_WEEKLY_FIRST_DAY", FIRST_DAY), int(env("BANK_WEEKLY_WEEKS", WEEKS)))
+
+
 def weeks(base=None):
-    """The ``WEEKS`` weeks' transaction lists, and the categories table they were drawn with."""
+    """The period's weekly transaction lists, checked against the weekly table."""
     base = Path(base or folder())
-    with open(base / "combined.csv", encoding="utf-8") as handle:
+    combined, categories_file, first_day, count = period()
+    with open(base / combined, encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    with open(base / "categories_resolved.csv", encoding="utf-8-sig") as handle:
+    with open(base / categories_file, encoding="utf-8-sig") as handle:
         categories = {r["payee"]: r["category"] for r in csv.DictReader(handle)}
     lookup = {weekly_categories.payee_key(p): c for p, c in categories.items()}
-    start = datetime.date.fromisoformat(FIRST_DAY)
-    out = [[] for _ in range(WEEKS)]
+    start = datetime.date.fromisoformat(first_day)
+    out = [[] for _ in range(count)]
     for r in sorted(rows, key=lambda r: (r["date"], r["time"])):
         week = (datetime.date.fromisoformat(r["date"]) - start).days // 7
-        if 0 <= week < WEEKS and r["internal"] != "True":
-            category = lookup[weekly_categories.payee_key(r["merchant"])]  # unmatched rows fail here
+        if 0 <= week < count and r["internal"] != "True":
+            category = weekly_categories.match(lookup, weekly_categories.payee_key(r["merchant"]))
+            if category is None:
+                raise KeyError(f"no category for a row on {r['date']}")
             out[week].append([ACCOUNTS[r["account"]], category, round(float(r["amount"]), 2)])
-    table, unmatched = weekly_categories.weekly(rows, categories, FIRST_DAY, WEEKS, {"rent": RENT_MONTHLY})
+    table, unmatched = weekly_categories.weekly(rows, categories, first_day, count, {"rent": RENT_MONTHLY})
     assert not unmatched
     for w, transactions in enumerate(out):  # the gold must agree with the weekly table
         for part in summary(transactions).split(" | "):
@@ -83,7 +97,7 @@ def weeks(base=None):
     return out
 
 
-def stream(shape, seed=STREAM_SEED, length=WEEKS):
+def stream(shape, seed=STREAM_SEED, length=None):
     if shape["name"] != "bank_weekly":
         raise ValueError(shape["name"])
     return [({"transactions": t}, {}) for t in weeks()[:length]]
