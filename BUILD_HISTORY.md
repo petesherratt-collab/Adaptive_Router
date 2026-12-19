@@ -7675,6 +7675,6 @@ The owner's weeks from 7 Mar 2025 to 10 Dec 2026, from a fresh record: 218 calls
 - **Why adoption was late:** the racers did not all agree until job 7. Also, the first
   program was rejected on a half-penny probe that the adopted program would also have
   failed. That probe tested an input real bank data cannot hold.
-- **Cost:** the counter read 71 cents (planned 45 to 65).
+- **Cost:** settled at about 75 cents (planned 45 to 65; counter $601.557 to $602.310).
 
 Details: `BANK_WEEKLY_V3_PLAN.md`.

@@ -110,7 +110,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **Bank weekly V3 (2026-12-19, `BANK_WEEKLY_V3_PLAN.md`):** 92 weeks, 91 of 92
     right, 0 wrong unmarked (the wrong one a marked race). A program adopted after job 9
     served 82 of 82 right. Audits: 30, all matched at quorum. The rule check compared 200
-    of 200. 218 calls. Record in
+    of 200. 218 calls, about 75 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v3/`.
     - Open: a job probe with a half-penny amount rejected a first program that was right on
       every real week, and the adopted program rounds the same way. Job probes, like the
@@ -120,7 +120,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 957 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $18.44 left (2026-12-19), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $17.69 left (2026-12-19, after bank weekly V3), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

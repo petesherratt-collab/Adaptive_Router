@@ -131,3 +131,6 @@ matched before the run.
 9. **Cost:** the counter read 71 cents just after the run, above the planned 45 to
    65 cents. The run made 218 calls against V2's 84: 7 more raced weeks and 17 more audits
    (settled figure below).
+
+**Settled cost: about 75 cents** ($601.557 before, $602.310 thirty minutes after the run;
+the counter read 71 cents just after). Credit left: about $17.69.
