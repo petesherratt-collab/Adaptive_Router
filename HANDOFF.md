@@ -105,9 +105,16 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     suggested categories from the owner's own choices (`new_payees.csv`, sent to the owner to
     check; merged list `categories_all.csv`). The owner corrected 59 and confirmed the other
     107 (2026-12-19); `weekly_all.csv` rebuilt (30 categories). `bank_weekly_bench.py`'s
-    period and files are now settable (`BANK_WEEKLY_*`). **Waiting:** the owner's go-ahead
-    for `BANK_WEEKLY_V3_PLAN.md` (frozen, about 45 to 65 cents, stop at $1.50). V2's
-    record is in `real_tasks/private/product_state_after_bank_weekly_v2/`. Search-export
+    period and files are now settable (`BANK_WEEKLY_*`). V2's record is in
+    `real_tasks/private/product_state_after_bank_weekly_v2/`.
+  - **Bank weekly V3 (2026-12-19, `BANK_WEEKLY_V3_PLAN.md`):** 92 weeks, 91 of 92
+    right, 0 wrong unmarked (the wrong one a marked race). A program adopted after job 9
+    served 82 of 82 right. Audits: 30, all matched at quorum. The rule check compared 200
+    of 200. 218 calls. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v3/`.
+    - Open: a job probe with a half-penny amount rejected a first program that was right on
+      every real week, and the adopted program rounds the same way. Job probes, like the
+      rule check's made-up inputs, could keep to the example's number grid. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
 - **Tests:** `python -m pytest -q` gives 957 passed and 415 subtests, in about 85 to 125 s.

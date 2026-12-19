@@ -90,3 +90,44 @@ Private inputs: `combined_all.csv`
 | `config_fast_path.json` | `2500b3b350cb1bf4bed4a3783007eded2b39e1b40a4e18d131a5be94d8d64d2c` |
 | `tests/test_rule_probes.py` | `0b28c40f4b242094d673666caba25712a87bdc9c1d363d84d3b51e669d41ffed` |
 | `tests/test_bank_weekly_bench.py` | `905fe1ff4d88e1cfd75d2c35d2908ac2f4c3fef750d6a6739ad7c928d43b9c26` |
+
+## Results (run 2026-12-19)
+
+COMPLETED: 92 jobs, one at a time, 668 s in all, 218 calls (21 came back empty and counted
+as invalid answers). Results file (private, carries the inputs):
+`real_tasks/private/bank_weekly_v3.jsonl`, SHA-256
+`3b08e3defcf604924b20b1d0f7776cf5c566a931e9db8f8a95de8e4cefd3d88f`. Every frozen hash
+matched before the run.
+
+1. **Right answers served: 91 of 92.** Races 9 of 10; the program 82 of 82.
+2. **Wrong answers served unmarked: 0.** The one wrong answer (week 3, a race) was marked
+   uncertain. Its three racers gave three different answers: one had every figure right but
+   two categories out of order, one had a wrong figure, one was right. With no two
+   agreeing, the router served the first and marked it.
+3. **Races:** jobs 0 to 9. The first two answers differed in 4 (jobs 2 to 5); the third
+   racer settled 3 of them.
+4. **Learning:** a program is written from weeks on which every racer agreed, late answers
+   included. Jobs 0 to 6 each had a racer differ, so the first two such weeks were jobs 7
+   and 8, and writing began in job 8, 163 s in (V2: job 2).
+   - **The first program was rejected** (trial 2 of 2; probes 6 agreed, 1 failed). The
+     failed probe was a made-up week with a half-penny amount (-10.125): the racers rounded
+     it up, the program rounded it to even (Python's `round`).
+   - **The second, written in job 9, was adopted** 265 s in (trial 2 of 2; probes 5 of 6
+     agreed, none failed). It rounds half-pennies the same way as the first; its probes
+     simply held none. Bank amounts are whole pence, so the rejection guarded nothing on
+     real weeks. It cost one more write and one more raced week.
+   - The program served jobs 10 to 91, all right.
+5. **The rule check: 200 of 200 made-up weeks compared**, 0 disagreements, no
+   adjudication. It finished 9 s after adoption.
+6. **Probation:** 10 answers (jobs 10 to 19) were held 5.0 to 11.0 s while audited; all 10
+   audits confirmed the program. After probation it answered in 32 to 72 ms (median
+   39 ms). 20 of the 72 later weeks were audited after answering; those answers were not
+   held.
+7. **Audits:** 30 checked, 0 mismatches. At quorum all 30 matched; 17 were inconclusive
+   under the stricter all-racer rule.
+8. **Edge weeks:** all right. That covers the 7 weeks with a category whose only rows are
+   £0.00, the 23 weeks with rent payments to ignore, and every week holding a category
+   first seen after week 3.
+9. **Cost:** the counter read 71 cents just after the run, above the planned 45 to
+   65 cents. The run made 218 calls against V2's 84: 7 more raced weeks and 17 more audits
+   (settled figure below).

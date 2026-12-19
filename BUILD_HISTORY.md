@@ -7653,3 +7653,28 @@ exact match with the full export on the 166 transactions both cover.
 begins (10 characters or more). 2 new tests: 955 passed, 415 subtests. Locally, with 17
 older current-account statements: 92 weeks (7 Mar 2025 to 10 Dec 2026), 251 own transfers
 paired. No provider calls; all data stays in `real_tasks/private/`.
+
+## 2026-12-19 — The owner's categories checked; bank weekly V3 planned (92 weeks)
+
+The owner corrected 59 of the 166 suggested categories for new payees and confirmed the
+other 107. 30 categories appear in the 92 weeks. `bank_weekly_bench.py` takes its period
+and files from `BANK_WEEKLY_*` settings (unset: the 21 weeks of V1 and V2, unchanged) and
+matches cut-short names with `weekly_categories.match`. 2 new tests: 957 passed, 415
+subtests. Offline, V2's adopted program was right on all 92 weeks. Plan frozen before any
+call: `BANK_WEEKLY_V3_PLAN.md`.
+
+## 2026-12-19 — Bank weekly run V3: 91 of 92 right over 92 weeks, none wrong unmarked
+
+The owner's weeks from 7 Mar 2025 to 10 Dec 2026, from a fresh record: 218 calls, 668 s.
+- **Answers:** the one wrong answer was a race marked uncertain (three different racer
+  answers).
+- **Learning:** a program was adopted after job 9, then served 82 of 82 right, at 32 to
+  72 ms after probation.
+- **Checks:** the rule check compared 200 of 200, with no disagreements. Audits: 30, with
+  all 30 matched at quorum and 0 mismatches.
+- **Why adoption was late:** the racers did not all agree until job 7. Also, the first
+  program was rejected on a half-penny probe that the adopted program would also have
+  failed. That probe tested an input real bank data cannot hold.
+- **Cost:** the counter read 71 cents (planned 45 to 65).
+
+Details: `BANK_WEEKLY_V3_PLAN.md`.
