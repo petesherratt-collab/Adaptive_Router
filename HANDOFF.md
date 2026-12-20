@@ -136,7 +136,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     wrong unmarked; 23 right unmarked, 7 marked (4 wrong); 17 of 30 split. The rule acted
     twice, both confirmed by another provider. Once it waited 14 s, for a first pair from
     one provider. The old rule replayed serves the same 30 answers. One racer came back
-    empty 20 times in 30. Record in
+    empty 20 times in 30. About 54 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v5/`.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
@@ -145,7 +145,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 984 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $17.28 left (2026-12-20, after bank weekly V4), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $16.72 left (2026-12-20, after bank weekly V5), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

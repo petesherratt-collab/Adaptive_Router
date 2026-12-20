@@ -7765,7 +7765,7 @@ on the same recorded answers. No code changed. Plan frozen before any call:
 ## 2026-12-20 — Bank weekly run V5: the race alone on 30 weeks, 0 wrong unmarked
 
 The first 30 weeks, every week raced (`--race-only`), with `race_agree_across_providers`
-on. 150 calls, 539 s; the counter read 50 cents.
+on. 150 calls, 539 s; the counter read 50 cents, settling at about 54.
 - **Answers:** 23 right and unmarked, 7 marked (4 wrong, 3 right), 0 wrong unmarked.
   17 of 30 weeks split.
 - **The provider rule acted twice, and another provider confirmed the pair both times.**

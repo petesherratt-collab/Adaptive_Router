@@ -120,3 +120,7 @@ reproduce what the run served in all 30 weeks.
 shows the provider rule helping nor harming: it acted twice and changed nothing. The new
 finding is the empty racer. One of the five gives no answer on two weeks in three of the
 owner's, so on most weeks the race has four voices.
+
+**Settled cost: about 54 cents** ($602.737 before, $603.278 thirty minutes after the run;
+the counter read 50 cents just after), above the planned 35 to 50. Credit left: about
+$16.72.
