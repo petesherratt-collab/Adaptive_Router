@@ -9,7 +9,8 @@ on disk, as on the product path; the research runner keeps none.
 a third racer settles a race whose first two answers differ. ``probation_confirmed`` and
 ``rule_min_compared_share`` (2026-12-15, after bank weekly V1) came after V33 too: only
 audits that agreed end probation, and a rule check comparing under half its made-up cases
-does not count as passed."""
+does not count as passed. ``job_probe_same_precision`` (2026-12-20, after bank weekly V3)
+came after V33 as well: a program's edge-case probes keep to the example's precision."""
 import json
 import unittest
 from pathlib import Path
@@ -28,7 +29,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         shipped = defaults()
         self.assertEqual(set(shipped) - set(measured),
                          {"exit_grace_seconds", "write_claim_seconds", "race_third_on_disagree",
-                          "probation_confirmed", "rule_min_compared_share"})
+                          "probation_confirmed", "rule_min_compared_share", "job_probe_same_precision"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow"})
@@ -49,6 +50,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertEqual(shipped["rule_check_retries"], 1)
         self.assertIs(shipped["probation_confirmed"], True)
         self.assertEqual(shipped["rule_min_compared_share"], 0.5)
+        self.assertIs(shipped["job_probe_same_precision"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):

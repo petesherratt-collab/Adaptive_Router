@@ -43,6 +43,7 @@
     "race_third_on_disagree": true,
     "probation_confirmed": true,
     "rule_min_compared_share": 0.5,
+    "job_probe_same_precision": true,
     "batch_readings": false,
     "adaptive_width": false,
     "probation_jobs": 10,

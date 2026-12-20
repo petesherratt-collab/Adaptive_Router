@@ -112,12 +112,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     served 82 of 82 right. Audits: 30, all matched at quorum. The rule check compared 200
     of 200. 218 calls, about 75 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v3/`.
-    - Open: a job probe with a half-penny amount rejected a first program that was right on
-      every real week, and the adopted program rounds the same way. Job probes, like the
-      rule check's made-up inputs, could keep to the example's number grid. Search-export
+    - A job probe with a half-penny amount rejected a first program that was right on all
+      92 real weeks (checked offline); the adopted program rounds the same way. Fixed
+      2026-12-20: `job_probe_same_precision` (shipped on) drops probes with numbers finer
+      than the example's. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
-- **Tests:** `python -m pytest -q` gives 957 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 962 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $17.69 left (2026-12-19, after bank weekly V3), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -129,8 +130,10 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   arm P in V33, listed below, plus `exit_grace_seconds` (5), which only `main.py` reads,
   `write_claim_seconds` (120), read only when task records are kept on disk, and
   `race_third_on_disagree` (true, 2026-12-13), a third racer settling a split race,
-  `probation_confirmed` (true, 2026-12-15), only a matched audit ending probation, and
-  `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run.
+  `probation_confirmed` (true, 2026-12-15), only a matched audit ending probation,
+  `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run,
+  and `job_probe_same_precision` (true, 2026-12-20), edge-case probes no finer than the
+  example.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.

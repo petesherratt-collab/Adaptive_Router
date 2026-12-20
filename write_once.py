@@ -40,6 +40,7 @@ from __future__ import annotations
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
 import contextlib
 import copy
+import decimal
 import hashlib
 import json
 import os
@@ -184,9 +185,27 @@ def build_job_probe_prompt(description, inputs, fixed, limit):
     return "\n".join(lines)
 
 
-def parse_job_probes(text, inputs, fixed, limit):
+def _places(value):
+    """Decimal places a number is written with (``10.125``: 3; ``3.0`` and ``7``: 0)."""
+    if isinstance(value, bool) or not isinstance(value, float):
+        return 0
+    return max(0, -decimal.Decimal(repr(value)).normalize().as_tuple().exponent)
+
+
+def _finest(value):
+    """The most decimal places among a value's numbers, or None when it holds none."""
+    numbers = set()
+    rule_probes._collect(value, numbers, set())
+    return max((_places(v) for v in numbers), default=None)
+
+
+def parse_job_probes(text, inputs, fixed, limit, same_precision=False):
     """Valid, distinct probe input sets of the example's shape, prose inputs
-    filled in from the example."""
+    filled in from the example. With ``same_precision`` (``job_probe_same_precision``),
+    a set with a number written more finely than any number of the example is dropped:
+    the task's real inputs never hold it, and the race and a program may round it
+    differently (bank weekly V3: a half-penny probe rejected a program right on every
+    real week, and the program adopted next rounded the same way)."""
     try:
         value = fast_path.strict_json(fast_path._unfence(text))
     except (ValueError, TypeError, RecursionError):
@@ -195,11 +214,14 @@ def parse_job_probes(text, inputs, fixed, limit):
         return []
     wanted = {n for n in inputs if n not in fixed}
     kinds = {n: planner.JSON_TYPE_NAMES.get(type(v)) for n, v in inputs.items()}
+    finest = _finest({n: inputs[n] for n in wanted}) if same_precision else None
     probes, seen = [], set()
     for item in value:
         if not isinstance(item, dict) or set(item) != wanted:
             continue
         if any(planner.JSON_TYPE_NAMES.get(type(item[n])) != kinds[n] for n in wanted):
+            continue
+        if finest is not None and (_finest(item) or 0) > finest:
             continue
         probe = {n: (inputs[n] if n in fixed else item[n]) for n in inputs}
         key = sandbox.canonical(probe)
@@ -1402,7 +1424,8 @@ class WriteOnceRouter:
         if not result.success:
             summary["error"] = result.error
             return summary
-        probes = parse_job_probes(result.text, inputs, fixed, limit)
+        probes = parse_job_probes(result.text, inputs, fixed, limit,
+                                  self.settings.get("job_probe_same_precision", False))
         summary["proposed"] = len(probes)
         races = [self.router.start_prompt_race(planner.build_task_prompt(description, p)) for p in probes]
         for probe, futures in zip(probes, races):

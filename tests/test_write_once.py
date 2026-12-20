@@ -278,6 +278,59 @@ class ProbeTests(WriteOnceTests):
         self.assertEqual(got, [{"n": 2, "text": "x", "note": inputs["note"]}])
 
 
+class FinerProbeFake(ProbeFake):
+    def __call__(self, prompt, config, api_key):
+        if prompt.startswith("List edge-case inputs for testing a program"):
+            self.calls.append(prompt[:20])
+            return RemoteResult(True, text=json.dumps([{"n": 0, "text": ""}, {"n": 1, "text": "a"},
+                                                       {"n": 0.5, "text": "a"}]), model=config["model"])
+        return super().__call__(prompt, config, api_key)
+
+
+class SamePrecisionProbeTests(unittest.TestCase):
+    """``job_probe_same_precision`` (after bank weekly V3): probes keep to the example's
+    precision."""
+
+    build = WriteOnceTests.build
+
+    def test_places(self):
+        self.assertEqual([write_once._places(v) for v in (10.125, -3.5, 3.0, 100.0, 7, True, 1e-05)],
+                         [3, 1, 0, 0, 0, 0, 5])
+
+    def test_a_probe_finer_than_the_example_is_dropped(self):
+        week = {"transactions": [["monzo", "eating out", -3.5], ["current", "wages", 512.25],
+                                 ["current", "rent", -895.0]]}
+        text = json.dumps([{"transactions": [["monzo", "eating out", -10.125]]},
+                           {"transactions": [["monzo", "eating out", -10.12], ["monzo", "hobbies", 0]]},
+                           {"transactions": []}])
+        kept = write_once.parse_job_probes(text, week, [], 6, same_precision=True)
+        self.assertEqual([p["transactions"] for p in kept],
+                         [[["monzo", "eating out", -10.12], ["monzo", "hobbies", 0]], []])
+        self.assertEqual(len(write_once.parse_job_probes(text, week, [], 6)), 3)  # off: all kept
+
+    def test_whole_numbers_allow_only_whole_numbers(self):
+        text = json.dumps([{"n": 2, "text": "x"}, {"n": 2.5, "text": "x"}, {"n": 3.0, "text": "y"}])
+        kept = write_once.parse_job_probes(text, {"n": 1, "text": "ab"}, [], 6, same_precision=True)
+        self.assertEqual([p["n"] for p in kept], [2, 3.0])
+
+    def test_an_example_with_no_numbers_drops_nothing(self):
+        text = json.dumps([{"items": [0.125]}, {"items": ["a"]}])
+        kept = write_once.parse_job_probes(text, {"items": []}, [], 6, same_precision=True)
+        self.assertEqual(len(kept), 2)
+
+    def run_jobs(self, **overrides):
+        fake = FinerProbeFake([GOOD])
+        router = self.build(fake, program_probes=4, probe_model="p", probe_max_tokens=64, **overrides)
+        for n in range(1, 6):
+            router.handle(request(n))
+            router.drain()
+        return router.summary(next(iter(router._records)))["attempts"][0]["probes"]
+
+    def test_the_router_reads_the_setting(self):
+        self.assertEqual(self.run_jobs(job_probe_same_precision=True)["proposed"], 2)
+        self.assertEqual(self.run_jobs()["proposed"], 3)
+
+
 class RunnerProbeArmTests(unittest.TestCase):
     def test_arm_p_runs_with_probes(self):
         instances = [({"n": n, "text": "ab" * n, "note": "great"}, {}) for n in range(1, 6)]

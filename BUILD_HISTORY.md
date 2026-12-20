@@ -7678,3 +7678,20 @@ The owner's weeks from 7 Mar 2025 to 10 Dec 2026, from a fresh record: 218 calls
 - **Cost:** settled at about 75 cents (planned 45 to 65; counter $601.557 to $602.310).
 
 Details: `BANK_WEEKLY_V3_PLAN.md`.
+
+## 2026-12-20 — A program's edge-case probes keep to the example's precision
+
+In bank weekly V3, the edge-case probes rejected the first program. One probe was a made-up
+week with a half-penny amount (-10.125): the racers rounded it up, and the program rounded
+it to even. Offline, that rejected program was right on all 92 real weeks. The program
+adopted next rounds half-pennies the same way, and its probes held none. No provider calls.
+
+- **`job_probe_same_precision` (true, shipped on).** A proposed probe holding a number
+  written to more decimal places than any number in the example is dropped before it is
+  raced. A whole-number example therefore allows only whole numbers. An example with no
+  numbers drops nothing. Numbers inside text are not read. The probe prompt is unchanged.
+- **Past runs:** 222 probed attempts proposed 1,086 probes, and 7 probes failed. Only V3's
+  half-penny probe is finer than its example. The other 6 used whole numbers or none, and
+  are unaffected. Offline on V3's record, the rule drops that probe, so the first program
+  would have passed its probes.
+- 5 new tests: 962 passed, 415 subtests.
