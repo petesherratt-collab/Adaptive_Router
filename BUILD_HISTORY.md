@@ -7754,3 +7754,10 @@ unmarked. No provider calls.
 - No race in the records had its first two agreeing answers from one provider (0 of 104).
 - 18 tests: 7 new, and the 11 earlier gate cases rerun under the setting. 984 passed, 415
   subtests.
+
+## 2026-12-20 — Bank weekly V5 planned: the race alone, testing agreement across providers
+
+The first 30 weeks with the driver's `--race-only`: every week is answered by the race, so
+all 30 go through the gate with `race_agree_across_providers` on. The old rule is replayed
+on the same recorded answers. No code changed. Plan frozen before any call:
+`BANK_WEEKLY_V5_PLAN.md`.
