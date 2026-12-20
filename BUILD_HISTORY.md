@@ -7708,7 +7708,8 @@ write-once): 966 passed, 415 subtests. Plan frozen before any call: `BANK_WEEKLY
 ## 2026-12-20 — Bank weekly run V4: 29 of 30 right, one wrong unmarked from a same-provider split
 
 V3's first 30 weeks with `job_agreement_min` 4, from a fresh record. 146 calls, 376 s; the
-counter read 38 cents (V3's first 30 weeks: 157 calls, 437 s, 47 cents).
+counter read 38 cents, settling at about 41 (V3's first 30 weeks: 157 calls, 437 s,
+counter 47 cents).
 - **Learning:** adopted after week 7, 197 s in (V3: week 9). The examples were weeks 3, 6
   and 7, all right on gold. The program served 22 of 22 right.
 - **The setting was barely exercised.** One racer came back empty in 7 of the 8 raced

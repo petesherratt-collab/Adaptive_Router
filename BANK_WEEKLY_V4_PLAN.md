@@ -158,3 +158,6 @@ matched before the run; the header records `job_agreement_min` 4.
 empty and "4 of 5" rarely differed from "all". The shipped default stays unset. The new
 finding is the race: two models from one provider can share a mistake and settle a split
 between them.
+
+**Settled cost: about 41 cents** ($602.310 before, $602.721 thirty minutes after the run;
+the counter read 38 cents just after). Credit left: about $17.28.
