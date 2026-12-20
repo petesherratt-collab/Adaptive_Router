@@ -634,7 +634,10 @@ class WriteOnceRouter:
         before. In task-path smoke tests V1 to V16 the first two answers differed in 4 of
         205 races, and 3 times the first, the one served, was wrong; in V16 the third
         answer came 0.02 s after the second. Learning is unchanged: an example still
-        needs every racer to agree. Returns ``(model, value, uncertain, disagreed)``."""
+        needs every racer to agree. With ``race_agree_across_providers`` see
+        ``_gate_across``. Returns ``(model, value, uncertain, disagreed)``."""
+        if self.settings.get("race_agree_across_providers"):
+            return self._gate_across(answers)
         valid = []
         for answer in answers:
             if not answer["valid"]:
@@ -655,6 +658,57 @@ class WriteOnceRouter:
             return None, None, False, False
         # one valid answer, or two that differ and no third
         return valid[0]["model"], valid[0]["value"], True, len(valid) == 2
+
+    def _gate_across(self, answers):
+        """``race_agree_across_providers`` (2026-12-20, after bank weekly V4): the gate as
+        ``_gate_answer``, but two answers settle a value only if their models come from
+        different providers (the name before "/"). When two answers from one provider agree,
+        whether as the first two or as a third settling a split, the gate waits for the
+        next valid answer from another provider. If it gives the same value, that value is
+        served, not flagged. If it differs, or none comes, the first answer is served,
+        flagged. Answers from the waiting pair's provider are passed over. In bank weekly
+        V4 a split was settled by the same provider's second model with the same wrong
+        figure, served unflagged; of 25 recorded splits a third racer settled, the 22
+        settled across providers were all right."""
+        valid, pair, disagreed = [], None, False
+
+        def provider(answer):
+            return str(answer.get("model") or "").split("/")[0]
+
+        def first(uncertain):
+            return valid[0]["model"], valid[0]["value"], uncertain, disagreed
+
+        for answer in answers:
+            if not answer["valid"]:
+                continue
+            valid.append(answer)
+            key = sandbox.canonical(answer["value"])
+            if pair is not None:  # waiting for another provider to confirm the pair
+                if provider(answer) == provider(pair):
+                    continue
+                if key == sandbox.canonical(pair["value"]):
+                    return pair["model"], pair["value"], False, disagreed
+                return first(True)
+            if len(valid) == 2:
+                if key == sandbox.canonical(valid[0]["value"]):
+                    if provider(valid[0]) != provider(answer):
+                        return valid[0]["model"], valid[0]["value"], False, False
+                    pair = valid[0]
+                    continue
+                disagreed = True
+                if not self.settings.get("race_third_on_disagree"):
+                    return first(True)
+            elif len(valid) == 3:
+                match = next((e for e in valid[:2] if sandbox.canonical(e["value"]) == key), None)
+                if match is None:
+                    return first(True)
+                if provider(match) != provider(answer):
+                    return match["model"], match["value"], False, True
+                pair = match
+        if not valid:
+            return None, None, False, False
+        # one valid answer, a split with no third, or a pair from one provider left unconfirmed
+        return first(True)
 
     def _finish(self, started, value, route, model, readings, uncertain=False):
         return {"value": value, "route": route, "model": model, "readings": readings,

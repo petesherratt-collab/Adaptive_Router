@@ -98,6 +98,68 @@ class GateTests(unittest.TestCase):
         self.assertIs(settings["race_third_on_disagree"], True)
 
 
+class AcrossProvidersSameCasesTests(GateTests):
+    """``race_agree_across_providers`` on: every case above, its models all from different
+    providers, comes out as before."""
+
+    def gate(self, *answers, third=True):
+        stream = Counted(*answers)
+        router = self.router(race_third_on_disagree=third, race_agree_across_providers=True)
+        return router._gate_answer(stream), stream.read
+
+
+class AcrossProvidersTests(unittest.TestCase):
+    """``race_agree_across_providers`` (after bank weekly V4): two answers from one
+    provider do not settle a value on their own."""
+
+    def gate(self, *answers):
+        fast, router = build(Fake([]), None, uncertainty_gate=True, race_third_on_disagree=True,
+                             race_agree_across_providers=True)
+        self.addCleanup(fast.close)
+        stream = Counted(*answers)
+        return router._gate_answer(stream), stream.read
+
+    def test_bank_weekly_v4_week_2_a_same_provider_pair_another_provider_disputes(self):
+        # the right answer first, then one provider's two models with the same wrong figure
+        got, read = self.gate(answer("p/x", "right"), answer("q/m1", "wrong"), answer("q/m2", "wrong"),
+                              answer("r/y", "right"), answer("s/z", "wrong"))
+        self.assertEqual(got, ("p/x", "right", True, True))  # served flagged, not the pair's value
+        self.assertEqual(read, 4)
+
+    def test_another_provider_confirming_the_pair_settles_it(self):
+        got, read = self.gate(answer("p/x", "right"), answer("q/m1", "wrong"), answer("q/m2", "wrong"),
+                              answer("r/y", "wrong"))
+        self.assertEqual(got, ("q/m1", "wrong", False, True))
+        self.assertEqual(read, 4)
+
+    def test_more_answers_from_the_pairs_provider_are_passed_over(self):
+        got, read = self.gate(answer("p/x", 1), answer("q/m1", 2), answer("q/m2", 2), answer("q/m3", 2),
+                              answer("r/y", None, valid=False), answer("s/z", 2))
+        self.assertEqual(got, ("q/m1", 2, False, True))
+        self.assertEqual(read, 6)
+
+    def test_a_pair_left_unconfirmed_serves_the_first_flagged(self):
+        got, _ = self.gate(answer("p/x", 1), answer("q/m1", 2), answer("q/m2", 2), answer("q/m3", 2))
+        self.assertEqual(got, ("p/x", 1, True, True))
+
+    def test_first_two_from_one_provider_wait_for_another(self):
+        got, read = self.gate(answer("q/m1", 5), answer("q/m2", 5), answer("p/x", 5), answer("r/y", 6))
+        self.assertEqual(got, ("q/m1", 5, False, False))
+        self.assertEqual(read, 3)
+        got, read = self.gate(answer("q/m1", 5), answer("q/m2", 5), answer("p/x", 6), answer("r/y", 5))
+        self.assertEqual(got, ("q/m1", 5, True, False))  # disputed: served flagged
+        self.assertEqual(read, 3)
+
+    def test_a_third_from_another_provider_settles_at_once(self):
+        got, read = self.gate(answer("q/m1", 1), answer("p/x", 2), answer("r/y", 2), answer("q/m2", 1))
+        self.assertEqual(got, ("p/x", 2, False, True))
+        self.assertEqual(read, 3)
+
+    def test_it_is_on_by_default(self):
+        settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"]
+        self.assertIs(settings["race_agree_across_providers"], True)
+
+
 class NoWriteTests(unittest.TestCase):
     """``max_plan_attempts`` 0, as the smoke driver's ``--race-only`` sets it (V17): no
     program is written, so every job races, and no claim on writing is asked for."""

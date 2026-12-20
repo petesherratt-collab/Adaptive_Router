@@ -125,11 +125,16 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     (week 2): two models from one provider gave the same wrong figure, and the third
     racer settled the split for them. Of 25 recorded third-racer settlements, 22 by
     different providers were all right; 3 by one provider's models: 2 right, 1 wrong.
+    **Fixed 2026-12-20:** `race_agree_across_providers` (shipped on) lets two answers
+    settle a value only across providers; a same-provider pair waits for another
+    provider's answer, else the answer is marked. Replayed on 117 recorded races, it turns
+    week 2 into the right answer marked, and marks 2 right answers (worst case: recorded
+    answers stop at the third).
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
-- **Tests:** `python -m pytest -q` gives 966 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 984 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $17.28 left (2026-12-20, after bank weekly V4), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -143,8 +148,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   `race_third_on_disagree` (true, 2026-12-13), a third racer settling a split race,
   `probation_confirmed` (true, 2026-12-15), only a matched audit ending probation,
   `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run,
-  and `job_probe_same_precision` (true, 2026-12-20), edge-case probes no finer than the
-  example.
+  `job_probe_same_precision` (true, 2026-12-20), edge-case probes no finer than the
+  example, and `race_agree_across_providers` (true, 2026-12-20), race agreement counted
+  only between providers.
   - The one exception is `plan_shadow`, which stays `true`.
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.

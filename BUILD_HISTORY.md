@@ -7725,3 +7725,32 @@ counter 47 cents).
   on 8 of the 92 real weeks.
 
 Details: `BANK_WEEKLY_V4_PLAN.md`.
+
+## 2026-12-20 — A race settles a value only on answers from two providers
+
+In bank weekly V4 week 2, the race's first two answers differed. The third, from the same
+provider as the wrong one, carried the identical wrong figure and settled the split
+unmarked. No provider calls.
+
+- **`race_agree_across_providers` (true, shipped on).** Two agreeing answers settle a value
+  only if their models come from different providers (the part of the name before "/").
+  This covers the first two answers, and a third that settles a split. When a pair comes
+  from one provider, the gate waits for the next valid answer from another provider and
+  passes over further answers from the pair's provider.
+  - If that answer gives the pair's value, the value is served unmarked.
+  - If it differs, or none comes, the first answer is served marked uncertain.
+  - With every model from a different provider, nothing changes. The old cases are rerun
+    under the setting and pass.
+- **Replay on all 117 recorded races** (gate answers kept; planted slips left out). The old
+  rule reproduces every served answer. The new rule changes 3 races, each settled by one
+  provider's two models:
+  - V4 week 2, wrong and unmarked, becomes the first answer (right), marked.
+  - V1 week 5 and V3 week 5, right and unmarked, become right but marked.
+
+  This is the worst case for those 3. The recorded answers stop at the third, where the
+  old gate stopped. Live, the next answer from another provider would decide.
+- **Cost:** no extra calls, because every racer is already asked. In V4 week 2, the next
+  provider's answer came 7.4 s after the third.
+- No race in the records had its first two agreeing answers from one provider (0 of 104).
+- 18 tests: 7 new, and the 11 earlier gate cases rerun under the setting. 984 passed, 415
+  subtests.

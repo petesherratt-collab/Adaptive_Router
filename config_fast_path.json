@@ -44,6 +44,7 @@
     "probation_confirmed": true,
     "rule_min_compared_share": 0.5,
     "job_probe_same_precision": true,
+    "race_agree_across_providers": true,
     "batch_readings": false,
     "adaptive_width": false,
     "probation_jobs": 10,
