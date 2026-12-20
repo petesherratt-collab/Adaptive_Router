@@ -115,10 +115,15 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     - A job probe with a half-penny amount rejected a first program that was right on all
       92 real weeks (checked offline); the adopted program rounds the same way. Fixed
       2026-12-20: `job_probe_same_precision` (shipped on) drops probes with numbers finer
-      than the example's. Search-export
+      than the example's.
+  - **Bank weekly V4 planned (`BANK_WEEKLY_V4_PLAN.md`, frozen 2026-12-20):** V3's first
+    30 weeks with `job_agreement_min` 4, so one dissenting racer no longer blocks a learning
+    example (open item 1). The driver's new `--job-agreement-min` passes it; the shipped
+    default stays unset. About 30 to 50 cents, stop at $1.00. **Waiting:** the owner's
+    go-ahead. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
-- **Tests:** `python -m pytest -q` gives 962 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 966 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $17.69 left (2026-12-19, after bank weekly V3), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

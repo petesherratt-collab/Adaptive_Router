@@ -331,6 +331,41 @@ class SamePrecisionProbeTests(unittest.TestCase):
         self.assertEqual(self.run_jobs()["proposed"], 3)
 
 
+class DissentFake(Fake):
+    """Racer ``e`` always gives a wrong whole-task answer."""
+
+    def __call__(self, prompt, config, api_key):
+        if prompt.startswith("Carry out the task") and config["model"] == "e":
+            self.calls.append(prompt[:20])
+            return RemoteResult(True, text="ANSWER: 999", model="e", total_ms=1.0)
+        return super().__call__(prompt, config, api_key)
+
+
+class MajorityExampleTests(unittest.TestCase):
+    """``job_agreement_min`` on the write-once path (bank weekly V4): with it, a week one
+    racer dissents on still becomes an example; without it, every valid answer must agree."""
+
+    build = WriteOnceTests.build
+
+    def run_jobs(self, **overrides):
+        router = self.build(DissentFake([GOOD]), race_models=["a", "b", "c", "d", "e"], **overrides)
+        for n in range(1, 5):
+            router.handle(request(n))
+            router.drain()
+        return router.summary(next(iter(router._records)))
+
+    def test_four_of_five_agreeing_make_an_example(self):
+        summary = self.run_jobs(job_agreement_min=4)
+        self.assertTrue(summary["adopted"])
+        self.assertEqual(summary["attempts"][0]["outcome"], "ADOPTED")
+
+    def test_without_it_one_dissenter_blocks_every_example(self):
+        summary = self.run_jobs()
+        self.assertFalse(summary["adopted"])
+        self.assertEqual(summary["examples"], 0)
+        self.assertEqual(summary["disagreements"], 4)
+
+
 class RunnerProbeArmTests(unittest.TestCase):
     def test_arm_p_runs_with_probes(self):
         instances = [({"n": n, "text": "ab" * n, "note": "great"}, {}) for n in range(1, 6)]

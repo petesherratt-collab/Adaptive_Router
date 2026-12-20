@@ -292,6 +292,19 @@ class ParallelDriverTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_driver(jobs=2, parallel=1, extra=["--check-delay", "-1"])
 
+    def test_job_agreement_min_reaches_every_child_and_the_header(self):
+        # bank weekly V4: a week is learned from when 4 of the 5 racers agree
+        rows, state = self.run_driver(jobs=2, parallel=1, extra=["--job-agreement-min", "4"])
+        self.assertEqual(self.planted_settings(state), {"job_agreement_min": 4})
+        self.assertEqual(rows[0]["job_agreement_min"], 4)
+        self.assertIsNone(rows[0]["plant_fault"])
+
+    def test_job_agreement_min_is_unset_by_default_and_below_two_is_refused(self):
+        rows, state = self.run_driver(jobs=2, parallel=1)
+        self.assertIsNone(rows[0]["job_agreement_min"])
+        with self.assertRaises(SystemExit):
+            self.run_driver(jobs=2, parallel=1, extra=["--job-agreement-min", "1"])
+
     def test_race_only_writes_no_program_in_any_child(self):
         # V17: every job races, to see the race's own decisions on a whole stream
         rows, state = self.run_driver(jobs=2, parallel=1, extra=["--race-only"])

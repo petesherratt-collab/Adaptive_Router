@@ -7695,3 +7695,12 @@ adopted next rounds half-pennies the same way, and its probes held none. No prov
   are unaffected. Offline on V3's record, the rule drops that probe, so the first program
   would have passed its probes.
 - 5 new tests: 962 passed, 415 subtests.
+
+## 2026-12-20 — Bank weekly V4 planned: learning from four of five racers
+
+In V3, one dissenting racer kept weeks 0 to 6 from becoming learning examples, and 47 of the
+counter's 71 cents went on the first 30 weeks. V4 repeats those 30 weeks with
+`job_agreement_min` 4: an answer from at least 4 of the 5 racers, and from more racers than
+any other answer, counts. The shipped default is unchanged. `run_task_path_smoke_v1.py`
+takes `--job-agreement-min N` and records it in the header. 4 new tests (2 driver, 2
+write-once): 966 passed, 415 subtests. Plan frozen before any call: `BANK_WEEKLY_V4_PLAN.md`.

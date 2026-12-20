@@ -46,6 +46,11 @@ racer must settle it (V18). Only the gate's copy is spoiled; learning reads the 
 own answers. The child also keeps, for every job, the answers the gate read, in order,
 with when each came (``gate_answers``), and the slip if any (``slip``).
 
+``--job-agreement-min N`` (bank weekly V4) sets the product's ``job_agreement_min`` for
+every child the same way: an answer given by at least N racers, and by more than any
+other, counts as agreed even if others dissent (unset: every valid answer must agree).
+It is not test-only: it is a setting under trial, recorded in the header.
+
 ``--parallel N`` runs up to N jobs' processes at once, started in order, as callers
 sending jobs at the same time would (V5). Rows are written as jobs finish.
 
@@ -371,6 +376,8 @@ def main():
     parser.add_argument("--plant-slip", action="store_true",
                         help="test only, with --race-only: on every other job (positions 0, 2, ...) the first "
                              "answer the race reads has its label in capitals, so its first two answers differ (V18)")
+    parser.add_argument("--job-agreement-min", type=int, default=None,
+                        help="set job_agreement_min in every child: an answer from this many racers counts as agreed")
     parser.add_argument("--parallel", type=int, default=1,
                         help="jobs' processes run at once, started in order (V5); 1 runs them one by one")
     args = parser.parse_args()
@@ -384,6 +391,8 @@ def main():
         parser.error("--plant-slip goes with --race-only, so every job's answer comes from its race")
     if args.check_delay < 0:
         parser.error("--check-delay must not be negative")
+    if args.job_agreement_min is not None and args.job_agreement_min < 2:
+        parser.error("--job-agreement-min must be at least 2")
     if bool(args.plant_slow_model) != (args.plant_slow_seconds > 0):
         parser.error("--plant-slow-model and a positive --plant-slow-seconds go together")
     output = Path(args.output)
@@ -412,6 +421,8 @@ def main():
         planted_settings["plant_check_delay"] = {shape["description"]: args.check_delay}
     if args.race_only:
         planted_settings["max_plan_attempts"] = 0
+    if args.job_agreement_min is not None:
+        planted_settings["job_agreement_min"] = args.job_agreement_min
     if planted_settings:
         plant_path = workdir / "plant_settings.json"
         plant_path.write_text(json.dumps(planted_settings), encoding="utf-8")
@@ -431,7 +442,7 @@ def main():
                "plant_slow": ({"model": args.plant_slow_model, "seconds": args.plant_slow_seconds}
                               if args.plant_slow_model else None),
                "parallel": args.parallel, "plant_fault": plant, "check_delay": args.check_delay or None,
-               "race_only": args.race_only,
+               "race_only": args.race_only, "job_agreement_min": args.job_agreement_min,
                "plant_slip": ({"jobs": "even positions", "how": "the first valid answer's label in capitals"}
                               if args.plant_slip else None),
                "python": sys.version.split()[0]})
