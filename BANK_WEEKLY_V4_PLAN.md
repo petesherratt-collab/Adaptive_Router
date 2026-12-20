@@ -111,3 +111,50 @@ Private inputs as V3: `combined_all.csv`
 | `tests/test_write_once.py` | `f9d5aa33bfeb401e3fa9d94a43816063e7b7b9c4f73a2651750075e7016d417a` |
 | `tests/test_task_path_smoke_v1.py` | `81db5ba152e8e96f49aeca8f5b9269e803c059f3e5c6a20151364eeb51f65082` |
 | `tests/test_bank_weekly_bench.py` | `905fe1ff4d88e1cfd75d2c35d2908ac2f4c3fef750d6a6739ad7c928d43b9c26` |
+
+## Results (run 2026-12-20)
+
+COMPLETED: 30 jobs, one at a time, 376 s, 146 calls (15 came back empty and counted as
+invalid). Results file (private, carries the inputs):
+`real_tasks/private/bank_weekly_v4.jsonl`, SHA-256
+`03f5544c90f42aab4afce5dcf4bf61f490e04761155c2d8aa391a3b9880cec04`. Every frozen hash
+matched before the run; the header records `job_agreement_min` 4.
+
+1. **Adoption: after week 7, 197 s in** (V3: after week 9, 265 s). The examples were weeks
+   3, 6 and 7, **all right on gold**. The program served weeks 8 to 29, all 22 right.
+2. **The setting was barely exercised, so the earlier adoption cannot be credited to it.**
+   - In weeks 0 to 5 and 7, one racer's call came back empty, which left 4 valid answers.
+     "4 of 5 agree" then means all 4 valid answers agree, the same as the old rule.
+   - Only week 6 had 5 valid answers, and whether all 5 agreed there is not recorded.
+     Under the old rule, weeks 3 and 7 count for certain, so adoption would have come at
+     most one week later.
+   - The rest of the gain is run-to-run racer variation. Week 3, three different answers
+     in V3, was unanimous here.
+3. **Right answers served: 29 of 30. Wrong answers served unmarked: 1** (V1 to V3: 0).
+   - **Week 2, a race:** the first two answers differed. One was right; one, from one
+     provider's model, had the entertainment figure wrong. The third answer came from
+     the same provider's other model, carried the identical wrong figure, and settled the
+     split unmarked.
+   - **The cause is not this run's change:** the race's gate does not read
+     `job_agreement_min`, and week 2 was not a learning example.
+   - **Earlier runs:** of the 25 splits a third racer settled with gate answers recorded,
+     22 were settled by models from different providers, and all 22 were right. 3 were
+     settled by two models from one provider: 2 right, and this one wrong.
+4. **Probes:** the first program, written in week 6, was rejected on a probe whose figures
+   net to zero. It printed "-0.00" where the racers gave "0.00". This is a real fault:
+   offline, that program is wrong on 8 of the 92 real weeks, every one by printing
+   "-0.00", 2 of them (weeks 11 and 16) within these 30. The second program, written in week 7, passed 5 of 5. Each probe proposal
+   kept 5 sets. Whether `job_probe_same_precision` dropped any is not recorded: the
+   proposal text is not kept.
+5. **The rule check: 200 of 200 compared**, 0 disagreements; finished 10 s after
+   adoption.
+6. **Probation:** 10 answers held 5.8 to 13.7 s; after it, answers in 26 to 41 ms.
+   **Audits:** 13, all matched at quorum, 0 mismatches; the all-racer fallback never
+   ran.
+7. **Cost and calls against V3's first 30 weeks:** 146 calls against 157; 376 s against
+   437 s; the counter read 38 cents against 47 (settled figure below).
+
+**Verdict:** the learning rule is not shown to help or harm, because one racer was mostly
+empty and "4 of 5" rarely differed from "all". The shipped default stays unset. The new
+finding is the race: two models from one provider can share a mistake and settle a split
+between them.

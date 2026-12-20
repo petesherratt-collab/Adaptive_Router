@@ -7704,3 +7704,23 @@ counter's 71 cents went on the first 30 weeks. V4 repeats those 30 weeks with
 any other answer, counts. The shipped default is unchanged. `run_task_path_smoke_v1.py`
 takes `--job-agreement-min N` and records it in the header. 4 new tests (2 driver, 2
 write-once): 966 passed, 415 subtests. Plan frozen before any call: `BANK_WEEKLY_V4_PLAN.md`.
+
+## 2026-12-20 — Bank weekly run V4: 29 of 30 right, one wrong unmarked from a same-provider split
+
+V3's first 30 weeks with `job_agreement_min` 4, from a fresh record. 146 calls, 376 s; the
+counter read 38 cents (V3's first 30 weeks: 157 calls, 437 s, 47 cents).
+- **Learning:** adopted after week 7, 197 s in (V3: week 9). The examples were weeks 3, 6
+  and 7, all right on gold. The program served 22 of 22 right.
+- **The setting was barely exercised.** One racer came back empty in 7 of the 8 raced
+  weeks, so "4 of 5" mostly equalled "all valid agree". Adoption would have come at most
+  one week later without it. The default stays unset.
+- **Week 2: the first wrong answer served unmarked on the owner's data.** The first two
+  race answers differed. The third answer, from the same provider as the wrong one,
+  carried the identical wrong figure and settled the split. Of 25 recorded splits a third
+  racer settled, 22 were settled by models from different providers (all right) and 3 by
+  one provider's models (2 right, this one wrong). The gate does not read
+  `job_agreement_min`.
+- **The probes caught a real fault:** a first program printed "-0.00". Offline it is wrong
+  on 8 of the 92 real weeks.
+
+Details: `BANK_WEEKLY_V4_PLAN.md`.

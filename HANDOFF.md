@@ -119,8 +119,13 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **Bank weekly V4 planned (`BANK_WEEKLY_V4_PLAN.md`, frozen 2026-12-20):** V3's first
     30 weeks with `job_agreement_min` 4, so one dissenting racer no longer blocks a learning
     example (open item 1). The driver's new `--job-agreement-min` passes it; the shipped
-    default stays unset. About 30 to 50 cents, stop at $1.00. **Waiting:** the owner's
-    go-ahead. Search-export
+    default stays unset. **Run 2026-12-20:** 29 of 30 right, adopted after week 7 (V3:
+    9), examples all right; but one racer was mostly empty, so the setting barely
+    differed from "all agree" and stays unset. **One wrong answer served unmarked**
+    (week 2): two models from one provider gave the same wrong figure, and the third
+    racer settled the split for them. Of 25 recorded third-racer settlements, 22 by
+    different providers were all right; 3 by one provider's models: 2 right, 1 wrong.
+    Record in `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
 - **Tests:** `python -m pytest -q` gives 966 passed and 415 subtests, in about 85 to 125 s.
