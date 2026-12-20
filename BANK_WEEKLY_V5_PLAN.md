@@ -81,3 +81,42 @@ Private inputs as V3 and V4: `combined_all.csv`
 | `config_fast_path.json` | `1e7e61e6dfe6173b5ce778a543c5768736992d26950acf4d43e7ab5f4f813612` |
 | `tests/test_race_third.py` | `8f1a55f6b301e7364c5265285b8d31dbdff7a81944c57fc7a0395913d94406f9` |
 | `tests/test_task_path_smoke_v1.py` | `81db5ba152e8e96f49aeca8f5b9269e803c059f3e5c6a20151364eeb51f65082` |
+
+## Results (run 2026-12-20)
+
+COMPLETED: 30 races, one at a time, 539 s, 150 calls (24 came back empty and counted as
+invalid). Results file (private, carries the inputs):
+`real_tasks/private/bank_weekly_v5.jsonl`, SHA-256
+`e937892cbd02c03c33522b28868e0de7bd078d0e9981730434c9c8240c1382d6`. Every frozen hash
+matched before the run; the header records `race_only` and the provider rule on. The old
+rule replayed on the recorded answers, and the new rule replayed the same way, each
+reproduce what the run served in all 30 weeks.
+
+1. **Wrong answers served unmarked: 0.** Right and unmarked: 23. Marked: 7 (4 wrong,
+   3 right). The race alone on these older weeks: 23 of 30 right without a mark.
+2. **The provider rule acted twice; both times another provider confirmed the pair.**
+   - Week 8: a third answer settled a split from the same provider as the answer it
+     matched. The next answer from another provider came at the same moment and agreed,
+     so there was no wait.
+   - Week 11: the first two answers agreed but came from one provider, the first time
+     this has been seen (0 of 104 before). The gate waited 14.0 s for another provider,
+     which agreed. The answer came at 26.1 s, the slowest of the 30 (median 8.7 s).
+
+   Both pairs were right.
+3. **The old rule, replayed on the same answers, serves exactly the same 30 answers**,
+   marks and all. In this run, the rule cost one 14 s wait and changed nothing.
+4. **Splits: 17 of 30 weeks** had their first two answers differ, far more than on the
+   recent weeks. Racers on the answers the gate read (valid right / valid; invalid):
+   - one provider's two models: 8/17 and 18/29;
+   - a third provider's model: 20/25, 5 invalid;
+   - a fourth's: 6/6, all valid but usually too slow for the gate to read;
+   - the fifth: 2/2, 12 invalid.
+
+   Over all calls, the fifth racer came back empty 20 times in 30 and the third provider's
+   model 4 times; the other three never.
+5. **Cost:** the counter read 50 cents just after the run (settled figure below).
+
+**Verdict:** no wrong answer slipped through unmarked in 30 races, but this run neither
+shows the provider rule helping nor harming: it acted twice and changed nothing. The new
+finding is the empty racer. One of the five gives no answer on two weeks in three of the
+owner's, so on most weeks the race has four voices.

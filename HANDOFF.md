@@ -132,8 +132,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     answers stop at the third).
   - **Bank weekly V5 planned (`BANK_WEEKLY_V5_PLAN.md`, frozen 2026-12-20):** the first 30
     weeks with `--race-only`, so all 30 go through the gate, to see the provider rule live
-    and compare it with the old rule replayed on the same answers. About 35 to 50 cents,
-    stop at $1.00. **Waiting:** the owner's go-ahead.
+    and compare it with the old rule replayed on the same answers. **Run 2026-12-20:** 0
+    wrong unmarked; 23 right unmarked, 7 marked (4 wrong); 17 of 30 split. The rule acted
+    twice, both confirmed by another provider. Once it waited 14 s, for a first pair from
+    one provider. The old rule replayed serves the same 30 answers. One racer came back
+    empty 20 times in 30. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v5/`.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
