@@ -124,7 +124,11 @@ def counted(prompt, config, api_key, *args, **kwargs):
         time.sleep(slow_seconds)  # test only: the provider answered, the racer returns late
     log({"id": call, "prefix": prompt[:60], "model": config.get("model"),
          "started": round(started, 3), "finished": round(time.time(), 3),
-         "success": result.success, "error": result.error})
+         "success": result.success, "error": result.error,
+         # why a reply failed, and its token counts (2026-12-21: one racer came back empty
+         # 20 times in 30 in bank weekly V5, and the reason was not kept)
+         "detail": result.error_detail, "finish_reason": result.finish_reason,
+         "completion_tokens": result.completion_tokens, "reasoning_tokens": result.reasoning_tokens})
     return result
 remote.generate = counted  # before fast_path is imported, which binds it as the default
 import write_once
