@@ -7788,5 +7788,7 @@ prompt and settings, 6 calls in all.
 - **At 16,000:** all 3 answered right, with 3,292 to 8,361 reasoning tokens, in 10 to 41 s.
 - **The reasoning length varies on the same week** (week 1: 3,086, then 7,322).
 - The 4 answers it gave were all right.
+- Settled cost: about 2.3 cents. Empty replies appear to be billed for their
+  reasoning (0.49 cents for the 2).
 
 Details: `EMPTY_RACER_CHECK_PLAN.md`.

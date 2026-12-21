@@ -141,8 +141,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **Why the racer was empty (2026-12-21, `EMPTY_RACER_CHECK_PLAN.md`):** its hidden
     reasoning used the whole `answer_max_tokens` (4096). At 16,000 it answered all 3
     weeks right, with 3,292 to 8,361 reasoning tokens (10 to 41 s). The smoke driver's
-    call log now keeps each failure's reason and token counts. A larger cap is the fix
-    to propose next.
+    call log now keeps each failure's reason and token counts. Empty replies appear to be
+    billed for their reasoning. About 2.3 cents. A larger cap is the fix to propose next.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
@@ -150,7 +150,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 985 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $16.72 left (2026-12-20, after bank weekly V5), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $16.70 left (2026-12-21, after the empty-racer check), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

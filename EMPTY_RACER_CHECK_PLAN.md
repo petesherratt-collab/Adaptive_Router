@@ -105,9 +105,15 @@ were checked after the calls, not before; all 11 match, and no file changed in b
    for every racer before it learns (handoff open item 1), so jobs before adoption could
    take longer.
 5. **Cost:** the four answered calls cost 0.43, 0.56, 0.32 and 0.49 cents, 1.80 in all.
-   The client reports no cost for an empty reply; whether those are billed is settled
-   from the credit counter below.
+   The client reports no cost for an empty reply, but the counter shows the 6 calls
+   settled at 2.29 cents. That leaves 0.49 cents for the 2 empty replies, about what
+   4,096 tokens cost at this racer's rate. So an empty reply appears to be billed for its
+   reasoning, as an answer is. The counter is shared with the owner's other projects,
+   but it did not move in the 3 hours before the check.
 
 **The fix this points to:** a larger `answer_max_tokens` (now 4096, shared by all five
 racers). A racer stops when it has answered, so the cap only changes calls that would
 otherwise come back empty. Proposed separately.
+
+**Settled cost: about 2.3 cents** ($603.278 before, $603.300 thirty minutes after the last
+call). Credit left: about $16.70.
