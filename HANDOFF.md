@@ -138,11 +138,16 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     one provider. The old rule replayed serves the same 30 answers. One racer came back
     empty 20 times in 30. About 54 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v5/`.
+  - **Why the racer was empty (2026-12-21, `EMPTY_RACER_CHECK_PLAN.md`):** its hidden
+    reasoning used the whole `answer_max_tokens` (4096). At 16,000 it answered all 3
+    weeks right, with 3,292 to 8,361 reasoning tokens (10 to 41 s). The smoke driver's
+    call log now keeps each failure's reason and token counts. A larger cap is the fix
+    to propose next.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
     it begins.
-- **Tests:** `python -m pytest -q` gives 984 passed and 415 subtests, in about 85 to 125 s.
+- **Tests:** `python -m pytest -q` gives 985 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $16.72 left (2026-12-20, after bank weekly V5), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

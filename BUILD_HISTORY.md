@@ -7775,3 +7775,18 @@ on. 150 calls, 539 s; the counter read 50 cents, settling at about 54.
 - **One racer came back empty 20 times in 30**, so most races had four voices.
 
 Details: `BANK_WEEKLY_V5_PLAN.md`.
+
+## 2026-12-21 — Why one racer comes back empty: its reasoning uses the whole token cap
+
+In bank weekly V5 the fifth racer came back empty on 20 of 30 calls. The smoke driver's
+call log now keeps each failed call's reason and token counts (1 new test: 985 passed, 415
+subtests). `check_empty_racer.py` sent that racer weeks 0, 1 and 2 with the race's own
+prompt and settings, 6 calls in all.
+- **At `max_tokens` 4096 (`answer_max_tokens`):** 2 of 3 came back empty, finish
+  `length`, all 4,096 tokens spent on hidden reasoning. The third answered right after
+  3,086.
+- **At 16,000:** all 3 answered right, with 3,292 to 8,361 reasoning tokens, in 10 to 41 s.
+- **The reasoning length varies on the same week** (week 1: 3,086, then 7,322).
+- The 4 answers it gave were all right.
+
+Details: `EMPTY_RACER_CHECK_PLAN.md`.

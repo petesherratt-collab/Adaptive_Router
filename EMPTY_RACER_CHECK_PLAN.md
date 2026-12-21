@@ -74,3 +74,40 @@ Private inputs as V3 to V5: `combined_all.csv`
 | `config_fast_path.json` | `1e7e61e6dfe6173b5ce778a543c5768736992d26950acf4d43e7ab5f4f813612` |
 | `run_task_path_smoke_v1.py` | `d29a0e287ddad20aa87d6b837bc661d5e46d2c548e0e9070bf94ac46bd957792` |
 | `tests/test_call_detail.py` | `8420dc15c8f793d51138fc5f266d463c54cb198ea648ae95d83cbd3085febb84` |
+
+## Results (2026-12-21)
+
+6 calls to the fifth racer, on weeks 0, 1 and 2. Rows (private, answers included):
+`real_tasks/private/empty_racer_check.jsonl`, SHA-256
+`2f526952f9362a908c62d27d5f7d87d126a2d0028a8572e98871eb54f2e052cd`. The frozen hashes
+were checked after the calls, not before; all 11 match, and no file changed in between
+(`git status` clean apart from this write-up).
+
+| Week | `max_tokens` | Outcome | Finish | Reasoning / completion tokens | Seconds |
+|---|---|---|---|---|---|
+| 0 | 4096 | empty | length | 4096 / 4096 | 14.4 |
+| 1 | 4096 | right | stop | 3086 / 3175 | 9.5 |
+| 2 | 4096 | empty | length | 4096 / 4096 | 13.6 |
+| 0 | 16000 | right | stop | 8361 / 8492 | 41.2 |
+| 2 | 16000 | right | stop | 3292 / 3373 | 9.9 |
+| 1 | 16000 | right | stop | 7322 / 7411 | 33.8 |
+
+1. **The cause: its hidden reasoning used the whole 4096-token cap**, so no answer was
+   left. Step 2's condition was met (2 of 3 empty, finish `length`, all 4096 reasoning).
+2. **With room, it answered every week, and right: 4 of 4 answers right**, the visible
+   answer about 90 tokens.
+3. **How much it reasons varies a lot, even on the same week.** Week 1 took 3,086 then
+   7,322 tokens; week 2 ran past 4,096 once and took 3,292 the next time. So a cap a
+   little above 4,096 would still leave it empty sometimes. 16,000 covered all 4 tries,
+   the largest at 8,361.
+4. **Long reasoning is slow:** 34 and 41 s for the two long tries. The race's gate does not
+   wait for a slow racer once two answers settle a value. But a raced job's process waits
+   for every racer before it learns (handoff open item 1), so jobs before adoption could
+   take longer.
+5. **Cost:** the four answered calls cost 0.43, 0.56, 0.32 and 0.49 cents, 1.80 in all.
+   The client reports no cost for an empty reply; whether those are billed is settled
+   from the credit counter below.
+
+**The fix this points to:** a larger `answer_max_tokens` (now 4096, shared by all five
+racers). A racer stops when it has answered, so the cap only changes calls that would
+otherwise come back empty. Proposed separately.
