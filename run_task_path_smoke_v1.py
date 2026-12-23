@@ -112,6 +112,7 @@ root = sys.argv[6] if len(sys.argv) > 6 else None  # tests only: product state e
 import remote
 _generate = remote.generate
 _ids, _log_lock = itertools.count(), threading.Lock()
+_last = threading.local()  # this thread's last call's token counts, for ask() below
 def log(row):
     with _log_lock, open(calls_path, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(row) + "\n")
@@ -129,6 +130,8 @@ def counted(prompt, config, api_key, *args, **kwargs):
          # 20 times in 30 in bank weekly V5, and the reason was not kept)
          "detail": result.error_detail, "finish_reason": result.finish_reason,
          "completion_tokens": result.completion_tokens, "reasoning_tokens": result.reasoning_tokens})
+    _last.tokens = {"finish_reason": result.finish_reason, "completion_tokens": result.completion_tokens,
+                    "reasoning_tokens": result.reasoning_tokens}
     return result
 remote.generate = counted  # before fast_path is imported, which binds it as the default
 import write_once
@@ -143,11 +146,30 @@ def handle(self, request):
         kept["program_sha"] = (record.get("program") or {}).get("sha256")
     kept["ran_sha"] = _ran[0] if _ran else None  # the program this job ran (V8)
     kept["gate_answers"] = list(_gate_seen)  # V18
+    with _answers_lock:
+        kept["race_answers"] = list(_answers)  # so far; close() writes them all
     kept["slip"] = _slipped[0] if _slipped else None
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return result
 write_once.WriteOnceRouter.handle = handle
+# Every racer's answer as the race parsed it, with when it came, including those the gate
+# never read (2026-12-23: in bank weekly V6 a split was settled wrong and the two later
+# racers' answers were lost). Private: answers carry the job's figures.
+import fast_path
+_ask = fast_path.FastPathRouter._ask
+_answers, _answers_lock = [], threading.Lock()
+def ask(self, model, prompt):
+    started = time.time()
+    _last.tokens = {}
+    answer = _ask(self, model, prompt)  # the call runs in this thread, through counted()
+    with _answers_lock:
+        _answers.append({"model": model, "prefix": prompt[:60], "valid": answer["valid"],
+                         "value": answer["value"], "error": answer["error"],
+                         "started": round(started, 3), "finished": round(time.time(), 3),
+                         **_last.tokens})
+    return answer
+fast_path.FastPathRouter._ask = ask
 # The race's answers as the gate reads them, in order, with when each came (V18); and,
 # test only (--plant-slip), the first valid one spoiled, its label in capitals as a racer
 # gave it in V10, so the race's first two answers differ. Only the gate's copy is
@@ -196,6 +218,8 @@ def close(self, *args, **kwargs):
         kept = json.load(kept_file)
     kept.update({"left_behind": left, "closed": round(time.time(), 3), "holder": self._holder,
                  "write_claims": list(_claims)})
+    with _answers_lock:
+        kept["race_answers"] = list(_answers)
     with open(result_path, "w", encoding="utf-8") as out:
         json.dump(kept, out)
     return left
@@ -301,6 +325,13 @@ def credit_used(api_key):
         return response.json()["data"]["total_usage"]
     except (requests.RequestException, ValueError, KeyError, TypeError):
         return None
+
+
+def race_answers(result):
+    """Every racer answer the child kept, each with its purpose in place of its prompt's
+    first words (2026-12-23)."""
+    return [{**{k: v for k, v in answer.items() if k != "prefix"}, "purpose": purpose_of(answer["prefix"])}
+            for answer in result.get("race_answers") or []]
 
 
 def summarise_calls(calls):
@@ -490,6 +521,7 @@ def main():
                    "printed_uncertain": printed_uncertain(stdout),
                    "disagreed": result.get("disagreed"),  # the race's first two answers differed (2026-12-13)
                    "slip": result.get("slip"), "gate_answers": result.get("gate_answers"),  # V18
+                   "race_answers": race_answers(result),  # every racer's answer (2026-12-23)
                    "model": result.get("model"), "program_sha": result.get("program_sha"),
                    "ran_sha": result.get("ran_sha"),
                    "started_at": round(started_at, 3), "process_ms": round(process_ms, 1),

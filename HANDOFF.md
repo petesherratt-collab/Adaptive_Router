@@ -155,6 +155,10 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **Not known yet:** whether the larger cap raises or lowers the race's error rate.
     The call log keeps tokens but not answers, so the answers of racers the gate did
     not read are lost.
+  - **Bank weekly V7 planned (`BANK_WEEKLY_V7_PLAN.md`, frozen 2026-12-23):** the driver
+    now keeps every racer's answer (`race_answers`, private), and
+    `score_bank_weekly_race.py` replays the old cap and a stricter split rule on them.
+    V6 again, about 56 cents, stop at $1.00. Approved by the owner; running.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
@@ -403,7 +407,11 @@ and the header records it.
 - The child process only wraps `remote.generate` (to log each call as it starts and ends),
   `WriteOnceRouter.handle` (to keep `held_ms`), `WriteOnceRouter.close` (to keep how
   many calls it left behind) and `WriteOnceRouter._claim_write` (to keep each claim on
-  writing and whether it was given, V6).
+  writing and whether it was given, V6). It also wraps `FastPathRouter._ask`, to keep
+  every racer's answer in the row's `race_answers`, read by the gate or not (2026-12-23).
+  These carry the job's figures: keep them private.
+- `score_bank_weekly_race.py` scores a race-only run from `race_answers`. It replays the
+  shipped gate, the old 4,096 cap and a split needing three agreeing answers.
 - Test only: `--plant-slow-model MODEL --plant-slow-seconds S` makes every call to that
   model return S s late (V4).
 - `--parallel N` runs up to N jobs' processes at once, started in order (V5).

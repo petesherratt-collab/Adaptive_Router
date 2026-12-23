@@ -7810,3 +7810,14 @@ acted 4 times: 3 confirmed, and 1 disputed a wrong pair (week 21, served marked)
 rule replayed: 2 wrong unmarked. 17 of the 22 wrong answers read miss entertainment
 (about 41 rows a week). Answers: median 10.3 s, slowest 20.2 s (V5: 8.7, 26.1). Settled
 56.4 cents. All 13 frozen hashes matched after the run.
+
+## 2026-12-23 — Every racer's answer kept; bank weekly V7 planned
+
+In V6 the answers of racers the gate never read were lost, so neither the new cap nor a
+stricter split rule could be judged on them. The smoke driver now keeps every racer's
+answer: its value, whether it was valid, its times and its token counts. They go in each
+job's row as `race_answers`, in the private results. `score_bank_weekly_race.py` replays
+the shipped gate, the old 4,096 cap, and a split needing three agreeing answers from two
+providers. Tests: `tests/test_call_detail.py` (a late racer's answer is kept) and
+`tests/test_score_bank_weekly_race.py` (10). 997 passed, 415 subtests. No product change.
+V7 repeats V6 with it. Plan frozen before any call: `BANK_WEEKLY_V7_PLAN.md`.
