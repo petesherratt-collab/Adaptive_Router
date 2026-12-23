@@ -7792,3 +7792,12 @@ prompt and settings, 6 calls in all.
   reasoning (0.49 cents for the 2).
 
 Details: `EMPTY_RACER_CHECK_PLAN.md`.
+
+## 2026-12-23 — Racers get room to answer: `answer_max_tokens` 16000; bank weekly V6 planned
+
+`answer_max_tokens` was raised from 4096 to 16000 (shipped). A racer that reasons spent all
+4096 tokens on hidden reasoning and came back empty on 20 of 30 bank weeks. A racer stops
+when it has answered, so the cap only changes calls that would have come back empty.
+`tests/test_config_defaults.py` records it as differing from V33's settings. 985 passed,
+415 subtests. V6 repeats V5 (race only, the first 30 weeks) with it. Plan frozen before any
+call: `BANK_WEEKLY_V6_PLAN.md`.

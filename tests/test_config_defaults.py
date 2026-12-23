@@ -12,7 +12,10 @@ audits that agreed end probation, and a rule check comparing under half its made
 does not count as passed. ``job_probe_same_precision`` (2026-12-20, after bank weekly V3)
 came after V33 as well: a program's edge-case probes keep to the example's precision. So did
 ``race_agree_across_providers`` (2026-12-20, after bank weekly V4): two race answers settle a
-value only if their models come from different providers."""
+value only if their models come from different providers. ``answer_max_tokens`` was raised
+from V33's 4096 to 16000 on 2026-12-21: a racer that reasons spent all 4096 on hidden
+reasoning and came back empty on 20 of 30 bank weeks (``EMPTY_RACER_CHECK_PLAN.md``); a racer
+stops when it has answered, so the cap only changes calls that would have come back empty."""
 import json
 import unittest
 from pathlib import Path
@@ -35,7 +38,8 @@ class ShippedDefaultsTests(unittest.TestCase):
                           "race_agree_across_providers"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
-        self.assertEqual(differ, {"plan_shadow"})
+        self.assertEqual(differ, {"plan_shadow", "answer_max_tokens"})
+        self.assertEqual((measured["answer_max_tokens"], shipped["answer_max_tokens"]), (4096, 16000))
 
     def test_the_product_path_leaves_unneeded_calls_after_a_short_grace(self):
         self.assertEqual(defaults()["exit_grace_seconds"], 5)
