@@ -150,7 +150,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     marked; 5 wrong marked; **1 wrong unmarked** (week 23). In week 23 two providers
     gave the same wrong figure, one of them in a call the old cap would have cut off.
     12 of 30 split. The provider rule caught a wrong pair once (week 21). Most wrong
-    answers miss entertainment, about 41 rows a week. About 56 cents. Record in
+    answers miss entertainment, about 41 rows a week. Settled 56.4 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v6/`.
   - **Not known yet:** whether the larger cap raises or lowers the race's error rate.
     The call log keeps tokens but not answers, so the answers of racers the gate did
@@ -162,7 +162,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 985 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $16.61 left (2026-12-23; the counter is shared and moved 9 cents outside this work), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $16.04 left (2026-12-23, after V6), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

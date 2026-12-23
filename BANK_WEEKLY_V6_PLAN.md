@@ -142,7 +142,8 @@ just before the run and again after it; all matched.
 
    The run took 667 s (V5: 539 s).
 7. **Cost:** the driver's counter read 56.1 cents, and the credit counter had moved 56.1
-   cents by the end (V5: 54 cents for the same 150 calls). The settled figure is below.
+   cents by the end (V5: 54 cents for the same 150 calls). **Settled 19:39 UTC, 30
+   minutes after: 56.4 cents** (603.393228466 to 603.956955264). About $16.04 left.
 
 ### What it means
 

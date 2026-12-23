@@ -7808,5 +7808,5 @@ racers from different providers gave the same wrong figure, and one of the two u
 tokens, so the old cap would have cut it off. Splits 12 of 30 (V5: 17). The provider rule
 acted 4 times: 3 confirmed, and 1 disputed a wrong pair (week 21, served marked). The old
 rule replayed: 2 wrong unmarked. 17 of the 22 wrong answers read miss entertainment
-(about 41 rows a week). Answers: median 10.3 s, slowest 20.2 s (V5: 8.7, 26.1). About 56
-cents. All 13 frozen hashes matched after the run.
+(about 41 rows a week). Answers: median 10.3 s, slowest 20.2 s (V5: 8.7, 26.1). Settled
+56.4 cents. All 13 frozen hashes matched after the run.
