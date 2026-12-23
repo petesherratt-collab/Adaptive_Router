@@ -98,3 +98,77 @@ Private inputs as V3 to V6: `combined_all.csv`
 | `config_fast_path.json` | `133dc68c8427d93d09c554927856111a4afc8b95331b59e4697fb07d0784a560` |
 | `tests/test_call_detail.py` | `009b24ea66d03bfbabdadff4a4d6588ad26a0b6d2c29ec3c0061cedd167cb120` |
 | `tests/test_score_bank_weekly_race.py` | `f71015ec755b726ce3a1e5c4bcbb23f1a505cd10b90c62ee9a67d25b0613b74a` |
+
+## Results (run 2026-12-23, 19:48 to 19:57 UTC)
+
+Completed: 30 of 30 jobs, 150 calls, 566 s. Every job kept all 5 racers' answers. Results
+in `real_tasks/private/bank_weekly_v7.jsonl`
+(`449ad5212ba5af49eb73151484eb96f0da151d7dc8130830b9c113ebb6545901`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v7/`. All 15 frozen hashes matched
+before and after the run.
+
+1. **Served: 27 right unmarked, 3 wrong marked, 0 wrong unmarked** (V6: 23 right, 1
+   right marked, 5 wrong marked, 1 wrong unmarked). Splits: 13 of 30 (V6: 12). The
+   provider rule acted twice, and both times the next provider confirmed (waits 0.7 and
+   4.0 s). **The shipped replay reproduced all 30 served answers.**
+2. **The rules on the same answers:**
+
+   | Rule | Right unmarked | Right marked | Wrong marked | Wrong unmarked | Answer median | Answer slowest |
+   |---|---|---|---|---|---|---|
+   | `shipped` | 27 | 0 | 3 | 0 | 9.8 s | 18.3 s |
+   | `old_cap` | 26 | 0 | 4 | 0 | 9.8 s | 37.3 s |
+   | `split_needs_three` | **29** | 0 | **1** | 0 | 11.0 s | 23.6 s |
+   | `old_cap_split_needs_three` | 24 | 1 | 5 | 0 | 11.0 s | 37.3 s |
+
+   - **The old cap** would have cut off 28 answers. That leaves one more wrong marked
+     answer (week 28), and the slowest answer would have taken twice as long. Under it,
+     week 28 has only two valid answers, and they differ.
+   - **`split_needs_three` turned 2 wrong marked weeks into right unmarked (11 and 25)
+     and made none worse.** It waited longer on 12 of the 13 splits: a median of
+     3.4 s more, at most 10.3 s (week 25). In both weeks it fixed, the fourth and fifth
+     racers were among the three that gave the right answer.
+   - **Together with the old cap it is worst:** with fewer valid answers, three rarely
+     agree.
+3. **Each racer on all 30 weeks:**
+
+   | Racer | Right | Median call |
+   |---|---|---|
+   | First | 17 of 30 | 10.0 s |
+   | Second | 22 of 30 | 8.4 s |
+   | Third | 25 of 30 | 8.3 s |
+   | Fourth | 28 of 30 | 14.5 s |
+   | Fifth | 28 of 30 (one empty) | 13.7 s |
+
+   The two fastest are among the least accurate, and the gate's first answers usually
+   come from them.
+   - All five agreed on 10 weeks, all right.
+   - The fifth racer's one empty reply hit the new cap: 16,000 tokens in 31.1 s
+     (week 5).
+   - 29 of the 150 answers were wrong. 22 of the 29 miss entertainment, about 41 rows a
+     week.
+4. **Week 23 again** (88 rows): only 1 of the 5 racers was right, and the 4 wrong ones did
+   not agree with each other. Every rule serves it wrong and marked. In V6 it was served
+   wrong and unmarked; in V5, wrong and marked. It is the hardest week of the 30.
+5. **Times:**
+
+   | | V6 median | V6 slowest | V7 median | V7 slowest |
+   |---|---|---|---|---|
+   | Answers | 10.3 s | 20.2 s | 9.8 s | 18.3 s |
+   | Processes | 20.8 s | 38.2 s | 18.2 s | 37.4 s |
+6. **Cost:** the driver's counter read 50.2 cents, and the credit counter had moved 50.2
+   cents by the end. The settled figure is below.
+
+### What it means
+
+- **The larger cap helps, a little, in this run.** It cost no wrong answers and saved one
+  week (28). It halved the slowest answer. Across V6 and V7 its effect on errors is small
+  either way: in V6 it let one through, in V7 it saved one. Ending empty replies is the
+  clear gain.
+- **`split_needs_three` is the stronger lever.** On a split, waiting for three agreeing
+  answers from two providers let the slower, more accurate racers decide. It turned 2 of
+  3 wrong answers into right ones, and it cost a few seconds only on split weeks. It was
+  frozen before this run, so this is a fair first test. But it is one run on 30 weeks,
+  and the fix rests on 2 weeks.
+- **Some weeks are beyond the race.** In week 23 four racers gave four different wrong
+  totals. Only marking can help there, and the marks worked. A program that adds up the
+  rows does not have this problem.

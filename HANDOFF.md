@@ -152,13 +152,17 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     12 of 30 split. The provider rule caught a wrong pair once (week 21). Most wrong
     answers miss entertainment, about 41 rows a week. Settled 56.4 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v6/`.
-  - **Not known yet:** whether the larger cap raises or lowers the race's error rate.
-    The call log keeps tokens but not answers, so the answers of racers the gate did
-    not read are lost.
+  - **Answered by V7:** the larger cap's effect on errors is small either way (V6: let one
+    through; V7: saved one). The driver now keeps every racer's answer.
   - **Bank weekly V7 planned (`BANK_WEEKLY_V7_PLAN.md`, frozen 2026-12-23):** the driver
     now keeps every racer's answer (`race_answers`, private), and
     `score_bank_weekly_race.py` replays the old cap and a stricter split rule on them.
-    V6 again, about 56 cents, stop at $1.00. Approved by the owner; running.
+    V6 again, about 56 cents, stop at $1.00. **Run 2026-12-23:** 27 right, 3 wrong
+    marked, 0 wrong unmarked. Replayed on the same answers, the old cap gives one more
+    wrong. `split_needs_three` (after a split, three agreeing answers from two providers)
+    gives 29 right, 1 wrong marked, a median 3.4 s more on split weeks (at most 10.3).
+    Racers alone: 17, 22, 25, 28, 28 of 30; the two fastest are among the least
+    accurate. Record in `real_tasks/private/product_state_after_bank_weekly_v7/`.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee

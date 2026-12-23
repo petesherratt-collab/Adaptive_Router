@@ -7821,3 +7821,11 @@ the shipped gate, the old 4,096 cap, and a split needing three agreeing answers 
 providers. Tests: `tests/test_call_detail.py` (a late racer's answer is kept) and
 `tests/test_score_bank_weekly_race.py` (10). 997 passed, 415 subtests. No product change.
 V7 repeats V6 with it. Plan frozen before any call: `BANK_WEEKLY_V7_PLAN.md`.
+
+**Run 2026-12-23:** 30 of 30, 150 calls, every racer's answer kept. Served 27 right and 3
+wrong, all marked; 0 wrong unmarked. The shipped replay reproduced all 30. Replays on the
+same answers: the old 4,096 cap gives 26 right and 4 wrong marked (slowest answer 37.3 s
+against 18.3). `split_needs_three` gives 29 right and 1 wrong marked: weeks 11 and 25 go
+from wrong marked to right, none gets worse, and split weeks wait a median 3.4 s more (at
+most 10.3). Racers alone: 17, 22, 25, 28, 28 of 30 right. Week 23: 1 of 5 right, four
+different wrong totals. About 50 cents. All 15 frozen hashes matched after the run.
