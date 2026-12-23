@@ -156,7 +156,8 @@ before and after the run.
    | Answers | 10.3 s | 20.2 s | 9.8 s | 18.3 s |
    | Processes | 20.8 s | 38.2 s | 18.2 s | 37.4 s |
 6. **Cost:** the driver's counter read 50.2 cents, and the credit counter had moved 50.2
-   cents by the end. The settled figure is below.
+   cents by the end. **Settled 20:27 UTC, 30 minutes after: 52.6 cents**
+   (603.956955264 to 604.483124654). About $15.52 left.
 
 ### What it means
 

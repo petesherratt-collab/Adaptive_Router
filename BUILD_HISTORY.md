@@ -7828,4 +7828,4 @@ same answers: the old 4,096 cap gives 26 right and 4 wrong marked (slowest answe
 against 18.3). `split_needs_three` gives 29 right and 1 wrong marked: weeks 11 and 25 go
 from wrong marked to right, none gets worse, and split weeks wait a median 3.4 s more (at
 most 10.3). Racers alone: 17, 22, 25, 28, 28 of 30 right. Week 23: 1 of 5 right, four
-different wrong totals. About 50 cents. All 15 frozen hashes matched after the run.
+different wrong totals. Settled 52.6 cents. All 15 frozen hashes matched after the run.

@@ -162,7 +162,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     wrong. `split_needs_three` (after a split, three agreeing answers from two providers)
     gives 29 right, 1 wrong marked, a median 3.4 s more on split weeks (at most 10.3).
     Racers alone: 17, 22, 25, 28, 28 of 30; the two fastest are among the least
-    accurate. Record in `real_tasks/private/product_state_after_bank_weekly_v7/`.
+    accurate. Settled 52.6 cents. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v7/`.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
@@ -170,7 +171,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 985 passed and 415 subtests, in about 85 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $16.04 left (2026-12-23, after V6), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $15.52 left (2026-12-23, after V7), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
