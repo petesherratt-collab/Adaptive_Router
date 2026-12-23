@@ -7801,3 +7801,12 @@ when it has answered, so the cap only changes calls that would have come back em
 `tests/test_config_defaults.py` records it as differing from V33's settings. 985 passed,
 415 subtests. V6 repeats V5 (race only, the first 30 weeks) with it. Plan frozen before any
 call: `BANK_WEEKLY_V6_PLAN.md`.
+
+**Run 2026-12-23:** 30 of 30, 150 calls, no empty replies (V5: 24). Served: 23 right and
+1 right marked; 5 wrong marked and **1 wrong unmarked** (week 23; V5: 0). In week 23 two
+racers from different providers gave the same wrong figure, and one of the two used 5,518
+tokens, so the old cap would have cut it off. Splits 12 of 30 (V5: 17). The provider rule
+acted 4 times: 3 confirmed, and 1 disputed a wrong pair (week 21, served marked). The old
+rule replayed: 2 wrong unmarked. 17 of the 22 wrong answers read miss entertainment
+(about 41 rows a week). Answers: median 10.3 s, slowest 20.2 s (V5: 8.7, 26.1). About 56
+cents. All 13 frozen hashes matched after the run.

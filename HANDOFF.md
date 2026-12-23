@@ -146,7 +146,15 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     16000 (shipped; V33 had 4096).
   - **Bank weekly V6 planned (`BANK_WEEKLY_V6_PLAN.md`, frozen 2026-12-23):** V5 again
     with the larger cap, race only on the first 30 weeks. About 55 to 70 cents, stop at
-    $1.00. Approved by the owner; running.
+    $1.00. **Run 2026-12-23:** no empty replies (0 of 150). 23 right and 1 right
+    marked; 5 wrong marked; **1 wrong unmarked** (week 23). In week 23 two providers
+    gave the same wrong figure, one of them in a call the old cap would have cut off.
+    12 of 30 split. The provider rule caught a wrong pair once (week 21). Most wrong
+    answers miss entertainment, about 41 rows a week. About 56 cents. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v6/`.
+  - **Not known yet:** whether the larger cap raises or lowers the race's error rate.
+    The call log keeps tokens but not answers, so the answers of racers the gate did
+    not read are lost.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee

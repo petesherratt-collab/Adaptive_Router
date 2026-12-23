@@ -80,3 +80,84 @@ Private inputs as V3 to V5: `combined_all.csv`
 | `config.json` | `36df214e322b8148614e0ac8289ddb77779e326e06d91e3780ea39b87bd01657` |
 | `config_fast_path.json` | `133dc68c8427d93d09c554927856111a4afc8b95331b59e4697fb07d0784a560` |
 | `tests/test_config_defaults.py` | `baeba3963d6b32b1bc69e622f82e92b71a7f49c3fc0fd0aa0b613b99bf112c32` |
+
+## Results (run 2026-12-23, 18:57 to 19:08 UTC)
+
+Completed: 30 of 30 jobs, 150 calls, no call errors, 667 s. Results in
+`real_tasks/private/bank_weekly_v6.jsonl`
+(`a253c8f2d21391e56c2f1ae0a837f75d48ed9690168f44a822a49f1fb4ce5e73`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v6/`. All 13 frozen hashes were checked
+just before the run and again after it; all matched.
+
+1. **Empty replies: none, 0 of 150** (V5: 24, the fifth racer 20 of 30). 28 of the 150
+   calls used more than 4,096 tokens, so the old cap would have cut them off: the fifth
+   racer 22 of 30 (up to 10,463 tokens), the fourth 3, the third 2, the first 1. No
+   timeouts; the slowest call took 38.0 s.
+2. **Served answers:**
+
+   | | V5 | V6 |
+   |---|---|---|
+   | Right, unmarked | 23 | 23 |
+   | Right, marked | 3 | 1 |
+   | Wrong, marked | 4 | 5 |
+   | **Wrong, unmarked** | **0** | **1** |
+
+   The wrong unmarked answer is week 23 (88 rows, the largest week). The first answer
+   (the second racer, 14.1 s) was right. The first racer's answer, 4.8 s later, was
+   different. The third racer's answer was identical to the first racer's, so two
+   providers agreed and settled the split on the wrong figure (20.2 s). **That third
+   answer needed the larger cap:** it used 5,518 tokens, so at 4,096 it would have been
+   empty, and the gate would have waited for the fourth racer. The fourth and fifth
+   answered 0.9 and 1.2 s later; their answers are not recorded (the call log keeps
+   tokens, not answers).
+3. **Splits: 12 of 30** (V5: 17). The provider rule acted 4 times. Three times the
+   first two came from one provider and the next other-provider answer confirmed them
+   (waits 0.1 to 2.2 s). Once, in week 21, it disputed them: the pair was wrong, the
+   fourth racer was right, and the answer was served marked instead of wrong unmarked.
+   Replayed on the same answers, the old rule would have served 2 wrong unmarked (weeks
+   21 and 23).
+4. **Per racer, of the answers the gate read:**
+   - first racer: 8 of 15 right;
+   - second racer: 12 of 22;
+   - third racer: 23 of 28;
+   - fourth racer: 3 of 3;
+   - fifth racer: 8 of 8.
+
+   All five agreed on 12 of 30 weeks, all right (V5: every valid answer agreed on 10, all
+   right).
+5. **Where wrong answers go wrong: entertainment.** 17 of the 22 wrong answers the gate
+   read miss that one category (V5: 21 of 25). It holds 1,223 of the 30 weeks' rows,
+   about 41 a week and up to 84; the next largest category has 129 in all. 14 of those 17
+   are off by exactly one row's amount (a row missed or counted twice) or by twice one
+   (a row's sign flipped). Two racers can make the same slip and agree on the same wrong
+   total, as in week 23. A program that adds up the rows does not make this mistake
+   (V3's adopted program: 82 of 82 right).
+6. **Times:**
+
+   | | V5 median | V5 slowest | V6 median | V6 slowest |
+   |---|---|---|---|---|
+   | Answers | 8.7 s | 26.1 s | 10.3 s | 20.2 s |
+   | Processes (until every racer finished) | 17.3 s | 26.6 s | 20.8 s | 38.2 s |
+   | Fifth racer, per call | | | 16.3 s | 38.0 s |
+
+   The run took 667 s (V5: 539 s).
+7. **Cost:** the driver's counter read 56.1 cents, and the credit counter had moved 56.1
+   cents by the end (V5: 54 cents for the same 150 calls). The settled figure is below.
+
+### What it means
+
+- **The larger cap did what it was for.** Every racer answered, at about V5's cost (56
+  cents against 54). The gate does not wait for a slow racer once two answers settle a
+  value. V5's slowest answer was a 14 s wait for another provider's answer; V6's
+  provider-rule waits were at most 2.8 s. Answers were 1.6 s slower at the median, and
+  processes 3.5 s longer; one run cannot say how much of that is chance.
+- **It also let through the one wrong unmarked answer.** A call the old cap would have
+  cut off settled week 23's split on the wrong figure. More answers mean more chances to
+  settle, the wrong way as well as the right one. One run cannot say which way the cap
+  moves the error rate. V5 had 0 wrong unmarked, V6 has 1; replayed with the old rule,
+  V6 has 2.
+- **The provider rule caught one wrong answer** (week 21) and cost at most 2.8 s when it
+  acted.
+- **Agreement cannot catch two racers making the same slip on a long list.** That is the
+  case in week 23. In the product, the race answers only until a program is adopted (V3:
+  9 weeks of 92) and in audits.
