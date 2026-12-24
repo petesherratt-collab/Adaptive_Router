@@ -169,7 +169,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     is always marked.
   - **Bank weekly V8 planned (`BANK_WEEKLY_V8_PLAN.md`, frozen 2026-12-24):** the race
     alone on weeks 30 to 59, which no rule has seen; they are smaller weeks. About 45 to
-    55 cents, stop at $1.00. Approved by the owner; running.
+    55 cents, stop at $1.00. **Run 2026-12-24: 30 of 30 right, none marked.** The
+    previous rule on the same answers would have served 1 wrong unmarked (week 59) and
+    2 wrong marked. Split weeks waited a median 4.6 s more (at most 7.0). Across V7 and
+    V8 the rule fixed 6 weeks and spoiled none of 60. The first racer was right on 29
+    of 60 weeks and causes most splits; its effect can be replayed offline at no cost.
+    Record in `real_tasks/private/product_state_after_bank_weekly_v8/`.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee

@@ -7841,3 +7841,11 @@ racers a split is always marked, so two older-rule process tests turn it off; a 
 five-racer end-to-end test runs it. `score_bank_weekly_race.py` now replays the product's
 gate (shipped, and before this rule). 1,012 passed, 415 subtests. V8 runs it live on weeks
 30 to 59. Plan frozen before any call: `BANK_WEEKLY_V8_PLAN.md`.
+
+**Run 2026-12-24:** weeks 30 to 59, 150 calls, no errors. **Served 30 of 30 right, none
+marked.** The shipped replay reproduced all 30 and matched V7's definition on every week.
+The previous rule on the same answers: 26 right, 1 right marked, 2 wrong marked and 1
+wrong unmarked (week 59, two providers with the same wrong figure). Split weeks waited a
+median 4.6 s more (at most 7.0). Splits 14 of 30. Racers alone: 12, 24, 28, 30 and 30 of
+30 right. Answers: median 9.6 s, slowest 19.1 s. About 40 cents. All 18 frozen hashes
+matched after the run.

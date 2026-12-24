@@ -107,3 +107,71 @@ Private inputs as V3 to V7: `combined_all.csv`
 | `tests/test_config_defaults.py` | `b11220f3468991ebc4eef34b970bba3ceea51449c4a61f64b928baa47a859040` |
 | `tests/test_score_bank_weekly_race.py` | `c3d8c9370ddc08742e502a75f44cf21bc8f951df1bb14caa6ff9ca4843f337a5` |
 | `tests/test_call_detail.py` | `009b24ea66d03bfbabdadff4a4d6588ad26a0b6d2c29ec3c0061cedd167cb120` |
+
+## Results (run 2026-12-24, 12:25 to 12:33 UTC)
+
+Completed: 30 of 30 jobs (weeks 30 to 59), 150 calls, no call errors, 456 s. Results in
+`real_tasks/private/bank_weekly_v8.jsonl`
+(`f867e425d43df5f7524403e11de8f4b593aeb03c4289ea17e2d385688801acf9`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v8/`. All 18 frozen hashes matched
+before and after the run.
+
+1. **Served: 30 of 30 right, none marked; 0 wrong unmarked.**
+2. **What the new rule changed**, on the same answers:
+
+   | Rule | Right unmarked | Right marked | Wrong marked | Wrong unmarked | Answer median | Answer slowest |
+   |---|---|---|---|---|---|---|
+   | `shipped` (as served) | **30** | 0 | 0 | **0** | 9.6 s | 19.1 s |
+   | `before_split_rule` | 26 | 1 | 2 | **1** | 7.6 s | 15.8 s |
+   | `old_cap` | 28 | 0 | 2 | 0 | 9.6 s | 21.3 s |
+
+   - **4 weeks fixed, none spoiled:**
+     - Week 59 would have been served **wrong and unmarked** under the previous rule.
+       The third racer and then the first, from two providers, gave the same wrong
+       figure, which settled the split. This is the pattern of V6's week 23. The new
+       rule waited for three agreeing answers: the second, fourth and fifth racers, all
+       right, at 19.1 s.
+     - Weeks 31 and 54 go from wrong marked to right.
+     - Week 30 goes from right marked to right unmarked.
+   - **The extra wait:** 13 of the 14 splits waited longer, a median 4.6 s more and at
+     most 7.0 s. The median answer took 2.0 s longer across all 30 weeks.
+3. **The replays check out.** The `shipped` replay reproduced all 30 served answers, and
+   it matched V7's definition of the rule on every week.
+4. **Splits: 14 of 30**, though these weeks are smaller (V7: 13). All five agreed on 9
+   weeks. Each racer on these 30 weeks, and on V7's and V8's 60 together:
+
+   | Racer | Weeks 30 to 59 | All 60 weeks | Median call |
+   |---|---|---|---|
+   | First | 12 of 30 | 29 of 60 | 8.2 s |
+   | Second | 24 of 30 | 46 of 60 | 7.0 s |
+   | Third | 28 of 30 | 53 of 60 | 6.1 s |
+   | Fourth | 30 of 30 | 58 of 60 | 13.8 s |
+   | Fifth | 30 of 30 | 58 of 60 | 11.3 s |
+
+   - The first racer causes most splits: it is wrong on more than half the weeks.
+   - 26 of the 150 answers were wrong, 16 of them in entertainment. 5 gave every figure
+     right but in a different form (4 of them the first racer's).
+   - The fifth racer used more than 4,096 tokens on 19 of 30 calls (at most 6,825).
+5. **Times:**
+
+   | | V7 median | V7 slowest | V8 median | V8 slowest |
+   |---|---|---|---|---|
+   | Answers | 9.8 s | 18.3 s | 9.6 s | 19.1 s |
+   | Processes | 18.2 s | 37.4 s | 14.4 s | 25.6 s |
+
+   V7's answers were served under the previous rule, on larger weeks.
+6. **Cost:** the driver's counter read 41.1 cents, and the credit counter had moved 39.8
+   cents by the end. The settled figure is below.
+
+### What it means
+
+- **The rule worked live, on weeks it had never seen.** It turned the one wrong unmarked
+  answer the previous rule would have served into a right one, along with 3 marked weeks.
+  It spoiled none. It cost a few seconds on split weeks only (median 4.6 s, at most 7.0 s).
+  Across V7's replay and V8's run, it has fixed 6 weeks and spoiled 0 of 60.
+- **Its limit still stands.** Three racers giving the same wrong figure would outvote the
+  rest. That has not happened in these 60 weeks: at most two racers gave the same wrong
+  figure, in 2 of the 60. Week 23 (V7: four different wrong totals) can only be marked.
+- **The first racer is the weak link:** right on 29 of 60 weeks, so it splits races the
+  others would settle at once. Dropping it or moving it would change the roster, a
+  separate decision. Its effect can be replayed offline from the kept answers, at no cost.
