@@ -7873,4 +7873,4 @@ The whole product on all 92 weeks, 583 s, 152 calls. **92 of 92 right, none mark
   0, 8.9 and 3.9 s longer than the earlier rule would have.
 
 The audit risk recorded in the plan did not occur; it stays an open item (HANDOFF item 12).
-Details: `BANK_WEEKLY_V9_PLAN.md`.
+Settled about 67 cents (V3: 75). Details: `BANK_WEEKLY_V9_PLAN.md`.

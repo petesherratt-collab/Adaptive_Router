@@ -147,7 +147,7 @@ before and after the run.
    | Fourth | 13 of 13 |
    | Fifth | 14 of 14 |
 7. **Cost:** the driver's counter read 60.1 cents, and the credit counter had moved 62.5
-   cents by the end. The settled figure is below.
+   cents by the end.
 
 ### What it means
 
@@ -165,3 +165,8 @@ before and after the run.
   drop a right program if its first two valid answers agreed on a wrong figure. That
   happened in 1 of 120 recorded races. The fix is to apply the provider rule to audits
   too. It is a product change, and it is not made here.
+
+**Settled cost: about 67 cents.** The counter read $604.908 before and $605.579 thirty
+minutes after the run: just under the planned 70 cents to $1.00, and below V3's 75
+cents. The counter is shared with the owner's other projects, which spend about
+1 cent a day. Credit left: about $14.42.
