@@ -7849,3 +7849,11 @@ wrong unmarked (week 59, two providers with the same wrong figure). Split weeks 
 median 4.6 s more (at most 7.0). Splits 14 of 30. Racers alone: 12, 24, 28, 30 and 30 of
 30 right. Answers: median 9.6 s, slowest 19.1 s. Settled 42.5 cents. All 18 frozen hashes
 matched after the run.
+
+## 2026-12-24 — Bank weekly V9 planned: the whole product on 92 weeks
+
+No code change since V8. V9 runs the whole product (learning, probation, audits, the rule
+check) on all 92 weeks, with the four settings shipped since V3, against V3's 91 of 92.
+Recorded before the run: an audit decided at quorum does not apply the provider rule, and
+in 120 races two first answers agreed on a wrong figure once, so a right program could be
+dropped (about 1 in 4 over 30 audits). Plan frozen before any call: `BANK_WEEKLY_V9_PLAN.md`.

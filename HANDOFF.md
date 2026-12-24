@@ -106,7 +106,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     check; merged list `categories_all.csv`). The owner corrected 59 and confirmed the other
     107 (2026-12-19); `weekly_all.csv` rebuilt (30 categories). `bank_weekly_bench.py`'s
     period and files are now settable (`BANK_WEEKLY_*`). V2's record is in
-    `real_tasks/private/product_state_after_bank_weekly_v2/`.
+    `real_tasks/private/product_state_after_bank_weekly_v2/`. Search-export titles are
+    cut short: `weekly_categories.match` matches a short title to the one payee it begins.
   - **Bank weekly V3 (2026-12-19, `BANK_WEEKLY_V3_PLAN.md`):** 92 weeks, 91 of 92
     right, 0 wrong unmarked (the wrong one a marked race). A program adopted after job 9
     served 82 of 82 right. Audits: 30, all matched at quorum. The rule check compared 200
@@ -129,7 +130,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     settle a value only across providers; a same-provider pair waits for another
     provider's answer, else the answer is marked. Replayed on 117 recorded races, it turns
     week 2 into the right answer marked, and marks 2 right answers (worst case: recorded
-    answers stop at the third).
+    answers stop at the third). About 41 cents. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v4/`.
   - **Bank weekly V5 planned (`BANK_WEEKLY_V5_PLAN.md`, frozen 2026-12-20):** the first 30
     weeks with `--race-only`, so all 30 go through the gate, to see the provider rule live
     and compare it with the old rule replayed on the same answers. **Run 2026-12-20:** 0
@@ -175,11 +177,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     V8 the rule fixed 6 weeks and spoiled none of 60. The first racer was right on 29
     of 60 weeks and causes most splits; its effect can be replayed offline at no cost.
     Settled 42.5 cents. Record in `real_tasks/private/product_state_after_bank_weekly_v8/`.
-    About 41 cents. Record in
-    `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
-    titles are cut short: `weekly_categories.match` matches a short title to the one payee
-    it begins.
-- **Tests:** `python -m pytest -q` gives 985 passed and 415 subtests, in about 85 to 125 s.
+  - **Bank weekly V9 planned (`BANK_WEEKLY_V9_PLAN.md`, frozen 2026-12-24):** the whole
+    product on all 92 weeks with every current setting, against V3. About 70 cents to
+    $1.00, stop at $1.50. Known risk: an audit at quorum ignores the provider rule, so
+    two racers agreeing on a wrong figure could drop a right program (1 race in 120 so
+    far). Approved by the owner; running.
+- **Tests:** `python -m pytest -q` gives 1,012 passed and 415 subtests, in about 95 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $15.09 left (2026-12-24, after V8), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
