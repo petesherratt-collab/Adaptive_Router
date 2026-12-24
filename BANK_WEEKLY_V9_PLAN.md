@@ -102,3 +102,66 @@ Private inputs as V3 to V8: `combined_all.csv`
 | `tests/test_config_defaults.py` | `b11220f3468991ebc4eef34b970bba3ceea51449c4a61f64b928baa47a859040` |
 | `tests/test_score_bank_weekly_race.py` | `c3d8c9370ddc08742e502a75f44cf21bc8f951df1bb14caa6ff9ca4843f337a5` |
 | `tests/test_call_detail.py` | `009b24ea66d03bfbabdadff4a4d6588ad26a0b6d2c29ec3c0061cedd167cb120` |
+
+## Results (run 2026-12-24, 13:25 to 13:35 UTC)
+
+Completed: 92 of 92 jobs, one at a time, 583 s (V3: 668 s). 152 calls finished, with no
+errors; 61 more were left running when their process exited after its answer. Results in
+`real_tasks/private/bank_weekly_v9.jsonl`
+(`21d7b6b0288ac16e6f11ff1f8bc96807fcb0f2f968cef38e41bcae7c8ae260f8`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v9/`. All 18 frozen hashes matched
+before and after the run.
+
+1. **Right answers served: 92 of 92, none marked, 0 wrong unmarked** (V3: 91 of 92, the
+   wrong one marked). Races 5 of 5; the program 87 of 87.
+2. **Learning, faster than V3:**
+   - All five racers agreed on weeks 3 and 4, which gave the two examples, both right.
+     (V3: weeks 7 and 8.)
+   - Writing began 108 s in, during week 4. The first program was written in 6.4 s and
+     its 6 edge-case probes took 22.8 s: 5 agreed, none failed.
+   - **It was adopted on its first try, 137 s in.** V3 took two tries and 265 s: its
+     first program was rejected on a half-penny probe, which the same-precision setting
+     now prevents.
+   - The program served weeks 5 to 91, all right.
+3. **The rule check: 200 of 200 made-up weeks compared, 0 disagreements.** It finished
+   8.9 s after adoption (V3: about 9 s).
+4. **Probation and audits:**
+   - Weeks 5 to 14 were held while audited, a median 7.6 s and at most 15.0 s.
+   - After probation, program answers took a median 44 ms, at most 77 ms.
+   - **31 audits, all matched at quorum, no mismatch, no drop.** The risk recorded in the
+     plan did not occur. In 25 of the 31 audits, the first valid answer already gave the
+     program's figure (median 1 answer read). By the stricter all-racer rule, 16 agreed
+     and 15 were inconclusive; none was a mismatch.
+5. **Races (weeks 0 to 4): all 5 right, unmarked.**
+   - Weeks 0, 1 and 2 split, and each was settled by three agreeing answers.
+   - Replayed under the rule before `race_split_needs_three`, the same 5 answers come out
+     the same. The new rule waited 0, 8.9 and 3.9 s longer in those three weeks.
+   - Answer times: split weeks 16.4 to 28.0 s, the other two 10.8 and 11.5 s.
+6. **Each racer, on race and audit answers (not the probes):**
+
+   | Racer | Right |
+   |---|---|
+   | First | 15 of 23 |
+   | Second | 24 of 35 |
+   | Third | 29 of 34 |
+   | Fourth | 13 of 13 |
+   | Fifth | 14 of 14 |
+7. **Cost:** the driver's counter read 60.1 cents, and the credit counter had moved 62.5
+   cents by the end. The settled figure is below.
+
+### What it means
+
+- **The product works end to end on the owner's 92 weeks with every current setting:**
+  - 92 of 92 right, none marked;
+  - a program after 5 raced weeks, adopted on its first try;
+  - 87 weeks served by the program, each checked against 200 made-up weeks;
+  - 31 audits, all matched.
+
+  V3 needed 10 raced weeks and two tries.
+- **The four changes since V3 cost nothing visible here.** The split rule added a few
+  seconds to 2 raced weeks. Every racer answering did not delay learning: all five
+  agreed on weeks 3 and 4.
+- **The audit risk is still there; it just did not occur.** An audit at quorum would
+  drop a right program if its first two valid answers agreed on a wrong figure. That
+  happened in 1 of 120 recorded races. The fix is to apply the provider rule to audits
+  too. It is a product change, and it is not made here.

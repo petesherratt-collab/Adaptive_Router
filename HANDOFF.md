@@ -181,7 +181,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     product on all 92 weeks with every current setting, against V3. About 70 cents to
     $1.00, stop at $1.50. Known risk: an audit at quorum ignores the provider rule, so
     two racers agreeing on a wrong figure could drop a right program (1 race in 120 so
-    far). Approved by the owner; running.
+    far). **Run 2026-12-24: 92 of 92 right, none marked** (V3: 91 of 92). Examples from
+    weeks 3 and 4; the first program written was adopted 137 s in, after 5 raced weeks
+    (V3: 10 weeks, two tries). Rule check 200 of 200, no disagreement. 31 audits, all
+    matched, no drop: the risk did not occur. 152 calls. Cost: see the plan. Record in
+    `real_tasks/private/product_state_after_bank_weekly_v9/`.
 - **Tests:** `python -m pytest -q` gives 1,012 passed and 415 subtests, in about 95 to 125 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
@@ -588,6 +592,13 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
+12. **An audit at quorum ignores the provider rule** (found while planning bank weekly
+    V9). It finds a mismatch, and drops the program, when its first two valid answers agree
+    on another figure, even from one provider's two models. In 120 recorded bank races
+    that pairing gave a wrong figure once (V6 week 21). V9's 31 audits all matched. A fix:
+    a mismatch needs agreement across providers, as in the race (`race_agree_across_providers`),
+    else wait for more answers. It needs code and tests; the bank races already kept
+    (V7, V8, V9) can replay it at no cost.
 
 ## Gotchas
 

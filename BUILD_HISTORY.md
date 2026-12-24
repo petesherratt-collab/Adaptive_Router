@@ -7857,3 +7857,20 @@ check) on all 92 weeks, with the four settings shipped since V3, against V3's 91
 Recorded before the run: an audit decided at quorum does not apply the provider rule, and
 in 120 races two first answers agreed on a wrong figure once, so a right program could be
 dropped (about 1 in 4 over 30 audits). Plan frozen before any call: `BANK_WEEKLY_V9_PLAN.md`.
+
+## 2026-12-24 — Bank weekly V9 results: 92 of 92 right with every current setting
+
+The whole product on all 92 weeks, 583 s, 152 calls. **92 of 92 right, none marked.**
+
+- **Learning:** all five racers agreed on weeks 3 and 4. The first program was written
+  108 s in and adopted on its first try 137 s in, after 5 raced weeks. Its 6 edge-case
+  probes all kept to whole pence; 5 agreed and none failed. V3's first program was
+  rejected on a half-penny probe.
+- **Checks:** the rule check compared 200 of 200 with no disagreement, 8.9 s after
+  adoption. Probation held weeks 5 to 14 (median 7.6 s). 31 audits all matched, 25 on the
+  first answer read. No drop.
+- **Races:** 3 of the 5 split, and the split rule settled each on the right answer, waiting
+  0, 8.9 and 3.9 s longer than the earlier rule would have.
+
+The audit risk recorded in the plan did not occur; it stays an open item (HANDOFF item 12).
+Details: `BANK_WEEKLY_V9_PLAN.md`.
