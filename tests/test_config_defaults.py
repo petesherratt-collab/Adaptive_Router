@@ -19,7 +19,9 @@ stops when it has answered, so the cap only changes calls that would have come b
 ``race_split_needs_three`` (2026-12-24, after bank weekly V7) came after V33 too: once a race's
 first two answers differ, three answers from two providers must agree before one is served
 unflagged. ``audit_agree_across_providers`` (2026-12-24, after bank weekly V9) came after V33
-too: an audit drops a program only on answers from two providers agreeing on another value."""
+too: an audit drops a program only on answers from two providers agreeing on another value.
+So did ``audit_split_needs_three`` (same day): once the answers against the program differ
+among themselves, three agreeing find a mismatch (``AUDIT_ACROSS_PROVIDERS_PLAN.md``)."""
 import json
 import unittest
 from pathlib import Path
@@ -66,6 +68,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertIs(shipped["race_agree_across_providers"], True)
         self.assertIs(shipped["race_split_needs_three"], True)
         self.assertIs(shipped["audit_agree_across_providers"], True)
+        self.assertIs(shipped["audit_split_needs_three"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):

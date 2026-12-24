@@ -7874,3 +7874,25 @@ The whole product on all 92 weeks, 583 s, 152 calls. **92 of 92 right, none mark
 
 The audit risk recorded in the plan did not occur; it stays an open item (HANDOFF item 12).
 Settled about 67 cents (V3: 75). Details: `BANK_WEEKLY_V9_PLAN.md`.
+
+## 2026-12-24 — Audits follow the race's provider and split rules
+
+`audit_agree_across_providers` and `audit_split_needs_three`, both shipped on. An audit
+finds a mismatch only when answers from two providers agree on another value, and once
+those answers differ among themselves, only when three agree. The audit's decision is now its
+own step (`WriteOnceRouter._quorum_verdict`), so `score_bank_weekly_audits.py` replays it on
+kept answers through the product's code. It reproduced V9's 31 live audits exactly.
+
+Replayed on 66 bank weeks with every racer's answer kept, against a right program and a
+planted wrong one:
+- no rule dropped a right program;
+- the old audit caught the wrong program on **35** weeks and missed 31: once a racer
+  dissented it could decide only if every racer agreed;
+- the provider rule alone: 35;
+- with the split rule: **65**, all with the right figure; the 30 newly caught a median
+  13.6 s in, before the slowest racer had finished (median 15.8 s).
+
+The provider rule removes the one false drop seen (V6 week 21). The split rule was added
+while writing the tests, when the provider rule alone was seen to leave a gap. Both were
+frozen with the ship rule before the replay. 31 new tests; 1,043 pass. No provider call.
+Plan and results: `AUDIT_ACROSS_PROVIDERS_PLAN.md`.

@@ -117,3 +117,80 @@ The `partial` set and the time each rule takes are reported, but do not enter th
 | `real_tasks/private/bank_weekly_v7.jsonl` | `449ad5212ba5af49eb73151484eb96f0da151d7dc8130830b9c113ebb6545901` |
 | `real_tasks/private/bank_weekly_v8.jsonl` | `f867e425d43df5f7524403e11de8f4b593aeb03c4289ea17e2d385688801acf9` |
 | `real_tasks/private/bank_weekly_v9.jsonl` | `21d7b6b0288ac16e6f11ff1f8bc96807fcb0f2f968cef38e41bcae7c8ae260f8` |
+
+## Results (replayed 2026-12-24)
+
+Every frozen hash matched before the replay. There were no provider calls and no cost.
+
+**Check of the replay:** on V9's 31 live audits, `before` with the program's served answer
+gives the same decision, after the same number of answers, all 31 times.
+
+**Decision, by the frozen rule: both settings ship on.** `across` passes. `across_split`
+passes too, with more right-value catches than `across` and no more drops.
+
+### The full set: 66 weeks (V7 30, V8 30, V9 6)
+
+| Rule | Right program kept | Right program dropped | Wrong program caught, right value | Wrong program missed |
+|---|---|---|---|---|
+| `before` | 66 | 0 | 35 | 31 |
+| `across` | 66 | 0 | 35 | 31 |
+| `split` | 66 | 0 | 65 | 1 |
+| `across_split` | 66 | 0 | 65 | 1 |
+
+1. **The old audit missed a wrong program on 31 of the 66 weeks.** It finds a mismatch
+   early only while every valid answer so far agrees. Once one racer dissents, the decision
+   falls to the all-racer rule, which needs every valid answer to agree. On these bank weeks
+   some racer dissents before two agree on 31 of 66. This was not known before the replay.
+   The audit checks were measured on simpler shapes, where racers rarely split.
+2. **The split rule catches 30 of those 31,** all with the right value. It catches them a
+   median 13.6 s after the week's first call, at most 28.0 s. Every racer had finished by a
+   median 15.8 s, at most 37.3 s.
+
+   The one week still missed is V7 week 23. Four racers gave four different wrong figures,
+   and only one was right, so no three agreed.
+3. **On the 35 weeks both catch,** the time is the same on 34. On V7 week 13 it is 0.7 s
+   later: there one provider's pair came first, and the next provider's answer settled it.
+4. **No right program is dropped under any rule.** A match comes from the first answer equal
+   to the program's, so these times are unchanged: a median 6.8 s, at most 17.8 s.
+5. **One provider's two models gave the first two valid answers on 4 of the 66 weeks.**
+   None of those pairs agreed on a wrong figure.
+
+### The partial set: 118 weeks (V1 to V6, and V9's other 30 audits)
+
+| Rule | Right program kept | Right program dropped | Cannot tell | Wrong program caught, right value | Caught, wrong value | Cannot tell |
+|---|---|---|---|---|---|---|
+| `before` | 114 | 1 | 3 | 64 | 1 | 53 |
+| `across` | 115 | 0 | 3 | 63 | 0 | 55 |
+| `split` | 114 | 1 | 3 | 66 | 1 | 51 |
+| `across_split` | 115 | 0 | 3 | 65 | 0 | 53 |
+
+- **V6 week 21, as expected:** the old rule drops a right program there, on one provider's
+  pair that agreed on a wrong figure. With the provider rule the next provider's answer
+  matches the program, 2.8 s later, and the program is kept. Against a wrong program, the
+  old rule catches it there with the wrong figure. With the provider rule the kept answers
+  run out before a decision.
+- **Many wrong-program cases cannot be told here.** Only the answers the race gate read
+  were kept, and a missed or split case needs more of them. The provider rule cost 0.1 to
+  14.0 s on 4 weeks that both catch.
+
+### What it means
+
+- **The provider rule does what was asked.** It removes the one false drop seen (V6
+  week 21), costs nothing on the 66 full weeks bar 0.7 s once, and drops no right program.
+- **The split rule fixes a much larger gap that the replay found.** On the owner's bank
+  weeks, the old audit would have let a wrong program stay on about half the weeks it
+  checked. With the split rule it catches 65 of 66, always with the right figure, before
+  the slowest racer finishes.
+- **Limits:**
+  - The wrong program is planted: it serves a value no racer gives. A program making the
+    same slip as one racer is matched by that racer's answer under every rule here.
+  - The full set is 66 weeks of one task.
+  - V9's results stand as they were: all 31 audits there matched, and these rules change no
+    match.
+
+Shipped after the replay, as the rule decided:
+- `audit_split_needs_three` true in `config_fast_path.json` (`c5fe04db82d54b20da4db84c559a1c119f8a6cb7652c46bba92ac3e354d98da8`);
+- its test now checks both are on (`tests/test_audit_across_providers.py`, `75cac537abe1a1b94449c3bd351013ea89f23d1f28384a9b588b640593ef72d2`);
+- `tests/test_config_defaults.py` (`ab60afc9554e25cf57475417bfcea879231e9ed025a26ed018dd541866af3563`).
+
+The full suite: 1,043 passed, 415 subtests.

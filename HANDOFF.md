@@ -186,7 +186,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     (V3: 10 weeks, two tries). Rule check 200 of 200, no disagreement. 31 audits, all
     matched, no drop: the risk did not occur. 152 calls. Settled about 67 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v9/`.
-- **Tests:** `python -m pytest -q` gives 1,012 passed and 415 subtests, in about 95 to 125 s.
+  - **Audits across providers (`AUDIT_ACROSS_PROVIDERS_PLAN.md`, 2026-12-24, no cost):** the
+    audit's decision replayed on every kept bank answer (`score_bank_weekly_audits.py`). It
+    reproduced V9's 31 live audits exactly. Audits now need two providers, and after a
+    dissent three agreeing answers (both shipped). A planted wrong program is caught on 65
+    of 66 full weeks, against 35 before; no right program is dropped.
+- **Tests:** `python -m pytest -q` gives 1,043 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $14.42 left (2026-12-24, after V9), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -202,8 +207,9 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run,
   `job_probe_same_precision` (true, 2026-12-20), edge-case probes no finer than the
   example, `race_agree_across_providers` (true, 2026-12-20), race agreement counted
-  only between providers, and `race_split_needs_three` (true, 2026-12-24), a split race
-  settled only by three agreeing answers from two providers.
+  only between providers, `race_split_needs_three` (true, 2026-12-24), a split race
+  settled only by three agreeing answers from two providers, and, for audits, likewise
+  `audit_agree_across_providers` and `audit_split_needs_three` (true, 2026-12-24).
   - The exceptions are `plan_shadow`, which stays `true`, and `answer_max_tokens`, 16000
     since 2026-12-21 (V33: 4096).
   - `tests/test_config_defaults.py` guards this.
@@ -592,7 +598,13 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
-12. **An audit at quorum ignores the provider rule** (found while planning bank weekly
+12. **Done 2026-12-24 (`AUDIT_ACROSS_PROVIDERS_PLAN.md`):** audits now follow the race's
+    provider and split rules (`audit_agree_across_providers`, `audit_split_needs_three`, both
+    shipped on). Replayed on 66 fully kept bank weeks, no right program was dropped under any
+    rule. A planted wrong program was caught on 65 weeks with both rules, against **35
+    before**: the old audit could not decide once a racer dissented. V6 week 21's false drop
+    is gone. No provider call. What follows is the original note.
+    **An audit at quorum ignores the provider rule** (found while planning bank weekly
     V9). It finds a mismatch, and drops the program, when its first two valid answers agree
     on another figure, even from one provider's two models. In 120 recorded bank races
     that pairing gave a wrong figure once (V6 week 21). V9's 31 audits all matched. A fix:

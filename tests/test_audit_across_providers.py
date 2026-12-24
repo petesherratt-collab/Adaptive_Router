@@ -100,12 +100,14 @@ class SplitTests(unittest.TestCase):
         answers = [said("p/a", 12), said("q/b", 12)]
         self.assertEqual(verdict(answers, **ON, **SPLIT), verdict(answers, **ON))
 
-    def test_it_is_shipped_off_until_the_replay_decides(self):
+    def test_both_are_shipped_on_as_the_replay_decided(self):
+        # AUDIT_ACROSS_PROVIDERS_PLAN.md: on 66 fully kept weeks, a planted wrong program was
+        # caught on 65 with both, against 35 before; no right program was dropped
         import json
         from pathlib import Path
         shipped = json.loads((Path(__file__).resolve().parents[1] / "config_fast_path.json").read_text())["fast_path"]
         self.assertIs(shipped["audit_agree_across_providers"], True)
-        self.assertIs(shipped["audit_split_needs_three"], False)
+        self.assertIs(shipped["audit_split_needs_three"], True)
 
 
 class AuditTests(unittest.TestCase):
