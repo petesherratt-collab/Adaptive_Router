@@ -7829,3 +7829,15 @@ against 18.3). `split_needs_three` gives 29 right and 1 wrong marked: weeks 11 a
 from wrong marked to right, none gets worse, and split weeks wait a median 3.4 s more (at
 most 10.3). Racers alone: 17, 22, 25, 28, 28 of 30 right. Week 23: 1 of 5 right, four
 different wrong totals. Settled 52.6 cents. All 15 frozen hashes matched after the run.
+
+## 2026-12-24 — A split race needs three agreeing answers (`race_split_needs_three`); bank weekly V8 planned
+
+Shipped on. Once a race's first two valid answers differ, `_settle_split` reads on until
+three valid answers from at least two providers give one value, which is served
+unmarked. If none does, the first answer is served, marked. Races whose first two agree
+are unchanged. On V7's kept answers the product's gate gives 29 right and 1 wrong marked
+(V7 served 27 and 3), identical to V7's frozen definition on all 30 weeks. With three
+racers a split is always marked, so two older-rule process tests turn it off; a new
+five-racer end-to-end test runs it. `score_bank_weekly_race.py` now replays the product's
+gate (shipped, and before this rule). 1,012 passed, 415 subtests. V8 runs it live on weeks
+30 to 59. Plan frozen before any call: `BANK_WEEKLY_V8_PLAN.md`.

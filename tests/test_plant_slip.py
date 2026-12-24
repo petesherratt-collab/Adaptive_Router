@@ -25,17 +25,20 @@ RIGHT = 4 * 3 // 2
 
 
 class SlipTests(unittest.TestCase):
-    def run_main(self, slip, third=True):
+    def run_main(self, slip, third=True, racers=("a", "b", "c"), split_needs_three=False):
+        """With three racers, ``race_split_needs_three`` is off unless asked for: a split can
+        never reach three agreeing answers, and these tests are of the third racer's rule."""
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
         settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))
-        settings["fast_path"].update({"race_models": ["a", "b", "c"], "exit_grace_seconds": 2.0,
+        settings["fast_path"].update({"race_models": list(racers), "exit_grace_seconds": 2.0,
                                       "rule_probes": 0, "program_probes": 0, "plan_audit_rate": 0.0,
-                                      "max_plan_attempts": 0, "race_third_on_disagree": third})
+                                      "max_plan_attempts": 0, "race_third_on_disagree": third,
+                                      "race_split_needs_three": split_needs_three})
         (tmp / "config_fast_path.json").write_text(json.dumps(settings), encoding="utf-8")
         shutil.copy(ROOT / "config.json", tmp / "config.json")
         (tmp / "task.json").write_text(json.dumps(request(4)), encoding="utf-8")
-        env = {**os.environ, **OFFLINE, "SMOKE_TEST_OFFSETS": json.dumps({"a": 0, "b": 0, "c": 0}),
+        env = {**os.environ, **OFFLINE, "SMOKE_TEST_OFFSETS": json.dumps({r: 0 for r in racers}),
                "SMOKE_PLANT_SLIP": slip}
         done = subprocess.run([sys.executable, "-c", PRELUDE + smoke.CHILD, str(tmp / "task.json"),
                                str(tmp / "calls.jsonl"), str(tmp / "result.json"), "c", "0.3", str(tmp),
@@ -60,6 +63,21 @@ class SlipTests(unittest.TestCase):
         self.assertEqual(seen[2]["model"], "c")
         self.assertGreaterEqual(seen[2]["ms"], 250)  # c is held back 0.3 s
         self.assertLessEqual(seen[0]["ms"], seen[1]["ms"])
+
+    def test_with_five_racers_the_split_rule_waits_for_three_agreeing(self):
+        """``race_split_needs_three`` (after bank weekly V7), as shipped, end to end: the slip
+        splits the race; the next two right answers make three, and the held-back racer c
+        is not waited for."""
+        stdout, kept, _ = self.run_main("1", racers=("a", "b", "c", "d", "e"), split_needs_three=True)
+        self.assertTrue(kept["disagreed"])
+        self.assertFalse(kept["uncertain"])
+        self.assertEqual(smoke.parse_stdout(stdout)[2], RIGHT)
+        self.assertFalse(smoke.printed_uncertain(stdout))
+        seen = kept["gate_answers"]
+        self.assertEqual([a["value"] for a in seen], [f"{RIGHT} (slip)", RIGHT, RIGHT, RIGHT])
+        self.assertNotIn("c", [a["model"] for a in seen])
+        self.assertNotEqual(kept["model"], kept["slip"]["model"])
+        self.assertLess(seen[-1]["ms"], 250)  # c, held back 0.3 s, was not waited for
 
     def test_learning_reads_the_racers_own_answers(self):
         _, kept, records = self.run_main("1")

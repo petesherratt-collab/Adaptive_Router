@@ -1,37 +1,48 @@
-"""Score a race-only bank weekly run from every racer's kept answer (2026-12-23, for V7).
+"""Score a race-only bank weekly run from every racer's kept answer (2026-12-23, for V7;
+2026-12-24, for V8).
 
 Prints counts and timings only: no amounts and no category names. For each week it
 takes the whole-task answers the driver kept (``race_answers``), in the order they
-finished, and replays three rules on them:
+finished, and replays these rules on them:
 
-- ``shipped``: the gate as shipped (``race_third_on_disagree`` and
-  ``race_agree_across_providers``). It must reproduce what was served.
-- ``old_cap``: the shipped gate, with every answer that used more than 4,096 tokens
-  treated as empty, as it would have come back before 2026-12-21.
-- ``split_needs_three``: the shipped gate until the first two valid answers differ.
-  After that, a value is served unmarked only once three valid answers give it, from at
-  least two providers. If every racer has answered without that, the first answer is
-  served, marked.
+- ``shipped``: the product's own gate (``WriteOnceRouter._gate_answer``) with the gate
+  settings in ``config_fast_path.json``. It must reproduce what was served.
+- ``before_split_rule``: the product's gate as shipped until 2026-12-24
+  (``race_third_on_disagree`` and ``race_agree_across_providers``, no
+  ``race_split_needs_three``). V7 was served under it.
+- ``old_cap``: ``shipped``, with every answer that used more than 4,096 tokens treated
+  as empty, as it would have come back before 2026-12-21.
+- ``split_needs_three``: the rule as V7's plan defined it, written here apart from the
+  product: ``before_split_rule`` until the first two valid answers differ. After that, a
+  value is served unmarked only once three valid answers give it, from at least two
+  providers. If every racer has answered without that, the first answer is served,
+  marked. With ``race_split_needs_three`` shipped it should match ``shipped`` on every
+  week; any week where it does not is reported. (V7 also replayed it under the old cap;
+  with the rule shipped, that is ``old_cap``.)
 
-``old_cap`` and ``split_needs_three`` are also combined. Each rule's time is when the
-answer it acted on finished, counted from the race's first call.
+Each rule's time is when the answer it acted on finished, counted from the race's first
+call.
 
-    PYTHONPATH=. python score_bank_weekly_race.py real_tasks/private/bank_weekly_v7.jsonl
+    PYTHONPATH=. python score_bank_weekly_race.py real_tasks/private/bank_weekly_v8.jsonl
 """
 
 from __future__ import annotations
 
 import collections
 import json
+from pathlib import Path
 import statistics
 import sys
-import types
 
 import sandbox
 import write_once
 
 OLD_CAP = 4096
-SHIPPED = types.SimpleNamespace(settings={"race_third_on_disagree": True, "race_agree_across_providers": True})
+GATE_SETTINGS = ("race_third_on_disagree", "race_agree_across_providers", "race_split_needs_three")
+SHIPPED = {key: value for key, value in json.loads(
+    (Path(__file__).resolve().parent / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"].items()
+           if key in GATE_SETTINGS}
+BEFORE = {"race_third_on_disagree": True, "race_agree_across_providers": True}
 
 
 def same(a, b):
@@ -53,9 +64,11 @@ def capped(answers, cap=OLD_CAP):
     return [dict(a, valid=False, value=None) if (a.get("completion_tokens") or 0) > cap else a for a in answers]
 
 
-def shipped(answers):
-    """The shipped gate on ``answers``: ``(value, uncertain, finished)``, ``finished`` the
-    time of the last answer it read."""
+def replay(answers, settings):
+    """The product's gate with ``settings`` on ``answers``: ``(value, uncertain,
+    finished)``, ``finished`` the time of the last answer it read."""
+    router = object.__new__(write_once.WriteOnceRouter)  # only the gate's settings are needed
+    router.settings = settings
     read = []
 
     def feed():
@@ -63,17 +76,24 @@ def shipped(answers):
             read.append(answer)
             yield answer
 
-    # ``_gate_answer`` hands this setting to ``_gate_across``
-    _, value, uncertain, _ = write_once.WriteOnceRouter._gate_across(SHIPPED, feed())
+    _, value, uncertain, _ = router._gate_answer(feed())
     return value, uncertain, read[-1]["finished"] if read else None
 
 
+def shipped(answers):
+    return replay(answers, SHIPPED)
+
+
+def before_split_rule(answers):
+    return replay(answers, BEFORE)
+
+
 def split_needs_three(answers):
-    """As ``shipped`` unless the first two valid answers differ; then three valid answers
-    from at least two providers settle a value, else the first is served, marked."""
+    """As ``before_split_rule`` unless the first two valid answers differ; then three valid
+    answers from at least two providers settle a value, else the first is served, marked."""
     valid = [a for a in answers if a["valid"]]
     if len(valid) < 2 or same(valid[0]["value"], valid[1]["value"]):
-        return shipped(answers)
+        return before_split_rule(answers)
     seen = []
     for answer in answers:
         if not answer["valid"]:
@@ -87,9 +107,9 @@ def split_needs_three(answers):
 
 RULES = {
     "shipped": shipped,
+    "before_split_rule": before_split_rule,
     "old_cap": lambda answers: shipped(capped(answers)),
     "split_needs_three": split_needs_three,
-    "old_cap_split_needs_three": lambda answers: split_needs_three(capped(answers)),
 }
 
 
@@ -127,6 +147,10 @@ def score(jobs):
         value, uncertain, _ = shipped(answers)
         if not (same(value, job["value"]) and bool(uncertain) == bool(job["uncertain"])):
             mismatches.append({"job": job["index"], "why": "shipped replay differs from what was served"})
+        if SHIPPED.get("race_split_needs_three"):
+            ours, theirs = shipped(answers), split_needs_three(answers)
+            if not (same(ours[0], theirs[0]) and ours[1:] == theirs[1:]):
+                mismatches.append({"job": job["index"], "why": "the product's split rule differs from V7's"})
         week["split"] = len(valid) >= 2 and not same(valid[0]["value"], valid[1]["value"])
         weeks.append(week)
 
@@ -135,6 +159,7 @@ def score(jobs):
 
     return {
         "weeks": len(jobs),
+        "shipped_settings": SHIPPED,
         "splits": sum(w["split"] for w in weeks),
         "all_agreed": unanimous,
         "rules": {name: {"outcomes": dict(sorted(out[name].items())), "time": timing(seconds[name])}

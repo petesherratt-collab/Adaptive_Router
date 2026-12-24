@@ -164,6 +164,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     Racers alone: 17, 22, 25, 28, 28 of 30; the two fastest are among the least
     accurate. Settled 52.6 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v7/`.
+  - **Shipped 2026-12-24:** `race_split_needs_three` (on). On V7's kept answers the
+    product's gate now gives 29 right and 1 wrong marked. With only three racers a split
+    is always marked.
+  - **Bank weekly V8 planned (`BANK_WEEKLY_V8_PLAN.md`, frozen 2026-12-24):** the race
+    alone on weeks 30 to 59, which no rule has seen; they are smaller weeks. About 45 to
+    55 cents, stop at $1.00. Approved by the owner; running.
     About 41 cents. Record in
     `real_tasks/private/product_state_after_bank_weekly_v4/`. Search-export
     titles are cut short: `weekly_categories.match` matches a short title to the one payee
@@ -183,9 +189,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   `probation_confirmed` (true, 2026-12-15), only a matched audit ending probation,
   `rule_min_compared_share` (0.5, 2026-12-15), the floor under which a rule check is not run,
   `job_probe_same_precision` (true, 2026-12-20), edge-case probes no finer than the
-  example, and `race_agree_across_providers` (true, 2026-12-20), race agreement counted
-  only between providers.
-  - The one exception is `plan_shadow`, which stays `true`.
+  example, `race_agree_across_providers` (true, 2026-12-20), race agreement counted
+  only between providers, and `race_split_needs_three` (true, 2026-12-24), a split race
+  settled only by three agreeing answers from two providers.
+  - The exceptions are `plan_shadow`, which stays `true`, and `answer_max_tokens`, 16000
+    since 2026-12-21 (V33: 4096).
   - `tests/test_config_defaults.py` guards this.
   - `main.py --task-json` (the product path) reads these defaults.
 - **The product path works, and probation ends on it** (task-path smoke tests V1 and

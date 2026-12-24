@@ -635,7 +635,9 @@ class WriteOnceRouter:
         205 races, and 3 times the first, the one served, was wrong; in V16 the third
         answer came 0.02 s after the second. Learning is unchanged: an example still
         needs every racer to agree. With ``race_agree_across_providers`` see
-        ``_gate_across``. Returns ``(model, value, uncertain, disagreed)``."""
+        ``_gate_across``; with ``race_split_needs_three``, ``_settle_split``. Returns
+        ``(model, value, uncertain, disagreed)``."""
+        answers = iter(answers)  # a split hands the rest on to ``_settle_split``
         if self.settings.get("race_agree_across_providers"):
             return self._gate_across(answers)
         valid = []
@@ -646,6 +648,8 @@ class WriteOnceRouter:
             if len(valid) == 2:
                 if sandbox.canonical(valid[1]["value"]) == sandbox.canonical(valid[0]["value"]):
                     return valid[0]["model"], valid[0]["value"], False, False
+                if self.settings.get("race_split_needs_three"):
+                    return self._settle_split(valid, answers, across=False)
                 if not self.settings.get("race_third_on_disagree"):
                     return valid[0]["model"], valid[0]["value"], True, True
             elif len(valid) == 3:
@@ -670,6 +674,7 @@ class WriteOnceRouter:
         V4 a split was settled by the same provider's second model with the same wrong
         figure, served unflagged; of 25 recorded splits a third racer settled, the 22
         settled across providers were all right."""
+        answers = iter(answers)
         valid, pair, disagreed = [], None, False
 
         def provider(answer):
@@ -696,6 +701,8 @@ class WriteOnceRouter:
                     pair = valid[0]
                     continue
                 disagreed = True
+                if self.settings.get("race_split_needs_three"):
+                    return self._settle_split(valid, answers, across=True)
                 if not self.settings.get("race_third_on_disagree"):
                     return first(True)
             elif len(valid) == 3:
@@ -709,6 +716,31 @@ class WriteOnceRouter:
             return None, None, False, False
         # one valid answer, a split with no third, or a pair from one provider left unconfirmed
         return first(True)
+
+    @staticmethod
+    def _settle_split(valid, answers, across):
+        """``race_split_needs_three`` (2026-12-24, after bank weekly V7): once the race's first
+        two valid answers differ, a value is served unflagged only when three valid answers
+        give it, and, with ``across``, from at least two providers. Until then the gate
+        keeps reading. If every racer has answered without that, the first answer is
+        served, flagged. ``valid`` holds the two that differ; ``answers`` the rest, as
+        they come. Replayed on bank weekly V7's 30 weeks, where every racer's answer was
+        kept, it served 29 right and 1 wrong flagged, against 27 and 3 for a third racer
+        settling the split. It waited a median 3.4 s more on split weeks, at most 10.3 s.
+        Returns ``(model, value, uncertain, disagreed)``."""
+
+        def provider(answer):
+            return str(answer.get("model") or "").split("/")[0]
+
+        for answer in answers:
+            if not answer["valid"]:
+                continue
+            valid.append(answer)
+            key = sandbox.canonical(answer["value"])
+            agreeing = [a for a in valid if sandbox.canonical(a["value"]) == key]
+            if len(agreeing) >= 3 and (not across or len({provider(a) for a in agreeing}) >= 2):
+                return agreeing[0]["model"], agreeing[0]["value"], False, True
+        return valid[0]["model"], valid[0]["value"], True, True
 
     def _finish(self, started, value, route, model, readings, uncertain=False):
         return {"value": value, "route": route, "model": model, "readings": readings,

@@ -1,7 +1,8 @@
-"""The race-only scorer's replays (2026-12-23): the shipped gate, the old 4,096-token cap,
-and a split needing three agreeing answers. Week 23 of bank weekly V6 is the case in
-mind: the first answer right, the second different, the third from another provider
-agreeing with the second."""
+"""The race-only scorer's replays (2026-12-23; 2026-12-24, with ``race_split_needs_three``
+shipped): the product's gate as shipped and as it was before, the old 4,096-token cap, and
+V7's own definition of a split needing three agreeing answers. Week 23 of bank weekly V6 is
+the case in mind: the first answer right, the second different, the third from another
+provider agreeing with the second."""
 
 import unittest
 
@@ -30,11 +31,18 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual([a["model"] for a in score.race({"race_answers": shuffled})],
                          ["p/one", "p/two", "q/three", "r/four", "s/five"])
 
-    def test_the_shipped_gate_settles_the_split_on_the_third_answer(self):
-        self.assertEqual(score.shipped(WEEK_23), ("wrong", False, 20.2))
+    def test_the_gate_before_the_split_rule_settles_on_the_third_answer(self):
+        self.assertEqual(score.before_split_rule(WEEK_23), ("wrong", False, 20.2))
 
-    def test_under_the_old_cap_the_third_is_empty_and_the_fourth_settles(self):
-        self.assertEqual(score.shipped(score.capped(WEEK_23)), ("right", False, 21.1))
+    def test_the_shipped_gate_waits_for_three_agreeing(self):
+        self.assertEqual(score.SHIPPED, {"race_third_on_disagree": True, "race_agree_across_providers": True,
+                                         "race_split_needs_three": True})
+        self.assertEqual(score.shipped(WEEK_23), ("right", False, 21.4))
+
+    def test_under_the_old_cap_the_third_is_empty(self):
+        self.assertEqual(score.before_split_rule(score.capped(WEEK_23)), ("right", False, 21.1))
+        # with the split rule: the first, fourth and fifth are right, from three providers
+        self.assertEqual(score.shipped(score.capped(WEEK_23)), ("right", False, 21.4))
 
     def test_a_split_needing_three_waits_for_the_fifth(self):
         self.assertEqual(score.split_needs_three(WEEK_23), ("right", False, 21.4))
@@ -47,23 +55,30 @@ class ScoreTests(unittest.TestCase):
         answers = [answer("p/a", "x", 1), answer("q/b", "y", 2), answer("q/c", "y", 3), answer("q/d", "y", 4)]
         self.assertEqual(score.split_needs_three(answers), ("x", True, 4))
 
-    def test_without_a_split_it_is_the_shipped_gate(self):
+    def test_without_a_split_it_is_the_gate_before(self):
         answers = [answer("p/a", "x", 1), answer("q/b", "x", 2), answer("r/c", "y", 3)]
-        self.assertEqual(score.split_needs_three(answers), score.shipped(answers))
+        self.assertEqual(score.split_needs_three(answers), score.before_split_rule(answers))
         self.assertEqual(score.shipped(answers), ("x", False, 2))
 
+    def test_the_product_rule_matches_v7s_definition_on_these_cases(self):
+        cases = [WEEK_23, WEEK_23[:4] + [answer("s/five", "other", 21.4)], score.capped(WEEK_23),
+                 [answer("p/a", "x", 1), answer("q/b", "y", 2), answer("q/c", "y", 3), answer("q/d", "y", 4)]]
+        for answers in cases:
+            self.assertEqual(score.shipped(answers), score.split_needs_three(answers))
+
     def test_the_score_counts_outcomes_and_checks_the_shipped_replay(self):
-        result = score.score([week(WEEK_23, "wrong", False, index=23)])
-        self.assertEqual(result["rules"]["shipped"]["outcomes"], {"wrong unmarked": 1})
+        result = score.score([week(WEEK_23, "right", False, index=23)])
+        self.assertEqual(result["rules"]["shipped"]["outcomes"], {"right unmarked": 1})
+        self.assertEqual(result["rules"]["before_split_rule"]["outcomes"], {"wrong unmarked": 1})
         self.assertEqual(result["rules"]["old_cap"]["outcomes"], {"right unmarked": 1})
         self.assertEqual(result["rules"]["split_needs_three"]["outcomes"], {"right unmarked": 1})
-        self.assertEqual(result["rules"]["split_needs_three"]["time"], {"median_s": 21.4, "max_s": 21.4})
+        self.assertEqual(result["rules"]["shipped"]["time"], {"median_s": 21.4, "max_s": 21.4})
         self.assertEqual((result["splits"], result["all_agreed"], result["replay_mismatches"]), (1, 0, []))
         self.assertEqual(result["racers"]["q/three"], {"answers": 1, "valid": 1, "right": 0, "over_old_cap": 1})
-        self.assertEqual([w["job"] for w in result["changed"]], [23])
+        self.assertEqual([w["job"] for w in result["changed"]], [23])  # only before_split_rule differs
 
     def test_a_replay_that_differs_from_what_was_served_is_reported(self):
-        result = score.score([week(WEEK_23, "right", False)])
+        result = score.score([week(WEEK_23, "wrong", False)])
         self.assertEqual(result["replay_mismatches"], [{"job": 0, "why": "shipped replay differs from what was served"}])
 
     def test_a_week_with_no_kept_answers_is_reported(self):
