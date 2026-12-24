@@ -358,7 +358,11 @@ class PlanningRouter:
         ``minimum`` racers, and by more racers than any other answer, counts
         as agreed even if others dissent.
         """
-        answers = [f.result() for f in futures]
+        return PlanningRouter._agreement_of([f.result() for f in futures], quorum, minimum)
+
+    @staticmethod
+    def _agreement_of(answers, quorum, minimum=None):
+        """``_agreement`` on the answers themselves, not their futures."""
         valid = [a for a in answers if a["valid"]]
         counts = {}
         for answer in valid:

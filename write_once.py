@@ -248,6 +248,11 @@ def _with_counterexamples(examples, counterexamples):
             seen.add(sandbox.canonical(case["inputs"]))
     return out
 
+def _providers(answers):
+    """How many providers gave ``answers``: the part of each model's name before ``/``."""
+    return len({str(answer.get("model") or "").split("/")[0] for answer in answers})
+
+
 def _now():
     """Wall-clock seconds, to the millisecond, for timing records (rule probes V11)."""
     return round(time.time(), 3)
@@ -1610,6 +1615,13 @@ class WriteOnceRouter:
         agreed, value, _ = planner.PlanningRouter._agreement(
             futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
         self._count_audit(request.template, agreed, value, served)
+        if (agreed and self.settings.get("audit_agree_across_providers", False)
+                and sandbox.canonical(value) != sandbox.canonical(served)):
+            key = sandbox.canonical(value)
+            backing = [a for a in (f.result() for f in futures)
+                       if a["valid"] and sandbox.canonical(a["value"]) == key]
+            if _providers(backing) < 2:
+                return False, None  # one provider's models alone do not drop a program
         return agreed, value
 
     def _audit_act(self, request, served, sha, agreed, value):
@@ -1671,31 +1683,14 @@ class WriteOnceRouter:
         could then never find a mismatch). Otherwise the all-racer rule decides. Once
         every racer has answered, what the all-racer rule would have decided is added to
         the audit's log entry, and the ``audits`` counts are kept by that rule as before.
+        The decision itself is ``_quorum_verdict``'s.
         Returns ``(agreed, value)``: a mismatch, or ``(False, None)``."""
         started = time.monotonic()
         quorum = self.settings["agreement_quorum"]
         served_key = sandbox.canonical(served)
-        counts, answers, decision = {}, 0, None
-        for future in as_completed(futures):
-            answer = future.result()
-            if not answer["valid"]:
-                continue
-            answers += 1
-            key = sandbox.canonical(answer["value"])
-            counts[key] = counts.get(key, 0) + 1
-            if key == served_key:
-                decision = ("match", False, None)
-                break
-            if len(counts) == 1 and counts[key] >= quorum:
-                decision = ("mismatch", True, answer["value"])
-                break
-        if decision is None:
-            agreed, value, _ = planner.PlanningRouter._agreement(
-                futures, quorum, self.settings.get("job_agreement_min"))
-            mismatch = agreed and sandbox.canonical(value) != served_key
-            decision = ("all_racers_mismatch" if mismatch else "all_racers_no_mismatch",
-                        mismatch, value if mismatch else None)
-        kind, agreed, value = decision
+        kind, agreed, value, answers = self._quorum_verdict(
+            (future.result() for future in as_completed(futures)), served,
+            lambda: [future.result() for future in futures])
         if kind == "match":
             self._confirm(request.template, sha)  # a racer gave the served answer (``probation_confirmed``)
         entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,
@@ -1736,6 +1731,58 @@ class WriteOnceRouter:
             self._unsettled[id(entry)] = (list(futures), all_answered, settled)
         _when_all_done(list(futures), all_answered)
         return agreed, value
+
+    def _quorum_verdict(self, answers, served, everything):
+        """An audit at quorum's decision, apart from what it records: ``(kind, mismatch,
+        value, read)``. ``answers`` gives the racers' answers as they finish;
+        ``everything()`` gives all of them once every racer has answered, for the
+        all-racer rule; ``read`` counts the valid answers read. Kept apart so that kept
+        answers can be replayed (``score_bank_weekly_audits.py``).
+
+        ``audit_agree_across_providers`` (after bank weekly V9): a mismatch also needs
+        the answers agreeing on the other value to come from at least two providers (the
+        part of the model's name before ``/``), at quorum and under the all-racer rule,
+        as a race needs with ``race_agree_across_providers``. Two models of one provider
+        agreeing on another value wait for more answers. In 120 bank races such a pair
+        agreed on a wrong figure once (V6 week 21), which would have dropped a right
+        program. A match is unchanged: any valid answer equal to the served value.
+
+        ``audit_split_needs_three`` (after bank weekly V9): once the answers that differ
+        from the served value differ among themselves, three of them agreeing (from two
+        providers, with ``audit_agree_across_providers``) find a mismatch, as a split race
+        settles with ``race_split_needs_three``. Without it a dissent leaves the decision
+        to the all-racer rule, which needs every valid answer to agree: with the provider
+        rule on, one provider's pair followed by a dissent would let a wrong program stay
+        however many racers then agree against it."""
+        quorum = self.settings["agreement_quorum"]
+        across = self.settings.get("audit_agree_across_providers", False)
+        split = self.settings.get("audit_split_needs_three", False)
+        served_key = sandbox.canonical(served)
+        groups, read = {}, 0
+        for answer in answers:
+            if not answer["valid"]:
+                continue
+            read += 1
+            key = sandbox.canonical(answer["value"])
+            if key == served_key:
+                return "match", False, None, read
+            agreeing = groups.setdefault(key, [])
+            agreeing.append(answer)
+            spread = not across or _providers(agreeing) >= 2
+            if len(groups) == 1 and len(agreeing) >= quorum and spread:
+                return "mismatch", True, answer["value"], read
+            if split and len(groups) > 1 and len(agreeing) >= 3 and spread:
+                return "mismatch", True, answer["value"], read
+        everyone = everything()
+        agreed, value, _ = planner.PlanningRouter._agreement_of(
+            everyone, quorum, self.settings.get("job_agreement_min"))
+        mismatch = agreed and sandbox.canonical(value) != served_key
+        if mismatch and across:
+            key = sandbox.canonical(value)
+            mismatch = _providers([a for a in everyone if a["valid"]
+                                   and sandbox.canonical(a["value"]) == key]) >= 2
+        return ("all_racers_mismatch" if mismatch else "all_racers_no_mismatch",
+                mismatch, value if mismatch else None, read)
 
     def _reading_explains(self, request, sha, value):
         """True if the program with ``sha`` reproduces the audit's ``value`` on this job

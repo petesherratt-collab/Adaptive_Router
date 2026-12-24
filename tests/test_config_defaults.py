@@ -18,7 +18,8 @@ reasoning and came back empty on 20 of 30 bank weeks (``EMPTY_RACER_CHECK_PLAN.m
 stops when it has answered, so the cap only changes calls that would have come back empty.
 ``race_split_needs_three`` (2026-12-24, after bank weekly V7) came after V33 too: once a race's
 first two answers differ, three answers from two providers must agree before one is served
-unflagged."""
+unflagged. ``audit_agree_across_providers`` (2026-12-24, after bank weekly V9) came after V33
+too: an audit drops a program only on answers from two providers agreeing on another value."""
 import json
 import unittest
 from pathlib import Path
@@ -38,7 +39,8 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertEqual(set(shipped) - set(measured),
                          {"exit_grace_seconds", "write_claim_seconds", "race_third_on_disagree",
                           "probation_confirmed", "rule_min_compared_share", "job_probe_same_precision",
-                          "race_agree_across_providers", "race_split_needs_three"})
+                          "race_agree_across_providers", "race_split_needs_three",
+                          "audit_agree_across_providers", "audit_split_needs_three"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow", "answer_max_tokens"})
@@ -63,6 +65,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertIs(shipped["job_probe_same_precision"], True)
         self.assertIs(shipped["race_agree_across_providers"], True)
         self.assertIs(shipped["race_split_needs_three"], True)
+        self.assertIs(shipped["audit_agree_across_providers"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):
