@@ -161,7 +161,8 @@ before and after the run.
 
    V7's answers were served under the previous rule, on larger weeks.
 6. **Cost:** the driver's counter read 41.1 cents, and the credit counter had moved 39.8
-   cents by the end. The settled figure is below.
+   cents by the end. **Settled 13:03 UTC, 30 minutes after: 42.5 cents**
+   (604.483124654 to 604.907935239). About $15.09 left.
 
 ### What it means
 

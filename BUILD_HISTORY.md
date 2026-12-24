@@ -7847,5 +7847,5 @@ marked.** The shipped replay reproduced all 30 and matched V7's definition on ev
 The previous rule on the same answers: 26 right, 1 right marked, 2 wrong marked and 1
 wrong unmarked (week 59, two providers with the same wrong figure). Split weeks waited a
 median 4.6 s more (at most 7.0). Splits 14 of 30. Racers alone: 12, 24, 28, 30 and 30 of
-30 right. Answers: median 9.6 s, slowest 19.1 s. About 40 cents. All 18 frozen hashes
+30 right. Answers: median 9.6 s, slowest 19.1 s. Settled 42.5 cents. All 18 frozen hashes
 matched after the run.
