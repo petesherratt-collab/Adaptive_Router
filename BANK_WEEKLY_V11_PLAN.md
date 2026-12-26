@@ -104,3 +104,7 @@ only after two answers differ.
 race as shipped serves a wrong answer unmarked once: this one. Always asking for three
 agreeing answers would serve none, with the same number marked. It would wait at most 12.4 s
 longer. One case is what prompted the look, so this suggests a rule and does not confirm it.
+
+**Settled cost: about 42 cents.** The counter read $606.153 before and $606.576 thirty
+minutes after the run. The counter is shared with the owner's other projects. Credit left:
+about $13.42.

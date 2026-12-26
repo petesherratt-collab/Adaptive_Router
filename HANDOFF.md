@@ -209,12 +209,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     program was adopted after 8 raced weeks and served 22 of 22; 13 audits all matched; held
     a median 9.8 s. No audit was undecided. **One wrong answer served unmarked** (week 5, a
     race): the first two racers, from two providers, missed the same row; the other three
-    were right. Record in `real_tasks/private/product_state_after_bank_weekly_v11/`. Cost:
-    see the plan.
+    were right. Record in `real_tasks/private/product_state_after_bank_weekly_v11/`. Settled
+    about 42 cents.
 - **Tests:** `python -m pytest -q` gives 1,056 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $13.85 left (2026-12-26, after V10), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $13.42 left (2026-12-26, after V11), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
