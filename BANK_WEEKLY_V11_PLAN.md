@@ -74,3 +74,33 @@ Private inputs as V3 to V10: `combined_all.csv`
 | `config_fast_path.json` | `a6432eafd1e08acafd2d1a0c73551815ef5efbf4e0cd75a8936f3dce6b800478` |
 | `tests/test_audit_across_providers.py` | `0d76ad152ad8f23137b893df3eb4dce169654fae49f83ef7667e734bfdd685e5` |
 | `tests/test_config_defaults.py` | `db98f22b8624acfba6459e7643f70a672dc246190b9755d047cafa86d3fd6797` |
+
+## Results (run 2026-12-26)
+
+Completed: 30 of 30, one at a time, 451 s, 115 calls finished and 18 left running at exit.
+Results in `real_tasks/private/bank_weekly_v11.jsonl`
+(`f0628bf0e9dd8e1a75ac4057c0b192fd102e3b78ec4c1bef35b085a0d3a7b549`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v11/`. All 17 frozen hashes match.
+
+1. **Right programs get through: WORKED.** The first program written was adopted 214 s in,
+   after 8 raced weeks, and served weeks 8 to 29, all 22 right. Probation ended after 10
+   weeks. Nothing was dropped. The rule check compared 200 of 200 with no disagreement.
+2. **Wrong answers served unmarked: 1 (week 5, a race).** 29 of 30 right: races 7 of 8, the
+   program 22 of 22. One right race answer (week 4) was marked.
+3. **Held waits:** a median 9.8 s, at most 19.7 s (V9: 7.6 and 15.0). On the same answers, the
+   old one-answer pass would have ended a median 1.5 s sooner, at most 9.5 s.
+4. **Audits:** 13, all matched (10 held). None was undecided, so the new mark was not seen live.
+5. **Ran cleanly.** Every process exited normally, the slowest after 68.8 s.
+
+### Week 5
+
+It is not an audit matter: no program existed yet. The first two answers came from different
+providers and gave the same wrong figure in one category, off by one of its 31 rows. The race
+settles as soon as two providers agree, so it stopped there, unmarked. The next answer, 0.7 s
+later, was right, and so were the other two. The split rule did not act, because it starts
+only after two answers differ.
+
+**Looked at afterwards, not planned:** on the 92 fully kept races and audits of V7 to V11, the
+race as shipped serves a wrong answer unmarked once: this one. Always asking for three
+agreeing answers would serve none, with the same number marked. It would wait at most 12.4 s
+longer. One case is what prompted the look, so this suggests a rule and does not confirm it.

@@ -7930,3 +7930,11 @@ live. Details: `AUDIT_MATCH_TWO_PLAN.md`.
 mismatch is served marked uncertain. 3 new tests; 1,056 pass. V11 runs it and
 `audit_match_needs_two` live on weeks 0 to 29 with nothing planted. Plan frozen before any
 call: `BANK_WEEKLY_V11_PLAN.md`.
+
+## 2026-12-26 — Bank weekly V11 results: right programs get through; one race wrong, unmarked
+
+30 weeks, 451 s, nothing planted. The first program was adopted after 8 raced weeks and served
+22 of 22 right. 13 audits matched under the stricter pass; held waits were a median 9.8 s. No
+audit was undecided. Races: 7 of 8 right. In week 5 the first two racers, from two providers,
+missed the same row, so the race settled on it unmarked. The other three were right. Details:
+`BANK_WEEKLY_V11_PLAN.md`.

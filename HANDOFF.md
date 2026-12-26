@@ -205,8 +205,12 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     one passes 1, catches 64 and leaves 10 undecided. No right program is dropped; their
     audits take a median 1.9 s longer.
   - **Bank weekly V11 planned (`BANK_WEEKLY_V11_PLAN.md`, frozen 2026-12-26):** both changes
-    live on weeks 0 to 29, nothing planted. About 40 to 60 cents, stop at $1.00. Approved by
-    the owner; running.
+    live on weeks 0 to 29, nothing planted. **Run 2026-12-26:** 29 of 30 right. The first
+    program was adopted after 8 raced weeks and served 22 of 22; 13 audits all matched; held
+    a median 9.8 s. No audit was undecided. **One wrong answer served unmarked** (week 5, a
+    race): the first two racers, from two providers, missed the same row; the other three
+    were right. Record in `real_tasks/private/product_state_after_bank_weekly_v11/`. Cost:
+    see the plan.
 - **Tests:** `python -m pytest -q` gives 1,056 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
@@ -616,6 +620,9 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
+14. **A race settles on the first two answers if two providers agree, right or wrong** (V11 week
+    5). Always asking for three agreeing would have caught it, on 92 kept weeks at most 12.4 s
+    slower. It needs a frozen replay, code and tests.
 13. **Done 2026-12-26 for held answers (`flag_undecided_audits`): marked uncertain.** An answer
     not held has already gone out when its audit ends. The original note:
     **An undecided audit is served unmarked.** When a held answer's audit reaches neither a
