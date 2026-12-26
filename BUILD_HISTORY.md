@@ -7914,3 +7914,12 @@ audit's right answer. On week 12 the racers differed; the old audit could not ha
 and the split rule did. The rewrite was adopted 5.1 s after the drop: 16 of 16 right, 14
 audits matched, rule check 200 of 200. 29 of 30 right, one race wrong and marked. The drop
 was logged once and the delayed check stood down. Details: `BANK_WEEKLY_V10_PLAN.md`.
+
+## 2026-12-26 — An audit's pass needs two providers' answers
+
+`audit_match_needs_two`, shipped on after a replay with the ship rule frozen first
+(`score_bank_weekly_matches.py`). One racer giving the program's answer used to pass it. On
+81 bank weeks, of 75 programs sharing a racer's slip the old audit passed 56 and caught 19;
+the new one passes 1, catches 64 and leaves 10 undecided. Right programs: none dropped, 80 of
+81 matched, a median 1.9 s longer. 8 new tests; 1,053 pass. No provider call. Not yet run
+live. Details: `AUDIT_MATCH_TWO_PLAN.md`.

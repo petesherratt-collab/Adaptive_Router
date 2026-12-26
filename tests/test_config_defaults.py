@@ -21,7 +21,9 @@ first two answers differ, three answers from two providers must agree before one
 unflagged. ``audit_agree_across_providers`` (2026-12-24, after bank weekly V9) came after V33
 too: an audit drops a program only on answers from two providers agreeing on another value.
 So did ``audit_split_needs_three`` (same day): once the answers against the program differ
-among themselves, three agreeing find a mismatch (``AUDIT_ACROSS_PROVIDERS_PLAN.md``)."""
+among themselves, three agreeing find a mismatch (``AUDIT_ACROSS_PROVIDERS_PLAN.md``).
+``audit_match_needs_two`` (2026-12-26, after bank weekly V10) came after V33 too: one racer giving
+the program's answer no longer passes it (``AUDIT_MATCH_TWO_PLAN.md``)."""
 import json
 import unittest
 from pathlib import Path
@@ -70,6 +72,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertIs(shipped["race_split_needs_three"], True)
         self.assertIs(shipped["audit_agree_across_providers"], True)
         self.assertIs(shipped["audit_split_needs_three"], True)
+        self.assertIs(shipped["audit_match_needs_two"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):

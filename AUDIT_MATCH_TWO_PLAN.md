@@ -74,3 +74,43 @@ races of fewer distinct weeks.
 | `real_tasks/private/bank_weekly_v8.jsonl` | `f867e425d43df5f7524403e11de8f4b593aeb03c4289ea17e2d385688801acf9` |
 | `real_tasks/private/bank_weekly_v9.jsonl` | `21d7b6b0288ac16e6f11ff1f8bc96807fcb0f2f968cef38e41bcae7c8ae260f8` |
 | `real_tasks/private/bank_weekly_v10.jsonl` | `56ad2b819ff0434fff0df528e1ded952f1eb8de23a5997b2a6bc7fdb400dc20d` |
+
+## Results (replayed 2026-12-26): SHIPS
+
+All five checks held. 81 weeks with every answer kept (V7 30, V8 30, V9 6, V10 15), and 75
+cases of a program sharing a racer's slip.
+
+| Program | Rule | Passed | Caught, right value | Undecided |
+|---|---|---|---|---|
+| Shares one racer's slip (72) | `today` | 53 | 19 | 0 |
+| | `two` | 0 | 62 | 10 |
+| Shares two racers' slip (3) | `today` | 3 | 0 | 0 |
+| | `two` | 1 | 2 | 0 |
+| Planted, no racer gives it (81) | both | 0 | 78 | 3 |
+
+| Right program (81) | Matched | Undecided | Dropped | Seconds, median and max |
+|---|---|---|---|---|
+| `today` | 81 | 0 | 0 | 7.0, 17.8 |
+| `two` | 80 | 1 | 0 | 9.3, 23.6 |
+
+1. **The gap was real:** today's audit passes 56 of the 75 programs that share a slip. With
+   two, it passes 1 and catches 64, all with the right value. It caught more today (19) than
+   expected, where others agreed before the racer sharing the slip had answered.
+2. **The cost is waiting.** A right program's audit takes a median 1.9 s longer, at most
+   10.4 s. That is felt only while answers are held, on probation.
+3. **No right program is dropped.** One audit of a right program ends undecided, so
+   probation would take one more week there.
+
+**Limits:**
+- **10 of the 75 end undecided.** The program then stays, and a held answer is served as the
+  program gave it, unmarked.
+- A slip shared by two providers can still pass (1 case).
+- The cases are racers' slips, not slips a written program has made. No program written on
+  the bank weeks has been wrong this way.
+- The weeks repeat: V7 and V10 cover the same ones.
+
+Shipped after the replay: `audit_match_needs_two` true in `config_fast_path.json`
+(`7f559f8db92cd50cfa1d4cac98c2730977a703e387506421319bbb510663d90b`), and
+`tests/test_config_defaults.py`
+(`7a549389d186092f08928d52817921c7d8ec537952a088542af71544b56cee30`) checks it. The full
+suite: 1,053 passed, 415 subtests. Not yet run live.
