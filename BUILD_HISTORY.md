@@ -7945,3 +7945,9 @@ missed the same row, so the race settled on it unmarked. The other three were ri
 one wrong answer served unmarked) and changes no other outcome, for a mean 1.5 s more wait.
 The replay was not blind; bank weekly V12 tests it live on weeks 60 to 91. 1,062 tests pass.
 Plan and replay: `BANK_WEEKLY_V12_PLAN.md`.
+
+## 2026-12-26 — Bank weekly V12 results: 32 of 32 right with three agreeing answers
+
+Weeks 60 to 91, races only. None marked. The gate before it would have served the same
+answers, a mean 2.3 s sooner, so the rule did no harm and was not needed. Racers alone: 15,
+22, 29, 32 and 32 of 32. Details: `BANK_WEEKLY_V12_PLAN.md`.

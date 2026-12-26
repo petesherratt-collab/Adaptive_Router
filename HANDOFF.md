@@ -621,8 +621,9 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
-14. **Done 2026-12-26 (`race_needs_three`, `BANK_WEEKLY_V12_PLAN.md`); running live as V12 on
-    weeks 60 to 91, about 45 to 60 cents, stop at $1.00.** The original note: **A race settles
+14. **Done 2026-12-26 (`race_needs_three`, `BANK_WEEKLY_V12_PLAN.md`); run live as V12 on
+    weeks 60 to 91, races only: 32 of 32 right, none marked.** The gate before it would have
+    served the same, a mean 2.3 s sooner. Racers alone: 15, 22, 29, 32, 32. Cost: see the plan. The original note: **A race settles
     on the first two answers if two providers agree, right or wrong** (V11 week
     5). Always asking for three agreeing would have caught it, on 92 kept weeks at most 12.4 s
     slower. It needs a frozen replay, code and tests.

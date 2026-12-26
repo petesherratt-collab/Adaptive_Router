@@ -116,3 +116,20 @@ which racers were called without waiting for them.)
 - `tests/test_race_third.py`: `060ab3b260ca5e60757d213500607db048eb8e50b0163fc603275f06a5f54bde`
 - `tests/test_config_defaults.py`: `23eab41beff3e9a18f5206603904b6d8ef6af61ab660337f76059e68589e34bf`
 - `tests/test_score_bank_weekly_race.py`: `8a2f3e1347222784cb91af255ab2f0ab5c16753598bcb6cf1d75c30655e2a275`
+
+## Part 2 results (run 2026-12-26): 32 of 32 right, none marked
+
+583 s, 160 calls, every process exited normally. Results in
+`real_tasks/private/bank_weekly_v12.jsonl`
+(`5ffba842e53671f99f947030beeeeb7fc1dc5605769d153977354c41620ceeae`). All 22 hashes match.
+
+1. **Wrong answers served unmarked: 0.** 32 of 32 right, none marked.
+2. **Against the gate before it:** the same outcome on every week, so **the new rule was not
+   needed here**; it only cost time. 19 weeks waited longer: a mean 2.3 s over all 32, at most
+   11.0 s. Answers took a median 12.4 s, at most 23.0 s (before: 10.8 and 23.0).
+3. **The replay reproduced** what was served on all 32 weeks.
+4. **Racers alone:** 15, 22, 29, 32 and 32 right of 32. 11 weeks split. Two racers shared a
+   wrong figure on 2 weeks; three never did.
+
+So the case for the rule is still the one week in V11. This run shows that it does no harm on
+new weeks and what it costs.
