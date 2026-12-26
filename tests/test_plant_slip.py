@@ -34,7 +34,8 @@ class SlipTests(unittest.TestCase):
         settings["fast_path"].update({"race_models": list(racers), "exit_grace_seconds": 2.0,
                                       "rule_probes": 0, "program_probes": 0, "plan_audit_rate": 0.0,
                                       "max_plan_attempts": 0, "race_third_on_disagree": third,
-                                      "race_split_needs_three": split_needs_three})
+                                      "race_split_needs_three": split_needs_three,
+                                      "race_needs_three": split_needs_three})
         (tmp / "config_fast_path.json").write_text(json.dumps(settings), encoding="utf-8")
         shutil.copy(ROOT / "config.json", tmp / "config.json")
         (tmp / "task.json").write_text(json.dumps(request(4)), encoding="utf-8")

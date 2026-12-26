@@ -211,7 +211,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     race): the first two racers, from two providers, missed the same row; the other three
     were right. Record in `real_tasks/private/product_state_after_bank_weekly_v11/`. Settled
     about 42 cents.
-- **Tests:** `python -m pytest -q` gives 1,056 passed and 415 subtests, in about 95 to 155 s.
+- **Tests:** `python -m pytest -q` gives 1,062 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $13.42 left (2026-12-26, after V11), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -231,7 +231,8 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   settled only by three agreeing answers from two providers, and, for audits, likewise
   `audit_agree_across_providers` and `audit_split_needs_three` (true, 2026-12-24), and
   `audit_match_needs_two` (true, 2026-12-26), a pass needing two providers' answers.
-  `flag_undecided_audits` (true, 2026-12-26) marks a held answer whose audit could not decide.
+  `flag_undecided_audits` (true, 2026-12-26) marks a held answer whose audit could not decide,
+  and `race_needs_three` (true, 2026-12-26) settles every race only on three agreeing answers.
   - The exceptions are `plan_shadow`, which stays `true`, and `answer_max_tokens`, 16000
     since 2026-12-21 (V33: 4096).
   - `tests/test_config_defaults.py` guards this.
@@ -620,7 +621,9 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
-14. **A race settles on the first two answers if two providers agree, right or wrong** (V11 week
+14. **Done 2026-12-26 (`race_needs_three`, `BANK_WEEKLY_V12_PLAN.md`); running live as V12 on
+    weeks 60 to 91, about 45 to 60 cents, stop at $1.00.** The original note: **A race settles
+    on the first two answers if two providers agree, right or wrong** (V11 week
     5). Always asking for three agreeing would have caught it, on 92 kept weeks at most 12.4 s
     slower. It needs a frozen replay, code and tests.
 13. **Done 2026-12-26 for held answers (`flag_undecided_audits`): marked uncertain.** An answer

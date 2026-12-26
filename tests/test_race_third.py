@@ -300,7 +300,7 @@ class ProcessTests(unittest.TestCase):
     """``main.py``'s own ``main()`` in a child process, offline, on a first job (no program
     yet, so it races), as in ``tests/test_uncertain_output.py``. Racer c is held back, so
     a and b answer first. With three racers a split can never reach three agreeing
-    answers, so ``race_split_needs_three`` is off here: these tests are of the third
+    answers, so ``race_split_needs_three`` and ``race_needs_three`` are off here: these tests are of the third
     racer's rule (``tests/test_plant_slip.py`` runs the split rule with five)."""
 
     def run_main(self, offsets, third):
@@ -309,7 +309,8 @@ class ProcessTests(unittest.TestCase):
         settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))
         settings["fast_path"].update({"race_models": ["a", "b", "c"], "exit_grace_seconds": 0.5,
                                       "rule_probes": 0, "program_probes": 0, "plan_audit_rate": 0.0,
-                                      "race_third_on_disagree": third, "race_split_needs_three": False})
+                                      "race_third_on_disagree": third, "race_split_needs_three": False,
+                                      "race_needs_three": False})
         (tmp / "config_fast_path.json").write_text(json.dumps(settings), encoding="utf-8")
         shutil.copy(ROOT / "config.json", tmp / "config.json")
         (tmp / "task.json").write_text(json.dumps(request(4)), encoding="utf-8")

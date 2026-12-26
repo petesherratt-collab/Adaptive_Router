@@ -93,3 +93,26 @@ their new hashes are recorded below before the run.
 | `real_tasks/private/bank_weekly_v9.jsonl` | `21d7b6b0288ac16e6f11ff1f8bc96807fcb0f2f968cef38e41bcae7c8ae260f8` |
 | `real_tasks/private/bank_weekly_v10.jsonl` | `56ad2b819ff0434fff0df528e1ded952f1eb8de23a5997b2a6bc7fdb400dc20d` |
 | `real_tasks/private/bank_weekly_v11.jsonl` | `f0628bf0e9dd8e1a75ac4057c0b192fd102e3b78ec4c1bef35b085a0d3a7b549` |
+
+## Part 1 result (2026-12-26): SHIPS
+
+All five checks held, on 92 weeks:
+
+| Gate | Right unmarked | Right marked | Wrong marked | Wrong unmarked |
+|---|---|---|---|---|
+| `two_agree` | 87 | 1 | 3 | 1 |
+| `needs_three` | 88 | 1 | 3 | 0 |
+
+Only V11 week 5 changes. 46 weeks wait longer: a mean 1.5 s over all 92, at most 12.4 s.
+
+`race_needs_three` is now true. The older rules' tests switch it off, because they use three
+fake racers. The full suite: 1,062 passed. (One planner test failed once with four test
+processes running at a time, then passed 8 times of 8 alone and in the final run. It checks
+which racers were called without waiting for them.)
+
+**Files changed for part 2, hashed before the run** (the rest are as frozen above):
+
+- `config_fast_path.json`: `72d7aff1bb311db9327e43a5ce395a1e1bcae3e657d8d6babe94dba8c3cb9777`
+- `tests/test_race_third.py`: `060ab3b260ca5e60757d213500607db048eb8e50b0163fc603275f06a5f54bde`
+- `tests/test_config_defaults.py`: `23eab41beff3e9a18f5206603904b6d8ef6af61ab660337f76059e68589e34bf`
+- `tests/test_score_bank_weekly_race.py`: `8a2f3e1347222784cb91af255ab2f0ab5c16753598bcb6cf1d75c30655e2a275`

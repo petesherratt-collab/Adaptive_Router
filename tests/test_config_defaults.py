@@ -24,7 +24,8 @@ So did ``audit_split_needs_three`` (same day): once the answers against the prog
 among themselves, three agreeing find a mismatch (``AUDIT_ACROSS_PROVIDERS_PLAN.md``).
 ``audit_match_needs_two`` (2026-12-26, after bank weekly V10) came after V33 too: one racer giving
 the program's answer no longer passes it (``AUDIT_MATCH_TWO_PLAN.md``). ``flag_undecided_audits``
-(same day): a held answer whose audit could not decide is served flagged uncertain."""
+(same day): a held answer whose audit could not decide is served flagged uncertain.
+``race_needs_three`` (same day, after bank weekly V11): every race needs three agreeing answers."""
 import json
 import unittest
 from pathlib import Path
@@ -75,6 +76,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertIs(shipped["audit_split_needs_three"], True)
         self.assertIs(shipped["audit_match_needs_two"], True)
         self.assertIs(shipped["flag_undecided_audits"], True)
+        self.assertIs(shipped["race_needs_three"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):

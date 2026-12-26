@@ -74,6 +74,7 @@ class CallDetailTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         settings = json.loads((ROOT / "config_fast_path.json").read_text(encoding="utf-8"))
         settings["fast_path"].update({"race_models": ["a", "b", "c"], "exit_grace_seconds": 5,
+                                      "race_needs_three": False,  # so a and b settle it
                                       "rule_probes": 0, "program_probes": 0, "plan_audit_rate": 0.0})
         (tmp / "config_fast_path.json").write_text(json.dumps(settings), encoding="utf-8")
         shutil.copy(ROOT / "config.json", tmp / "config.json")

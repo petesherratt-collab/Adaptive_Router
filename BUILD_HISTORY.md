@@ -7938,3 +7938,10 @@ call: `BANK_WEEKLY_V11_PLAN.md`.
 audit was undecided. Races: 7 of 8 right. In week 5 the first two racers, from two providers,
 missed the same row, so the race settled on it unmarked. The other three were right. Details:
 `BANK_WEEKLY_V11_PLAN.md`.
+
+## 2026-12-26 — Every race needs three agreeing answers
+
+`race_needs_three`, shipped on after a replay on 92 kept bank weeks: it fixes V11 week 5 (the
+one wrong answer served unmarked) and changes no other outcome, for a mean 1.5 s more wait.
+The replay was not blind; bank weekly V12 tests it live on weeks 60 to 91. 1,062 tests pass.
+Plan and replay: `BANK_WEEKLY_V12_PLAN.md`.

@@ -36,7 +36,7 @@ class ScoreTests(unittest.TestCase):
 
     def test_the_shipped_gate_waits_for_three_agreeing(self):
         self.assertEqual(score.SHIPPED, {"race_third_on_disagree": True, "race_agree_across_providers": True,
-                                         "race_split_needs_three": True, "race_needs_three": False})
+                                         "race_split_needs_three": True, "race_needs_three": True})
         self.assertEqual(score.shipped(WEEK_23), ("right", False, 21.4))
 
     def test_under_the_old_cap_the_third_is_empty(self):
@@ -58,7 +58,8 @@ class ScoreTests(unittest.TestCase):
     def test_without_a_split_it_is_the_gate_before(self):
         answers = [answer("p/a", "x", 1), answer("q/b", "x", 2), answer("r/c", "y", 3)]
         self.assertEqual(score.split_needs_three(answers), score.before_split_rule(answers))
-        self.assertEqual(score.shipped(answers), ("x", False, 2))
+        self.assertEqual(score.RULES["two_agree"](answers), ("x", False, 2))
+        self.assertEqual(score.shipped(answers), ("x", True, 3))  # ``race_needs_three``: no three agree
 
     def test_the_product_rule_matches_v7s_definition_on_these_cases(self):
         cases = [WEEK_23, WEEK_23[:4] + [answer("s/five", "other", 21.4)], score.capped(WEEK_23),
