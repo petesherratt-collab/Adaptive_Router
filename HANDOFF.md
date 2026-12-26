@@ -194,7 +194,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   - **Bank weekly V10 planned (`BANK_WEEKLY_V10_PLAN.md`, frozen 2026-12-26):** a program a
     penny out on rent (`bank_weekly_bench.PLANTED`), planted on weeks 0 to 29, 3 at a time
     with rule checks 60 s late, so the audits meet it first. About 40 to 70 cents, stop at
-    $1.00. Approved by the owner; running.
+    $1.00. **Run 2026-12-26: caught by an audit** on the first week it answered, 24.7 s
+    after adoption. Both weeks it answered (11, 12) were served the right answer; on week 12
+    the old audit could not have decided. The rewrite was adopted 5.1 s after the drop and
+    served 16 of 16 right. 29 of 30 right, the one wrong (a race) marked, 0 wrong unmarked.
+    Record in `real_tasks/private/product_state_after_bank_weekly_v10/`. Cost: see the plan.
 - **Tests:** `python -m pytest -q` gives 1,045 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).

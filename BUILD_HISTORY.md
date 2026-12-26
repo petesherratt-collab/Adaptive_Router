@@ -7905,3 +7905,12 @@ catch it live and the product recover. It runs 3 weeks at a time with rule check
 as task-path smoke test V10 did: a process waits for its own check before it exits, so one
 at a time the check would always reach the program first. 2 new tests; 1,045 pass. Plan
 frozen before any call: `BANK_WEEKLY_V10_PLAN.md`.
+
+## 2026-12-26 — Bank weekly V10 results: the planted wrong program caught and replaced
+
+30 weeks, 3 at a time. The planted program was adopted 74.6 s in and dropped 24.7 s later by
+the audit of the first week it answered. Weeks 11 and 12 ran it, both held, both served the
+audit's right answer. On week 12 the racers differed; the old audit could not have decided,
+and the split rule did. The rewrite was adopted 5.1 s after the drop: 16 of 16 right, 14
+audits matched, rule check 200 of 200. 29 of 30 right, one race wrong and marked. The drop
+was logged once and the delayed check stood down. Details: `BANK_WEEKLY_V10_PLAN.md`.

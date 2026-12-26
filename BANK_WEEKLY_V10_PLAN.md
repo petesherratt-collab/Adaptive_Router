@@ -109,3 +109,48 @@ Private inputs as V3 to V9: `combined_all.csv`
 | `tests/test_bank_weekly_bench.py` | `d6763798343f3d9a9d4250755c0c5c9003e05d46ff2317931ca6b7e8bd4c740b` |
 | `tests/test_audit_across_providers.py` | `75cac537abe1a1b94449c3bd351013ea89f23d1f28384a9b588b640593ef72d2` |
 | `tests/test_config_defaults.py` | `ab60afc9554e25cf57475417bfcea879231e9ed025a26ed018dd541866af3563` |
+
+## Results (run 2026-12-26)
+
+Completed: 30 of 30 jobs, 3 at a time, in about 200 s. 141 calls finished; 28 more were
+left running when their process exited. Results in `real_tasks/private/bank_weekly_v10.jsonl`
+(`56ad2b819ff0434fff0df528e1ded952f1eb8de23a5997b2a6bc7fdb400dc20d`); the task record is in
+`real_tasks/private/product_state_after_bank_weekly_v10/`. All 18 frozen hashes matched
+before and after the run.
+
+1. **CAUGHT BY AN AUDIT.** The planted program was adopted 74.6 s in. The first week answered
+   from it (week 11) caught it, and it was dropped 24.7 s after adoption.
+2. **The weeks it answered: WORKED.** Weeks 11 and 12, both held, both served the right answer:
+
+   | Week | Audit | Answers read | Held | Served |
+   |---|---|---|---|---|
+   | 11 | mismatch | 2, from two providers | 9.0 s | right |
+   | 12 | mismatch | 5 (wrong, right, wrong, right, right) | 20.7 s | right |
+
+3. **What the old audit would have done:** the same on week 11. **On week 12 it could not have
+   decided**, because the racers differed, so that week would have been served the planted
+   program's wrong answer, unmarked. The split rule found three agreeing answers instead.
+   Every racer's answer was kept on both weeks.
+4. **RECOVERED.** The rewrite was adopted 5.1 s after the drop, on its first try. It served
+   weeks 14 to 25 (held, a median 7.0 s) and 26 to 29 (not held), all 16 right. Its 14
+   audits all matched. Its rule check compared 200 of 200 made-up weeks with no
+   disagreement.
+5. **Wrong answers served unmarked: 0.** 29 of 30 right: races 11 of 12, held audits 2 of 2,
+   the rewrite 16 of 16. The one wrong answer (week 1, a race before any program) was marked:
+   only two racers were right, so no three agreed.
+6. **Ran cleanly.** Every process exited normally, the slowest after 82.5 s. The drop was
+   logged once. The delayed check on the planted program stood down at the drop, having
+   compared nothing.
+7. **Cost:** the driver's counter read 42.3 cents, and the credit counter had moved 49.4 cents
+   shortly after the run. The settled figure is below.
+
+### What it means
+
+- **The new audit rules work live,** and week 12 shows the split rule changing an answer from
+  wrong to right.
+- **Week 12 was answered from a program already caught.** It had started before the drop. On
+  its own the old audit would still have dropped the program, on week 11; the gain here is
+  one week's answer.
+- **Limits:** one planted fault, two audits of it. How often audits catch a wrong program
+  rests on the replay (65 of 66). A program making the same slip as a racer is still not
+  tested.
