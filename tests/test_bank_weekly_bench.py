@@ -1,7 +1,9 @@
 """Synthetic files only: no real statement data."""
 import csv
+import random
 
 import bank_weekly_bench as b
+import sandbox
 
 
 def write(path, fields, rows):
@@ -69,3 +71,31 @@ def test_a_payee_with_no_category_stops_the_stream(tmp_path, monkeypatch):
         assert "2026-07-17" in str(error)
     else:
         raise AssertionError("expected a KeyError")
+
+
+def made_up_weeks(count=40):
+    rng = random.Random(7)
+    names = ["rent", "groceries", "eating out", "wages", "hobbies"]
+    weeks = [[["monzo", rng.choice(names), rng.randint(-20000, 20000) / 100] for _ in range(rng.randint(0, 30))]
+             for _ in range(count)]
+    return weeks + [[["monzo", "hobbies", -18.99], ["monzo", "hobbies", 18.99]]]  # nets to 0.00
+
+
+def outputs(code, weeks):
+    run = sandbox.run_function(code, [[{"transactions": w}, {}] for w in weeks])
+    assert run.ok
+    return [r["value"] for r in run.results]
+
+
+def test_the_planted_program_is_wrong_only_in_rent_by_a_penny():
+    weeks = made_up_weeks()
+    got = outputs(b.PLANTED["bank_weekly"], weeks)
+    for week, value in zip(weeks, got):
+        assert value != b.summary(week)
+        assert value.replace("rent: 206.55", "rent: 206.54") == b.summary(week)
+
+
+def test_without_its_fault_the_planted_program_is_right():
+    code = b.PLANTED["bank_weekly"].replace("20655", "20654")
+    weeks = made_up_weeks()
+    assert outputs(code, weeks) == [b.summary(w) for w in weeks]

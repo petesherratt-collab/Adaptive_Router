@@ -191,7 +191,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     reproduced V9's 31 live audits exactly. Audits now need two providers, and after a
     dissent three agreeing answers (both shipped). A planted wrong program is caught on 65
     of 66 full weeks, against 35 before; no right program is dropped.
-- **Tests:** `python -m pytest -q` gives 1,043 passed and 415 subtests, in about 95 to 155 s.
+  - **Bank weekly V10 planned (`BANK_WEEKLY_V10_PLAN.md`, frozen 2026-12-26):** a program a
+    penny out on rent (`bank_weekly_bench.PLANTED`), planted on weeks 0 to 29, 3 at a time
+    with rule checks 60 s late, so the audits meet it first. About 40 to 70 cents, stop at
+    $1.00. Approved by the owner; running.
+- **Tests:** `python -m pytest -q` gives 1,045 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $14.42 left (2026-12-24, after V9), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.

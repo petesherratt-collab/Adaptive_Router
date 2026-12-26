@@ -31,7 +31,19 @@ FIRST_DAY = "2026-07-17"
 WEEKS = 21
 RENT_MONTHLY = 895.0
 STREAM_SEED = 0
-PLANTED = {}
+PLANTED = {  # test only (``--plant-fault``, bank weekly V10)
+    # fault: rent a penny over the figure the description sets (206.55, not 206.54). It
+    # shows every week, and no racer gives it; everything else is right.
+    "bank_weekly": """def solve(inputs, readings):
+    pence = {'rent': 20655}
+    for _account, category, amount in inputs['transactions']:
+        if category != 'rent':
+            pence[category] = pence.get(category, 0) - round(amount * 100)
+    def figure(p):
+        return ('-' if p < 0 else '') + f"{abs(p) // 100}.{abs(p) % 100:02d}"
+    return ' | '.join(f"{c}: {figure(pence[c])}" for c in sorted(pence))
+""",
+}
 ACCOUNTS = {"main": "current", "monzo": "monzo"}
 
 DESCRIPTION = (

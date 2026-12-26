@@ -7896,3 +7896,12 @@ The provider rule removes the one false drop seen (V6 week 21). The split rule w
 while writing the tests, when the provider rule alone was seen to leave a gap. Both were
 frozen with the ship rule before the replay. 31 new tests; 1,043 pass. No provider call.
 Plan and results: `AUDIT_ACROSS_PROVIDERS_PLAN.md`.
+
+## 2026-12-26 — Bank weekly V10 planned: a wrong program planted on the bank weeks
+
+`bank_weekly_bench.PLANTED` now holds a program that is right except for rent, a penny over.
+V10 swaps it in for the first program adopted on weeks 0 to 29, to see the new audit rules
+catch it live and the product recover. It runs 3 weeks at a time with rule checks 60 s late,
+as task-path smoke test V10 did: a process waits for its own check before it exits, so one
+at a time the check would always reach the program first. 2 new tests; 1,045 pass. Plan
+frozen before any call: `BANK_WEEKLY_V10_PLAN.md`.
