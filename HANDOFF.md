@@ -198,11 +198,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     after adoption. Both weeks it answered (11, 12) were served the right answer; on week 12
     the old audit could not have decided. The rewrite was adopted 5.1 s after the drop and
     served 16 of 16 right. 29 of 30 right, the one wrong (a race) marked, 0 wrong unmarked.
-    Record in `real_tasks/private/product_state_after_bank_weekly_v10/`. Cost: see the plan.
+    Record in `real_tasks/private/product_state_after_bank_weekly_v10/`. Settled about 55 cents.
 - **Tests:** `python -m pytest -q` gives 1,045 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $14.42 left (2026-12-24, after V9), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $13.85 left (2026-12-26, after V10), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it

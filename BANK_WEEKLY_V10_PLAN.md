@@ -154,3 +154,7 @@ before and after the run.
 - **Limits:** one planted fault, two audits of it. How often audits catch a wrong program
   rests on the replay (65 of 66). A program making the same slip as a racer is still not
   tested.
+
+**Settled cost: about 55 cents.** The counter read $605.603 before and $606.153 thirty
+minutes after the run. The counter is shared with the owner's other projects. Credit left:
+about $13.85.
