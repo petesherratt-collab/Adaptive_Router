@@ -214,7 +214,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
 - **Tests:** `python -m pytest -q` gives 1,062 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
-- **Credit:** about $13.42 left (2026-12-26, after V11), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
+- **Credit:** about $12.90 left (2026-12-26, after V12), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
   - Check it with `curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer sk-or-v1-dummy"`.
   - Left = `total_credits` − `total_usage`. That was 620 − 601.38 at handoff.
   - The counter lags after a run: by up to 30 cents, for up to half an hour (V35). Read it
@@ -623,7 +623,8 @@ now that they are the defaults. The command as run is in the V33 plan.
       the third. Not seen in V17's or V18's answers.
 14. **Done 2026-12-26 (`race_needs_three`, `BANK_WEEKLY_V12_PLAN.md`); run live as V12 on
     weeks 60 to 91, races only: 32 of 32 right, none marked.** The gate before it would have
-    served the same, a mean 2.3 s sooner. Racers alone: 15, 22, 29, 32, 32. Cost: see the plan. The original note: **A race settles
+    served the same, a mean 2.3 s sooner. Racers alone: 15, 22, 29, 32, 32.
+    Settled about 52 cents. The original note: **A race settles
     on the first two answers if two providers agree, right or wrong** (V11 week
     5). Always asking for three agreeing would have caught it, on 92 kept weeks at most 12.4 s
     slower. It needs a frozen replay, code and tests.

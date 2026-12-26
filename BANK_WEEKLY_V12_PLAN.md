@@ -133,3 +133,7 @@ which racers were called without waiting for them.)
 
 So the case for the rule is still the one week in V11. This run shows that it does no harm on
 new weeks and what it costs.
+
+**Settled cost: about 52 cents.** The counter read $606.576 before and $607.099 thirty
+minutes after the run. The counter is shared with the owner's other projects. Credit left:
+about $12.90.
