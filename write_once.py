@@ -1587,9 +1587,13 @@ class WriteOnceRouter:
         dropped, and the second program is tried in the background (rule probes V13: with
         a drop 2.4 to 3.6 s after the job, two consecutive fault jobs still served 2
         wrong answers). Otherwise the program's answer is served. Takes precedence over
-        ``flag_fallback`` on probation."""
-        waited = time.perf_counter()
-        agreed, value = self._audit_verdict(request, futures, served, sha, held=True)
+        ``flag_fallback`` on probation.
+
+        ``flag_undecided_audits`` (after bank weekly V10): if the audit ends with neither a
+        match nor a mismatch, the program's answer is still served, but flagged uncertain,
+        as a race that cannot settle is. Before, it went out unmarked."""
+        waited, report = time.perf_counter(), {}
+        agreed, value = self._audit_verdict(request, futures, served, sha, held=True, report=report)
         outcome = self._audit_act(request, served, sha, agreed, value)
         held_ms = (time.perf_counter() - waited) * 1000
         if outcome == "dropped":
@@ -1598,6 +1602,8 @@ class WriteOnceRouter:
             result = self._finish(started, value, HELD_ROUTE, None, readings)
             result["program_value"] = served
         else:
+            if report.get("undecided") and self.settings.get("flag_undecided_audits", False):
+                uncertain = True
             result = self._finish(started, served, PROGRAM_ROUTE, None, readings, uncertain)
         result["held_ms"] = held_ms
         if check_pending:
@@ -1608,19 +1614,23 @@ class WriteOnceRouter:
                     {"sha256": sha, "at": _now(), "held_ms": round(held_ms, 1), "outcome": outcome})
         return result
 
-    def _audit_verdict(self, request, futures, served, sha, held=False):
-        """``(agreed, value)``: whether the racers agreed, and on what."""
+    def _audit_verdict(self, request, futures, served, sha, held=False, report=None):
+        """``(agreed, value)``: whether the racers agreed, and on what. ``report``, a dict,
+        gets ``undecided``: whether the audit found neither a match nor a mismatch."""
+        report = {} if report is None else report
         if self.settings.get("audit_decide_at_quorum", False):
-            return self._audit_at_quorum(request, futures, served, sha, held)
+            return self._audit_at_quorum(request, futures, served, sha, held, report)
         agreed, value, _ = planner.PlanningRouter._agreement(
             futures, self.settings["agreement_quorum"], self.settings.get("job_agreement_min"))
         self._count_audit(request.template, agreed, value, served)
+        report["undecided"] = not agreed
         if (agreed and self.settings.get("audit_agree_across_providers", False)
                 and sandbox.canonical(value) != sandbox.canonical(served)):
             key = sandbox.canonical(value)
             backing = [a for a in (f.result() for f in futures)
                        if a["valid"] and sandbox.canonical(a["value"]) == key]
             if _providers(backing) < 2:
+                report["undecided"] = True
                 return False, None  # one provider's models alone do not drop a program
         return agreed, value
 
@@ -1674,7 +1684,7 @@ class WriteOnceRouter:
             audits["inconclusive"] += not agreed
             audits["mismatches"] += bool(agreed and sandbox.canonical(value) != sandbox.canonical(served))
 
-    def _audit_at_quorum(self, request, futures, served, sha, held=False):
+    def _audit_at_quorum(self, request, futures, served, sha, held=False, report=None):
         """``audit_decide_at_quorum``: decide an audit as racers answer, not after the
         slowest (rule probes V11: waiting for all five racers took 5-10 s, in which a
         wrong program served 2-4 more answers). Mismatch: ``agreement_quorum`` valid
@@ -1691,6 +1701,8 @@ class WriteOnceRouter:
         kind, agreed, value, answers = self._quorum_verdict(
             (future.result() for future in as_completed(futures)), served,
             lambda: [future.result() for future in futures])
+        if report is not None:
+            report["undecided"] = kind == "all_racers_no_mismatch"
         if kind == "match":
             self._confirm(request.template, sha)  # a racer gave the served answer (``probation_confirmed``)
         entry = {"sha256": sha, "inputs": request.inputs, "served": served, "decision": kind,

@@ -175,6 +175,31 @@ class AuditTests(unittest.TestCase):
         self.assertEqual((result["value"], result["route"]), (12, write_once.HELD_ROUTE))
         self.assertIsNone(router._records["t"]["program"])
 
+    def test_a_held_answer_whose_audit_cannot_decide_is_flagged(self):
+        undecided = [done("p/a", 10), done("q/b", 12), done("r/c", 13)]
+        nothing = [done("p/a", valid=False), done("q/b", valid=False)]
+        for futures in (undecided, nothing):
+            for flag in (True, False):
+                router = self.build(audit_decide_at_quorum=True, probation_hold=True,
+                                    flag_undecided_audits=flag, **TWO)
+                result = self.held(router, futures)
+                self.assertEqual((result["value"], result["route"], result["uncertain"]),
+                                 (10, write_once.PROGRAM_ROUTE, flag))
+                self.assertEqual(router._records["t"]["program"]["sha256"], "p")
+                self.assertFalse(router._records["t"]["program"].get("confirmed"))
+
+    def test_a_decided_held_answer_is_not_flagged(self):
+        for futures, value in (([done("p/a", 10), done("q/b", 10)], 10), ([done("p/a", 12), done("q/b", 12)], 12)):
+            router = self.build(audit_decide_at_quorum=True, probation_hold=True, flag_undecided_audits=True, **TWO)
+            result = self.held(router, futures)
+            self.assertEqual((result["value"], result["uncertain"]), (value, False))
+
+    def test_without_a_quorum_an_undecided_held_answer_is_flagged_too(self):
+        router = self.build(probation_hold=True, flag_undecided_audits=True)
+        self.assertTrue(self.held(router, [done("p/a", 10), done("q/b", 12)])["uncertain"])
+        router = self.build(probation_hold=True, flag_undecided_audits=True)
+        self.assertFalse(self.held(router, [done("p/a", 10), done("q/b", 10)])["uncertain"])
+
     def test_without_a_quorum_the_all_racer_rule_needs_two_providers(self):
         router = self.build(audit_agree_across_providers=True)
         self.assertTrue(self.audit(router, [done("p/a", 12), done("p/b", 12)]))

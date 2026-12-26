@@ -7923,3 +7923,10 @@ was logged once and the delayed check stood down. Details: `BANK_WEEKLY_V10_PLAN
 the new one passes 1, catches 64 and leaves 10 undecided. Right programs: none dropped, 80 of
 81 matched, a median 1.9 s longer. 8 new tests; 1,053 pass. No provider call. Not yet run
 live. Details: `AUDIT_MATCH_TWO_PLAN.md`.
+
+## 2026-12-26 — Undecided held answers are marked; bank weekly V11 planned
+
+`flag_undecided_audits`, shipped on: a held answer whose audit finds neither a match nor a
+mismatch is served marked uncertain. 3 new tests; 1,056 pass. V11 runs it and
+`audit_match_needs_two` live on weeks 0 to 29 with nothing planted. Plan frozen before any
+call: `BANK_WEEKLY_V11_PLAN.md`.

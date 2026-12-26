@@ -23,7 +23,8 @@ too: an audit drops a program only on answers from two providers agreeing on ano
 So did ``audit_split_needs_three`` (same day): once the answers against the program differ
 among themselves, three agreeing find a mismatch (``AUDIT_ACROSS_PROVIDERS_PLAN.md``).
 ``audit_match_needs_two`` (2026-12-26, after bank weekly V10) came after V33 too: one racer giving
-the program's answer no longer passes it (``AUDIT_MATCH_TWO_PLAN.md``)."""
+the program's answer no longer passes it (``AUDIT_MATCH_TWO_PLAN.md``). ``flag_undecided_audits``
+(same day): a held answer whose audit could not decide is served flagged uncertain."""
 import json
 import unittest
 from pathlib import Path
@@ -45,7 +46,7 @@ class ShippedDefaultsTests(unittest.TestCase):
                           "probation_confirmed", "rule_min_compared_share", "job_probe_same_precision",
                           "race_agree_across_providers", "race_split_needs_three",
                           "audit_agree_across_providers", "audit_split_needs_three",
-                          "audit_match_needs_two"})
+                          "audit_match_needs_two", "flag_undecided_audits"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow", "answer_max_tokens"})
@@ -73,6 +74,7 @@ class ShippedDefaultsTests(unittest.TestCase):
         self.assertIs(shipped["audit_agree_across_providers"], True)
         self.assertIs(shipped["audit_split_needs_three"], True)
         self.assertIs(shipped["audit_match_needs_two"], True)
+        self.assertIs(shipped["flag_undecided_audits"], True)
         self.assertEqual(shipped["plant_faults"], {})
 
     def test_main_task_path_reads_these_defaults(self):

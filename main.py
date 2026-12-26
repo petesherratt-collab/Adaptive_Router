@@ -52,8 +52,10 @@ def render_task_result(result):
     """The two lines ``--task-json`` prints: the route and time, then the answer as JSON.
     An answer served though it is uncertain is marked ``| uncertain`` on the first line:
     the race's first two answers differed (with ``uncertainty_gate``) and no third agreed
-    with either (``race_third_on_disagree``), or a program's reading did. It is served all the same (task-path smoke tests V9 and V10: the only
-    wrong answers were race answers marked so, which nothing printed)."""
+    with either (``race_third_on_disagree``), or a program's reading did,
+    or a held program answer's audit could not decide (``flag_undecided_audits``). It is
+    served all the same (task-path smoke tests V9 and V10: the only wrong answers were
+    race answers marked so, which nothing printed)."""
     mark = " | uncertain" if result.get("uncertain") and result["route"] != "none" else ""
     first = f"[route: {result['route'].upper()} | {result['total_ms']:.0f} ms{mark}]"
     second = json.dumps(result["value"]) if result["route"] != "none" else "No answer was returned."

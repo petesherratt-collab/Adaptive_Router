@@ -203,8 +203,11 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
     program's answer no longer passes an audit (`audit_match_needs_two`, shipped on). Replayed
     on 81 bank weeks, of 75 programs sharing a racer's slip the old audit passed 56; the new
     one passes 1, catches 64 and leaves 10 undecided. No right program is dropped; their
-    audits take a median 1.9 s longer. Not yet run live.
-- **Tests:** `python -m pytest -q` gives 1,053 passed and 415 subtests, in about 95 to 155 s.
+    audits take a median 1.9 s longer.
+  - **Bank weekly V11 planned (`BANK_WEEKLY_V11_PLAN.md`, frozen 2026-12-26):** both changes
+    live on weeks 0 to 29, nothing planted. About 40 to 60 cents, stop at $1.00. Approved by
+    the owner; running.
+- **Tests:** `python -m pytest -q` gives 1,056 passed and 415 subtests, in about 95 to 155 s.
   - A fresh container needs `pip install -r requirements.txt` first (`psutil` is
     missing otherwise, and 7 test modules fail to import).
 - **Credit:** about $13.85 left (2026-12-26, after V10), after the owner topped it up on 2026-12-11. This is shared with the owner's other projects.
@@ -224,6 +227,7 @@ The previous handoff, of 2026-11-18, is in git history at `8634ff0`.
   settled only by three agreeing answers from two providers, and, for audits, likewise
   `audit_agree_across_providers` and `audit_split_needs_three` (true, 2026-12-24), and
   `audit_match_needs_two` (true, 2026-12-26), a pass needing two providers' answers.
+  `flag_undecided_audits` (true, 2026-12-26) marks a held answer whose audit could not decide.
   - The exceptions are `plan_shadow`, which stays `true`, and `answer_max_tokens`, 16000
     since 2026-12-21 (V33: 4096).
   - `tests/test_config_defaults.py` guards this.
@@ -612,7 +616,9 @@ now that they are the defaults. The command as run is in the V33 plan.
       split race was served a median 0.4 s later (5 to 801 ms). The spoiled answers stayed
       out of learning. Its limit stands: two racers making the same slip would outvote
       the third. Not seen in V17's or V18's answers.
-13. **An undecided audit is served unmarked.** When a held answer's audit reaches neither a
+13. **Done 2026-12-26 for held answers (`flag_undecided_audits`): marked uncertain.** An answer
+    not held has already gone out when its audit ends. The original note:
+    **An undecided audit is served unmarked.** When a held answer's audit reaches neither a
     match nor a mismatch, the program's answer goes out with no mark (10 of 75 shared slips
     and 3 of 81 planted faults in `AUDIT_MATCH_TWO_PLAN.md`; 1 of 81 right programs). It could
     be marked uncertain, as a race that cannot settle is.
