@@ -42,7 +42,8 @@ class ShippedDefaultsTests(unittest.TestCase):
                          {"exit_grace_seconds", "write_claim_seconds", "race_third_on_disagree",
                           "probation_confirmed", "rule_min_compared_share", "job_probe_same_precision",
                           "race_agree_across_providers", "race_split_needs_three",
-                          "audit_agree_across_providers", "audit_split_needs_three"})
+                          "audit_agree_across_providers", "audit_split_needs_three",
+                          "audit_match_needs_two"})
         self.assertEqual(set(measured) - set(shipped), set())
         differ = {key for key in measured if shipped[key] != measured[key]}
         self.assertEqual(differ, {"plan_shadow", "answer_max_tokens"})

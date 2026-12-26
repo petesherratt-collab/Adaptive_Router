@@ -1753,10 +1753,18 @@ class WriteOnceRouter:
         settles with ``race_split_needs_three``. Without it a dissent leaves the decision
         to the all-racer rule, which needs every valid answer to agree: with the provider
         rule on, one provider's pair followed by a dissent would let a wrong program stay
-        however many racers then agree against it."""
+        however many racers then agree against it.
+
+        ``audit_match_needs_two`` (after bank weekly V10): a match needs two answers equal
+        to the served value (from two providers, with ``audit_agree_across_providers``).
+        One such answer no longer ends the audit; it counts as a dissent from the others,
+        so a mismatch then needs three agreeing. Without it a wrong program sharing one
+        racer's slip is passed by that racer. An audit that ends with neither is undecided:
+        the program stays, unconfirmed."""
         quorum = self.settings["agreement_quorum"]
         across = self.settings.get("audit_agree_across_providers", False)
         split = self.settings.get("audit_split_needs_three", False)
+        match_two = self.settings.get("audit_match_needs_two", False)
         served_key = sandbox.canonical(served)
         groups, read = {}, 0
         for answer in answers:
@@ -1764,11 +1772,15 @@ class WriteOnceRouter:
                 continue
             read += 1
             key = sandbox.canonical(answer["value"])
-            if key == served_key:
+            if key == served_key and not match_two:
                 return "match", False, None, read
             agreeing = groups.setdefault(key, [])
             agreeing.append(answer)
             spread = not across or _providers(agreeing) >= 2
+            if key == served_key:
+                if len(agreeing) >= 2 and spread:
+                    return "match", False, None, read
+                continue
             if len(groups) == 1 and len(agreeing) >= quorum and spread:
                 return "mismatch", True, answer["value"], read
             if split and len(groups) > 1 and len(agreeing) >= 3 and spread:

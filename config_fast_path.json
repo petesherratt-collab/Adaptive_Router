@@ -60,6 +60,7 @@
     "audit_decide_at_quorum": true,
     "audit_agree_across_providers": true,
     "audit_split_needs_three": true,
+    "audit_match_needs_two": false,
     "probation_hold": true,
     "hold_second_programs": false,
     "hold_until_checked": true,

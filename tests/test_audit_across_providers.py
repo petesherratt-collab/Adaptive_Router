@@ -110,6 +110,32 @@ class SplitTests(unittest.TestCase):
         self.assertIs(shipped["audit_split_needs_three"], True)
 
 
+TWO = {**ON, **SPLIT, "audit_match_needs_two": True}
+
+
+class MatchTwoTests(unittest.TestCase):
+    """``audit_match_needs_two``: one racer giving the served value does not pass it."""
+
+    def test_a_match_needs_two_providers(self):
+        self.assertEqual(verdict([said("p/a", 10), said("q/b", 10)], **TWO), ("match", False, None, 2))
+        self.assertEqual(verdict([said("p/a", 10), said("p/b", 10), said("q/c", 10)], **TWO), ("match", False, None, 3))
+
+    def test_a_program_sharing_one_racers_slip_is_caught(self):
+        answers = [said("p/a", 10), said("p/b", 12), said("q/c", 12), said("r/d", 12), said("s/e", 12)]
+        self.assertEqual(verdict(answers, **ON, **SPLIT), ("match", False, None, 1))
+        self.assertEqual(verdict(answers, **TWO), ("mismatch", True, 12, 4))
+
+    def test_one_backing_answer_means_two_against_are_not_enough(self):
+        answers = [said("p/a", 10), said("q/b", 12), said("r/c", 12), said("s/d", 10)]
+        self.assertEqual(verdict(answers, **TWO), ("match", False, None, 4))
+
+    def test_a_lone_backing_answer_leaves_it_undecided(self):
+        self.assertEqual(verdict([said("p/a", 10), said("q/b", 12), said("r/c", 13)], **TWO),
+                         ("all_racers_no_mismatch", False, None, 3))
+        self.assertEqual(verdict([said("p/a", 10), said("p/b", 10)], **TWO),
+                         ("all_racers_no_mismatch", False, None, 2))
+
+
 class AuditTests(unittest.TestCase):
     build = probes.AuditQuorumTests.build
     audit = probes.AuditQuorumTests.audit
