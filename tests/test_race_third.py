@@ -160,6 +160,34 @@ class AcrossProvidersTests(unittest.TestCase):
         self.assertIs(settings["race_agree_across_providers"], True)
 
 
+class NeedsThreeTests(unittest.TestCase):
+    """``race_needs_three`` (after bank weekly V11): two agreeing answers never settle a race."""
+
+    @staticmethod
+    def gate(answers, **settings):
+        import write_once
+        router = object.__new__(write_once.WriteOnceRouter)
+        router.settings = {"race_agree_across_providers": True, "race_split_needs_three": True,
+                           "race_needs_three": True, **settings}
+        return router._gate_answer({"model": m, "valid": v is not None, "value": v} for m, v in answers)
+
+    def test_the_v11_week_5_shape_is_served_right(self):
+        week = [("p/a", 9), ("q/b", 9), ("q/c", 7), ("r/d", 7), ("s/e", 7)]
+        self.assertEqual(self.gate(week), ("q/c", 7, False, True))
+        self.assertEqual(self.gate(week, race_needs_three=False), ("p/a", 9, False, False))
+
+    def test_three_agreeing_settle_it_without_a_split(self):
+        self.assertEqual(self.gate([("p/a", 7), ("q/b", 7), ("r/c", 7), ("s/d", 9)]), ("p/a", 7, False, False))
+
+    def test_three_from_one_provider_wait_for_another(self):
+        self.assertEqual(self.gate([("p/a", 9), ("p/b", 9), ("p/c", 9), ("q/d", 9)]), ("p/a", 9, False, False))
+        self.assertEqual(self.gate([("p/a", 9), ("p/b", 9), ("p/c", 9)]), ("p/a", 9, True, False))
+
+    def test_fewer_than_three_valid_answers_are_flagged(self):
+        self.assertEqual(self.gate([("p/a", 7), ("q/b", None), ("r/c", 7)]), ("p/a", 7, True, False))
+        self.assertEqual(self.gate([("p/a", None)]), (None, None, False, False))
+
+
 class SplitNeedsThreeTests(unittest.TestCase):
     """``race_split_needs_three`` (after bank weekly V7): once the first two answers differ,
     three answers from at least two providers must agree before a value is served

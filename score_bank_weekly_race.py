@@ -7,6 +7,8 @@ finished, and replays these rules on them:
 
 - ``shipped``: the product's own gate (``WriteOnceRouter._gate_answer``) with the gate
   settings in ``config_fast_path.json``. It must reproduce what was served.
+- ``two_agree``: the gate as shipped from 2026-12-24 until ``race_needs_three``: two agreeing
+  answers settle a race that has not split, three one that has.
 - ``before_split_rule``: the product's gate as shipped until 2026-12-24
   (``race_third_on_disagree`` and ``race_agree_across_providers``, no
   ``race_split_needs_three``). V7 was served under it.
@@ -16,7 +18,7 @@ finished, and replays these rules on them:
   product: ``before_split_rule`` until the first two valid answers differ. After that, a
   value is served unmarked only once three valid answers give it, from at least two
   providers. If every racer has answered without that, the first answer is served,
-  marked. With ``race_split_needs_three`` shipped it should match ``shipped`` on every
+  marked. With ``race_split_needs_three`` shipped it should match ``two_agree`` on every
   week; any week where it does not is reported. (V7 also replayed it under the old cap;
   with the rule shipped, that is ``old_cap``.)
 
@@ -38,11 +40,12 @@ import sandbox
 import write_once
 
 OLD_CAP = 4096
-GATE_SETTINGS = ("race_third_on_disagree", "race_agree_across_providers", "race_split_needs_three")
+GATE_SETTINGS = ("race_third_on_disagree", "race_agree_across_providers", "race_split_needs_three", "race_needs_three")
 SHIPPED = {key: value for key, value in json.loads(
     (Path(__file__).resolve().parent / "config_fast_path.json").read_text(encoding="utf-8"))["fast_path"].items()
            if key in GATE_SETTINGS}
 BEFORE = {"race_third_on_disagree": True, "race_agree_across_providers": True}
+TWO_AGREE = dict(BEFORE, race_split_needs_three=True)  # as shipped from 2026-12-24 until ``race_needs_three``
 
 
 def same(a, b):
@@ -107,6 +110,7 @@ def split_needs_three(answers):
 
 RULES = {
     "shipped": shipped,
+    "two_agree": lambda answers: replay(answers, TWO_AGREE),
     "before_split_rule": before_split_rule,
     "old_cap": lambda answers: shipped(capped(answers)),
     "split_needs_three": split_needs_three,
@@ -148,7 +152,7 @@ def score(jobs):
         if not (same(value, job["value"]) and bool(uncertain) == bool(job["uncertain"])):
             mismatches.append({"job": job["index"], "why": "shipped replay differs from what was served"})
         if SHIPPED.get("race_split_needs_three"):
-            ours, theirs = shipped(answers), split_needs_three(answers)
+            ours, theirs = replay(answers, TWO_AGREE), split_needs_three(answers)
             if not (same(ours[0], theirs[0]) and ours[1:] == theirs[1:]):
                 mismatches.append({"job": job["index"], "why": "the product's split rule differs from V7's"})
         week["split"] = len(valid) >= 2 and not same(valid[0]["value"], valid[1]["value"])

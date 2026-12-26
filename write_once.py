@@ -640,9 +640,21 @@ class WriteOnceRouter:
         205 races, and 3 times the first, the one served, was wrong; in V16 the third
         answer came 0.02 s after the second. Learning is unchanged: an example still
         needs every racer to agree. With ``race_agree_across_providers`` see
-        ``_gate_across``; with ``race_split_needs_three``, ``_settle_split``. Returns
+        ``_gate_across``; with ``race_split_needs_three``, ``_settle_split``.
+
+        ``race_needs_three`` (after bank weekly V11): every race is settled as a split one
+        is, by three agreeing answers (from two providers, with
+        ``race_agree_across_providers``), not only once two differ. In V11 the first two
+        racers, from two providers, missed the same row, and the race served it unflagged
+        0.7 s before the first of three right answers. It takes the place of the other
+        rules. With fewer than three valid answers the first is served, flagged. Returns
         ``(model, value, uncertain, disagreed)``."""
         answers = iter(answers)  # a split hands the rest on to ``_settle_split``
+        if self.settings.get("race_needs_three"):
+            valid = []
+            model, value, uncertain, _ = self._settle_split(
+                valid, answers, across=bool(self.settings.get("race_agree_across_providers")))
+            return model, value, uncertain, len({sandbox.canonical(a["value"]) for a in valid}) > 1
         if self.settings.get("race_agree_across_providers"):
             return self._gate_across(answers)
         valid = []
@@ -745,6 +757,8 @@ class WriteOnceRouter:
             agreeing = [a for a in valid if sandbox.canonical(a["value"]) == key]
             if len(agreeing) >= 3 and (not across or len({provider(a) for a in agreeing}) >= 2):
                 return agreeing[0]["model"], agreeing[0]["value"], False, True
+        if not valid:  # only with ``race_needs_three``, which starts it from nothing
+            return None, None, False, False
         return valid[0]["model"], valid[0]["value"], True, True
 
     def _finish(self, started, value, route, model, readings, uncertain=False):

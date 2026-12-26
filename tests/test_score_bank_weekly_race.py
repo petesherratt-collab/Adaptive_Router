@@ -36,7 +36,7 @@ class ScoreTests(unittest.TestCase):
 
     def test_the_shipped_gate_waits_for_three_agreeing(self):
         self.assertEqual(score.SHIPPED, {"race_third_on_disagree": True, "race_agree_across_providers": True,
-                                         "race_split_needs_three": True})
+                                         "race_split_needs_three": True, "race_needs_three": False})
         self.assertEqual(score.shipped(WEEK_23), ("right", False, 21.4))
 
     def test_under_the_old_cap_the_third_is_empty(self):

@@ -46,6 +46,7 @@
     "job_probe_same_precision": true,
     "race_agree_across_providers": true,
     "race_split_needs_three": true,
+    "race_needs_three": false,
     "batch_readings": false,
     "adaptive_width": false,
     "probation_jobs": 10,
